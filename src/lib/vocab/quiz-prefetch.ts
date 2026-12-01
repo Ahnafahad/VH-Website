@@ -1,7 +1,7 @@
 // Client-side only — module-level singleton cache for quiz generation prefetching.
 // Allows the AI call to start while the user is reading the QuizConfigSheet.
 
-import { limitKindOf, LimitError } from './limit';
+import { limitKindOf, LimitError, quizGenError } from './limit';
 
 type QuizBody =
   | { type: 'study';    themeId:  number;    questionCount: number }
@@ -44,7 +44,7 @@ export function prefetchQuiz(body: QuizBody): void {
   }).then(async r => {
     const limit = await limitKindOf(r, 'quizzes');
     if (limit) throw new LimitError(limit);
-    if (!r.ok) throw new Error('generation failed');
+    if (!r.ok) throw await quizGenError(r);
     return r.json();
   });
 

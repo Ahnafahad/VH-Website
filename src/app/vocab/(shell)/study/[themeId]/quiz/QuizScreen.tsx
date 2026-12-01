@@ -13,7 +13,7 @@ import { consumePrefetch } from '@/lib/vocab/quiz-prefetch';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import Celebration from '@/components/vocab/Celebration';
 import UpgradeModal from '@/components/vocab/UpgradeModal';
-import { limitKindOf, LimitError, type LimitKind } from '@/lib/vocab/limit';
+import { limitKindOf, LimitError, quizGenError, quizErrorReason, type LimitKind } from '@/lib/vocab/limit';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
 import { trackFeature } from '@/lib/analytics/tracker';
 import { RETENTION_EVENTS, trackRetention } from '@/lib/vocab/retention-events';
@@ -271,7 +271,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
 
 // ─── Error state ──────────────────────────────────────────────────────────────
 
-function QuizError({ onBack, onRetry }: { onBack: () => void; onRetry: () => void }) {
+function QuizError({ reason, onBack, onRetry }: { reason: string; onBack: () => void; onRetry: () => void }) {
   return (
     <div style={{
       minHeight: 'calc(100dvh - 72px)',
@@ -294,8 +294,8 @@ function QuizError({ onBack, onRetry }: { onBack: () => void; onRetry: () => voi
         <p style={{ fontFamily: SERIF, fontSize: lxFs('1.4rem'), fontWeight: 700, color: C.textPrim }}>
           Quiz unavailable
         </p>
-        <p style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec, lineHeight: 1.5 }}>
-          Something went wrong generating the quiz.
+        <p style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec, lineHeight: 1.5, maxWidth: '20rem' }}>
+          {reason}
         </p>
       </motion.div>
       <button onClick={onRetry} className="lx-action lx-action-primary">
@@ -870,6 +870,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
   const [submitting,  setSubmitting]  = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [genAttempt,  setGenAttempt]  = useState(0);
+  const [errorReason, setErrorReason] = useState('');
   // MCQ answers whose background save failed after retries — re-posted from the banner
   const [unsaved,     setUnsaved]     = useState<Record<string, unknown>[]>([]);
   const [savingRetry, setSavingRetry] = useState(false);
@@ -966,10 +967,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           });
           const limit = await limitKindOf(res, 'quizzes');
           if (limit) throw new LimitError(limit);
-          if (!res.ok) {
-            const errText = await res.text().catch(() => '<unreadable body>');
-            throw new Error('generation failed: ' + res.status + ' ' + errText);
-          }
+          if (!res.ok) throw await quizGenError(res);
           data = await res.json() as { sessionId: number; questions: QuizQuestion[] };
         }
 
@@ -981,6 +979,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
         if (genErr instanceof LimitError) { setLimitKind(genErr.kind); return; }
         // Covers network errors, non-OK responses, and AbortError (45s timeout) —
         // all fall through to the same error phase with retry.
+        setErrorReason(quizErrorReason(genErr));
         setPhase('error');
       }
     })();
@@ -1065,7 +1064,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
               setSummary(sumData);
               fb.play('complete');
               setPhase('summary');
-            } catch { setPhase('error'); }
+            } catch { setErrorReason("Couldn't load your quiz results."); setPhase('error'); }
           } else {
             setDirection(1);
             setCurrentIdx(i => i + 1);
@@ -1101,6 +1100,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           fb.play('complete');
           setPhase('summary');
         } catch {
+          setErrorReason("Couldn't load your quiz results.");
           setPhase('error');
         }
       } else {
@@ -1228,7 +1228,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
 
   if (limitKind) return <UpgradeModal kind={limitKind} onClose={() => navigate('/vocab/home')} />;
   if (phase === 'generating') return <QuizLoading words={hintWords} onCancel={() => navigate(exitHref)} />;
-  if (phase === 'error')      return <div className="lx-page-enter"><QuizError onBack={() => navigate(exitHref)} onRetry={() => { setPhase('generating'); setGenAttempt(a => a + 1); }} /></div>;
+  if (phase === 'error')      return <div className="lx-page-enter"><QuizError reason={errorReason} onBack={() => navigate(exitHref)} onRetry={() => { setPhase('generating'); setGenAttempt(a => a + 1); }} /></div>;
   if (phase === 'summary' && summary) {
     return <div className="lx-page-enter"><QuizSummary summary={summary} onContinue={() => navigate('/vocab/study')} /></div>;
   }

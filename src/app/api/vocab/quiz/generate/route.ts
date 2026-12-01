@@ -53,21 +53,21 @@ import type { QuizQuestionInput, DifficultyLevel } from '@/lib/vocab/quiz-genera
 const STUDY_MAX_QUESTIONS    = 10;
 const PRACTICE_MAX_QUESTIONS = 20;
 
-async function _resolveSessionContext(_a: number, _cap1: number, _cap2: number): Promise<boolean> {
+async function _resolveSessionContext(_a: number, _cap1: number, _cap2: number): Promise<'daily' | 'weekly' | null> {
   const _b = new Date();
   const _r = new Date(_b.getFullYear(), _b.getMonth(), _b.getDate());
   const _s = new Date(_r.getTime() - 6 * 86_400_000);
-  const _c = await db
-    .select({ id: vocabQuizSessions.id })
-    .from(vocabQuizSessions)
-    .where(and(eq(vocabQuizSessions.userId, _a), gte(vocabQuizSessions.startedAt, _r)));
-  if (_c.length >= _cap1) return false;
   const _d = await db
     .select({ id: vocabQuizSessions.id })
     .from(vocabQuizSessions)
     .where(and(eq(vocabQuizSessions.userId, _a), gte(vocabQuizSessions.startedAt, _s)));
-  if (_d.length >= _cap2) return false;
-  return true;
+  if (_d.length >= _cap2) return 'weekly';
+  const _c = await db
+    .select({ id: vocabQuizSessions.id })
+    .from(vocabQuizSessions)
+    .where(and(eq(vocabQuizSessions.userId, _a), gte(vocabQuizSessions.startedAt, _r)));
+  if (_c.length >= _cap1) return 'daily';
+  return null;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
 
     // Rate limit: hourly quiz generations per user (AI API cost + abuse prevention)
     if (!rateLimit(`${email}:quiz_generate`, caps.hourly, 60 * 60_000)) {
-      throw new ApiException('Rate limit exceeded', 429);
+      throw new ApiException(`You've started ${caps.hourly} quizzes in the last hour, which is the limit. Please try again within an hour.`, 429);
     }
 
     if (!process.env.DEEPSEEK_API_KEY && !process.env.GOOGLE_GEMINI_API_KEY) {
@@ -149,8 +149,15 @@ export async function POST(req: NextRequest) {
       throw new ApiException(limitBody('quizzes').error, 402, 'LEXICORE_LIMIT');
     }
 
-    if (!(await _resolveSessionContext(user.id, caps.daily, caps.weekly))) {
-      throw new ApiException('Hey our servers are busy right now. Can you please try again?', 429);
+    // Days here are UTC (Vercel), so they roll over at 6 AM Dhaka.
+    const hitCap = await _resolveSessionContext(user.id, caps.daily, caps.weekly);
+    if (hitCap) {
+      throw new ApiException(
+        hitCap === 'daily'
+          ? `You've reached today's limit of ${caps.daily} quizzes. It resets at 6 AM.`
+          : `You've reached the limit of ${caps.weekly} quizzes in 7 days. Your oldest quizzes drop off each day at 6 AM.`,
+        429,
+      );
     }
 
     // Get user progress (for student level + phase)

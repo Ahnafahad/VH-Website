@@ -14,3 +14,24 @@ export async function limitKindOf(res: Response, fallback: LimitKind = 'cards'):
   if (body?.code !== 'LEXICORE_LIMIT') return null;
   return body.kind === 'quizzes' || body.kind === 'cards' ? body.kind : fallback;
 }
+
+/** A quiz-generation failure whose message is safe to show the student. */
+export class QuizGenError extends Error {}
+
+/** Error for a failed generate response. 500s can carry raw DB text, so only 4xx messages and the 503 are shown. */
+export async function quizGenError(res: Response): Promise<Error> {
+  const body = await res.json().catch(() => null) as { error?: unknown } | null;
+  const shown = (res.status >= 400 && res.status < 500) || res.status === 503;
+  return shown && typeof body?.error === 'string' && body.error
+    ? new QuizGenError(body.error)
+    : new Error('generation failed: ' + res.status);
+}
+
+/** What the quiz error screen says for a thrown generation error. */
+export function quizErrorReason(err: unknown): string {
+  if (err instanceof QuizGenError) return err.message;
+  const name = (err as { name?: string } | null)?.name;
+  if (name === 'TimeoutError' || name === 'AbortError') return 'The quiz took too long to generate. Please try again.';
+  if (err instanceof TypeError) return "Couldn't reach the server. Check your connection and try again.";
+  return 'Something went wrong generating the quiz.';
+}
