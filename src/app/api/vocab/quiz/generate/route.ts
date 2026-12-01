@@ -27,7 +27,7 @@ import {
 } from '@/lib/db/schema';
 import { safeApiHandler, validateAuth, ApiException } from '@/lib/api-utils';
 import { rateLimit } from '@/lib/rate-limit';
-import { hasQuota, recordUse, limitBody } from '@/lib/vocab/plan';
+import { hasQuota, recordUse, limitBody, hasLiveClaim, quizCaps } from '@/lib/vocab/plan';
 import { selectDistractors }   from '@/lib/vocab/distractor-selector';
 import {
   generateQuizQuestions,
@@ -52,13 +52,6 @@ import type { QuizQuestionInput, DifficultyLevel } from '@/lib/vocab/quiz-genera
 
 const STUDY_MAX_QUESTIONS    = 10;
 const PRACTICE_MAX_QUESTIONS = 20;
-
-// Per-user quiz-generation ceilings. IBA-class students (the active cohort) get
-// high limits; everyone else keeps the conservative anti-abuse defaults.
-const QUIZ_CAPS = {
-  iba:     { hourly: 60, daily: 200, weekly: 700 },
-  default: { hourly: 10, daily: 20,  weekly: 100 },
-} as const;
 
 async function _resolveSessionContext(_a: number, _cap1: number, _cap2: number): Promise<boolean> {
   const _b = new Date();
@@ -125,8 +118,16 @@ export async function POST(req: NextRequest) {
   return safeApiHandler(async () => {
     const { email } = await validateAuth();
 
+    // Resolve user
+    const [user] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    if (!user) throw new ApiException('User not found', 404);
+
     // IBA-class students get much higher generation ceilings than the default.
-    const caps = (await hasProduct(email, 'iba')) ? QUIZ_CAPS.iba : QUIZ_CAPS.default;
+    const caps = quizCaps(await hasProduct(email, 'iba'), await hasLiveClaim(user.id));
 
     // Rate limit: hourly quiz generations per user (AI API cost + abuse prevention)
     if (!rateLimit(`${email}:quiz_generate`, caps.hourly, 60 * 60_000)) {
@@ -142,14 +143,6 @@ export async function POST(req: NextRequest) {
       throw new ApiException('Invalid request body', 400);
     }
     const { type } = body as Record<string, unknown>;
-
-    // Resolve user
-    const [user] = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.email, email))
-      .limit(1);
-    if (!user) throw new ApiException('User not found', 404);
 
     // Free plan: FREE_QUIZZES_PER_DAY quizzes a day. Counted in buildSession/buildExamSession after insert.
     if (!(await hasQuota(user.id, 'quizzes'))) {

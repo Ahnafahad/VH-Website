@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 vi.mock('@/lib/db', () => ({}));
-import { dhakaDay, normalizeTrxId } from '../plan';
+import { dhakaDay, normalizeTrxId, quizCaps } from '../plan';
 
 describe('dhakaDay', () => {
   it('rolls over at midnight Dhaka (18:00 UTC), not UTC midnight', () => {
@@ -18,5 +18,20 @@ describe('normalizeTrxId', () => {
     expect(normalizeTrxId('abc')).toBeNull();
     expect(normalizeTrxId('<script>alert1</script>')).toBeNull();
     expect(normalizeTrxId(42)).toBeNull();
+  });
+});
+
+describe('quizCaps', () => {
+  const before = new Date('2026-12-05T23:59:59+06:00');
+  const after  = new Date('2026-12-06T00:00:00+06:00');
+  it('doubles for paid and IBA users until 5 Dec, Dhaka', () => {
+    expect(quizCaps(false, true, before)).toEqual({ hourly: 20, daily: 40, weekly: 200 });
+    expect(quizCaps(true, false, before)).toEqual({ hourly: 120, daily: 400, weekly: 1400 });
+    expect(quizCaps(true, true, before)).toEqual({ hourly: 120, daily: 400, weekly: 1400 });
+  });
+  it('leaves free users alone and reverts after 5 Dec', () => {
+    expect(quizCaps(false, false, before)).toEqual({ hourly: 10, daily: 20, weekly: 100 });
+    expect(quizCaps(false, true, after)).toEqual({ hourly: 10, daily: 20, weekly: 100 });
+    expect(quizCaps(true, false, after)).toEqual({ hourly: 60, daily: 200, weekly: 700 });
   });
 });

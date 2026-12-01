@@ -43,16 +43,37 @@ export function limitFor(kind: QuotaKind): number {
   return kind === 'cards' ? FREE_CARDS_PER_DAY : FREE_QUIZZES_PER_DAY;
 }
 
+/** True when the user has a live (unexpired, not rejected) bKash claim. */
+export async function hasLiveClaim(userId: number): Promise<boolean> {
+  const claim = await db.select({ id: lexicoreClaims.id }).from(lexicoreClaims)
+    .where(and(eq(lexicoreClaims.userId, userId), inArray(lexicoreClaims.status, LIVE_STATUSES), gt(lexicoreClaims.accessUntil, new Date()))).get();
+  return !!claim;
+}
+
+/**
+ * Anti-abuse quiz-generation ceilings (separate from the free plan's daily quota).
+ * Paid and IBA users get double until PAID_UNTIL; after that it reverts on its own.
+ */
+export const QUIZ_CAPS = {
+  iba:     { hourly: 60, daily: 200, weekly: 700 },
+  default: { hourly: 10, daily: 20,  weekly: 100 },
+} as const;
+
+export function quizCaps(isIba: boolean, isPaid: boolean, now: Date = new Date()) {
+  const base = isIba ? QUIZ_CAPS.iba : QUIZ_CAPS.default;
+  const x = (isIba || isPaid) && now <= PAID_UNTIL ? 2 : 1;
+  return { hourly: base.hourly * x, daily: base.daily * x, weekly: base.weekly * x };
+}
+
 export async function isUnlimited(userId: number): Promise<boolean> {
   const [u, prog, course, claim] = await Promise.all([
     db.select({ role: users.role }).from(users).where(eq(users.id, userId)).get(),
     db.select({ phase: vocabUserProgress.phase }).from(vocabUserProgress).where(eq(vocabUserProgress.userId, userId)).get(),
     db.select({ id: userAccess.id }).from(userAccess)
       .where(and(eq(userAccess.userId, userId), eq(userAccess.active, true), inArray(userAccess.product, COURSE_PRODUCTS))).get(),
-    db.select({ id: lexicoreClaims.id }).from(lexicoreClaims)
-      .where(and(eq(lexicoreClaims.userId, userId), inArray(lexicoreClaims.status, LIVE_STATUSES), gt(lexicoreClaims.accessUntil, new Date()))).get(),
+    hasLiveClaim(userId),
   ]);
-  return isStaffRole(u?.role) || prog?.phase === 1 || !!course || !!claim;
+  return isStaffRole(u?.role) || prog?.phase === 1 || !!course || claim;
 }
 
 export async function usageToday(userId: number): Promise<{ cards: number; quizzes: number }> {
