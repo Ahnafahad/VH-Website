@@ -279,7 +279,7 @@ export async function getStudentDetail(userId: number): Promise<StudentDetailRes
     if (!test || !attempt.submittedAt) continue;
     const results = await getTestResults(test.id, userId);
     const me = results?.me;
-    if (!me) continue;
+    if (!me || me.rank == null) continue;
 
     testResults.push({
       testId: test.id,

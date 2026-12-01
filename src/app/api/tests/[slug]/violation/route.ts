@@ -7,6 +7,7 @@
  *   3rd  → banned from this test (admin can reinstate)
  * Instructors/admins are exempt from the escalation ladder entirely — they
  * can still trip the tab-leave detector, but it's a no-op for them.
+ * Practice tries at a published mock are exempt too.
  * Returns { action, tabLeaveCount }.
  */
 
@@ -30,11 +31,11 @@ export async function POST(
     const { test } = await requireTestForUser(slug, user);
 
     const attempt = await getUserAttempt(test.id, user.id);
-    if (!attempt || attempt.status !== 'in_progress') {
+    if (!attempt || (attempt.status !== 'in_progress' && attempt.status !== 'practice')) {
       throw new ApiException('No in-progress attempt', 409, 'NO_ATTEMPT');
     }
 
-    if (isTestStaff(user) || isUltimateTesterEmail(user.email)) {
+    if (attempt.status === 'practice' || isTestStaff(user) || isUltimateTesterEmail(user.email)) {
       return { action: 'exempt' as const, tabLeaveCount: attempt.tabLeaveCount };
     }
 

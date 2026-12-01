@@ -14,6 +14,11 @@ export function isTestStaff(user: Pick<UserWithProducts, 'role'>): boolean {
   return isStaffRole(user.role);
 }
 
+/** Who may take a published mock for practice: Mock Access holders (not Mock 4 trial walk-ins), plus staff/QA. */
+export function canPractiseMocks(user: Pick<UserWithProducts, 'role' | 'email' | 'mockAccess'>): boolean {
+  return !!user.mockAccess || isTestStaff(user) || isUltimateTesterEmail(user.email);
+}
+
 export function canActivateTestWindow(user: Pick<UserWithProducts, 'role'>): boolean {
   return isStaffRole(user.role);
 }

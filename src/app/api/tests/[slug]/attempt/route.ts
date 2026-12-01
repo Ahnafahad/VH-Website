@@ -11,7 +11,7 @@ import { testAnswers } from '@/lib/db/schema';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 import { requireUser, requireTestForUser } from '@/lib/tests/route-helpers';
 import { getTestContent, getUserAttempt } from '@/lib/tests/service';
-import { attemptDeadline } from '@/lib/tests/windows';
+import { attemptDeadline, isPracticeFinished, isPracticeStatus } from '@/lib/tests/windows';
 import { parseChosenSections, usesElectives } from '@/lib/tests/diagnostic';
 
 export async function GET(
@@ -34,6 +34,10 @@ export async function GET(
 
     const window = windows.find(w => w.id === attempt.windowId);
     if (!window) throw new ApiException('Attempt window missing', 500);
+
+    if (isPracticeFinished(attempt, window)) {
+      throw new ApiException('Practice attempt finished', 409, 'PRACTICE_DONE');
+    }
 
     const deadline = attemptDeadline(attempt, window);
     if (deadline.getTime() <= Date.now()) {
@@ -71,6 +75,7 @@ export async function GET(
         deadline: deadline.getTime(),
         tabLeaveCount: attempt.tabLeaveCount,
         resetCount: attempt.resetCount,
+        practice: isPracticeStatus(attempt.status),
       },
       sections,
       answers: savedAnswers.map(a => ({

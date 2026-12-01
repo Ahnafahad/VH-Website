@@ -8,7 +8,7 @@
  */
 
 import type { Test, TestWindow, TestAttempt } from '@/lib/db/schema';
-import { effectiveWindowState } from '@/lib/tests/windows';
+import { effectiveWindowState, isPracticeFinished } from '@/lib/tests/windows';
 
 export const RESULTS_HOUR_DHAKA = 20;   // sit-in mock results go up at 8pm Dhaka on the exam day (no window may run past it)
 const DHAKA_MS = 6 * 3600_000;          // UTC+6, no DST
@@ -49,4 +49,31 @@ export function solutionsOpen(
   if (windows.length === 0 || !windows.every(w => effectiveWindowState(w as TestWindow, now) === 'closed')) return false;
   if ((test.electiveCount ?? 0) > 0) return true;
   return now.getTime() >= resultsTimeFor(Math.max(...windows.map(w => w.opensAt.getTime())));
+}
+
+export type PracticeState = 'none' | 'available' | 'active' | 'done';
+
+/** The window a practice try borrows its duration from. */
+export function practiceWindow(windows: TestWindow[]): TestWindow | null {
+  return windows.find(w => w.mode === 'online' && w.durationMinutes != null) ?? null;
+}
+
+/**
+ * One unranked online try at a published mock, for a student who never submitted it. `eligible` = the viewer holds
+ * Mock Access themselves (or is staff): the Mock 4 trial's open access does not count. A banned student stays out.
+ */
+export function practiceState(
+  test: Pick<Test, 'isMock' | 'resultsPublishedAt' | 'electiveCount'>,
+  windows: TestWindow[],
+  attempt: TestAttempt | null,
+  eligible: boolean,
+  now: Date = new Date(),
+): PracticeState {
+  if (attempt?.status === 'practice' || attempt?.status === 'practice_done') {
+    return isPracticeFinished(attempt, windows.find(w => w.id === attempt.windowId), now) ? 'done' : 'active';
+  }
+  if (!eligible || !test.isMock || test.resultsPublishedAt == null || test.electiveCount != null) return 'none';
+  if (attempt && attempt.status !== 'in_progress') return 'none';
+  if (!practiceWindow(windows) || !windows.every(w => effectiveWindowState(w, now) === 'closed')) return 'none';
+  return 'available';
 }

@@ -15,7 +15,7 @@ import { inArray } from 'drizzle-orm';
 export async function GET() {
   return safeApiHandler(async () => {
     const user = await requireUser();
-    const list = await getTestListForUser(user.id);
+    const list = await getTestListForUser(user);
     if (list.length === 0) return { tests: [] };
 
     const rows = await db.select().from(tests)

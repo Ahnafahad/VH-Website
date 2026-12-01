@@ -30,7 +30,7 @@ export async function GET(
       );
     }
 
-    const results = await getTestResults(test.id, user.id);
+    const results = await getTestResults(test.id, user.id, { includePractice: true });
     if (!results) throw new ApiException('Test not found', 404);
     return results;
   });

@@ -233,6 +233,11 @@ export default function ScorecardHero({ me, test, classStats, radar }: Props) {
             {bucketLabel} — {test.title}
           </span>
           {me && <ModeChip mode={me.mode} />}
+          {me && me.rank == null && (
+            <span className="px-2.5 py-1 rounded-full text-xs font-medium border border-[var(--color-exam-border)] text-[var(--color-exam-ink-muted)]">
+              Practice, not ranked
+            </span>
+          )}
         </div>
 
         {me ? (
@@ -271,8 +276,8 @@ export default function ScorecardHero({ me, test, classStats, radar }: Props) {
 
               {/* Right cluster: rank + percentile */}
               <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-10">
-                <RankMedallion rank={me.rank} total={classStats.totalStudents} />
-                <PercentileArc percentile={me.percentile} />
+                {me.rank != null && <RankMedallion rank={me.rank} total={classStats.totalStudents} />}
+                {me.percentile != null && <PercentileArc percentile={me.percentile} />}
                 {radar && <SpiderChart axes={radar} />}
               </div>
             </div>

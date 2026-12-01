@@ -129,6 +129,7 @@ export default function TestDetailPage({ params }: PageProps) {
       <RulesScreen
         testTitle={test?.title ?? ''}
         mode={rulesWindow.mode}
+        practice={test?.practice.state === 'available' && rulesWindow.id === test.practice.windowId ? { minutes: rulesWindow.durationMinutes } : undefined}
         onAcknowledge={handleAcknowledge}
         isLoading={startLoading}
       />
@@ -155,7 +156,8 @@ export default function TestDetailPage({ params }: PageProps) {
   }
 
   const attempt = test.attempt;
-  const hasInProgress = attempt?.status === 'in_progress';
+  const practice = test.practice.state;
+  const hasInProgress = practice === 'active' || (attempt?.status === 'in_progress' && practice !== 'available');
   const hasSubmitted = attempt?.status === 'submitted';
   const isBanned = attempt?.status === 'banned';
   const electives = !attempt && test.electives ? test.electives : null;
@@ -210,9 +212,22 @@ export default function TestDetailPage({ params }: PageProps) {
             )}
           </div>
         )}
+        {practice === 'done' && (
+          <div className="bg-exam-success/10 border border-exam-success/30 rounded-xl px-5 py-4 text-exam-success text-sm flex items-center justify-between gap-4">
+            <span>You have used your practice attempt. Practice, not ranked.</span>
+            <Link href={`/mocks/${slug}/results`} className="underline text-xs">
+              View result →
+            </Link>
+          </div>
+        )}
+        {practice === 'available' && (
+          <div className="bg-exam-surface border border-exam-border rounded-xl px-5 py-4 text-exam-ink-muted text-sm">
+            The results are out. You can take this mock online once, for practice. Your score is not recorded or ranked.
+          </div>
+        )}
         {hasInProgress && (
           <div className="bg-exam-warning/10 border border-exam-warning/30 rounded-xl px-5 py-4 text-exam-warning text-sm flex items-center justify-between gap-4">
-            <span>You have an in-progress attempt.</span>
+            <span>{practice === 'active' ? 'Your practice attempt is running.' : 'You have an in-progress attempt.'}</span>
             <Link href={`/tests/${bucketSlug}/${slug}/take`} className="underline text-xs">
               Resume →
             </Link>
@@ -268,7 +283,9 @@ export default function TestDetailPage({ params }: PageProps) {
               const badge = stateBadge[w.state];
               const mode = modeCopy[w.mode];
               const ModeIcon = mode.icon;
-              const canStart = w.state === 'open' && !hasSubmitted && !isBanned && electivesReady;
+              const practiceHere = w.id === test.practice.windowId && (practice === 'available' || practice === 'active');
+              const canStart = practiceHere ||
+                (w.state === 'open' && practice === 'none' && !hasSubmitted && !isBanned && electivesReady);
 
               return (
                 <div
@@ -307,7 +324,7 @@ export default function TestDetailPage({ params }: PageProps) {
                         text-exam-ink text-sm font-medium transition-colors"
                     >
                       <ModeIcon className="w-3.5 h-3.5" />
-                      {mode.cta}
+                      {practiceHere ? 'Take it online (practice)' : mode.cta}
                     </motion.button>
                   )}
 
@@ -317,7 +334,7 @@ export default function TestDetailPage({ params }: PageProps) {
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-exam-maroon hover:bg-exam-maroon-bright
                         text-exam-ink text-sm font-medium transition-colors"
                     >
-                      Resume Exam
+                      {practiceHere ? 'Continue practice' : 'Resume Exam'}
                     </Link>
                   )}
                 </div>

@@ -7,6 +7,8 @@ import type { TestMode } from '@/lib/tests/types';
 interface RulesScreenProps {
   testTitle: string;
   mode: TestMode;
+  /** Unranked practice on a published mock: no tab-switch rules. */
+  practice?: { minutes: number | null };
   onAcknowledge: () => void;
   isLoading?: boolean;
 }
@@ -45,7 +47,7 @@ const rules = [
   },
 ];
 
-export default function RulesScreen({ testTitle, mode, onAcknowledge, isLoading }: RulesScreenProps) {
+export default function RulesScreen({ testTitle, mode, practice, onAcknowledge, isLoading }: RulesScreenProps) {
   return (
     <div className="min-h-screen bg-exam-base flex items-center justify-center p-4">
       <motion.div
@@ -65,7 +67,7 @@ export default function RulesScreen({ testTitle, mode, onAcknowledge, isLoading 
           </h1>
           <p className="text-exam-ink-muted text-sm">{testTitle}</p>
           <span className="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-medium border border-exam-border text-exam-ink-faint uppercase tracking-widest">
-            {mode === 'online' ? 'Online Exam' : 'Offline Answer Entry'}
+            {practice ? 'Practice, not ranked' : mode === 'online' ? 'Online Exam' : 'Offline Answer Entry'}
           </span>
         </motion.div>
 
@@ -74,7 +76,13 @@ export default function RulesScreen({ testTitle, mode, onAcknowledge, isLoading 
           variants={itemVariants}
           className="bg-exam-surface border border-exam-border rounded-2xl p-6 mb-6 space-y-5"
         >
-          {mode === 'online' ? (
+          {practice ? (
+            <ul className="space-y-2 list-disc pl-5 text-exam-ink-muted text-sm leading-relaxed">
+              <li>You get <strong className="text-exam-ink">one attempt{practice.minutes ? `, ${practice.minutes} minutes` : ''}</strong>. The timer starts now and cannot be paused; you can close the page and come back until it runs out.</li>
+              <li>Your score is for you only. It is not recorded and you are not ranked.</li>
+              <li>Part 1 (MCQs) only. Essays are closed.</li>
+            </ul>
+          ) : mode === 'online' ? (
             <>
               <p className="text-exam-ink-muted text-sm leading-relaxed">
                 This is a proctored online exam. <strong className="text-exam-ink">Tab-switching and window-blur are monitored in real time</strong> by our anti-cheat system.

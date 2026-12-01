@@ -1376,7 +1376,8 @@ export type TestBucket        = 'iba' | 'du_fbs';
 export type TestMode          = 'online' | 'offline';
 export type TestStatus        = 'draft' | 'published' | 'archived';
 export type TestWindowStatus  = 'scheduled' | 'open' | 'closed';
-export type TestAttemptStatus = 'in_progress' | 'submitted' | 'banned';
+// 'practice'/'practice_done': an unranked try at a published mock (lib/mocks/state.ts). Never counted as a submission.
+export type TestAttemptStatus = 'in_progress' | 'submitted' | 'banned' | 'practice' | 'practice_done';
 export type TestGroupKind     = 'instruction' | 'passage' | 'scenario' | 'shared_options';
 export type TestOption        = { key: string; text: string };
 

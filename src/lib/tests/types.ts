@@ -8,7 +8,7 @@
 export type TestBucket = 'iba' | 'du_fbs';
 export type TestMode = 'online' | 'offline';
 export type WindowState = 'upcoming' | 'open' | 'closed';
-export type AttemptStatus = 'in_progress' | 'submitted' | 'banned';
+export type AttemptStatus = 'in_progress' | 'submitted' | 'banned' | 'practice' | 'practice_done';
 export type ViolationAction = 'warning' | 'reset' | 'ban';
 export type GroupKind = 'instruction' | 'passage' | 'scenario' | 'shared_options' | 'word_bank';
 
@@ -41,6 +41,7 @@ export interface TestListEntry {
   windows: TestListWindow[];
   attempt: { id: number; mode: TestMode; status: AttemptStatus; submittedAt: number | null } | null;
   resultsAvailable: boolean;
+  practice: { state: 'none' | 'available' | 'active' | 'done'; windowId: number | null };
 }
 
 // ─── GET /api/tests/[slug]/attempt ───────────────────────────────────────────
@@ -82,6 +83,8 @@ export interface AttemptPayload {
     deadline: number;
     tabLeaveCount: number;
     resetCount: number;
+    /** unranked practice on a published mock: no anti-cheat */
+    practice?: boolean;
   };
   sections: TakingSection[];
   answers: Array<{ questionId: number; selectedKey: string | null; flagged: boolean }>;
@@ -111,8 +114,9 @@ export interface ResultsPayload {
     totalCorrect: number;
     totalWrong: number;
     totalUnattempted: number;
-    rank: number;
-    percentile: number;
+    /** null = an unranked practice try */
+    rank: number | null;
+    percentile: number | null;
     sections: SectionScore[];
     responses: Record<number, { selected: string | null; correct: string | null; isCorrect: boolean | null }>;
   } | null;

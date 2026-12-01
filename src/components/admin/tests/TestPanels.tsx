@@ -204,6 +204,8 @@ const STATUS_STYLES: Record<string, { bg: string; color: string; label: string }
   in_progress:{ bg: C.warnBg,     color: C.warn,     label: 'In progress'},
   submitted:  { bg: C.successBg,  color: C.success,  label: 'Submitted'  },
   banned:     { bg: C.dangerBg,   color: C.danger,   label: 'Banned'     },
+  practice:     { bg: C.infoBg,   color: C.infoText, label: 'Practising (unranked)' },
+  practice_done:{ bg: C.infoBg,   color: C.infoText, label: 'Practice (unranked)'   },
   upcoming:   { bg: C.infoBg,     color: C.infoText, label: 'Upcoming'   },
   open:       { bg: C.successBg,  color: C.success,  label: 'Open'       },
   closed:     { bg: C.surface,    color: C.textSec,  label: 'Closed'     },

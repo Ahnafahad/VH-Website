@@ -17,6 +17,7 @@ import {
 } from '@/lib/db/schema';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { scoreAttempt } from '@/lib/tests/scoring';
+import { PRACTICE_STATUSES } from '@/lib/tests/windows';
 
 export class OmrImportError extends Error {}
 
@@ -112,6 +113,9 @@ export async function writeOmrAttempt(
       }).returning({ id: testAttempts.id });
       attemptId = created.id;
     } else {
+      // A real paper replaces a practice try: it was sat offline.
+      await tx.update(testAttempts).set({ mode: 'offline', windowId: offline.id })
+        .where(and(eq(testAttempts.id, attemptId), inArray(testAttempts.status, PRACTICE_STATUSES)));
       await tx.update(testAttempts).set(scoreFields).where(eq(testAttempts.id, attemptId));
       await tx.delete(testAnswers).where(eq(testAnswers.attemptId, attemptId));
     }

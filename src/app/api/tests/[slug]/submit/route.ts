@@ -39,8 +39,14 @@ export async function POST(
     if (attempt.status === 'banned') {
       throw new ApiException('You are banned from this test', 403, 'ATTEMPT_BANNED');
     }
-    if (attempt.status === 'submitted') {
+    if (attempt.status === 'submitted' || attempt.status === 'practice_done') {
       throw new ApiException('Already submitted', 409, 'ALREADY_SUBMITTED');
+    }
+
+    // Practice on a published mock: hand it in, but record no score, no submission time and no attendance.
+    if (attempt.status === 'practice') {
+      await db.update(testAttempts).set({ status: 'practice_done' }).where(eq(testAttempts.id, attempt.id));
+      return { submitted: true };
     }
 
     const window = windows.find(w => w.id === attempt.windowId);

@@ -50,6 +50,9 @@ export default function TakePage({ params }: PageProps) {
           case 'ALREADY_SUBMITTED':
             setState({ kind: 'submitted' });
             break;
+          case 'PRACTICE_DONE':
+            router.replace(`/mocks/${slug}/results`);
+            break;
           case 'TIME_UP':
             setState({ kind: 'time_up' });
             break;
@@ -58,7 +61,7 @@ export default function TakePage({ params }: PageProps) {
         }
       })
       .catch(() => setState({ kind: 'error', message: 'Network error — check your connection.' }));
-  }, [slug]);
+  }, [slug, router]);
 
   if (state.kind === 'loading') {
     return (
@@ -152,7 +155,9 @@ export default function TakePage({ params }: PageProps) {
   const { payload } = state;
 
   // Mocks continue to the essay screen after the MCQs (it sends the student on to /mocks if there is nothing to upload).
-  const exit = payload.test.isMock ? { exitHref: `/mocks/${slug}/essays`, exitLabel: 'Continue to essays' } : {};
+  const exit = payload.attempt.practice
+    ? { exitHref: `/mocks/${slug}/results`, exitLabel: 'See your result' }
+    : payload.test.isMock ? { exitHref: `/mocks/${slug}/essays`, exitLabel: 'Continue to essays' } : {};
 
   if (payload.attempt.mode === 'online') {
     return (

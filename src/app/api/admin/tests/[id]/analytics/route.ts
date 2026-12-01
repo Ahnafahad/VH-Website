@@ -6,7 +6,7 @@
  */
 
 import { NextRequest } from 'next/server';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { segmentCondition } from '@/lib/admin/user-segments';
 import { db } from '@/lib/db';
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/lib/db/schema';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 import { requireStaff } from '@/lib/tests/route-helpers';
+import { PRACTICE_STATUSES } from '@/lib/tests/windows';
 import {
   computeTestAnalytics, computeViolationStats,
   type AnalyticsInput, type RawAttempt,
@@ -55,7 +56,7 @@ export async function GET(
         userEmail: users.email,
       }).from(testAttempts)
         .innerJoin(users, eq(testAttempts.userId, users.id))
-        .where(eq(testAttempts.testId, id)),
+        .where(and(eq(testAttempts.testId, id), notInArray(testAttempts.status, PRACTICE_STATUSES))),
     ]);
 
     const attempts: RawAttempt[] = attemptRows.map(({ attempt, userName, userEmail }) => ({

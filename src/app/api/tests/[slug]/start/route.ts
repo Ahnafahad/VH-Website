@@ -4,6 +4,8 @@
  * Creates the caller's attempt for this test in the window's mode, or resumes
  * an in-progress one. One attempt per student per test — a submitted or banned
  * attempt blocks starting again (admin can reset).
+ * Once a mock's results are out, someone who never submitted gets one unranked
+ * practice try on its (closed) online window.
  */
 
 import { NextRequest } from 'next/server';
@@ -14,6 +16,8 @@ import { testAttempts, testSections } from '@/lib/db/schema';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 import { requireUser, requireTestForUser } from '@/lib/tests/route-helpers';
 import { effectiveWindowState, attemptDeadline } from '@/lib/tests/windows';
+import { canPractiseMocks } from '@/lib/tests/access';
+import { practiceState, practiceWindow } from '@/lib/mocks/state';
 import { pickAttemptedSections } from '@/lib/tests/diagnostic';
 
 // electiveSectionIds: required (exactly test.electiveCount of them) for elective-subject mocks, ignored otherwise.
@@ -40,13 +44,32 @@ export async function POST(
 
     const window = windows.find(w => w.id === parsed.data.windowId);
     if (!window) throw new ApiException('Window not found for this test', 404);
-    if (effectiveWindowState(window) !== 'open') {
-      throw new ApiException('This test window is not open', 409, 'WINDOW_NOT_OPEN');
-    }
-
     const existing = await db.select().from(testAttempts)
       .where(and(eq(testAttempts.testId, test.id), eq(testAttempts.userId, user.id)))
       .get();
+
+    const practice = practiceState(test, windows, existing ?? null, canPractiseMocks(user));
+    if (practice === 'done') {
+      throw new ApiException('You have already used your practice attempt', 409, 'ALREADY_SUBMITTED');
+    }
+    if (practice === 'active') {
+      const own = windows.find(w => w.id === existing!.windowId) ?? window;
+      return { attemptId: existing!.id, resumed: true, deadline: attemptDeadline(existing!, own).getTime() };
+    }
+    if (practice === 'available' && practiceWindow(windows)!.id === window.id) {
+      const fields = { windowId: window.id, mode: window.mode, status: 'practice', startedAt: new Date() };
+      // An unfinished sitting becomes the practice try and keeps the answers already saved.
+      const [row] = existing
+        ? await db.update(testAttempts).set(fields)
+            .where(and(eq(testAttempts.id, existing.id), eq(testAttempts.status, 'in_progress'))).returning()
+        : await db.insert(testAttempts).values({ testId: test.id, userId: user.id, ...fields }).returning();
+      if (!row) throw new ApiException('You already started this test', 409, 'ALREADY_SUBMITTED');
+      return { attemptId: row.id, resumed: false, deadline: attemptDeadline(row, window).getTime() };
+    }
+
+    if (effectiveWindowState(window) !== 'open') {
+      throw new ApiException('This test window is not open', 409, 'WINDOW_NOT_OPEN');
+    }
 
     if (existing) {
       if (existing.status === 'banned') {

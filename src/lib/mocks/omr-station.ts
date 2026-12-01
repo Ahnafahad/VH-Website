@@ -6,9 +6,10 @@
 import { timingSafeEqual } from 'crypto';
 import { db } from '@/lib/db';
 import { tests, testAttempts, testAnswers, users } from '@/lib/db/schema';
-import { eq, inArray, isNotNull, or } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, notInArray, or } from 'drizzle-orm';
 import { ApiException } from '@/lib/api-utils';
 import { scoreAttempt } from '@/lib/tests/scoring';
+import { PRACTICE_STATUSES, isPracticeStatus } from '@/lib/tests/windows';
 import { r2PutStream } from '@/lib/storage/r2';
 import { cleanAnswer, loadOmrContext, writeOmrAttempt, OmrImportError } from './omr-import';
 
@@ -64,7 +65,8 @@ export async function buildBundle(testId: number) {
   const sectionTitle = new Map(ctx.sections.map(s => [s.id, s.title]));
   const noById = new Map(ctx.ordered.map((q, i) => [q.id, i]));
 
-  const attempts = await db.select().from(testAttempts).where(eq(testAttempts.testId, testId));
+  const attempts = await db.select().from(testAttempts)
+    .where(and(eq(testAttempts.testId, testId), notInArray(testAttempts.status, PRACTICE_STATUSES)));
   // Everyone with a student ID, plus anyone who entered answers without one (else their paper can't be matched).
   const students = await db.select({ userId: users.id, studentId: users.studentId, name: users.name })
     .from(users).where(or(isNotNull(users.studentId), inArray(users.id, [0, ...attempts.map(a => a.userId)])));
@@ -141,7 +143,7 @@ export async function publish(testId: number, body: { dryRun?: boolean; decision
     try {
       if (d.status !== 'accepted' && d.status !== 'rejected') throw new OmrImportError('status must be accepted or rejected');
       const existing = attemptByUser.get(d.userId);
-      if (existing?.mode === 'online') { out.skippedOnline.push(d.userId); continue; }
+      if (existing?.mode === 'online' && !isPracticeStatus(existing.status)) { out.skippedOnline.push(d.userId); continue; }
       if (existing?.status === 'banned') { out.skippedBanned.push(d.userId); continue; }
       const answers = toAnswerMap(ctx.ordered, d.answers);
       const user = await db.select({ id: users.id }).from(users).where(eq(users.id, d.userId)).get();

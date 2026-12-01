@@ -90,6 +90,9 @@ function Official({ r, slug }: { r: OfficialResult; slug: string }) {
         ) : (
           <p className="text-exam-ink-muted">No answer sheet was recorded for you in this mock.</p>
         )}
+        {r.practice && (
+          <p className="text-exam-ink-muted text-sm mt-2">Practice, not ranked. This score is only for you.</p>
+        )}
         {r.omrStatus === 'rejected' && (
           <p className="text-exam-warning text-sm mt-2">Your paper was rejected, so you are not ranked.</p>
         )}

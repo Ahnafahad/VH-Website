@@ -7,11 +7,13 @@ import { db } from '@/lib/db';
 import {
   tests, testSections, testQuestionGroups, testQuestions,
   testWindows, testAttempts, testAnswers, users, userAccess,
-  type Test, type TestWindow, type TestAttempt, type TestOption,
+  type Test, type TestWindow, type TestAttempt, type TestOption, type UserWithProducts,
 } from '@/lib/db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
-import { effectiveWindowState, resultsVisible, type EffectiveWindowState } from './windows';
+import { effectiveWindowState, isPracticeFinished, resultsVisible, type EffectiveWindowState } from './windows';
 import { scoreAttempt, computeRanks, rankCohort, shouldRankByCohort, type AttemptScore } from './scoring';
+import { canPractiseMocks } from './access';
+import { practiceState, practiceWindow, type PracticeState } from '@/lib/mocks/state';
 import { isCompulsorySection, parseChosenSections, usesElectives } from './diagnostic';
 import { applyWindowOverrides } from './window-overrides';
 import { computeRadar, type RadarAxis } from './radar';
@@ -46,9 +48,12 @@ export interface TestListEntry {
     submittedAt: number | null;
   } | null;
   resultsAvailable: boolean;
+  /** Unranked online try at a published mock; windowId is the (closed) online window it starts on. */
+  practice: { state: PracticeState; windowId: number | null };
 }
 
-export async function getTestListForUser(userId: number): Promise<TestListEntry[]> {
+export async function getTestListForUser(user: UserWithProducts): Promise<TestListEntry[]> {
+  const userId = user.id;
   const now = new Date();
   const rows = await db.select().from(tests).where(
     and(eq(tests.status, 'published'), eq(tests.isDiagnostic, false)),
@@ -74,6 +79,7 @@ export async function getTestListForUser(userId: number): Promise<TestListEntry[
   return rows.map(t => {
     const tWindows = effectiveWindows.filter(w => w.testId === t.id);
     const attempt = attempts.find(a => a.testId === t.id) ?? null;
+    const practice = practiceState(t, tWindows, attempt, canPractiseMocks(user), now);
     return {
       id: t.id,
       slug: t.slug,
@@ -109,7 +115,8 @@ export async function getTestListForUser(userId: number): Promise<TestListEntry[
         submittedAt: attempt.submittedAt?.getTime() ?? null,
       },
       resultsAvailable: resultsVisible(t, tWindows, now) &&
-        attempt?.status === 'submitted',
+        (attempt?.status === 'submitted' || practice === 'done'),
+      practice: { state: practice, windowId: practiceWindow(tWindows)?.id ?? null },
     };
   });
 }
@@ -256,8 +263,9 @@ export interface TestResultsPayload {
     totalCorrect: number;
     totalWrong: number;
     totalUnattempted: number;
-    rank: number;
-    percentile: number;
+    /** null = an unranked practice try */
+    rank: number | null;
+    percentile: number | null;
     sections: AttemptScore['sections'];
     /** questionId → { selected, correct, isCorrect } */
     responses: Record<number, { selected: string | null; correct: string | null; isCorrect: boolean | null }>;
@@ -279,7 +287,13 @@ export interface TestResultsPayload {
   radar: RadarAxis[] | null;
 }
 
-export async function getTestResults(testId: number, userId: number): Promise<TestResultsPayload | null> {
+/**
+ * includePractice: also show the caller their own finished practice try (scored live, unranked, never part of the
+ * cohort). Only the student's own result screens pass it; reports and progress must not see practice scores.
+ */
+export async function getTestResults(
+  testId: number, userId: number, opts: { includePractice?: boolean } = {},
+): Promise<TestResultsPayload | null> {
   const test = await db.select().from(tests).where(eq(tests.id, testId)).get();
   if (!test) return null;
 
@@ -290,7 +304,18 @@ export async function getTestResults(testId: number, userId: number): Promise<Te
   // Diagnostic elective mechanic: when the caller's own submitted attempt has a
   // subject selection, restrict all returned content/breakdown to those 4
   // sections and recompute the marks denominator over the attempted sections.
-  const mine = submitted.find(a => a.userId === userId) ?? null;
+  let mine = submitted.find(a => a.userId === userId) ?? null;
+  let practice: TestAttempt | null = null;
+  if (!mine && opts.includePractice) {
+    const own = await getUserAttempt(testId, userId);
+    const window = own
+      ? await db.select().from(testWindows).where(eq(testWindows.id, own.windowId)).get()
+      : undefined;
+    if (own && isPracticeFinished(own, window)) {
+      const { sections: sectionScores, ...totals } = await scoreAttemptById(own.id, testId);
+      mine = practice = { ...own, ...totals, sectionScores: JSON.stringify(sectionScores) };
+    }
+  }
   const chosenIds = usesElectives(test) ? parseChosenSections(mine?.chosenSections ?? null) : [];
   const restrictIds = chosenIds.length > 0 ? chosenIds : undefined;
 
@@ -338,13 +363,15 @@ export async function getTestResults(testId: number, userId: number): Promise<Te
     const viewerBatch = viewer?.batch ?? null;
     const viewerProducts = new Set<string>(viewer?.products ?? []);
 
-    const cohort = submitted.filter(a => {
+    let cohort = submitted.filter(a => {
       if ((userById.get(a.userId)?.batch ?? null) !== viewerBatch) return false;
       if (a.userId === userId) return true; // always include self
       const otherProducts = productsByUser.get(a.userId) ?? new Set<string>();
       for (const p of otherProducts) if (viewerProducts.has(p)) return true;
       return false;
     });
+    // An outside student has no batch-mates: compare their practice with everyone who sat it.
+    if (practice && cohort.length === 0) cohort = submitted;
 
     const cohortRanks = rankCohort(cohort.map(a => ({
       attemptId: a.id,
@@ -388,6 +415,10 @@ export async function getTestResults(testId: number, userId: number): Promise<Te
     ? await db.select().from(testAnswers).where(inArray(testAnswers.attemptId, attemptIds))
     : [];
 
+  const practiceAnswers = practice
+    ? await db.select().from(testAnswers).where(eq(testAnswers.attemptId, practice.id))
+    : [];
+
   const questionAnalytics: TestResultsPayload['questionAnalytics'] = {};
   for (const qid of allQuestionIds) {
     questionAnalytics[qid] = { correctCount: 0, wrongCount: 0, skippedCount: cohortAttempts.length };
@@ -404,8 +435,8 @@ export async function getTestResults(testId: number, userId: number): Promise<Te
   // Own attempt
   let me: TestResultsPayload['me'] = null;
   if (mine) {
-    const myRank = ranks.find(r => r.attemptId === mine.id)!;
-    const myAnswers = allAnswers.filter(a => a.attemptId === mine.id);
+    const myRank = ranks.find(r => r.attemptId === mine.id);
+    const myAnswers = practice ? practiceAnswers : allAnswers.filter(a => a.attemptId === mine.id);
     const answered = new Map(myAnswers.map(a => [a.questionId, a.selectedKey]));
     const responses: NonNullable<TestResultsPayload['me']>['responses'] = {};
     for (const qid of allQuestionIds) {
@@ -431,8 +462,8 @@ export async function getTestResults(testId: number, userId: number): Promise<Te
       totalCorrect: mine.totalCorrect ?? 0,
       totalWrong: mine.totalWrong ?? 0,
       totalUnattempted: mine.totalUnattempted ?? 0,
-      rank: myRank.rank,
-      percentile: myRank.percentile,
+      rank: myRank?.rank ?? null,
+      percentile: myRank?.percentile ?? null,
       sections: sectionScores,
       responses,
     };
@@ -444,14 +475,14 @@ export async function getTestResults(testId: number, userId: number): Promise<Te
   let radar: RadarAxis[] | null = null;
   if (mine) {
     const selectedByAttempt = new Map<number, Map<number, string | null>>();
-    for (const a of allAnswers) {
+    for (const a of [...allAnswers, ...practiceAnswers]) {
       if (!selectedByAttempt.has(a.attemptId)) selectedByAttempt.set(a.attemptId, new Map());
       selectedByAttempt.get(a.attemptId)!.set(a.questionId, a.selectedKey);
     }
     radar = computeRadar({
       questionIds: allQuestionIds,
       correctKey: keyMap,
-      cohort: cohortAttempts.map(a => ({
+      cohort: [...cohortAttempts, ...(practice ? [practice] : [])].map(a => ({
         attemptId: a.id, score: a.totalScore ?? 0, selected: selectedByAttempt.get(a.id) ?? new Map(),
       })),
       topAttemptIds: [...ranks].sort((a, b) => a.rank - b.rank).slice(0, 5).map(r => r.attemptId),

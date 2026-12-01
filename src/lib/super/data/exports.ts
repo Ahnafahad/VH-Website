@@ -22,7 +22,7 @@ export const EXPORTS: Record<string, ExportDef> = {
     header: ['attempt_id', 'name', 'email', 'student_id', 'batch', 'mode', 'status', 'score', 'correct', 'wrong', 'unattempted', 'submitted_at'],
     from: 'test_attempts t JOIN users u ON u.id = t.user_id',
     select: `t.id, u.name, u.email, u.student_id, u.batch, t.mode, t.status, t.total_score, t.total_correct, t.total_wrong, t.total_unattempted, datetime(t.submitted_at, 'unixepoch')`,
-    where: 't.test_id = ?',
+    where: `t.test_id = ? AND t.status NOT IN ('practice', 'practice_done')`,
     needsArg: true,
   },
   registrations: {

@@ -35,7 +35,7 @@ export async function POST(
     const { questionId, selectedKey, flagged } = parsed.data;
 
     const attempt = await getUserAttempt(test.id, user.id);
-    if (!attempt || attempt.status !== 'in_progress') {
+    if (!attempt || (attempt.status !== 'in_progress' && attempt.status !== 'practice')) {
       throw new ApiException('No in-progress attempt', 409, 'NO_ATTEMPT');
     }
     const window = windows.find(w => w.id === attempt.windowId);

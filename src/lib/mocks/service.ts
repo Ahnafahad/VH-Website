@@ -11,7 +11,7 @@ import {
   type Test, type UserWithProducts,
 } from '@/lib/db/schema';
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { canAccessTest, isTestStaff } from '@/lib/tests/access';
+import { canAccessTest, canPractiseMocks, isTestStaff } from '@/lib/tests/access';
 import { effectiveWindowState, resultsVisible } from '@/lib/tests/windows';
 import { applyWindowOverrides, applyEssayDeadlineOverrides } from '@/lib/tests/window-overrides';
 import { MOCK_TRIAL, inMockTrialAccess } from './trial';
@@ -21,7 +21,7 @@ import { parseEssays } from '@/lib/essays/prompts';
 import { resolveFileUrl } from '@/lib/storage/r2';
 import { computeMissedChances } from './missed-chances';
 import { getEssayGate } from './electives';
-import { mockPhase, solutionsOpen } from './state';
+import { mockPhase, practiceState, solutionsOpen } from './state';
 import type {
   MockAdminEntry, MockAdminLeaderboard, MockAdminLeaderboardRow, MockAdminOverview, MockEssayLine, MockLeaderboardRow, MockListEntry,
   MockMcqSummary, MockResult, MockWindowDTO,
@@ -128,6 +128,7 @@ export async function getMockListForUser(user: UserWithProducts): Promise<MockLi
       windows: tWindows.map(w => windowDTO(w, now)),
       attempt: attempt && { status: attempt.status, mode: attempt.mode, submittedAt: attempt.submittedAt?.getTime() ?? null },
       phase: mockPhase(t, tWindows, attempt, now),
+      practice: practiceState(t, tWindows, attempt, canPractiseMocks(user), now),
       hasElectives: t.electiveCount != null,
       essay: s ? {
         seriesId: s.id,
@@ -219,7 +220,7 @@ export async function getMockResult(user: UserWithProducts, slug: string): Promi
     };
   }
 
-  const results = await getTestResults(test.id, user.id);
+  const results = await getTestResults(test.id, user.id, { includePractice: true });
   const series = test.essaySeriesId
     ? await db.select().from(essaySeries).where(eq(essaySeries.id, test.essaySeriesId)).get() ?? null
     : null;
@@ -248,7 +249,12 @@ export async function getMockResult(user: UserWithProducts, slug: string): Promi
   const myEssay = essayTotals.get(user.id) ?? 0;
   const me = results?.me ?? null;
   const myRank = board.byUser.get(user.id);
-  const mcq = me && attempt ? mcqSummary(attempt, test.totalMarks) : null;
+  const practice = !!me && me.rank == null;
+  // A practice try stores no score: summarise the live one.
+  const mcq = me && attempt
+    ? mcqSummary(practice ? { ...me, sectionScores: JSON.stringify(me.sections) } : attempt, test.totalMarks)
+    : null;
+  if (practice && essays?.every(e => e.status === 'not_submitted')) essays = null;
 
   return {
     phase: 'official',
@@ -256,10 +262,11 @@ export async function getMockResult(user: UserWithProducts, slug: string): Promi
     examCode: test.examCode,
     mcq,
     essays,
-    essayTotal: series ? myEssay : null,
+    essayTotal: essays ? myEssay : null,
     essayMax,
-    combined: me ? Math.round((me.totalScore + myEssay) * 100) / 100 : null,
-    maxTotal: (mcq?.maxScore ?? test.totalMarks) + essayMax,
+    practice,
+    combined: me ? Math.round((me.totalScore + (practice ? 0 : myEssay)) * 100) / 100 : null,
+    maxTotal: (mcq?.maxScore ?? test.totalMarks) + (practice ? 0 : essayMax),
     me: me && myRank ? { rank: myRank.rank, percentile: myRank.percentile, outOf: board.outOf, online: myRank.online } : null,
     omrStatus: attempt?.omrStatus ?? null,
     hasOmrImage: !!attempt?.omrImageKey,

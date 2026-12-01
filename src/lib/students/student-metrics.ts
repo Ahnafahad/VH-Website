@@ -63,7 +63,7 @@ export async function getStudentMetricsForUser(userId: number): Promise<StudentF
     const test = testById.get(a.testId)!;
     const results = await getTestResults(test.id, userId);
     const me = results?.me;
-    if (!me || !a.submittedAt) continue;
+    if (!me || me.rank == null || me.percentile == null || !a.submittedAt) continue;
     const totalQuestions = me.sections.reduce((s, sec) => s + sec.totalQuestions, 0);
     attempts.push({
       attemptId: a.id,

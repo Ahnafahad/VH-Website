@@ -37,6 +37,8 @@ const TONE: Record<Tone, string> = {
 function slotStatus(slot: MockSlot, mock: MockListEntry | undefined, now: number): SlotStatus {
   const { end } = slotRange(slot);
   if (!mock) return { label: now > end.getTime() ? 'Paper not uploaded' : 'Not released yet', tone: 'muted' };
+  if (mock.practice === 'active') return { label: 'Practice running', tone: 'todo' };
+  if (mock.practice === 'done') return { label: 'Practice, not ranked', tone: 'done' };
   if (mock.phase === 'official') return { label: 'Results out', tone: 'done' };
   const attempt = mock.attempt;
   const submitted = attempt?.status === 'submitted';
@@ -185,15 +187,18 @@ function Detail({ slot, mock, now }: { slot: MockSlot | null; mock: MockListEntr
         {submitted && !essaysLeft && !mock.ended && (
           <p className="text-exam-ink-muted text-sm">Everything is in. Your answers are published when the windows close.</p>
         )}
-        {mock.ended && submitted && mock.reviewHref && (
+        {(mock.practice === 'available' || mock.practice === 'active') && (
+          <Link href={examHref} className={primaryBtn}>{mock.practice === 'active' ? 'Continue practice' : 'Take it online (practice)'}</Link>
+        )}
+        {mock.ended && (submitted || mock.practice === 'done') && mock.reviewHref && (
           <Link href={mock.reviewHref} className={primaryBtn}>See your answers and the keys</Link>
         )}
-        {mock.ended && !submitted && !essayOpen && (
+        {mock.ended && !submitted && !essayOpen && mock.practice === 'none' && (
           <p className="text-exam-ink-muted text-sm">No answers were submitted for this mock.</p>
         )}
         {mock.phase !== 'locked' && (
           <Link href={`/mocks/${mock.slug}/results`} className={ghostBtn}>
-            {mock.phase === 'official' ? 'Result and rank' : 'Your score'}
+            {mock.practice === 'done' ? 'Your practice result' : mock.practice !== 'none' ? 'Leaderboard' : mock.phase === 'official' ? 'Result and rank' : 'Your score'}
           </Link>
         )}
         {mock.solutionsHref && <a href={mock.solutionsHref} className={primaryBtn}>Solutions</a>}
@@ -201,6 +206,10 @@ function Detail({ slot, mock, now }: { slot: MockSlot | null; mock: MockListEntr
           <a href={mock.solutionUrl} target="_blank" rel="noreferrer" className={ghostBtn}>Solutions (PDF)</a>
         )}
       </div>
+
+      {mock.practice === 'available' && (
+        <p className="mt-4 text-xs text-exam-ink-faint">You did not sit this mock. You get one timed attempt at the MCQs. It is not recorded or ranked.</p>
+      )}
 
       {mock.ended && !mock.solutionUrl && !mock.solutionsHref && (
         <p className="mt-4 text-xs text-exam-ink-faint">The solution sheet will appear here as soon as it is uploaded.</p>

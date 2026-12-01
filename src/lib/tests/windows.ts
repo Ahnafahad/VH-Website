@@ -17,14 +17,28 @@ export function effectiveWindowState(w: TestWindow, now: Date = new Date()): Eff
   return now >= w.opensAt ? 'open' : 'upcoming';
 }
 
+/** Unranked practice tries at a published mock: 'practice' while it runs, 'practice_done' once handed in. */
+export const PRACTICE_STATUSES = ['practice', 'practice_done'];
+export function isPracticeStatus(status: string): boolean {
+  return PRACTICE_STATUSES.includes(status);
+}
+
+/** Handed in, or its time ran out (the closed tab never came back to hand in). */
+export function isPracticeFinished(attempt: TestAttempt, window: TestWindow | undefined, now: Date = new Date()): boolean {
+  if (attempt.status === 'practice_done') return true;
+  return attempt.status === 'practice' && !!window && attemptDeadline(attempt, window) <= now;
+}
+
 /**
  * Hard deadline for an in-progress attempt.
  * Online: startedAt + durationMinutes, capped at the window close.
  * Offline: the window close itself (the window IS the entry slot).
+ * Practice runs after the window closed, so only the duration applies.
  */
 export function attemptDeadline(attempt: TestAttempt, window: TestWindow): Date {
   if (attempt.mode === 'online' && window.durationMinutes != null) {
     const byDuration = new Date(attempt.startedAt.getTime() + window.durationMinutes * 60_000);
+    if (isPracticeStatus(attempt.status)) return byDuration;
     return byDuration < window.closesAt ? byDuration : window.closesAt;
   }
   return window.closesAt;

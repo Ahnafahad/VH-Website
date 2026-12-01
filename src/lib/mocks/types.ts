@@ -1,7 +1,7 @@
 /** Client-safe DTOs for the mocks module (no server imports). */
 
 import type { SectionMissed } from './missed-chances';
-import type { MockPhase } from './state';
+import type { MockPhase, PracticeState } from './state';
 
 export type { MockPhase, SectionMissed };
 
@@ -33,6 +33,8 @@ export interface MockListEntry {
   windows: MockWindowDTO[];
   attempt: { status: string; mode: string; submittedAt: number | null } | null;
   phase: MockPhase;
+  /** One unranked online try once results are out, for students who never submitted. */
+  practice: PracticeState;
   /** elective-subject paper: the student picks their subjects when they start */
   hasElectives: boolean;
   essay: MockEssayDTO | null;
@@ -89,6 +91,8 @@ export type MockResult =
       essays: MockEssayLine[] | null;
       essayTotal: number | null;
       essayMax: number;
+      /** The score shown is an unranked practice try (MCQs only). */
+      practice: boolean;
       combined: number | null;
       maxTotal: number;
       me: { rank: number; percentile: number; outOf: number; online: boolean } | null;

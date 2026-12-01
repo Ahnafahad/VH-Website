@@ -116,7 +116,9 @@ export default function OnlineExamScreen({ slug, bucket, initialPayload, exitHre
     }
   }, [slug]);
 
+  const practice = !!initialPayload.attempt.practice;
   useEffect(() => {
+    if (practice) return;
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') reportViolation();
     };
@@ -130,7 +132,7 @@ export default function OnlineExamScreen({ slug, bucket, initialPayload, exitHre
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', onBlur);
     };
-  }, [reportViolation]);
+  }, [reportViolation, practice]);
 
   // ── Autosave ─────────────────────────────────────────────────────────────────
   const saveAnswer = useCallback(async (questionId: number, selectedKey: string | null, flagged: boolean) => {
@@ -273,7 +275,9 @@ export default function OnlineExamScreen({ slug, bucket, initialPayload, exitHre
           </div>
           <h1 className="font-heading text-exam-ink text-2xl font-medium mb-2">Answers Locked In</h1>
           <p className="text-exam-ink-muted text-sm leading-relaxed mb-6">
-            Results will be available once the test window closes and all answers have been reviewed.
+            {practice
+              ? 'Your practice result is ready. It is not ranked.'
+              : 'Results will be available once the test window closes and all answers have been reviewed.'}
           </p>
           <button
             onClick={() => router.push(resolvedExitHref)}
