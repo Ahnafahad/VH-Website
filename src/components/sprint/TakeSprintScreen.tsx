@@ -10,6 +10,8 @@ interface TakeSprintScreenProps {
   setId: number;
   title: string;
   questions: SprintTakingQuestion[];
+  /** Replaces the default submit-to-set + redirect (used by Accounting by topic). Throw to show an error. */
+  onFinish?: (answers: SprintSubmitAnswer[]) => Promise<void>;
 }
 
 function formatElapsed(ms: number): string {
@@ -19,7 +21,7 @@ function formatElapsed(ms: number): string {
   return `${mm}:${ss}`;
 }
 
-export default function TakeSprintScreen({ setId, title, questions }: TakeSprintScreenProps) {
+export default function TakeSprintScreen({ setId, title, questions, onFinish }: TakeSprintScreenProps) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -58,6 +60,15 @@ export default function TakeSprintScreen({ setId, title, questions }: TakeSprint
     }
     setSubmitting(true);
     setError(null);
+    if (onFinish) {
+      try {
+        await onFinish(Array.from(answersRef.current.values()));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not submit your attempt.');
+        setSubmitting(false);
+      }
+      return;
+    }
     try {
       const res = await fetch(`/api/sprint/${setId}/attempts`, {
         method: 'POST',
@@ -99,6 +110,9 @@ export default function TakeSprintScreen({ setId, title, questions }: TakeSprint
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+        {question.source && (
+          <p className="text-xs font-semibold text-exam-gold">{question.source}</p>
+        )}
         <div className="text-base leading-relaxed text-exam-ink">
           <RichText content={question.stem} />
         </div>

@@ -24,6 +24,8 @@ export interface SprintTakingQuestion {
   options: SprintOption[];
   correctKey: string;
   explanation: string | null;
+  /** Optional exam tag shown above the stem, e.g. "DU 2019-20 · RU 2018-19". */
+  source?: string | null;
 }
 
 /** A question as shown on the results page review, with the viewer's own pick. */

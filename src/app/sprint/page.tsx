@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Sparkles, Trophy } from 'lucide-react';
 import { SUBJECT_LABELS } from '@/lib/lms/subject-constants';
 import type { SprintSetListEntry } from '@/lib/sprint/types';
 
@@ -38,7 +39,7 @@ export default function SprintHubPage() {
     ? state.sets.reduce<Record<string, SprintSetListEntry[]>>((acc, s) => {
         (acc[s.subject] ??= []).push(s);
         return acc;
-      }, {})
+      }, { accounting: [] }) // always present: the Accounting by topic card lives here
     : {};
 
   return (
@@ -66,21 +67,42 @@ export default function SprintHubPage() {
         )}
         {state.kind === 'loading' && <p className="text-exam-ink-muted">Loading…</p>}
         {state.kind === 'error' && !ghost && <p className="text-red-400">{state.message}</p>}
-        {state.kind === 'ready' && state.sets.length === 0 && !ghost && (
-          <p className="text-exam-ink-muted">No Sprint sets are active right now.</p>
-        )}
         {Object.entries(bySubject).map(([subject, sets]) => (
           <section key={subject}>
             <h2 className="font-serif text-xl font-semibold mb-4">
               {SUBJECT_LABELS[subject as keyof typeof SUBJECT_LABELS] ?? subject}
             </h2>
+            {subject === 'accounting' && <TopicPracticeCard />}
             <div className="grid sm:grid-cols-2 gap-3">
               {sets.map(s => <SetCard key={s.id} set={s} />)}
             </div>
           </section>
         ))}
+        {state.kind === 'ready' && (
+          <Link href="/sprint/leaderboards" className="inline-flex items-center gap-2 rounded-lg border border-exam-border px-4 py-2.5 text-sm font-semibold text-exam-ink hover:border-exam-gold/50 transition-colors">
+            <Trophy className="w-4 h-4 text-exam-gold" aria-hidden /> Sprint leaderboards
+          </Link>
+        )}
       </div>
     </main>
+  );
+}
+
+function TopicPracticeCard() {
+  return (
+    <Link
+      href="/sprint/accounting"
+      className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-exam-gold/40 bg-exam-gold/10 px-5 py-4 hover:border-exam-gold transition-colors"
+    >
+      <div>
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-exam-gold">
+          <Sparkles className="w-3.5 h-3.5" aria-label="New" /> Topic practice
+        </p>
+        <p className="font-serif text-xl font-semibold text-exam-ink">Accounting by topic</p>
+        <p className="text-exam-ink-muted text-sm">29 topics · Dhaka University questions or the full bank · best scores saved</p>
+      </div>
+      <span className="text-xs font-bold uppercase tracking-wide text-exam-ink-muted whitespace-nowrap">Open →</span>
+    </Link>
   );
 }
 

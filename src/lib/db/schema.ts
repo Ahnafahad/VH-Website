@@ -1912,6 +1912,23 @@ export type SprintQuestion  = typeof sprintQuestions.$inferSelect;
 export type SprintAttempt   = typeof sprintAttempts.$inferSelect;
 export type SprintAnswer    = typeof sprintAnswers.$inferSelect;
 
+// Sprint → Accounting by topic. Questions are static (src/data/accounting-topics.json);
+// every attempt is kept (unlimited retakes) so best / first / count are derived.
+export const sprintTopicAttempts = sqliteTable('sprint_topic_attempts', {
+  id:             integer('id').primaryKey({ autoIncrement: true }),
+  userId:         integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  topic:          integer('topic').notNull(),    // 1..29, index into accounting-topics.json topics
+  mode:           text('mode').notNull(),        // 'du' | 'all'
+  totalCorrect:   integer('total_correct').notNull(),
+  totalQuestions: integer('total_questions').notNull(),
+  totalTimeMs:    integer('total_time_ms').notNull(),
+  answers:        text('answers').notNull(),     // JSON [{questionId, selectedKey, timeSpentMs}]
+  submittedAt:    integer('submitted_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [
+  index('idx_sprint_topic_attempts_mode_topic').on(t.mode, t.topic),
+  index('idx_sprint_topic_attempts_user').on(t.userId),
+]);
+
 // ─── IBA "Exorcise the Past" ─────────────────────────────────────────────────
 // One curated 60-minute set per student, built from the questions they missed in
 // the last mocks (see lib/journey). questionIds point at test_questions — nothing
