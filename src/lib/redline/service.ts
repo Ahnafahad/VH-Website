@@ -52,6 +52,9 @@ async function userAttempts(userId: number): Promise<RedlineAttempt[]> {
 
 const isDone = (a: RedlineAttempt) => a.finishedAt !== null;
 
+/** Level gating is off until 5 Dec 2026, 23:59:59 Dhaka: any level can be started at any time. */
+const allLevelsOpen = () => Date.now() <= new Date('2026-12-05T23:59:59+06:00').getTime();
+
 async function hasFinishedLevel(userId: number, level: number): Promise<boolean> {
   const row = await db.select({ id: redlineAttempts.id }).from(redlineAttempts)
     .where(and(eq(redlineAttempts.userId, userId), eq(redlineAttempts.level, level), isNotNull(redlineAttempts.finishedAt))).get();
@@ -66,7 +69,7 @@ function buildTiles(counts: Map<number, number>, attempts: RedlineAttempt[]): Re
     const finished = mine.filter(isDone);
     const first = mine.find(a => a.attemptNo === 1 && isDone(a)) ?? null;
     const best = finished.length ? finished.reduce((b, a) => (a.totalCorrect > b.totalCorrect ? a : b)) : null;
-    const status = doneLevels.has(level) ? 'done' : level === 1 || doneLevels.has(level - 1) ? 'open' : 'locked';
+    const status = doneLevels.has(level) ? 'done' : level === 1 || allLevelsOpen() || doneLevels.has(level - 1) ? 'open' : 'locked';
     return {
       level, questionCount: counts.get(level) ?? 0, status,
       inProgress: mine.some(a => !isDone(a)),
@@ -159,7 +162,7 @@ export async function startLevel(
   if (qs.length === 0) throw new ApiException('Level not found', 404, 'LEVEL_NOT_FOUND');
 
   const staff = user.role !== 'student';
-  if (level > 1 && !staff && !(await hasFinishedLevel(user.id, level - 1))) {
+  if (level > 1 && !staff && !allLevelsOpen() && !(await hasFinishedLevel(user.id, level - 1))) {
     throw new ApiException('Finish the previous level to unlock this one', 403, 'LEVEL_LOCKED');
   }
 

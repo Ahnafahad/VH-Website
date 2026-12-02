@@ -6,7 +6,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/api-utils', () => ({
   ApiException: class ApiException extends Error {
@@ -109,6 +109,10 @@ async function playLevel(level: number, picks: (string | null)[]) {
 }
 
 describe('level gating', () => {
+  // gating is switched off until 5 Dec 2026; test the real rules after the window
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-06T00:00:00+06:00')); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it('locks level 2 for a student until level 1 is finished; staff bypass', async () => {
     await expect(svc.startLevel(student, 2, false)).rejects.toMatchObject({ code: 'LEVEL_LOCKED' });
     await expect(svc.startLevel(staff, 2, false)).resolves.toBeTruthy();
@@ -240,5 +244,12 @@ describe('config and cohort', () => {
     expect(c.students[0]).toMatchObject({ name: 'ana', levelsDone: 1, answered: 3 });
     expect(c.levels[0]).toMatchObject({ level: 1, started: 1, finished: 1 });
     expect(c.questions.every(q => q.n === 1)).toBe(true);
+  });
+});
+
+describe('level gating window', () => {
+  it('opens any level for a student before the cutoff', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-03T00:00:00+06:00'));
+    try { await expect(svc.startLevel(student, 2, false)).resolves.toBeTruthy(); } finally { vi.useRealTimers(); }
   });
 });
