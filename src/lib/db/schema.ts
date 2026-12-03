@@ -2374,3 +2374,17 @@ export const lexicoreDailyUsage = sqliteTable('lexicore_daily_usage', {
   cards:   integer('cards').notNull().default(0),
   quizzes: integer('quizzes').notNull().default(0),
 }, (t) => [uniqueIndex('uq_lexicore_daily_usage').on(t.userId, t.day)]);
+
+// ─── BTH Wrap ────────────────────────────────────────────────────────────────
+// One generated closing letter per student per wrap edition (e.g. 'iba-2026'),
+// so a student sees the same letter on every visit and DeepSeek is called once.
+// Built to outlive one season: a new edition string starts fresh letters.
+export const wrapLetters = sqliteTable('wrap_letters', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  userId:    integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  edition:   text('edition').notNull(),
+  letter:    text('letter').notNull(),
+  // 'deepseek' | 'template'
+  source:    text('source').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [uniqueIndex('uq_wrap_letters_user_edition').on(t.userId, t.edition)]);

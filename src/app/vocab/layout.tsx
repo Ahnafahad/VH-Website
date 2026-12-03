@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { authOptions } from '@/lib/auth';
+import { Suspense } from 'react';
 import LexiMotionConfig from '@/components/vocab/LexiMotionConfig';
+import LexiWrapGate from '@/components/vocab/wrap/LexiWrapGate';
 
 export const metadata: Metadata = {
   title: 'LexiCore — VH Vocabulary',
@@ -34,5 +36,10 @@ export default async function VocabRootLayout({
   // No login before value: anonymous visitors get the real onboarding, not a wall.
   if (!session) redirect('/lexicore');
 
-  return <LexiMotionConfig>{children}</LexiMotionConfig>;
+  return (
+    <LexiMotionConfig>
+      {children}
+      <Suspense fallback={null}><LexiWrapGate /></Suspense>
+    </LexiMotionConfig>
+  );
 }
