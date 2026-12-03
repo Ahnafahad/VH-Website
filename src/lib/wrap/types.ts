@@ -67,7 +67,7 @@ export interface Wrap {
   /** Total questions answered across VH — drives the opening guess. */
   totalQuestions: number;
   cards: WrapCard[];
-  reading: { setup: string; statement: string };
+  reading: { setup: string; statement: string; opener: string };
   archetype: WrapArchetype;
   letter: string;
   summary: { label: string; value: string }[];

@@ -493,7 +493,34 @@ export function buildReading(arch: WrapArchetype, cards: C[], s: RawStats): Wrap
   };
   const statement = lines[arch.id]
     ?? (runs.longest >= 3 ? `On the days you didn't feel like it, you showed up anyway. ${runs.longest} days in a row, once.` : `You've done more this year than you give yourself credit for.`);
-  return { setup: `Can we tell you something about yourself, ${s.firstName}?`, statement };
+  return { setup: `Can we tell you something about yourself, ${s.firstName}?`, statement, opener: letterOpener(arch, cards, s) };
+}
+
+/**
+ * First line of the letter: ONE "we know you…" sentence most students would nod at,
+ * pinned to one of their own numbers so it reads as written only for them.
+ * Different wording from the reading screen so the two never repeat.
+ */
+export function letterOpener(arch: WrapArchetype, cards: C[], s: RawStats): string {
+  const card = (id: string) => cards.find(c => c.id === id);
+  const runs = dayRuns(s.activity.days.map(d => d.day));
+  const ph = peakHour(s.activity.byHour);
+  const avg = card('avgRank'), best = card('bestRank'), climb = card('climb'), sure = card('redlineSure');
+  const lines: Partial<Record<ArchetypeId, string | undefined>> = {
+    topper: avg ? `We know you remember the questions you got wrong far more than your ${avg.value} average rank.`
+      : best ? `We know you remember the questions you got wrong far more than the mock you finished ${best.value}.` : undefined,
+    climber: climb?.detail ? `We know some mocks stung more than you let anyone see, and you still went ${climb.detail}.` : undefined,
+    marathoner: s.activity.total > 0 ? `We know you'd rather do one more question than wonder about it later, all ${fmt(s.activity.total)} of them.` : undefined,
+    sharpshooter: sure ? `We know you doubt yourself more than you should, even though you were right ${sure.value} of the times you were sure.` : undefined,
+    wordsmith: s.vocab.words[0] ? `We know you're the one who stops at a word like "${s.vocab.words[0]}" and wonders what it really means.` : undefined,
+    frontbencher: s.questionsAsked > 0 ? `We know you'd rather ask than quietly stay confused, and every one of your ${s.questionsAsked} questions was worth asking.`
+      : s.classes.attended > 0 ? `We know nobody ever had to remind you to come to class, not once in ${s.classes.attended} classes.` : undefined,
+    nightowl: ph !== null ? `We know you do your best thinking around ${hourLabel(ph)}, long after the house goes quiet.` : undefined,
+    allrounder: `We know you never let yourself be just one thing, turning up in ${new Set(cards.map(c => c.area)).size} different corners of BTH this year.`,
+  };
+  return lines[arch.id]
+    ?? (runs.longest >= 3 ? `We know there were days you didn't feel like it, and you still showed up ${runs.longest} days in a row.`
+      : `We know you've done far more this year than you give yourself credit for.`);
 }
 
 // ─── assemble ────────────────────────────────────────────────────────────────

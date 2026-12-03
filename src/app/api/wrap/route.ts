@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
 
     const stats = await collectStats({ id: student.id, name: student.name, batch: student.batch ?? null }, 'iba');
     const draft = buildIbaWrap(stats, '');
-    const letter = await getOrCreateLetter(student.id, stats.firstName, draft.archetype.name, draft.cards);
+    const letter = await getOrCreateLetter(student.id, stats.firstName, draft.archetype.name, draft.reading.opener, draft.cards);
     return { wrap: { ...draft, letter } };
   }, 'api/wrap');
 }

@@ -11,7 +11,7 @@ import { motion } from 'motion/react';
 import { Share2, RotateCcw, Check } from 'lucide-react';
 import type { Wrap, WrapCard } from '@/lib/wrap/types';
 import StoryFrame, { type StoryApi, type StoryScreen } from '../StoryFrame';
-import { BTH, BthMark, Emblem, Pattern, PATTERNS, Peaks, ProductMark } from './art';
+import { BTH, BthMark, Emblem, markLabel, Pattern, PATTERNS, Peaks, ProductMark } from './art';
 import { CardVisual, CountUp, formatNum } from './Visuals';
 
 const serif = { fontFamily: 'var(--font-heading), Georgia, serif' } as const;
@@ -221,12 +221,16 @@ export default function BthWrap({ wrap, onClose }: { wrap: Wrap; onClose: () => 
       render: api => (
         <div className="relative h-full">
           <Peaks className="absolute inset-0 h-full w-full" ink={BTH.deep} accent={BTH.sun} still={api.reducedMotion} sun={1} />
-          <div className="relative flex h-full flex-col justify-start px-6 pt-24">
-            <motion.div className="rounded-[22px] p-6 shadow-2xl" style={{ background: BTH.cream, color: BTH.deep }}
+          <div className="relative flex h-full flex-col justify-start px-6 pb-8 pt-[min(96px,13dvh)]">
+            <motion.div className="min-h-0 overflow-y-auto rounded-[22px] p-6 shadow-2xl" style={{ background: BTH.cream, color: BTH.deep }}
               initial={api.reducedMotion ? false : { y: 60, opacity: 0, rotate: -2 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ delay: 0.6, type: 'spring', stiffness: 120, damping: 18 }}>
-              <div className="whitespace-pre-line text-[17px] leading-[1.55]" style={serif}>{wrap.letter}</div>
+              <div className="flex flex-col gap-[0.9em] whitespace-pre-line text-[clamp(15px,2.4dvh,17px)] leading-[1.45]" style={serif}>
+                {wrap.letter.split('\n\n').map((para, i) => (
+                  <p key={i} className={i === 0 ? 'text-[1.12em] font-bold leading-[1.3]' : undefined}>{para}</p>
+                ))}
+              </div>
             </motion.div>
-            <Up delay={1.6} still={api.reducedMotion} className="mt-6 flex justify-center">
+            <Up delay={1.6} still={api.reducedMotion} className="mt-6 flex shrink-0 justify-center">
               <Pill ink={BTH.cream} bg={BTH.red} onClick={() => { api.success(); api.next(); }}>One last thing</Pill>
             </Up>
           </div>
@@ -331,7 +335,10 @@ function CardScreen({ card, theme: t, pattern, index, api, answer, onAnswer }: {
           </Up>
         )}
         <div className="flex flex-1 flex-col justify-center gap-4">
-          <Up delay={0.05} still={still}><p className="text-[15px] font-semibold opacity-80">{card.eyebrow}</p></Up>
+          {/* Skip the eyebrow when it only repeats the product pill above */}
+          {card.eyebrow.toLowerCase() !== markLabel(card.mark).toLowerCase() && (
+            <Up delay={0.05} still={still}><p className="text-[15px] font-semibold opacity-80">{card.eyebrow}</p></Up>
+          )}
           <CardVisual card={card} ink={t.ink} bg={t.bg} accent={t.accent} still={still} />
           <Up delay={0.5} still={still}><p className="max-w-[28ch] text-[clamp(22px,6.6vw,28px)] font-bold leading-[1.15]" style={serif}>{card.headline}</p></Up>
           {card.detail && <Up delay={0.8} still={still}><p className="max-w-[32ch] text-[16px] leading-snug opacity-85">{card.detail}</p></Up>}

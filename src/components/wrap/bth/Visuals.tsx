@@ -196,9 +196,11 @@ function Bars({ card, ink, accent, still }: Omit<VisualProps, 'bg'>) {
 }
 
 function Tiles({ card, ink, accent, still }: Omit<VisualProps, 'bg'>) {
-  const s = card.series?.length ? card.series : Array.from({ length: Math.min(40, Math.max(1, Math.round(card.numeric ?? 1))) }, () => 1);
+  // The number carries the total; the grid is a picture of it, so keep it to 4 rows at most.
+  const all = card.series?.length ? card.series : Array.from({ length: Math.max(1, Math.round(card.numeric ?? 1)) }, () => 1);
+  const s = all.slice(-32);
   const labelled = card.labels && card.labels.length === s.length && s.length <= 10;
-  const cols = labelled ? Math.min(5, s.length) : s.length <= 12 ? 4 : s.length <= 30 ? 6 : 7;
+  const cols = labelled ? Math.min(5, s.length) : s.length <= 12 ? 4 : s.length <= 20 ? 5 : 8;
   return (
     <div>
       <div style={{ ...serif, fontWeight: 800, fontSize: heroSize(card.value + (card.suffix ?? '')), lineHeight: 0.85, letterSpacing: '-0.03em' }}>

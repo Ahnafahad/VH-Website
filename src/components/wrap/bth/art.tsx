@@ -156,6 +156,8 @@ export function BthMark({ color = 'currentColor' }: { color?: string }) {
   );
 }
 
+export function markLabel(mark: WrapCard['mark']): string { return MARKS[mark].label; }
+
 const MARKS: Record<WrapCard['mark'], { label: string; Icon?: typeof FileText }> = {
   bth: { label: 'BTH', Icon: Mountain },
   mocks: { label: 'Mocks', Icon: FileText },
