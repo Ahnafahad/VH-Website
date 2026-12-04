@@ -121,16 +121,15 @@ A. Purchase A/c and Debtor's A/c
 B. Sales A/c and Creditor's A/c  
 C. Furniture A/c and Creditor's A/c  
 D. Furniture A/c and Debtor's A/c  
-E. Furniture A/c and Vendor's A/c  
+E. Purchase A/c and Creditor's A/c  
 
 **Correct Answer:**  
-**E**
+**C**
 
 **Explanation:**  
 This is a **credit purchase of a non-current asset**.  
 - **Furniture A/c** (asset) is **debited**.  
-- The **supplier’s personal account (Vendor’s A/c)** is **credited**.  
-Conceptually, option C (“Creditor’s A/c”) means the same thing, but the exam key uses the more specific term “Vendor’s A/c”.
+- The **supplier’s personal account (Creditor’s A/c)** is **credited**.
 
 ---
 

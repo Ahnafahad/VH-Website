@@ -713,10 +713,10 @@
             "B": "Sales A/c and Creditor's A/c",
             "C": "Furniture A/c and Creditor's A/c",
             "D": "Furniture A/c and Debtor's A/c",
-            "E": "Furniture A/c and Vendor's A/c"
+            "E": "Purchase A/c and Creditor's A/c"
           },
-          "correctAnswer": "E",
-          "explanation": "This is a **credit purchase of a non-current asset**. - **Furniture A/c** (asset) is **debited**. - The **supplier’s personal account (Vendor’s A/c)** is **credited**. Conceptually, option C (“Creditor’s A/c”) means the same thing, but the exam key uses the more specific term “Vendor’s A/c”."
+          "correctAnswer": "C",
+          "explanation": "This is a **credit purchase of a non-current asset**. - **Furniture A/c** (asset) is **debited**. - The **supplier’s personal account (Creditor’s A/c)** is **credited**."
         }
       ]
     },
@@ -4299,7 +4299,7 @@
     }
   ],
   "totalQuestions": 281,
-  "lastUpdated": "2026-07-08T18:57:39.082Z",
+  "lastUpdated": "2026-12-04T00:17:55.671Z",
   "metadata": {
     "source": "FBS Games/Accounting",
     "lecturesProcessed": 12,
