@@ -16,7 +16,7 @@ export const ROUND_SIZE = 10;
 
 interface BankQuestion {
   id: number; topic: number; du: boolean; stem: string;
-  options: { key: string; text: string }[]; answer: string; asked?: string;
+  options: { key: string; text: string }[]; answer: string; explanation?: string; asked?: string;
 }
 
 const TOPICS: string[] = data.topics;
@@ -112,7 +112,7 @@ export function drawRound(topic: number, mode: TopicMode): SprintTakingQuestion[
   }
   return qs.slice(0, ROUND_SIZE).map((q, i) => ({
     id: q.id, number: i + 1, stem: q.stem, options: q.options,
-    correctKey: q.answer, explanation: null, source: q.asked ?? null,
+    correctKey: q.answer, explanation: q.explanation ?? null, source: q.asked ?? null,
   }));
 }
 

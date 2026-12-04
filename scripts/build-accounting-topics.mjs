@@ -5,8 +5,9 @@
  *
  *   node scripts/build-accounting-topics.mjs "D:/Downloads/Accounting Questions/Accounting_All_Questions.json"
  *
- * Drops: book model-test questions (mock_paper), questions with no key or more than
- * one correct option, and the few with a table (RichText can't render tables).
+ * Uses each question's final `answer` and its short `explanation` from the export.
+ * Drops: questions the answer review removed (tags.dropped), ones with no single key,
+ * and the few with a table (RichText can't render tables).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -25,11 +26,11 @@ const SHORT = {
   'Rabindra University': 'RabU',
 };
 
-const dropped = { mock: 0, key: 0, table: 0 };
+const dropped = { review: 0, key: 0, table: 0 };
 const questions = [];
 for (const q of bank.questions) {
-  if (q.source_type === 'mock_paper') { dropped.mock++; continue; }
-  if (!q.answer || q.answer.includes('+')) { dropped.key++; continue; }
+  if (q.tags.dropped) { dropped.review++; continue; }
+  if (!q.answer || q.answer === 'none' || q.answer.includes('+')) { dropped.key++; continue; }
   if (q.table) { dropped.table++; continue; }
   const t = topicIndex.get(q.topic);
   if (!t) throw new Error(`${q.id}: unknown topic ${q.topic}`);
@@ -48,6 +49,7 @@ for (const q of bank.questions) {
     stem: q.question,
     options,
     answer: q.answer,
+    ...(q.explanation ? { explanation: q.explanation } : {}),
     ...(asked.length ? { asked: asked.slice(0, 3).join(' · ') } : {}),
   });
 }
