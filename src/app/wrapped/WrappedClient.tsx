@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * /wrap — the central BTH Wrap for IBA students. Staff can preview a student
- * with /wrap?userId=<id>.
+ * Client side of /wrapped — fetches and plays the central BTH Wrap. The
+ * IBA-only gate (404 for everyone else) lives in page.tsx.
  */
 
 import { Suspense, useEffect, useState } from 'react';
@@ -70,7 +70,7 @@ function WrapPage() {
           <>
             <h1 className="text-[clamp(32px,9vw,42px)] font-extrabold leading-tight" style={serif}>Your wrap is waiting.</h1>
             <p className="mt-3 text-[17px] opacity-90">Sign in to see it.</p>
-            <a href="/auth/signin?callbackUrl=%2Fwrap" className="mt-8 inline-flex min-h-[52px] items-center rounded-full px-8 text-[16px] font-semibold" style={{ background: BTH.cream, color: BTH.red }}>Sign in</a>
+            <a href="/auth/signin?callbackUrl=%2Fwrapped" className="mt-8 inline-flex min-h-[52px] items-center rounded-full px-8 text-[16px] font-semibold" style={{ background: BTH.cream, color: BTH.red }}>Sign in</a>
           </>
         )}
         {state.kind === 'none' && (
@@ -85,6 +85,6 @@ function WrapPage() {
   );
 }
 
-export default function Page() {
+export default function WrappedClient() {
   return <Suspense><WrapPage /></Suspense>;
 }
