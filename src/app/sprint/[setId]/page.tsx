@@ -4,12 +4,14 @@ import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import TakeSprintScreen from '@/components/sprint/TakeSprintScreen';
-import type { SprintTakingQuestion } from '@/lib/sprint/types';
+import TakeWrittenScreen from '@/components/sprint/TakeWrittenScreen';
+import { isWrittenQuestion, type SprintDraft, type SprintTakingQuestion } from '@/lib/sprint/types';
 
 interface TakePayload {
   set: { id: number; subject: string; title: string };
   alreadyAttempted: boolean;
   questions?: SprintTakingQuestion[];
+  draft?: SprintDraft | null;
 }
 
 type PageState =
@@ -48,6 +50,17 @@ export default function SprintSetPage({ params }: { params: Promise<{ setId: str
       <p className="text-red-400 mb-4">{state.message}</p>
       <Link href="/sprint" className="text-exam-gold text-sm underline">Back to Sprint</Link>
     </Centered>;
+  }
+  const questions = state.payload.questions ?? [];
+  if (questions.length > 0 && isWrittenQuestion(questions[0])) {
+    return (
+      <TakeWrittenScreen
+        setId={Number(setId)}
+        title={state.payload.set.title}
+        questions={questions}
+        draft={state.payload.draft ?? null}
+      />
+    );
   }
   return (
     <TakeSprintScreen

@@ -12,6 +12,24 @@ export interface SprintSetListEntry {
   title: string;
   questionCount: number;
   attempt: { totalCorrect: number; totalQuestions: number; totalTimeMs: number } | null;
+  /** A paused typed-answer attempt exists for the viewer. */
+  inProgress: boolean;
+}
+
+/**
+ * Typed-answer ("written") questions have no options. For them `explanation`
+ * holds the model answer, `correctKey` is '', and a student's `selectedKey` is
+ * the text they typed, self-marked right or wrong.
+ */
+export function isWrittenQuestion(q: { options: unknown[] }): boolean {
+  return q.options.length === 0;
+}
+
+/** Paused typed-answer attempt, keyed by question id. */
+export interface SprintDraft {
+  index: number;
+  elapsedMs: number;
+  answers: Record<string, { text: string; checked: boolean; correct: boolean | null; ms: number }>;
 }
 
 /** A question as sent to the taker — correctKey/explanation included up front, since
@@ -30,13 +48,17 @@ export interface SprintTakingQuestion {
 
 /** A question as shown on the results page review, with the viewer's own pick. */
 export interface SprintReviewQuestion extends SprintTakingQuestion {
-  selectedKey: string | null; // null = skipped
+  selectedKey: string | null; // null = skipped; typed text for written questions
+  /** Stored mark: server-graded for MCQ, the student's own mark for written. */
+  isCorrect: boolean;
 }
 
 export interface SprintSubmitAnswer {
   questionId: number;
-  selectedKey: string | null; // null = skipped
+  selectedKey: string | null; // null = skipped; typed text for written questions
   timeSpentMs: number;
+  /** Written questions only: the student's self-mark after seeing the model answer. */
+  selfCorrect?: boolean;
 }
 
 export interface SprintAttemptResult {

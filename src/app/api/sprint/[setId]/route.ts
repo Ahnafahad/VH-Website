@@ -6,7 +6,7 @@
 
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 import { requireSprintAccess } from '@/lib/sprint/route-helpers';
-import { getActiveSet, getSetQuestionsForTaking, getUserAttempt } from '@/lib/sprint/service';
+import { getActiveSet, getSetQuestionsForTaking, getUserAttempt, getDraft } from '@/lib/sprint/service';
 
 export async function GET(
   _req: Request,
@@ -23,11 +23,12 @@ export async function GET(
     // Questions are always returned (retakes allowed); the page decides whether
     // to show them or send a first-look visitor with a past attempt to results.
     const attempt = await getUserAttempt(setId, user.id);
-    const questions = await getSetQuestionsForTaking(setId);
+    const [questions, draft] = await Promise.all([getSetQuestionsForTaking(setId), getDraft(setId, user.id)]);
     return {
       set: { id: set.id, subject: set.subject, title: set.title },
       alreadyAttempted: !!attempt,
       questions,
+      draft,
     };
   });
 }

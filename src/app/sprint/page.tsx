@@ -52,7 +52,7 @@ export default function SprintHubPage() {
           <p className="text-exam-gold text-xs font-bold uppercase tracking-widest mb-3">Sprint</p>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-exam-ink mb-2">In-Class Sprints</h1>
           <p className="text-exam-ink-muted text-base max-w-lg">
-            Quick rounds of MCQs with a stopwatch running — answer or skip, see the correct answer right away, then move on. Retake any set as often as you like — your best score is kept.
+            Quick rounds with a stopwatch running — answer or skip, see the correct answer right away, then move on. Typed-answer sets can be paused and resumed. Retake any set as often as you like — your best score is kept.
           </p>
         </div>
       </div>
@@ -108,7 +108,7 @@ function TopicPracticeCard() {
 
 function SetCard({ set }: { set: SprintSetListEntry }) {
   const done = !!set.attempt;
-  const href = done ? `/sprint/${set.id}/results` : `/sprint/${set.id}`;
+  const href = done && !set.inProgress ? `/sprint/${set.id}/results` : `/sprint/${set.id}${done ? '?retake=1' : ''}`;
 
   return (
     <Link
@@ -124,7 +124,7 @@ function SetCard({ set }: { set: SprintSetListEntry }) {
         <p className="text-xs text-exam-ink-faint mt-0.5">{set.questionCount} questions</p>
       </div>
       <span className="text-xs font-bold uppercase tracking-wide text-exam-ink-muted whitespace-nowrap">
-        {done ? `${set.attempt!.totalCorrect}/${set.attempt!.totalQuestions} · Review` : 'Start'}
+        {done ? `${set.attempt!.totalCorrect}/${set.attempt!.totalQuestions} · Review` : set.inProgress ? 'Resume' : 'Start'}
       </span>
     </Link>
   );

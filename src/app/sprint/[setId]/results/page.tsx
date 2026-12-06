@@ -4,7 +4,7 @@ import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import RichText from '@/components/workbook/RichText';
 import SprintOptionCard from '@/components/sprint/SprintOptionCard';
-import type { SprintLeaderboardRow, SprintReviewQuestion } from '@/lib/sprint/types';
+import { isWrittenQuestion, type SprintLeaderboardRow, type SprintReviewQuestion } from '@/lib/sprint/types';
 
 function formatTime(ms: number): string {
   const totalSeconds = Math.round(ms / 1000);
@@ -39,6 +39,8 @@ export default function SprintResultsPage({ params }: { params: Promise<{ setId:
   }, [setId]);
 
   const me = state.kind === 'ready' ? state.leaderboard.find(r => r.isMe) : undefined;
+  // Typed-answer sets are self-marked, so they get no ranking.
+  const written = state.kind === 'ready' && !!state.review?.length && isWrittenQuestion(state.review[0]);
 
   return (
     <main className="min-h-screen bg-exam-base text-exam-ink">
@@ -53,14 +55,14 @@ export default function SprintResultsPage({ params }: { params: Promise<{ setId:
               {me.totalCorrect}/{me.totalQuestions} correct · {formatTime(me.totalTimeMs)}
             </h1>
           )}
-          {me && <p className="text-exam-ink-faint text-xs">Your best score</p>}
+          {me && <p className="text-exam-ink-faint text-xs">{written ? 'Your best score (self-marked)' : 'Your best score'}</p>}
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
         {state.kind === 'loading' && <p className="text-exam-ink-muted">Loading…</p>}
         {state.kind === 'error' && <p className="text-red-400">{state.message}</p>}
-        {state.kind === 'ready' && (
+        {state.kind === 'ready' && !written && (
           <div className="rounded-xl border border-exam-border bg-exam-elevated overflow-hidden">
             <div className="px-4 py-3 border-b border-exam-border">
               <p className="text-sm font-bold uppercase tracking-wide text-exam-ink-faint">Leaderboard</p>
@@ -95,10 +97,14 @@ export default function SprintResultsPage({ params }: { params: Promise<{ setId:
                   <p className="text-exam-gold text-xs font-bold uppercase tracking-widest">Question {q.number}</p>
                   <p className={[
                     'text-xs font-bold uppercase tracking-wide',
-                    q.selectedKey === null ? 'text-exam-ink-faint'
-                    : q.selectedKey === q.correctKey ? 'text-emerald-500' : 'text-red-400',
+                    isWrittenQuestion(q)
+                      ? q.isCorrect ? 'text-emerald-500' : q.selectedKey === null ? 'text-exam-ink-faint' : 'text-red-400'
+                      : q.selectedKey === null ? 'text-exam-ink-faint'
+                      : q.selectedKey === q.correctKey ? 'text-emerald-500' : 'text-red-400',
                   ].join(' ')}>
-                    {q.selectedKey === null ? 'Skipped' : q.selectedKey === q.correctKey ? 'Correct' : 'Wrong'}
+                    {isWrittenQuestion(q)
+                      ? q.isCorrect ? 'Got it' : q.selectedKey === null ? 'Skipped' : 'Not quite'
+                      : q.selectedKey === null ? 'Skipped' : q.selectedKey === q.correctKey ? 'Correct' : 'Wrong'}
                   </p>
                 </div>
                 <div className="text-base leading-relaxed text-exam-ink">
@@ -117,8 +123,16 @@ export default function SprintResultsPage({ params }: { params: Promise<{ setId:
                     />
                   ))}
                 </div>
+                {isWrittenQuestion(q) && (
+                  <div className="rounded-xl border border-exam-border bg-exam-elevated p-4 text-sm leading-relaxed">
+                    <p className="text-exam-ink-faint text-xs font-bold uppercase tracking-widest mb-1">Your answer</p>
+                    <p className="text-exam-ink whitespace-pre-wrap">{q.selectedKey ?? '— (no answer typed)'}</p>
+                  </div>
+                )}
                 {q.explanation && (
-                  <div className="rounded-xl border border-exam-border bg-exam-elevated p-4 text-sm text-exam-ink-muted leading-relaxed">
+                  <div className={['rounded-xl border p-4 text-sm leading-relaxed',
+                    isWrittenQuestion(q) ? 'border-exam-gold/40 bg-exam-gold/10 text-exam-ink' : 'border-exam-border bg-exam-elevated text-exam-ink-muted'].join(' ')}>
+                    {isWrittenQuestion(q) && <p className="text-exam-gold text-xs font-bold uppercase tracking-widest mb-1">Model answer</p>}
                     <RichText content={q.explanation} />
                   </div>
                 )}

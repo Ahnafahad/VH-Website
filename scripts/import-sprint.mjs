@@ -9,6 +9,7 @@
 //   "questions": [
 //     { "number": 1, "stem": "...", "options": [{"key":"A","text":"..."}],
 //       "correctKey": "A", "explanation": "markdown or null" }
+//     // typed-answer: { "number": 1, "type": "written", "stem": "...", "modelAnswer": "..." }
 //   ]
 // }
 
@@ -58,6 +59,11 @@ function validate(data) {
     if (numbers.has(q.number)) throw new Error(`duplicate question number ${q.number}`);
     numbers.add(q.number);
     if (!q.stem || !q.stem.trim()) throw new Error(`${qp}: stem is empty`);
+    if (q.type === 'written') {
+      // Typed-answer question: no options; the model answer is stored as the explanation.
+      if (!q.modelAnswer || !q.modelAnswer.trim()) throw new Error(`${qp}: written question needs a modelAnswer`);
+      continue;
+    }
     if (!Array.isArray(q.options) || q.options.length < 2) throw new Error(`${qp}: needs ≥2 options`);
     const keys = new Set();
     for (const o of q.options) {
@@ -119,7 +125,9 @@ async function seed(data, force) {
     await db.execute({
       sql: `INSERT INTO sprint_questions (set_id, number, stem, options, correct_key, explanation)
             VALUES (?, ?, ?, ?, ?, ?)`,
-      args: [setId, q.number, q.stem, JSON.stringify(q.options), q.correctKey, q.explanation ?? null],
+      args: q.type === 'written'
+        ? [setId, q.number, q.stem, '[]', '', q.modelAnswer]
+        : [setId, q.number, q.stem, JSON.stringify(q.options), q.correctKey, q.explanation ?? null],
     });
   }
   ok(`${data.questions.length} questions inserted.`);

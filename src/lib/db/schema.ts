@@ -1907,6 +1907,18 @@ export const sprintAnswers = sqliteTable('sprint_answers', {
   index('idx_sprint_answers_question').on(t.questionId),
 ]);
 
+// In-progress (paused) typed-answer attempt: one row per (user, set), JSON body.
+// Deleted when the attempt is submitted. DDL: scripts/sprint-drafts-schema.sql.
+export const sprintDrafts = sqliteTable('sprint_drafts', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  userId:    integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  setId:     integer('set_id').notNull().references(() => sprintSets.id, { onDelete: 'cascade' }),
+  data:      text('data').notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [
+  unique().on(t.userId, t.setId),
+]);
+
 export type SprintSet       = typeof sprintSets.$inferSelect;
 export type SprintQuestion  = typeof sprintQuestions.$inferSelect;
 export type SprintAttempt   = typeof sprintAttempts.$inferSelect;

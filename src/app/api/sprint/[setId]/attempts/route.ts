@@ -29,6 +29,7 @@ export async function POST(
       questionId: Number(a?.questionId),
       selectedKey: a?.selectedKey ? String(a.selectedKey) : null,
       timeSpentMs: Number(a?.timeSpentMs) || 0,
+      selfCorrect: a?.selfCorrect === true,
     }));
 
     return submitAttempt(set, user.id, parsed);

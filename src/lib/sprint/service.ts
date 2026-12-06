@@ -5,7 +5,7 @@
 
 import { db } from '@/lib/db';
 import {
-  sprintSets, sprintQuestions, sprintAttempts, sprintAnswers, users,
+  sprintSets, sprintQuestions, sprintAttempts, sprintAnswers, sprintDrafts, users,
   type SprintSet, type SprintAttempt, type LmsSubject,
 } from '@/lib/db/schema';
 import { and, eq, inArray, desc, asc, sql } from 'drizzle-orm';
@@ -13,8 +13,9 @@ import { ApiException } from '@/lib/api-utils';
 import type {
   SprintOption, SprintSetListEntry, SprintTakingQuestion,
   SprintSubmitAnswer, SprintAttemptResult, SprintLeaderboardRow,
-  SprintLiveStats, SprintLiveQuestionStat, SprintReviewQuestion,
+  SprintLiveStats, SprintLiveQuestionStat, SprintReviewQuestion, SprintDraft,
 } from './types';
+import { isWrittenQuestion } from './types';
 
 // ─── Lookups ──────────────────────────────────────────────────────────────────
 
@@ -39,12 +40,15 @@ export async function listActiveSetsForUser(userId: number): Promise<SprintSetLi
   if (sets.length === 0) return [];
 
   const setIds = sets.map(s => s.id);
-  const [questionCounts, myAttempts] = await Promise.all([
+  const [questionCounts, myAttempts, myDrafts] = await Promise.all([
     db.select({ setId: sprintQuestions.setId, count: sql<number>`count(*)` })
       .from(sprintQuestions).where(inArray(sprintQuestions.setId, setIds)).groupBy(sprintQuestions.setId),
     db.select().from(sprintAttempts)
       .where(and(inArray(sprintAttempts.setId, setIds), eq(sprintAttempts.userId, userId))),
+    db.select({ setId: sprintDrafts.setId }).from(sprintDrafts)
+      .where(and(inArray(sprintDrafts.setId, setIds), eq(sprintDrafts.userId, userId))),
   ]);
+  const draftSets = new Set(myDrafts.map(d => d.setId));
   const countBySet = new Map(questionCounts.map(c => [c.setId, c.count]));
   const attemptBySet = new Map(myAttempts.map(a => [a.setId, a]));
 
@@ -62,6 +66,7 @@ export async function listActiveSetsForUser(userId: number): Promise<SprintSetLi
           totalQuestions: attempt.totalQuestions,
           totalTimeMs: attempt.totalTimeMs,
         },
+        inProgress: draftSets.has(s.id),
       };
     });
 }
@@ -82,7 +87,18 @@ export async function getSetQuestionsForTaking(setId: number): Promise<SprintTak
     }));
 }
 
+/** Longest typed answer kept for a written question. */
+export const MAX_TYPED_LENGTH = 2000;
+
 export async function submitAttempt(
+  set: SprintSet, userId: number, answers: SprintSubmitAnswer[],
+): Promise<SprintAttemptResult> {
+  const result = await storeAttempt(set, userId, answers);
+  await deleteDraft(userId, set.id); // a finished attempt ends any paused one
+  return result;
+}
+
+async function storeAttempt(
   set: SprintSet, userId: number, answers: SprintSubmitAnswer[],
 ): Promise<SprintAttemptResult> {
   const questions = await db.select().from(sprintQuestions).where(eq(sprintQuestions.setId, set.id));
@@ -94,8 +110,12 @@ export async function submitAttempt(
   let totalTimeMs = 0;
   const answerRows = questions.map(q => {
     const a = answerByQuestion.get(q.id);
-    const selectedKey = a?.selectedKey ?? null;
-    const isCorrect = selectedKey !== null && selectedKey === q.correctKey;
+    const written = isWrittenQuestion({ options: JSON.parse(q.options) });
+    // Written: selectedKey is the typed text (capped) and correctness is the student's self-mark.
+    const selectedKey = (written ? a?.selectedKey?.slice(0, MAX_TYPED_LENGTH) : a?.selectedKey) || null;
+    const isCorrect = written
+      ? a?.selfCorrect === true
+      : selectedKey !== null && selectedKey === q.correctKey;
     if (isCorrect) totalCorrect++;
     const timeSpentMs = Math.max(0, a?.timeSpentMs ?? 0);
     totalTimeMs += timeSpentMs;
@@ -140,8 +160,33 @@ export async function getAttemptReview(setId: number, userId: number): Promise<S
     getSetQuestionsForTaking(setId),
     db.select().from(sprintAnswers).where(eq(sprintAnswers.attemptId, attempt.id)),
   ]);
-  const selectedByQuestion = new Map(answers.map(a => [a.questionId, a.selectedKey]));
-  return questions.map(q => ({ ...q, selectedKey: selectedByQuestion.get(q.id) ?? null }));
+  const byQuestion = new Map(answers.map(a => [a.questionId, a]));
+  return questions.map(q => ({
+    ...q,
+    selectedKey: byQuestion.get(q.id)?.selectedKey ?? null,
+    isCorrect: byQuestion.get(q.id)?.isCorrect ?? false,
+  }));
+}
+
+// ─── Paused typed-answer attempts ───────────────────────────────────────────────
+
+const MAX_DRAFT_BYTES = 400_000; // 80 questions x 2000 chars = 160 KB, with headroom
+
+export async function getDraft(setId: number, userId: number): Promise<SprintDraft | null> {
+  const row = await db.select().from(sprintDrafts)
+    .where(and(eq(sprintDrafts.setId, setId), eq(sprintDrafts.userId, userId))).get();
+  return row ? (JSON.parse(row.data) as SprintDraft) : null;
+}
+
+export async function saveDraft(setId: number, userId: number, draft: SprintDraft): Promise<void> {
+  const data = JSON.stringify(draft);
+  if (data.length > MAX_DRAFT_BYTES) throw new ApiException('Draft too large', 413, 'DRAFT_TOO_LARGE');
+  await db.insert(sprintDrafts).values({ userId, setId, data })
+    .onConflictDoUpdate({ target: [sprintDrafts.userId, sprintDrafts.setId], set: { data, updatedAt: new Date() } });
+}
+
+export async function deleteDraft(userId: number, setId: number): Promise<void> {
+  await db.delete(sprintDrafts).where(and(eq(sprintDrafts.userId, userId), eq(sprintDrafts.setId, setId)));
 }
 
 // ─── Leaderboard (per set, top 5 + viewer's own row) ───────────────────────────

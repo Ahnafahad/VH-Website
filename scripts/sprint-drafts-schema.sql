@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS sprint_drafts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  set_id INTEGER NOT NULL REFERENCES sprint_sets(id) ON DELETE CASCADE,
+  data TEXT NOT NULL,
+  updated_at INTEGER NOT NULL DEFAULT (unixepoch()),
+  UNIQUE (user_id, set_id)
+);
