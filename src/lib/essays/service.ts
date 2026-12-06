@@ -47,7 +47,7 @@ import {
   parseSections,
   statsByEssay,
 } from './stats';
-import { essayMax, parseEssays, seriesMax as essaysTotal, validateEssays, validateMark, type EssayPrompt } from './prompts';
+import { essayMax, parseEssays, seriesMax as essaysTotal, validateEssays, validateItemMarks, validateMark, partLabel, type EssayPrompt } from './prompts';
 import type { EssayPageDTO, EssaySeriesStudentEntry, EssaySlotStatus } from './types';
 
 const ENTITY = 'essay_submission';
@@ -438,6 +438,7 @@ export async function getStudentSeriesDetail(user: UserWithProducts, seriesId: n
       : null;
     return {
       essayIndex: i + 1,
+      title: partLabel(e, i),
       prompt: e.prompt,
       hint: e.hint ?? null,
       max: e.max,
@@ -767,8 +768,12 @@ export async function getScriptForStaff(submissionId: number) {
     attempt: sub.attempt,
     submittedAt: sub.submittedAt.toISOString(),
     student,
+    title: partLabel(essays[sub.essayIndex - 1], sub.essayIndex - 1),
     prompt: essays[sub.essayIndex - 1]?.prompt ?? '',
     max: essayMax(essays, sub.essayIndex),
+    /** Short-answer part: the questions, marked 0 / 0.5 / 1 each (null = a normal essay). */
+    items: essays[sub.essayIndex - 1]?.items ?? null,
+    itemMarks: parseJsonObject<{ items?: number[] }>(sub.marks, {}).items ?? null,
     total: sub.total,
     overallFeedback: sub.overallFeedback,
     privateNote: sub.privateNote,
@@ -860,6 +865,8 @@ export async function saveMarks(
   user: UserWithProducts,
   body: {
     mark?: unknown;
+    /** Short-answer parts: one 0 / 0.5 / 1 per question; the mark becomes their sum. */
+    items?: unknown;
     overallFeedback?: unknown;
     privateNote?: unknown;
     action?: unknown;
@@ -869,12 +876,21 @@ export async function saveMarks(
   const sub = await getSubmissionOr404(submissionId);
   const s = await getSeriesOr404(sub.seriesId);
   if (sub.status === 'rejected') throw new ApiException('This script was rejected — wait for the student to resubmit', 409);
-  const max = essayMax(parseEssays(s), sub.essayIndex);
+  const essays = parseEssays(s);
+  const max = essayMax(essays, sub.essayIndex);
+  const questions = essays[sub.essayIndex - 1]?.items;
   const action = body.action === 'grade' ? 'grade' : 'save';
 
   // One mark per essay. Omitted = keep; null/'' = clear (drafts only).
+  // Short-answer parts send `items` instead and the mark is their sum.
   let total = sub.total;
-  if (body.mark === null || body.mark === '') total = null;
+  let marks = questions ? sub.marks : '{}';
+  if (questions && body.items !== undefined) {
+    const v = validateItemMarks(body.items, questions.length);
+    if ('error' in v) throw new ApiException(v.error, 400);
+    marks = JSON.stringify({ items: v.marks });
+    total = Math.min(max, v.marks.reduce((a, b) => a + b, 0));
+  } else if (body.mark === null || body.mark === '') total = null;
   else if (body.mark !== undefined) {
     const v = validateMark(body.mark, max);
     if ('error' in v) throw new ApiException(v.error, 400);
@@ -893,7 +909,7 @@ export async function saveMarks(
   await db
     .update(essaySubmissions)
     .set({
-      marks: '{}',
+      marks,
       sectionComments: '{}',
       overallFeedback,
       privateNote,

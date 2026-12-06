@@ -37,10 +37,16 @@ export interface ScriptDetail {
   attempt: number;
   submittedAt: string;
   student: { id: number; name: string; email: string; studentId: string | null; batch: string | null } | null;
+  /** "Essay N", or the part's name (FBS written parts). */
+  title: string;
   /** This essay's prompt ('' when the series prompt covers it). */
   prompt: string;
   /** This essay's maximum. */
   max: number;
+  /** Short-answer part: its questions, each marked 0 / 0.5 / 1 (null = a normal essay). */
+  items: string[] | null;
+  /** Saved per-question marks for a short-answer part. */
+  itemMarks: number[] | null;
   /** The mark for this essay. */
   total: number | null;
   overallFeedback: string;
@@ -57,6 +63,8 @@ export interface ScriptDetail {
 
 export interface MarksDraft {
   mark: number | null;
+  /** Short-answer parts: one 0 / 0.5 / 1 per question (default 0); `mark` is their sum. */
+  items: number[] | null;
   overallFeedback: string;
   privateNote: string;
 }

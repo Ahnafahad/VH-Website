@@ -17,7 +17,7 @@ import { applyWindowOverrides, applyEssayDeadlineOverrides } from '@/lib/tests/w
 import { MOCK_TRIAL, inMockTrialAccess } from './trial';
 import { computeRanks, type AttemptScore } from '@/lib/tests/scoring';
 import { getPublishedTestBySlug, getTestResults } from '@/lib/tests/service';
-import { parseEssays } from '@/lib/essays/prompts';
+import { parseEssays, partLabel } from '@/lib/essays/prompts';
 import { resolveFileUrl } from '@/lib/storage/r2';
 import { computeMissedChances } from './missed-chances';
 import { getEssayGate } from './electives';
@@ -238,7 +238,7 @@ export async function getMockResult(user: UserWithProducts, slug: string): Promi
       if (!sat(i)) return [];
       const sub = mine.find(m => m.essayIndex === i + 1);
       return [{
-        index: i + 1, max: p.max,
+        index: i + 1, title: partLabel(p, i), max: p.max,
         total: sub?.status === 'graded' ? sub.total : null,
         status: sub ? (sub.status as MockEssayLine['status']) : 'not_submitted',
       }];

@@ -28,10 +28,12 @@ describe('mockPhase', () => {
     expect(mockPhase(unpublished, early, submitted, new Date('2026-11-10T14:00:00Z'))).toBe('provisional');
   });
 
-  it('shows an elective mock result the moment its window closes', () => {
+  it('turns an elective (FBS) mock official at 8pm Dhaka with nobody publishing', () => {
     const electives = { resultsPublishedAt: null, electiveCount: 2 };
-    expect(mockPhase(electives, windows, submitted, new Date(closes.getTime() - 1))).toBe('locked');
-    expect(mockPhase(electives, windows, submitted, new Date(closes.getTime() + 1))).toBe('provisional');
+    expect(mockPhase(electives, windows, submitted, new Date(closes.getTime() + 1))).toBe('locked');
+    expect(mockPhase(electives, windows, submitted, new Date('2026-11-10T13:59:59Z'))).toBe('locked');
+    expect(mockPhase(electives, windows, submitted, new Date('2026-11-10T14:00:00Z'))).toBe('official');
+    expect(mockPhase(electives, windows, null, new Date('2026-11-10T14:00:00Z'))).toBe('locked');
   });
 
   it('is locked without a submitted attempt or without windows', () => {
@@ -52,9 +54,9 @@ describe('solutionsOpen', () => {
     expect(solutionsOpen(unpublished, windows, new Date('2026-11-10T13:59:59Z'))).toBe(false);
     expect(solutionsOpen(unpublished, windows, new Date('2026-11-10T14:00:00Z'))).toBe(true);
   });
-  it('elective mocks open as soon as every window is closed', () => {
+  it('elective mocks wait for 8pm too', () => {
     const t = { resultsPublishedAt: null, electiveCount: 2 };
-    expect(solutionsOpen(t, windows, new Date(closes.getTime() - 1))).toBe(false);
-    expect(solutionsOpen(t, windows, new Date(closes.getTime() + 1))).toBe(true);
+    expect(solutionsOpen(t, windows, new Date(closes.getTime() + 1))).toBe(false);
+    expect(solutionsOpen(t, windows, new Date('2026-11-10T14:00:00Z'))).toBe(true);
   });
 });

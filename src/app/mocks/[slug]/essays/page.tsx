@@ -7,7 +7,7 @@ import MockEssayUploader from '@/components/essays/MockEssayUploader';
 import type { MockListEntry } from '@/lib/mocks/types';
 import type { EssaySlotStatus } from '@/lib/essays/types';
 
-interface EssayEntry { essayIndex: number; prompt: string; max: number; status: EssaySlotStatus; rejectReason: string | null }
+interface EssayEntry { essayIndex: number; title: string; prompt: string; max: number; status: EssaySlotStatus; rejectReason: string | null }
 interface Detail {
   series: { id: number; title: string; essayCount: number; deadline: string; deadlinePassed: boolean };
   essays: EssayEntry[];
@@ -81,7 +81,7 @@ export default function MockEssaysPage({ params }: { params: Promise<{ slug: str
             {detail.essays.map(e => (
               <article key={e.essayIndex} className="rounded-2xl border border-exam-border bg-exam-surface p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-serif text-xl font-semibold">Essay {e.essayIndex} <span className="text-sm font-normal text-exam-ink-muted">· {e.max} marks</span></h2>
+                  <h2 className="font-serif text-xl font-semibold">{e.title} <span className="text-sm font-normal text-exam-ink-muted">· {e.max} marks</span></h2>
                   <span className="text-[11px] font-bold uppercase tracking-wide text-exam-ink-muted">{STATUS[e.status]}</span>
                 </div>
                 {e.prompt && <blockquote className="mt-3 border-l-2 border-exam-gold pl-4 text-exam-ink whitespace-pre-wrap">{e.prompt}</blockquote>}
@@ -99,7 +99,7 @@ export default function MockEssaysPage({ params }: { params: Promise<{ slug: str
             <p className="text-sm text-exam-ink-muted mb-5">Add a PDF or photos, then check which essay each page belongs to.</p>
             <MockEssayUploader
               seriesId={detail.series.id}
-              targets={openEssays.map(e => ({ essayIndex: e.essayIndex, label: `Essay ${e.essayIndex}` }))}
+              targets={openEssays.map(e => ({ essayIndex: e.essayIndex, label: e.title }))}
               onSubmitted={() => { setJustSubmitted(true); void load(); }}
             />
           </section>

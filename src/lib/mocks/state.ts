@@ -4,7 +4,8 @@
  *   locked      nothing to show yet
  *   provisional the student's own typed/online answers, scored — shown once every window has closed (a
  *               window staff closed early counts) AND it is 8pm Dhaka on the exam day, flagged as "not every copy has been checked yet"
- *   official    staff published the results (scanned OMR scores are in, essays marked)
+ *   official    staff published the results (scanned OMR scores are in, essays marked) — or, for an FBS elective mock,
+ *               8pm Dhaka on the exam day: nobody presses publish there, written marks join the total as teachers mark
  */
 
 import type { Test, TestWindow, TestAttempt } from '@/lib/db/schema';
@@ -21,7 +22,6 @@ export function resultsTimeFor(t: number): number {
 export type MockPhase = 'locked' | 'provisional' | 'official';
 
 export function mockPhase(
-  // Elective mocks are sat and entered by the student alone, so they show the moment the window closes; the sit-in mocks wait for 8pm.
   test: Pick<Test, 'resultsPublishedAt'> & { electiveCount?: number | null },
   windows: Pick<TestWindow, 'status' | 'opensAt' | 'closesAt'>[],
   attempt: Pick<TestAttempt, 'status'> | null,
@@ -31,9 +31,9 @@ export function mockPhase(
   if (attempt?.status !== 'submitted' || windows.length === 0) return 'locked';
   const allClosed = windows.every(w => effectiveWindowState(w as TestWindow, now) === 'closed');
   if (!allClosed) return 'locked';
-  if ((test.electiveCount ?? 0) > 0) return 'provisional';
   const examDay = Math.max(...windows.map(w => w.opensAt.getTime()));
-  return now.getTime() >= resultsTimeFor(examDay) ? 'provisional' : 'locked';
+  if (now.getTime() < resultsTimeFor(examDay)) return 'locked';
+  return (test.electiveCount ?? 0) > 0 ? 'official' : 'provisional';
 }
 
 /**
@@ -47,7 +47,6 @@ export function solutionsOpen(
 ): boolean {
   if (test.resultsPublishedAt != null) return true;
   if (windows.length === 0 || !windows.every(w => effectiveWindowState(w as TestWindow, now) === 'closed')) return false;
-  if ((test.electiveCount ?? 0) > 0) return true;
   return now.getTime() >= resultsTimeFor(Math.max(...windows.map(w => w.opensAt.getTime())));
 }
 

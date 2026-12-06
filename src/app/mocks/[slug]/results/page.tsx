@@ -118,7 +118,7 @@ function Official({ r, slug }: { r: OfficialResult; slug: string }) {
           <ul className="space-y-2 text-sm">
             {r.essays.map(e => (
               <li key={e.index} className="flex justify-between gap-3">
-                <span>Essay {e.index}</span>
+                <span>{e.title}</span>
                 <span className="font-mono tabular-nums text-exam-ink-muted">
                   {e.status === 'graded' && e.total != null ? `${num(e.total)} / ${num(e.max)}`
                     : e.status === 'not_submitted' ? 'not submitted'

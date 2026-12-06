@@ -16,7 +16,7 @@ import {
 import { DangerBtn, GhostBtn, PrimaryBtn, fmtDhaka } from '@/components/admin/lms/lms-shared';
 import { ScoreHistogram } from '@/components/essays/EssayCharts';
 import { numberedComments, type EssayAnnotation } from '@/lib/essays/annotations';
-import type { EssayPrompt } from '@/lib/essays/prompts';
+import { ITEM_MARKS, type EssayPrompt } from '@/lib/essays/prompts';
 import type { BankComment, MarksDraft, ScriptDetail, SeriesInfo, SeriesStats } from './marking-types';
 
 function Section({ title, open, onToggle, children, right }: { title: string; open: boolean; onToggle: () => void; children: React.ReactNode; right?: React.ReactNode }) {
@@ -29,6 +29,37 @@ function Section({ title, open, onToggle, children, right }: { title: string; op
       </button>
       {open && <div style={{ padding: '0 14px 14px' }}>{children}</div>}
     </div>
+  );
+}
+
+/** Short-answer part: every question on one screen, each 0 / ½ / 1 (all start at 0), total summed live. */
+function ItemMarks({ questions, marks, onChange, readOnly, compact }: {
+  questions: string[]; marks: number[]; onChange: (m: number[]) => void; readOnly: boolean; compact: boolean;
+}) {
+  const size = compact ? 44 : 32;
+  return (
+    <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
+      {questions.map((q, i) => (
+        <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 6, borderBottom: `1px solid ${BORDER}` }}>
+          <span style={{ flex: 1, minWidth: 0, fontSize: T_XS, color: SLATE, lineHeight: 1.35 }}>
+            <strong>{i + 1}.</strong> {q}
+          </span>
+          <span role="radiogroup" aria-label={`Question ${i + 1}`} style={{ display: 'flex', flexShrink: 0, border: `1px solid ${BORDER}`, borderRadius: R_MD, overflow: 'hidden' }}>
+            {ITEM_MARKS.map(v => {
+              const on = marks[i] === v;
+              return (
+                <button key={v} type="button" role="radio" aria-checked={on} disabled={readOnly}
+                  onClick={() => onChange(marks.map((m, j) => (j === i ? v : m)))}
+                  style={{ width: size, height: size, border: 'none', borderLeft: v ? `1px solid ${BORDER}` : 'none', cursor: readOnly ? 'default' : 'pointer',
+                    background: on ? (v === 0 ? INK_SOFT : RED) : SURFACE, color: on ? SURFACE : INK_SOFT, fontSize: T_SM, fontWeight: 700 }}>
+                  {v === 0.5 ? '½' : v}
+                </button>
+              );
+            })}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -95,7 +126,7 @@ export default function MarkingSidePanel({
           <span style={{ fontSize: T_XS, fontWeight: 700, padding: '3px 8px', borderRadius: R_PILL, color: statusChip[1], background: statusChip[2] }}>{statusChip[0]}</span>
         </div>
         <p style={{ margin: '2px 0 0', fontSize: T_XS, color: MUTED }}>
-          {series.essayCount > 1 ? `Essay ${detail.essayIndex} · ` : ''}submitted {fmtDhaka(new Date(detail.submittedAt).getTime())}{detail.attempt > 1 ? ` · attempt ${detail.attempt}` : ''}
+          {series.essayCount > 1 ? `${detail.title} · ` : ''}submitted {fmtDhaka(new Date(detail.submittedAt).getTime())}{detail.attempt > 1 ? ` · attempt ${detail.attempt}` : ''}
         </p>
         {detail.gradedBy && <p style={{ margin: '2px 0 0', fontSize: T_XS, color: MUTED }}>Graded by {detail.gradedBy.name}{detail.gradedAt ? ` · ${fmtDhaka(new Date(detail.gradedAt).getTime())}` : ''}</p>}
         {detail.status === 'rejected' && detail.rejectReason && (
@@ -105,13 +136,17 @@ export default function MarkingSidePanel({
 
       {detail.prompt && (
         <div style={{ padding: '0 14px 12px' }}>
-          <p style={{ margin: '0 0 2px', fontSize: T_XS, color: MUTED }}>Prompt</p>
-          <p style={{ margin: 0, fontSize: T_SM, color: SLATE, whiteSpace: 'pre-wrap' }}>{detail.prompt}</p>
+          <p style={{ margin: '0 0 2px', fontSize: T_XS, color: MUTED }}>{draft.items ? 'Part' : 'Prompt'}</p>
+          <p style={{ margin: 0, fontSize: T_SM, color: SLATE, whiteSpace: 'pre-wrap', fontWeight: draft.items ? 700 : 400 }}>{draft.items ? detail.prompt.split('\n')[0] : detail.prompt}</p>
         </div>
       )}
 
       <Section title="Mark" open={open.marks} onToggle={() => setOpen(o => ({ ...o, marks: !o.marks }))}
         right={<span style={{ fontSize: T_SM, color: total === null ? MUTED : RED }}>{total ?? '—'} / {max}</span>}>
+        {draft.items && detail.items ? (
+          <ItemMarks questions={detail.items} marks={draft.items} readOnly={readOnly} compact={compact}
+            onChange={items => onDraft({ ...draft, items, mark: items.reduce((a, b) => a + b, 0) })} />
+        ) : (<>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <label htmlFor="mk-mark" style={{ flex: 1, fontSize: T_SM, fontWeight: 600, color: SLATE }}>Mark (out of {max})</label>
           <input
@@ -144,6 +179,7 @@ export default function MarkingSidePanel({
             </button>
           </div>
         )}
+        </>)}
       </Section>
 
       <Section title="Feedback" open={open.feedback} onToggle={() => setOpen(o => ({ ...o, feedback: !o.feedback }))}>

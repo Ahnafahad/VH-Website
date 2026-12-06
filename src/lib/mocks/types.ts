@@ -68,6 +68,8 @@ export interface MockMcqSummary {
 
 export interface MockEssayLine {
   index: number;
+  /** "Essay N", or the written part's name (FBS). */
+  title: string;
   max: number;
   total: number | null;
   status: 'not_submitted' | 'submitted' | 'graded' | 'rejected';

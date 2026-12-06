@@ -25,7 +25,7 @@ import { FieldTextarea, FormActions, GhostBtn, Modal, PrimaryBtn, SPIN_CSS, Toas
 import MarkedScriptViewer from '@/components/essays/MarkedScriptViewer';
 import { INK_COLORS, annotationBounds, scaleAnnotation, type EssayAnnotation } from '@/lib/essays/annotations';
 import { newId } from '@/lib/essays/image-prep';
-import type { EssayPrompt } from '@/lib/essays/prompts';
+import { partLabel, type EssayPrompt } from '@/lib/essays/prompts';
 import MarkingCanvas, { TEXT_SCALES, type MarkingCanvasHandle, type ToolSettings } from './MarkingCanvas';
 import MarkingSidePanel from './MarkingSidePanel';
 import MarkingToolbar, { imageFilterCss, type ImageAdjust } from './MarkingToolbar';
@@ -63,7 +63,11 @@ interface EditorState {
 }
 
 function draftFrom(d: ScriptDetail): MarksDraft {
-  return { mark: d.total, overallFeedback: d.overallFeedback, privateNote: d.privateNote };
+  if (d.items) {
+    const items = d.itemMarks?.length === d.items.length ? d.itemMarks : d.items.map(() => 0);
+    return { mark: items.reduce((a, b) => a + b, 0), items, overallFeedback: d.overallFeedback, privateNote: d.privateNote };
+  }
+  return { mark: d.total, items: null, overallFeedback: d.overallFeedback, privateNote: d.privateNote };
 }
 
 async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; status: number; body: T & { error?: string } }> {
@@ -82,6 +86,8 @@ export default function MarkingWorkspace({ seriesId }: { seriesId: number }) {
   const [rows, setRows] = useState<ScriptListRow[]>([]);
   const [stats, setStats] = useState<SeriesStats | null>(null);
   const [essays, setEssays] = useState<EssayPrompt[]>([]);
+  /** 0 = every part; else one essay number, so a subject teacher works through just their part. */
+  const [part, setPart] = useState(0);
   const [viewer, setViewer] = useState<{ id: number; isAdmin: boolean } | null>(null);
   const [filter, setFilter] = useState<Filter>(initialScript ? 'all' : 'submitted');
   const [scriptId, setScriptId] = useState<number | null>(initialScript);
@@ -163,13 +169,14 @@ export default function MarkingWorkspace({ seriesId }: { seriesId: number }) {
   }, [loadSeries, loadReferences]);
 
   const matches = useCallback((r: ScriptListRow, f: Filter) => {
+    if (part && r.essayIndex !== part) return false;
     switch (f) {
       case 'all': return true;
       case 'mine': return r.lockedBy?.id === viewer?.id;
       case 'assigned': return r.assignedTo?.id === viewer?.id;
       default: return r.status === f;
     }
-  }, [viewer]);
+  }, [viewer, part]);
 
   // The queue keeps the current script visible even after it stops matching (e.g. just graded).
   const queue = useMemo(() => rows.filter(r => matches(r, filter) || r.id === scriptId), [rows, filter, matches, scriptId]);
@@ -412,7 +419,7 @@ export default function MarkingWorkspace({ seriesId }: { seriesId: number }) {
     if (action === 'grade' && fresh) {
       const after = fresh.findIndex(x => x.id === detail.id);
       const ordered = [...fresh.slice(after + 1), ...fresh.slice(0, Math.max(0, after))];
-      const nxt = ordered.find(x => x.status === 'submitted' && !(x.lockedBy && x.lockedBy.id !== viewer?.id));
+      const nxt = ordered.find(x => x.status === 'submitted' && (!part || x.essayIndex === part) && !(x.lockedBy && x.lockedBy.id !== viewer?.id));
       if (nxt) goScript(nxt.id);
       else {
         const d = await fetchDetail(detail.id, true);
@@ -586,13 +593,26 @@ export default function MarkingWorkspace({ seriesId }: { seriesId: number }) {
 
   const selects = (
     <>
+      {essays.length > 1 && (
+        <select aria-label="Part" value={part} onChange={e => {
+          const p = Number(e.target.value);
+          setPart(p);
+          const first = rows.find(r => (!p || r.essayIndex === p) && r.status === 'submitted');
+          if (first) goScript(first.id);
+        }} style={{ height: 36, flex: phone ? 1 : undefined, minWidth: 0, maxWidth: phone ? undefined : 180, border: `1px solid ${BORDER_FIELD}`, borderRadius: R_MD, padding: '0 8px', fontSize: phone ? 16 : T_SM, color: SLATE, background: SURFACE }}>
+          <option value={0}>All parts</option>
+          {essays.map((e, i) => (
+            <option key={i} value={i + 1}>{partLabel(e, i)} ({rows.filter(r => r.essayIndex === i + 1 && r.status === 'submitted').length} to mark)</option>
+          ))}
+        </select>
+      )}
       <select aria-label="Filter scripts" value={filter} onChange={e => setFilter(e.target.value as Filter)} style={{ height: 36, flex: phone ? 1 : undefined, minWidth: 0, border: `1px solid ${BORDER_FIELD}`, borderRadius: R_MD, padding: '0 8px', fontSize: phone ? 16 : T_SM, color: SLATE, background: SURFACE }}>
         {(Object.keys(FILTER_LABEL) as Filter[]).map(f => <option key={f} value={f}>{FILTER_LABEL[f]} ({rows.filter(r => matches(r, f)).length})</option>)}
       </select>
       <select aria-label="Jump to student" value={scriptId ?? ''} onChange={e => goScript(Number(e.target.value))} style={{ height: 36, flex: phone ? 1 : undefined, minWidth: 0, maxWidth: phone ? undefined : 200, border: `1px solid ${BORDER_FIELD}`, borderRadius: R_MD, padding: '0 8px', fontSize: phone ? 16 : T_SM, color: SLATE, background: SURFACE }}>
         {rows.map(r => (
           <option key={r.id} value={r.id}>
-            {r.status === 'graded' ? '✓ ' : r.status === 'rejected' ? '✗ ' : ''}{r.studentName}{series && series.essayCount > 1 ? ` (E${r.essayIndex})` : ''}
+            {r.status === 'graded' ? '✓ ' : r.status === 'rejected' ? '✗ ' : ''}{r.studentName}{series && series.essayCount > 1 ? ` (${partLabel(essays[r.essayIndex - 1], r.essayIndex - 1)})` : ''}
           </option>
         ))}
       </select>
@@ -648,7 +668,7 @@ export default function MarkingWorkspace({ seriesId }: { seriesId: number }) {
               </div>
               <div style={{ fontSize: 15, fontWeight: 700, color: SLATE, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {detail?.student?.name ?? currentRow?.studentName ?? '—'}
-                {series && series.essayCount > 1 && detail ? <span style={{ fontWeight: 500, color: MUTED }}> · Essay {detail.essayIndex}</span> : null}
+                {series && series.essayCount > 1 && detail ? <span style={{ fontWeight: 500, color: MUTED }}> · {detail.title}</span> : null}
               </div>
             </div>
             {!phone && (
@@ -851,6 +871,7 @@ export default function MarkingWorkspace({ seriesId }: { seriesId: number }) {
                 aria-label={`Mark out of ${detail.max}`}
                 type="number" inputMode="decimal" min={0} max={detail.max} step="any"
                 value={draft.mark ?? ''}
+                readOnly={!!draft.items} onFocus={() => { if (draft.items) setPanelOpen(true); }}
                 placeholder="–"
                 onChange={e => {
                   const raw = e.target.value;
