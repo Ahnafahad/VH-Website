@@ -36,15 +36,17 @@ export function isTestAllowedForProducts(test: Pick<Test, 'allowedProducts'>, pr
   }
 }
 
-export function canAccessTest(user: Pick<UserWithProducts, 'role' | 'email' | 'batch' | 'products' | 'mockAccess'>, test: Test): boolean {
+export function canAccessTest(user: Pick<UserWithProducts, 'role' | 'email' | 'batch' | 'products' | 'mockAccess' | 'fbsMocks'>, test: Test): boolean {
   if (isTestStaff(user) || isUltimateTesterEmail(user.email)) return true;
   if (test.status !== 'published') return false;
+  // FBS Mocks holders sit FBS tests and mocks like FBS students (class materials never read this)
+  const products = user.fbsMocks ? [...user.products, 'fbs'] : user.products;
   if (test.isMock) {
     if (test.id === MOCK_TRIAL.testId && inMockTrialAccess()) return true;
     // A mock with a batch set is limited to that batch. One that names products (the FBS Pre-Mock) follows
     // them; the rest are for Mock Access holders.
     if (test.mockBatch && user.batch !== test.mockBatch) return false;
-    return test.allowedProducts ? isTestAllowedForProducts(test, user.products) : !!user.mockAccess;
+    return test.allowedProducts ? isTestAllowedForProducts(test, products) : !!user.mockAccess;
   }
-  return isTestAllowedForProducts(test, user.products);
+  return isTestAllowedForProducts(test, products);
 }

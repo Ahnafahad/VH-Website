@@ -374,6 +374,8 @@ export interface UserWithProducts extends User {
   products: UserProduct[];
   /** Holds the "Mock Access" product. Kept out of `products` so no LMS product switch/scope ever sees it. */
   mockAccess?: boolean;
+  /** Holds the "FBS Mocks" product: FBS tests + mocks (and their essays), no class materials. Kept out of `products` for the same reason. */
+  fbsMocks?: boolean;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

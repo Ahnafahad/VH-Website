@@ -61,8 +61,9 @@ async function fetchUserWithProducts(email: string): Promise<UserWithProducts | 
 function withProducts(row: typeof users.$inferSelect, products: string[]): UserWithProducts {
   return {
     ...row,
-    products: products.filter(p => p !== 'mock') as UserProduct[],
+    products: products.filter(p => p !== 'mock' && p !== 'fbs_mocks') as UserProduct[],
     mockAccess: products.includes('mock'),
+    fbsMocks: products.includes('fbs_mocks'),
   };
 }
 
@@ -115,7 +116,7 @@ export function computeAccessFromProducts(user: UserWithProducts) {
       duFbs:       isAdmin || p.includes('fbs'),
       bupFbs:      isAdmin || p.includes('fbs'),
       fbsDetailed: isAdmin || p.includes('fbs_detailed'),
-      mocks:       isAdmin || !!user.mockAccess,
+      mocks:       isAdmin || !!user.mockAccess || !!user.fbsMocks,
     },
   };
 }

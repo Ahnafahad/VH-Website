@@ -20,6 +20,12 @@ describe('canAccessTest for mocks', () => {
     expect(canAccessTest(student({ products: ['fbs'] }), pre)).toBe(true);
     expect(canAccessTest(student({ mockAccess: true }), pre)).toBe(false);
   });
+  it('FBS Mocks holders get FBS mocks but not the other mocks', () => {
+    const fbsMock = test({ allowedProducts: '["fbs","fbs_detailed"]' });
+    expect(canAccessTest(student({ products: [], fbsMocks: true }), fbsMock)).toBe(true);
+    expect(canAccessTest(student({ products: [], fbsMocks: true }), test({}))).toBe(false);
+    expect(canAccessTest(student({ products: [], fbsMocks: true }), test({ allowedProducts: '["iba"]' }))).toBe(false);
+  });
   it('a batch-scoped mock excludes other batches, even with Mock Access', () => {
     const m = test({ mockBatch: 'tester-only' });
     expect(canAccessTest(student({ mockAccess: true }), m)).toBe(false);
