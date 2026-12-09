@@ -103,6 +103,14 @@ export const users = sqliteTable('users', {
   notifyMaterials:     integer('notify_materials', { mode: 'boolean' }).notNull().default(true),
   notifyAnnouncements: integer('notify_announcements', { mode: 'boolean' }).notNull().default(true),
   notifyCommentReply:  integer('notify_comment_reply', { mode: 'boolean' }).notNull().default(true),
+  // ── Global readiness (LexiCore multi-exam, spec §6.1) ─────────────────────
+  // IANA zone captured from the browser (Intl…resolvedOptions().timeZone).
+  // NULL = legacy user → treated as 'Asia/Dhaka' (see src/lib/time/user-time.ts).
+  timezone:            text('timezone'),
+  // Public leaderboard display name. NULL = fall back to a masked real name.
+  nickname:            text('nickname'),
+  // ISO 3166-1 alpha-2, for per-country leagues. NULL = unknown.
+  countryCode:         text('country_code'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
 });
@@ -413,6 +421,20 @@ export const vocabWords = sqliteTable('vocab_words', {
   difficultyBase:  integer('difficulty_base').notNull().default(3), // 1–5
   // Word Charge connotation: 'positive' | 'negative' | 'inapplicable' | NULL
   connotation:     text('connotation'),
+  // ── Multi-exam enrichment (spec §3.2). All nullable / defaulted so the
+  // existing 1,000+ rows stay valid without a backfill.
+  ipaUk:           text('ipa_uk'),
+  ipaUs:           text('ipa_us'),
+  audioUkUrl:      text('audio_uk_url'),
+  audioUsUrl:      text('audio_us_url'),
+  cefrLevel:       text('cefr_level'),       // 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
+  register:        text('register'),         // 'academic' | 'formal' | 'neutral' | 'informal'
+  wordFamily:      text('word_family'),      // JSON {"noun":"analysis","verb":"analyse",...}
+  collocations:    text('collocations'),     // JSON string[]
+  sourceList:      text('source_list'),      // provenance/licence, e.g. 'WORDSMART' | 'NAWL-CC-BY-SA-4.0' | 'ORIGINAL'
+  // 'draft' | 'approved' | 'published' | 'rejected'. Default 'published' so the
+  // existing curated bank stays visible; new imports are written as 'draft'.
+  reviewStatus:    text('review_status').notNull().default('published'),
   createdAt:       integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
   updatedAt:       integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
 }, (t) => [
@@ -548,6 +570,9 @@ export const vocabUserWordRecords = sqliteTable('vocab_user_word_records', {
   srsNextReviewDate:     integer('srs_next_review_date', { mode: 'timestamp' }),
   srsRepetitions:        integer('srs_repetitions').notNull().default(0),
   inSrsPool:             integer('in_srs_pool', { mode: 'boolean' }).notNull().default(false),
+  // Sub-day learning steps (spec §3.4). NULL = graduated (normal SM-2 review);
+  // 0..n = index into LEARNING_STEPS in src/lib/vocab/srs/engine.ts.
+  srsLearningStep:       integer('srs_learning_step'),
   // Quiz stats
   totalAttempts:         integer('total_attempts').notNull().default(0),
   correctAttempts:       integer('correct_attempts').notNull().default(0),
@@ -628,6 +653,10 @@ export const vocabQuizSessions = sqliteTable('vocab_quiz_sessions', {
   secondsPerQuestion: integer('seconds_per_question'),
   // Letter-based sessions (null = theme-based or practice)
   letterGroup:      text('letter_group'),
+  // Multi-exam (spec §3.1) — NULL = legacy / no exam context.
+  examId:           integer('exam_id'),
+  // Where the questions came from (spec §4 / §7 telemetry): 'bank' | 'live_llm' | 'mixed' | 'template'
+  questionSource:   text('question_source'),
   startedAt:      integer('started_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
   completedAt:    integer('completed_at', { mode: 'timestamp' }),
 }, (t) => [
@@ -644,8 +673,11 @@ export const vocabQuizAnswers = sqliteTable('vocab_quiz_answers', {
   selectedWordId: integer('selected_word_id').references(() => vocabWords.id),
   isCorrect:      integer('is_correct', { mode: 'boolean' }).notNull(),
   pointsEarned:   integer('points_earned').notNull().default(0),
-  // 'fill_blank' | 'analogy' | 'correct_usage'
+  // See VocabQuestionType in src/lib/vocab/quiz-generator.ts
   questionType:   text('question_type').notNull(),
+  // Structured answer for multi-part types (spec §3.3), JSON. e.g.
+  // gre_text_completion {"blanks":["a","b"]}, gre_sentence_equiv {"answers":["a","b"]}.
+  answerPayload:  text('answer_payload'),
   answeredAt:     integer('answered_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
 }, (t) => [
   unique('uq_vocab_quiz_answer_session_word').on(t.sessionId, t.wordId),
@@ -2402,3 +2434,263 @@ export const wrapLetters = sqliteTable('wrap_letters', {
   source:    text('source').notNull(),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
 }, (t) => [uniqueIndex('uq_wrap_letters_user_edition').on(t.userId, t.edition)]);
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// LexiCore multi-exam platform (engineering spec §3.1–§6.3, 2026-12-09)
+// Design notes and every decision: docs/lexicore/ENGINEERING-DECISIONS.md
+// Integer ids + JSON-in-text to match the rest of this SQLite/Turso schema.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ─── Exams and per-exam course trees (§3.1) ───────────────────────────────────
+
+export const vocabExams = sqliteTable('vocab_exams', {
+  id:              integer('id').primaryKey({ autoIncrement: true }),
+  // 'bd-admissions' | 'ielts-academic' | 'gre' | 'sat' | 'toefl' | ...
+  slug:            text('slug').notNull().unique(),
+  displayName:     text('display_name').notNull(),
+  // Short context line injected into AI prompts instead of hard-coded copy.
+  promptContext:   text('prompt_context').notNull(),
+  // 'band_9' | 'gre_170' | 'sat_800' | 'toefl_120' | 'pct_100'
+  scoreScale:      text('score_scale').notNull(),
+  defaultPassMark: integer('default_pass_mark').notNull().default(70),
+  // Optional link to the legacy syllabus that seeded this exam's word set.
+  syllabusId:      integer('syllabus_id').references(() => vocabSyllabuses.id, { onDelete: 'set null' }),
+  isActive:        integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  order:           integer('order').notNull().default(0),
+  createdAt:       integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+});
+
+export const vocabExamUnits = sqliteTable('vocab_exam_units', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  examId:    integer('exam_id').notNull().references(() => vocabExams.id, { onDelete: 'cascade' }),
+  sortOrder: integer('sort_order').notNull(),
+  title:     text('title').notNull(),
+  // 'core' | 'advanced'
+  tier:      text('tier').notNull().default('core'),
+  // Optional pointer back to the WordSmart unit this was mirrored from.
+  legacyUnitId: integer('legacy_unit_id'),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [index('idx_vocab_exam_units_exam').on(t.examId, t.sortOrder)]);
+
+export const vocabExamThemes = sqliteTable('vocab_exam_themes', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  unitId:    integer('unit_id').notNull().references(() => vocabExamUnits.id, { onDelete: 'cascade' }),
+  sortOrder: integer('sort_order').notNull(),
+  title:     text('title').notNull(),
+  legacyThemeId: integer('legacy_theme_id'),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [index('idx_vocab_exam_themes_unit').on(t.unitId, t.sortOrder)]);
+
+export const vocabExamThemeWords = sqliteTable('vocab_exam_theme_words', {
+  id:                integer('id').primaryKey({ autoIncrement: true }),
+  themeId:           integer('theme_id').notNull().references(() => vocabExamThemes.id, { onDelete: 'cascade' }),
+  wordId:            integer('word_id').notNull().references(() => vocabWords.id, { onDelete: 'cascade' }),
+  // 1 = most frequent in this exam. NULL = unranked.
+  examFrequencyRank: integer('exam_frequency_rank'),
+  sortOrder:         integer('sort_order').notNull().default(0),
+}, (t) => [
+  unique('uq_exam_theme_word').on(t.themeId, t.wordId),
+  index('idx_exam_theme_words_word').on(t.wordId),
+]);
+
+export const vocabUserExams = sqliteTable('vocab_user_exams', {
+  id:               integer('id').primaryKey({ autoIncrement: true }),
+  userId:           integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  examId:           integer('exam_id').notNull().references(() => vocabExams.id, { onDelete: 'cascade' }),
+  targetScore:      text('target_score'),            // '7.5' (IELTS), '162' (GRE)
+  examDate:         integer('exam_date', { mode: 'timestamp' }), // feeds deadline-cap per exam
+  wordsPerDay:      integer('words_per_day').notNull().default(15),
+  // Exactly one active exam drives Home/Study/Practice when several are followed.
+  isPrimary:        integer('is_primary', { mode: 'boolean' }).notNull().default(false),
+  isLockedByCohort: integer('is_locked_by_cohort', { mode: 'boolean' }).notNull().default(false),
+  createdAt:        integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  updatedAt:        integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [unique('uq_user_exam').on(t.userId, t.examId)]);
+
+// ─── Word senses and L1 translations (§3.2) ───────────────────────────────────
+
+export const vocabWordSenses = sqliteTable('vocab_word_senses', {
+  id:              integer('id').primaryKey({ autoIncrement: true }),
+  wordId:          integer('word_id').notNull().references(() => vocabWords.id, { onDelete: 'cascade' }),
+  senseOrder:      integer('sense_order').notNull(),   // 1 = primary, 2+ = secondary (GRE)
+  partOfSpeech:    text('part_of_speech').notNull(),
+  definition:      text('definition').notNull(),
+  shortDefinition: text('short_definition'),
+  exampleSentence: text('example_sentence').notNull(),
+  reviewStatus:    text('review_status').notNull().default('draft'),
+  createdAt:       integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [unique('uq_word_sense_order').on(t.wordId, t.senseOrder)]);
+
+export const vocabWordTranslations = sqliteTable('vocab_word_translations', {
+  id:           integer('id').primaryKey({ autoIncrement: true }),
+  wordId:       integer('word_id').notNull().references(() => vocabWords.id, { onDelete: 'cascade' }),
+  langCode:     text('lang_code').notNull(),          // 'bn' | 'hi' | 'ne' | 'ur' | 'vi' | ...
+  shortGloss:   text('short_gloss').notNull(),
+  usageNote:    text('usage_note'),
+  reviewStatus: text('review_status').notNull().default('draft'),
+  createdAt:    integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [unique('uq_word_translation').on(t.wordId, t.langCode)]);
+
+// ─── Pre-generated question bank (§4.1) ───────────────────────────────────────
+
+export const vocabQuestionBank = sqliteTable('vocab_question_bank', {
+  id:             integer('id').primaryKey({ autoIncrement: true }),
+  wordId:         integer('word_id').notNull().references(() => vocabWords.id, { onDelete: 'cascade' }),
+  // NULL = exam-agnostic item usable by every exam.
+  examId:         integer('exam_id').references(() => vocabExams.id, { onDelete: 'cascade' }),
+  questionType:   text('question_type').notNull(),
+  // 'easy' | 'medium' | 'hard'
+  difficultyTier: text('difficulty_tier').notNull().default('medium'),
+  // JSON: type-specific stem (sentence, passage, blanks, options...). Never
+  // contains the user-specific distractors; those are injected at runtime.
+  stem:           text('stem').notNull(),
+  // JSON: the correct payload (see spec §3.3 table).
+  correctPayload: text('correct_payload').notNull(),
+  explanation:    text('explanation').notNull(),
+  // JSON string[]: static fallback distractors when personalised ones are thin.
+  fallbackDistractors: text('fallback_distractors').notNull().default('[]'),
+  // 'draft' | 'approved' | 'published' | 'rejected'
+  status:         text('status').notNull().default('draft'),
+  // Writer/critic provenance: model ids + critic score 0–1.
+  generatorModel: text('generator_model'),
+  criticModel:    text('critic_model'),
+  criticScore:    real('critic_score'),
+  criticNotes:    text('critic_notes'),
+  timesServed:    integer('times_served').notNull().default(0),
+  timesCorrect:   integer('times_correct').notNull().default(0),
+  reviewedBy:     integer('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
+  reviewedAt:     integer('reviewed_at', { mode: 'timestamp' }),
+  createdAt:      integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [
+  index('idx_qbank_lookup').on(t.wordId, t.status, t.questionType),
+  index('idx_qbank_exam_status').on(t.examId, t.status),
+]);
+
+// ─── Distributed rate limits (§4.2) ───────────────────────────────────────────
+// Fixed-window counters shared by every serverless instance.
+
+export const rateLimitBuckets = sqliteTable('rate_limit_buckets', {
+  key:         text('key').primaryKey(),          // '<scope>:<id>:<windowStartSec>'
+  count:       integer('count').notNull().default(0),
+  expiresAt:   integer('expires_at').notNull(),   // unix seconds; pruned by cron
+}, (t) => [index('idx_rate_limit_expires').on(t.expiresAt)]);
+
+// Monthly roll-up of vocab_srs_events so the raw log can be pruned (§4.2).
+export const vocabSrsEventRollups = sqliteTable('vocab_srs_event_rollups', {
+  id:          integer('id').primaryKey({ autoIncrement: true }),
+  userId:      integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  month:       text('month').notNull(),           // 'YYYY-MM'
+  eventType:   text('event_type').notNull(),
+  rating:      text('rating').notNull(),
+  events:      integer('events').notNull(),
+}, (t) => [unique('uq_srs_rollup').on(t.userId, t.month, t.eventType, t.rating)]);
+
+// ─── Offline sync outbox receipts (§5.1) ──────────────────────────────────────
+// Every client event carries a UUID; the unique key makes replays no-ops.
+
+export const vocabSyncEvents = sqliteTable('vocab_sync_events', {
+  id:              integer('id').primaryKey({ autoIncrement: true }),
+  eventId:         text('event_id').notNull().unique(),
+  userId:          integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  // 'flashcard_rating' | 'review_rating' | 'quiz_answer' | 'last_word_chain'
+  kind:            text('kind').notNull(),
+  payload:         text('payload').notNull(),
+  clientTimestamp: integer('client_timestamp', { mode: 'timestamp' }).notNull(),
+  // 'applied' | 'rejected' | 'duplicate'
+  result:          text('result').notNull(),
+  resultDetail:    text('result_detail'),
+  receivedAt:      integer('received_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [index('idx_sync_events_user').on(t.userId, t.receivedAt)]);
+
+// ─── Entitlements and payments (§6.2) ─────────────────────────────────────────
+
+export const entitlements = sqliteTable('entitlements', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  userId:    integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  // 'stripe' | 'razorpay' | 'paystack' | 'sslcommerz' | 'bkash' | 'play' | 'appstore' | 'cohort' | 'manual' | 'legacy_claim'
+  source:    text('source').notNull(),
+  sku:       text('sku').notNull(),               // 'exam_pass_90d_bd' | 'exam_pass_90d_global' | 'annual' | 'cohort_seat'
+  examId:    integer('exam_id').references(() => vocabExams.id, { onDelete: 'set null' }),
+  cohortId:  integer('cohort_id'),
+  startsAt:  integer('starts_at', { mode: 'timestamp' }).notNull(),
+  expiresAt: integer('expires_at', { mode: 'timestamp' }),   // NULL = no expiry
+  // Provider reference (order/payment id) — unique per source for idempotency.
+  externalRef: text('external_ref'),
+  revokedAt: integer('revoked_at', { mode: 'timestamp' }),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [
+  index('idx_entitlements_user').on(t.userId, t.expiresAt),
+  uniqueIndex('uq_entitlements_source_ref').on(t.source, t.externalRef),
+]);
+
+export const paymentEvents = sqliteTable('payment_events', {
+  id:          integer('id').primaryKey({ autoIncrement: true }),
+  provider:    text('provider').notNull(),
+  // Provider's own event/payment id — makes webhook retries no-ops.
+  providerEventId: text('provider_event_id').notNull(),
+  eventType:   text('event_type').notNull(),
+  userId:      integer('user_id').references(() => users.id, { onDelete: 'set null' }),
+  sku:         text('sku'),
+  amountMinor: integer('amount_minor'),
+  currency:    text('currency'),
+  // 'received' | 'granted' | 'ignored' | 'failed'
+  status:      text('status').notNull(),
+  detail:      text('detail'),
+  createdAt:   integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [uniqueIndex('uq_payment_events_provider_event').on(t.provider, t.providerEventId)]);
+
+// Pending checkouts: our own order id handed to the provider, mapped back on webhook.
+export const checkoutOrders = sqliteTable('checkout_orders', {
+  id:          text('id').primaryKey(),             // our order id (random, url-safe)
+  userId:      integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  provider:    text('provider').notNull(),
+  sku:         text('sku').notNull(),
+  amountMinor: integer('amount_minor').notNull(),
+  currency:    text('currency').notNull(),
+  // 'created' | 'paid' | 'failed' | 'expired'
+  status:      text('status').notNull().default('created'),
+  providerRef: text('provider_ref'),
+  createdAt:   integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  paidAt:      integer('paid_at', { mode: 'timestamp' }),
+}, (t) => [index('idx_checkout_orders_user').on(t.userId)]);
+
+// ─── B2B cohorts (§6.3) ───────────────────────────────────────────────────────
+
+export const cohorts = sqliteTable('cohorts', {
+  id:         integer('id').primaryKey({ autoIncrement: true }),
+  orgName:    text('org_name').notNull(),
+  name:       text('name').notNull(),
+  examId:     integer('exam_id').references(() => vocabExams.id, { onDelete: 'set null' }),
+  seatLimit:  integer('seat_limit').notNull(),
+  expiresAt:  integer('expires_at', { mode: 'timestamp' }),
+  // Stored as a SHA-256 hash; the plain code is shown once at creation.
+  inviteCodeHash: text('invite_code_hash').notNull().unique(),
+  inviteCodeHint: text('invite_code_hint'),        // last 4 chars, for staff UI
+  createdBy:  integer('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt:  integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+});
+
+export const cohortMemberships = sqliteTable('cohort_memberships', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  cohortId:  integer('cohort_id').notNull().references(() => cohorts.id, { onDelete: 'cascade' }),
+  userId:    integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  // 'student' | 'teacher'
+  role:      text('role').notNull().default('student'),
+  joinedAt:  integer('joined_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [
+  unique('uq_cohort_member').on(t.cohortId, t.userId),
+  index('idx_cohort_members_user').on(t.userId),
+]);
+
+// ─── Email one-time sign-in codes (§6.1) ──────────────────────────────────────
+
+export const authEmailCodes = sqliteTable('auth_email_codes', {
+  id:        integer('id').primaryKey({ autoIncrement: true }),
+  email:     text('email').notNull(),
+  codeHash:  text('code_hash').notNull(),           // SHA-256(code + NEXTAUTH_SECRET)
+  attempts:  integer('attempts').notNull().default(0),
+  expiresAt: integer('expires_at', { mode: 'timestamp' }).notNull(),
+  usedAt:    integer('used_at', { mode: 'timestamp' }),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+}, (t) => [index('idx_auth_email_codes_email').on(t.email, t.createdAt)]);
