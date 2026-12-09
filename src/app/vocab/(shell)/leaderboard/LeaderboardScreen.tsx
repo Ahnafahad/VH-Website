@@ -92,7 +92,7 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
         className="pointer-events-none absolute -right-1 -top-1 select-none font-serif leading-none"
         style={{
           fontFamily: "var(--font-lexi-word), Georgia, serif",
-          fontSize:   lxFs('5.5rem'),
+          fontSize:   lxFs('var(--lx-fs-figure)'),
           fontWeight: 700,
           fontStyle:  'italic',
           color:      isMe ? 'var(--color-lx-border)' : `${m.ring.replace('0.9)', '0.08)')}`,
@@ -135,7 +135,7 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
           className="text-center leading-tight"
           style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('1.05rem'),
+            fontSize:   lxFs('var(--lx-fs-title)'),
             fontWeight: 600,
             fontStyle:  'italic',
             color:      'var(--color-lx-text-primary)',
@@ -155,7 +155,7 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
         className="relative z-10 tabular-nums"
         style={{
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-          fontSize:   lxFs('0.95rem'),
+          fontSize:   lxFs('var(--lx-fs-body)'),
           fontWeight: 700,
           color:      isMe ? 'var(--color-lx-text-primary)' : m.ring,
         }}
@@ -228,7 +228,7 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
           background:  'var(--color-lx-elevated)',
           color:       isMe ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
           fontFamily:  "var(--font-lexi-word), Georgia, serif",
-          fontSize:    lxFs('0.95rem'),
+          fontSize:    lxFs('var(--lx-fs-body)'),
           fontStyle:   'italic',
         }}
       >
@@ -331,7 +331,7 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
             style={{
               color:      HALL_COLORS[e.rank] ?? 'var(--color-lx-text-muted)',
               fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize:   lxFs('1.1rem'),
+              fontSize:   lxFs('var(--lx-fs-title)'),
               fontStyle:  'italic',
               minWidth:   18,
             }}
@@ -340,7 +340,7 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
           </span>
           <p
             className="min-w-0 flex-1 truncate font-medium"
-            style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.875rem') }}
+            style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-body)') }}
           >
             {e.displayName}
           </p>
@@ -480,7 +480,7 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
         <p
           style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('1.5rem'),
+            fontSize:   lxFs('var(--lx-fs-heading)'),
             fontWeight: 700,
             color:      'var(--color-lx-text-primary)',
             lineHeight: 1.1,
@@ -500,7 +500,7 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
           className="tabular-nums"
           style={{
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:   lxFs('1rem'),
+            fontSize:   lxFs('var(--lx-fs-body)'),
             fontWeight: 700,
             color:      'var(--color-lx-accent-gold)',
           }}
@@ -570,7 +570,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
         <h1
           style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('clamp(2.2rem, 8vw, 2.6rem)'),
+            fontSize:   lxFs('var(--lx-fs-display)'),
             fontWeight: 700,
             fontStyle:  'italic',
             lineHeight: 1.05,
@@ -682,7 +682,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                   <h2
                     style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
-                      fontSize: lxFs('1.6rem'),
+                      fontSize: lxFs('var(--lx-fs-heading)'),
                       fontWeight: 700,
                       fontStyle: 'italic',
                       color: 'var(--color-lx-text-primary)',

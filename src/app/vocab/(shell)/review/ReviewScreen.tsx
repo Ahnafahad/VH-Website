@@ -129,13 +129,13 @@ function ReviewComplete({
       <div>
         <motion.h2
           {...riseIn(reduced)}
-          style={{ fontFamily: SERIF, fontSize: lxFs('2.4rem'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, lineHeight: 1 }}
+          style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, lineHeight: 1 }}
         >
           Caught up!
         </motion.h2>
         <motion.p
           {...riseIn(reduced, staggerDelay(1))}
-          style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec, marginTop: '0.5rem' }}
+          style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textSec, marginTop: '0.5rem' }}
         >
           {total} word{total !== 1 ? 's' : ''} reviewed
         </motion.p>
@@ -153,16 +153,16 @@ function ReviewComplete({
           background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.2)',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
         }}>
-          <span style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, color: C.success }}>{gotCount}</span>
-          <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, letterSpacing: '0.06em' }}>KNOWN</span>
+          <span style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, color: C.success }}>{gotCount}</span>
+          <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, letterSpacing: '0.06em' }}>KNOWN</span>
         </div>
         <div style={{
           flex: 1, padding: '1rem', borderRadius: 14,
           background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
         }}>
-          <span style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, color: 'var(--color-lx-danger)' }}>{missedCount}</span>
-          <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, letterSpacing: '0.06em' }}>MISSED</span>
+          <span style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, color: 'var(--color-lx-danger)' }}>{missedCount}</span>
+          <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, letterSpacing: '0.06em' }}>MISSED</span>
         </div>
       </motion.div>
 
@@ -173,7 +173,7 @@ function ReviewComplete({
         style={{
           width: '100%', padding: '1rem',
           background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', border: 'none', borderRadius: 16,
-          fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600, cursor: 'pointer',
+          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600, cursor: 'pointer',
         }}
       >
         Back to Home
@@ -185,7 +185,7 @@ function ReviewComplete({
         className="lx-press"
         style={{
           background: 'none', border: 'none', cursor: 'pointer',
-          fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec,
+          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textSec,
         }}
       >
         Continue studying →
@@ -211,10 +211,10 @@ function NoReviews({ onBack }: { onBack: () => void }) {
       {/* 3D-12: all caught up */}
       <LexiRender name="empty/all-caught-up" size={160} width={128} height={128} />
       <div>
-        <h2 style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim }}>
+        <h2 style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim }}>
           All caught up
         </h2>
-        <p style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec, marginTop: '0.4rem' }}>
+        <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textSec, marginTop: '0.4rem' }}>
           No words due for review right now.
         </p>
       </div>
@@ -222,7 +222,7 @@ function NoReviews({ onBack }: { onBack: () => void }) {
         onClick={onBack}
         className="lx-press"
         style={{
-          fontFamily: SANS, fontSize: lxFs('0.875rem'), color: 'var(--color-lx-text-primary)',
+          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: 'var(--color-lx-text-primary)',
           background: 'none', border: 'none', cursor: 'pointer',
         }}
       >
@@ -326,14 +326,14 @@ export default function ReviewScreen({ words, dueCount }: Props) {
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', alignItems: 'center', gap: 4 }}
         >
           <ArrowLeft size={16} />
-          <span style={{ fontFamily: SANS, fontSize: lxFs('0.8125rem') }}>Review</span>
+          <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)') }}>Review</span>
         </button>
 
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), color: C.textMuted, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
+          <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: C.textMuted, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
             SRS Review
           </p>
-          <p style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), fontWeight: 600, color: C.textPrim }}>
+          <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600, color: C.textPrim }}>
             {idx + 1} <span style={{ color: C.textMuted, fontWeight: 400 }}>/ {words.length}</span>
           </p>
         </div>
@@ -385,7 +385,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
             {/* Level badge + due-state icon */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{
-                fontFamily: SANS, fontSize: lxFs('0.65rem'), fontWeight: 700,
+                fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 700,
                 letterSpacing: '0.1em', textTransform: 'uppercase',
                 padding: '0.2rem 0.6rem', borderRadius: 20,
                 background: LEVEL_COLORS[current.masteryLevel] ?? 'rgba(180,180,180,0.15)',
@@ -394,7 +394,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
                 {current.masteryLevel}
               </span>
               <DueStateIcon masteryScore={current.masteryScore} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, fontStyle: 'italic' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, fontStyle: 'italic' }}>
                 {current.partOfSpeech}
               </span>
             </div>
@@ -402,7 +402,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
             {/* Word */}
             <h2 style={{
               fontFamily: SERIF,
-              fontSize: lxFs('clamp(2rem, 7vw, 2.8rem)'),
+              fontSize: lxFs('var(--lx-fs-display)'),
               fontWeight: 700,
               color: C.textPrim,
               lineHeight: 1,
@@ -413,7 +413,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
 
             {/* Tap hint */}
             {!flipped && (
-              <p style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, marginTop: 'auto' }}>
+              <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, marginTop: 'auto' }}>
                 Tap to reveal definition
               </p>
             )}
@@ -430,12 +430,12 @@ export default function ReviewScreen({ words, dueCount }: Props) {
                   display: 'flex', flexDirection: 'column', gap: '0.75rem',
                 }}
               >
-                <p style={{ fontFamily: SERIF, fontSize: lxFs('1.1rem'), color: C.textPrim, lineHeight: 1.6 }}>
+                <p style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-title)'), color: C.textPrim, lineHeight: 1.6 }}>
                   {current.definition}
                 </p>
                 {current.exampleSentence && (
                   <p style={{
-                    fontFamily: SERIF, fontSize: lxFs('0.9375rem'), fontStyle: 'italic',
+                    fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-body)'), fontStyle: 'italic',
                     color: C.textSec, lineHeight: 1.65,
                     borderLeft: `2px solid ${C.border}`,
                     paddingLeft: '0.75rem',
@@ -469,7 +469,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               }}
             >
               <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: 'var(--color-lx-danger)', letterSpacing: '0.04em' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 600, color: 'var(--color-lx-danger)', letterSpacing: '0.04em' }}>
                 Missed
               </span>
             </button>
@@ -489,7 +489,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               }}
             >
               <LexiArtwork path="flashcards/unsure.svg" width={28} height={28} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: C.gold, letterSpacing: '0.04em' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 600, color: C.gold, letterSpacing: '0.04em' }}>
                 Unsure
               </span>
             </button>
@@ -509,14 +509,14 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               }}
             >
               <LexiArtwork path="flashcards/got-it.svg" width={28} height={28} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: C.success, letterSpacing: '0.04em' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 600, color: C.success, letterSpacing: '0.04em' }}>
                 Got it
               </span>
             </button>
           </motion.div>
       )}
       {saveFailed && (
-        <p role="alert" style={{ marginTop: '0.75rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: 'var(--color-lx-danger)', textAlign: 'center' }}>
+        <p role="alert" style={{ marginTop: '0.75rem', fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 500, color: 'var(--color-lx-danger)', textAlign: 'center' }}>
           Couldn&apos;t save — check your connection and tap a rating again.
         </p>
       )}

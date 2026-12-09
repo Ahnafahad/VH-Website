@@ -6,13 +6,10 @@ import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { ChevronDown, Circle } from 'lucide-react';
 import type { UnitWithThemes, ThemeWithStatus, ThemeStatus, StudyBriefingCard } from '@/lib/vocab/study-data';
 import type { LetterSummary } from '@/lib/vocab/letter-data';
-import type { ReviewData } from '@/lib/vocab/review-data';
 import AllWordsReviewedScreen from '@/components/vocab/AllWordsReviewedScreen';
 import LockedUnitOverlay from '@/components/vocab/LockedUnitOverlay';
-import ReviewTab from './ReviewTab';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
-import { BriefingSection } from '@/components/vocab/BriefingCards';
 import SyllabusFilterRow from '@/components/vocab/SyllabusFilterRow';
 import { lxFs } from '@/lib/vocab/ui';
 import { SPRING, T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
@@ -31,7 +28,6 @@ interface Props {
     syllabusLocked:      boolean;
   };
   letterIndex: LetterSummary[];
-  reviewData:  ReviewData;
 }
 
 // ─── Letter grid card ─────────────────────────────────────────────────────────
@@ -47,32 +43,8 @@ function LetterCard({ summary }: { summary: LetterSummary }) {
     masteryPct >= 0.8
       ? 'var(--color-lx-accent-gold)'
       : masteryPct >= 0.4
-        ? '#f97316'
+        ? 'var(--color-lx-warning)'
         : 'var(--color-lx-text-muted)';
-
-  const Chip = ({
-    n, label, color,
-  }: { n: number; label: string; color: string }) => (
-    <div style={{
-      display: 'flex', alignItems: 'baseline', gap: 5,
-      fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", lineHeight: 1,
-    }}>
-      <span style={{
-        minWidth: '1.6ch', textAlign: 'right',
-        fontSize: lxFs(12), fontWeight: 700, color,
-        fontVariantNumeric: 'tabular-nums',
-      }}>
-        {n}
-      </span>
-      <span style={{
-        fontSize: lxFs(9.5), fontWeight: 600,
-        color: 'var(--color-lx-text-secondary)',
-        letterSpacing: '0.02em',
-      }}>
-        {label}
-      </span>
-    </div>
-  );
 
   return (
     <button
@@ -98,56 +70,38 @@ function LetterCard({ summary }: { summary: LetterSummary }) {
       />
       <span style={{
         fontFamily: "var(--font-lexi-word), Georgia, serif",
-        fontSize: lxFs('1.75rem'), fontWeight: 700,
+        fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700,
         color: 'var(--color-lx-text-primary)',
         lineHeight: 1, position: 'relative', zIndex: 1,
       }}>
         {summary.letter}
       </span>
 
-      <div style={{
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'flex-start', gap: 3, position: 'relative', zIndex: 1,
+      <span style={{
+        fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-caption)'),
+        color: 'var(--color-lx-text-muted)', fontVariantNumeric: 'tabular-nums', position: 'relative', zIndex: 1,
       }}>
-        <Chip
-          n={summary.studiedCount}
-          label="studied"
-          color={summary.studiedCount > 0
-            ? 'var(--color-lx-text-primary)'
-            : 'var(--color-lx-text-disabled)'}
-        />
-        <Chip
-          n={summary.familiarPlusCount}
-          label="learned"
-          color={summary.familiarPlusCount > 0
-            ? masteryColor
-            : 'var(--color-lx-text-disabled)'}
-        />
-        <Chip
-          n={summary.wordCount}
-          label="total"
-          color="var(--color-lx-text-secondary)"
-        />
-      </div>
+        <span style={{ color: summary.familiarPlusCount > 0 ? masteryColor : 'var(--color-lx-text-muted)', fontWeight: 700 }}>
+          {summary.familiarPlusCount}
+        </span>{' / '}{summary.wordCount}
+      </span>
     </button>
   );
 }
 
 // ─── Tab switcher ─────────────────────────────────────────────────────────────
 
-type StudyTab = 'theme' | 'letter' | 'review';
+type StudyTab = 'theme' | 'letter';
 
 function TabSwitcher({
-  active, onChange, reviewCount,
+  active, onChange,
 }: {
   active: StudyTab;
   onChange: (t: StudyTab) => void;
-  reviewCount: number;
 }) {
   const tabs: { id: StudyTab; label: string }[] = [
     { id: 'theme',  label: 'By Theme' },
     { id: 'letter', label: 'By Letter' },
-    { id: 'review', label: 'Review' },
   ];
 
   return (
@@ -173,29 +127,13 @@ function TabSwitcher({
             minHeight: 44,
             background: 'none', border: 'none', cursor: 'pointer',
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize: lxFs('0.8125rem'), fontWeight: 600,
+            fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 600,
             color: active === id ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
             position: 'relative',
             display: 'flex', alignItems: 'center', gap: '0.35rem',
           }}
         >
           {label}
-          {/* Count badge on Review tab */}
-          {id === 'review' && reviewCount > 0 && (
-            <span style={{
-              fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-              fontSize: lxFs('0.55rem'), fontWeight: 700,
-              background: 'var(--color-lx-action)',
-              color: 'var(--color-lx-on-action)',
-              padding: '0.1rem 0.35rem',
-              borderRadius: 99,
-              lineHeight: 1.6,
-              minWidth: 16,
-              textAlign: 'center',
-            }}>
-              {reviewCount}
-            </span>
-          )}
           {active === id && (
             <motion.div
               layoutId="study-tab-indicator"
@@ -213,14 +151,13 @@ function TabSwitcher({
   );
 }
 
-export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
+export default function StudyScreen({ data, letterIndex }: Props) {
   const [openUnitId, setOpenUnitId] = useState<number | null>(
     data.units[0]?.id ?? null,
   );
   const [activeTab, setActiveTab] = useState<StudyTab>('theme');
   const [browseDecks, setBrowseDecks] = useState(false);
 
-  const reviewCount = reviewData.dueWords.length + reviewData.weakWords.length;
 
   // Check if all unlocked themes across all units are complete. A syllabus
   // filter (e.g. WordSmart only) can narrow "unlocked" to a subset of the
@@ -246,7 +183,8 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
   }
 
   return (
-    <div className="relative flex flex-col gap-4 px-5 pb-6 pt-12 md:px-8 md:pt-14">
+    <div className="relative flex flex-col gap-4 px-5 pb-6 md:px-8 md:pt-14"
+      style={{ paddingTop: 'max(3rem, env(safe-area-inset-top))' }}>
       {/* Ambient header gradient */}
       <div
         aria-hidden
@@ -259,7 +197,7 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
       <h1
         style={{
           fontFamily: "var(--font-lexi-word), Georgia, serif",
-          fontSize:   lxFs('clamp(2rem, 4vw, 2.6rem)'),
+          fontSize:   lxFs('var(--lx-fs-display)'),
           fontWeight: 700,
           fontStyle:  'italic',
           color:      'var(--color-lx-text-primary)',
@@ -271,33 +209,18 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
 
       {/* Syllabus filter — narrows which words show up everywhere below */}
       <div className="md:max-w-2xl md:w-full md:mx-auto">
-        {!data.syllabusLocked && (
+        {!data.syllabusLocked && data.syllabuses.length > 1 && (
           <SyllabusFilterRow syllabuses={data.syllabuses} selectedIds={data.selectedSyllabusIds} />
         )}
       </div>
 
-      {/* Today's Briefing — curated cases, above the manual picker */}
-      <div className="md:max-w-2xl md:w-full md:mx-auto" style={{ marginTop: '0.25rem' }}>
-        <BriefingSection label="Today's Briefing" cards={data.briefingCards} />
-      </div>
-
       {/* Tab switcher */}
       <div className="md:max-w-2xl md:w-full md:mx-auto">
-        <TabSwitcher active={activeTab} onChange={setActiveTab} reviewCount={reviewCount} />
+        <TabSwitcher active={activeTab} onChange={setActiveTab} />
       </div>
 
       {/* Enter-only tab swap: no exit, no mode="wait" */}
-        {activeTab === 'review' ? (
-          <motion.div
-            key="review-tab"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={T.quick}
-            className="md:max-w-2xl md:w-full md:mx-auto"
-          >
-            <ReviewTab reviewData={reviewData} />
-          </motion.div>
-        ) : activeTab === 'theme' ? (
+        {activeTab === 'theme' ? (
           <motion.div
             key="theme-tab"
             initial={{ opacity: 0 }}
@@ -337,7 +260,7 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
                 <LexiArtwork path="study/empty-library.webp" width={120} height={120} />
                 <p style={{
                   fontFamily: "var(--font-lexi-word), Georgia, serif",
-                  fontSize: lxFs('1.5rem'), fontWeight: 700, fontStyle: 'italic',
+                  fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, fontStyle: 'italic',
                   color: 'var(--color-lx-text-primary)',
                 }}>
                   Library empty
@@ -392,7 +315,7 @@ function UnitAccordion({
     <div
       className="overflow-hidden rounded-2xl"
       style={{
-        background: 'linear-gradient(135deg, var(--color-lx-surface) 0%, rgba(20,20,20,0.9) 100%)',
+        background: 'var(--color-lx-surface)',
         border:     '1px solid var(--color-lx-border)',
       }}
     >

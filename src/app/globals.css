@@ -1278,17 +1278,15 @@ textarea::placeholder {
 @media (prefers-reduced-motion: reduce) { .lx-onboarding-progress span, .lx-goal-option, .lx-recall-option, .lx-onboarding-primary { transition-duration: .01ms; } .lx-sprint-skeleton { animation: none; } }
 
 /* LexiCore adaptive next action */
-.lx-next-action { display: grid; gap: .75rem; padding: 1.25rem; border: 1px solid var(--color-lx-border); border-radius: 1rem; background: var(--color-lx-surface); box-shadow: 0 1rem 2.75rem rgba(0,0,0,.16); }
-.lx-next-action-topline { display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--color-lx-text-secondary); font: 600 calc(.72rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
+.lx-next-action { display: grid; gap: .75rem; padding: 1.25rem; border: 1px solid var(--color-lx-border); border-radius: 1rem; background: var(--color-lx-surface);  }
+.lx-next-action-topline { display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--color-lx-text-secondary); font: 600 calc(var(--lx-fs-caption) * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-next-action-topline > span:first-child { color: var(--color-lx-text-secondary); }
 .lx-next-action-topline > span:last-child { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .lx-next-action-heading { display: flex; align-items: center; gap: .875rem; min-width: 0; }
 .lx-next-action-heading img { flex: 0 0 auto; filter: drop-shadow(0 .5rem 1.1rem rgba(0,0,0,.28)); }
-.lx-next-action h2 { margin: 0; max-width: 22ch; color: var(--color-lx-text-primary); font: 700 calc(1.75rem * var(--lx-text-scale, 1))/1.08 var(--font-lexi-word), Georgia, serif; text-wrap: balance; }
-.lx-next-action > p { margin: 0; max-width: 58ch; color: var(--color-lx-text-secondary); font: 400 calc(.9rem * var(--lx-text-scale, 1))/1.55 var(--font-lexi-ui), system-ui, sans-serif; }
-.lx-next-action-outcome { display: flex; align-items: flex-start; gap: .55rem; padding-top: .75rem; border-top: 1px solid var(--color-lx-border); color: var(--color-lx-text-secondary); font: 500 calc(.78rem * var(--lx-text-scale, 1))/1.45 var(--font-lexi-ui), system-ui, sans-serif; }
-.lx-next-action-outcome svg { flex: 0 0 auto; margin-top: .05rem; color: var(--color-lx-accent-gold); }
-.lx-next-action > button { min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 0; border-radius: .75rem; background: var(--color-lx-action); color: var(--color-lx-on-action); font: 650 calc(.9rem * var(--lx-text-scale, 1))/1 var(--font-lexi-ui), system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.lx-next-action h2 { margin: 0; max-width: 22ch; color: var(--color-lx-text-primary); font: 700 calc(var(--lx-fs-heading) * var(--lx-text-scale, 1))/1.08 var(--font-lexi-word), Georgia, serif; text-wrap: balance; }
+.lx-next-action > p { margin: 0; max-width: 58ch; color: var(--color-lx-text-secondary); font: 400 calc(var(--lx-fs-body) * var(--lx-text-scale, 1))/1.55 var(--font-lexi-ui), system-ui, sans-serif; }
+.lx-next-action > button { min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 0; border-radius: .75rem; background: var(--color-lx-action); color: var(--color-lx-on-action); font: 650 calc(var(--lx-fs-body) * var(--lx-text-scale, 1))/1 var(--font-lexi-ui), system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
 .lx-next-action > button:focus-visible { outline: 3px solid var(--color-lx-focus); outline-offset: 3px; }
 @media (min-width: 768px) { .lx-next-action { grid-template-columns: minmax(0,1fr) auto; align-items: end; padding: 1.5rem; } .lx-next-action-topline, .lx-next-action-heading, .lx-next-action > p, .lx-next-action-outcome { grid-column: 1; } .lx-next-action-heading img { width: 82px !important; height: 82px !important; } .lx-next-action > button { grid-column: 2; grid-row: 2 / span 3; min-width: 10.5rem; align-self: center; } }
 
@@ -1384,13 +1382,6 @@ html[data-lx-motion="reduced"] .lx-root *, html[data-lx-motion="reduced"] .lx-ro
 .lx-daily-brief-close { min-width: 2.75rem; min-height: 2.75rem; align-self: center; display: grid; place-items: center; color: var(--color-lx-text-secondary); background: transparent; border: 0; border-left: 1px solid var(--color-lx-border); cursor: pointer; }
 @media (min-width: 768px) { .lx-daily-brief { left: calc(50% + 110px); bottom: 1.25rem; } }
 
-.lx-weekly-challenge { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; margin-top: 2rem; padding: 1rem 1.125rem 1.25rem; border-top: 1px solid var(--color-lx-border); border-bottom: 1px solid var(--color-lx-border); }
-.lx-weekly-challenge-icon { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; color: var(--color-lx-accent-gold); background: color-mix(in srgb, var(--color-lx-accent-gold) 10%, transparent); border-radius: 0.75rem; }
-.lx-weekly-challenge-copy > span { color: var(--color-lx-accent-gold); font-size: calc(0.6875rem * var(--lx-text-scale, 1)); font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
-.lx-weekly-challenge-copy h2 { margin: 0.125rem 0; color: var(--color-lx-text-primary); font-size: calc(0.9375rem * var(--lx-text-scale, 1)); font-weight: 650; }
-.lx-weekly-challenge-copy p { margin: 0; color: var(--color-lx-text-secondary); font-size: calc(0.75rem * var(--lx-text-scale, 1)); }
-.lx-weekly-challenge-progress { position: absolute; left: 1.125rem; right: 1.125rem; bottom: 0.625rem; height: 3px; overflow: hidden; background: var(--color-lx-elevated); border-radius: 2px; }
-.lx-weekly-challenge-progress span { display: block; height: 100%; background: var(--color-lx-accent-gold); border-radius: inherit; transition: width 220ms cubic-bezier(.25,1,.5,1); }
 
 .lx-update-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1.25rem; background: rgb(8 8 8 / 0.82); }
 .lx-update-prompt { position: relative; width: min(100%, 25rem); display: flex; flex-direction: column; align-items: center; padding: 2rem 1.5rem 1.5rem; color: var(--color-lx-text-primary); background: var(--color-lx-surface); border: 1px solid var(--color-lx-border); border-radius: 1rem; box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.55); text-align: center; }
@@ -1453,3 +1444,25 @@ html[data-lx-motion="reduced"] .lx-root *, html[data-lx-motion="reduced"] .lx-ro
 html[data-lx-motion="reduced"] .lx-press:active:not(:disabled) { transform: none; filter: none; opacity: .85; }
 html[data-lx-motion="reduced"] :is(.lx-anim-stamp, .lx-anim-shake, .lx-anim-pop, .lx-ring, .lx-burst > i) { animation: none !important; }
 @keyframes lx-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Stage B: type scale (design-lab/lexicore/B/TYPE.md) ──
+   Eight sizes, 11px floor. Used as lxFs('var(--lx-fs-body)') so Larger Text still scales them. */
+:root {
+  --lx-fs-micro: 0.6875rem;   /* 11 */
+  --lx-fs-caption: 0.75rem;   /* 12 */
+  --lx-fs-small: 0.8125rem;   /* 13 */
+  --lx-fs-body: 0.9375rem;    /* 15 */
+  --lx-fs-title: 1.125rem;    /* 18 */
+  --lx-fs-heading: 1.5rem;    /* 24 */
+  --lx-fs-display: 2.25rem;   /* 36 */
+  --lx-fs-figure: 3rem;       /* 48 */
+}
+
+/* ── Stage B: mobile-native ──
+   No pull-to-refresh or rubber-band on the app; long-press does not select button text;
+   inputs never trigger iOS zoom (16px floor on touch). */
+html:has(.lx-root), body:has(.lx-root) { overscroll-behavior-y: none; }
+.lx-root button, .lx-root [role="button"], .lx-root [role="tab"], .lx-root nav a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+  .lx-root input:not([type="checkbox"]):not([type="radio"]), .lx-root textarea, .lx-root select { font-size: max(16px, 1em); }
+}

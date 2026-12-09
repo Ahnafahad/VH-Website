@@ -68,7 +68,7 @@ function SessionComplete({
           <h2
             style={{
               fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize: lxFs('2rem'),
+              fontSize: lxFs('var(--lx-fs-display)'),
               fontWeight: 700,
               fontStyle: 'italic',
               color: 'var(--color-lx-text-primary)',
@@ -97,7 +97,7 @@ function SessionComplete({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('2rem'), fontWeight: 700, color: 'var(--color-lx-text-primary)' }}>
+            <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, color: 'var(--color-lx-text-primary)' }}>
               {pct}%
             </span>
           </div>
@@ -117,7 +117,7 @@ function SessionComplete({
               className="flex flex-1 flex-col items-center gap-1 rounded-xl py-3"
               style={{ background: 'var(--color-lx-surface)', border: '1px solid var(--color-lx-border)' }}
             >
-              <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('1.75rem'), fontWeight: 700, color: s.color }}>
+              <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, color: s.color }}>
                 {s.count}
               </span>
               <span className="text-xs" style={{ color: 'var(--color-lx-text-muted)' }}>{s.label}</span>
@@ -353,7 +353,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
   };
 
   const saveBanner = unsaved.length > 0 && (
-    <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-danger)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.8125rem'), fontWeight: 500 }}>
+    <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-danger)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 500 }}>
       {unsaved.length === 1 ? "Couldn't save 1 rating." : `Couldn't save ${unsaved.length} ratings.`}{' '}
       <button onClick={() => void retryUnsaved()} disabled={retrying} style={{ color: 'var(--color-lx-danger)', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
         {retrying ? 'Retrying…' : 'Retry'}

@@ -173,7 +173,7 @@ function Section({ title, content, diagram, diagramAlt }: {
       >
         <h2 style={{
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-          fontSize:   lxFs('1.05rem'),
+          fontSize:   lxFs('var(--lx-fs-title)'),
           fontWeight: 600,
           color:      open ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
           margin:     0,
@@ -224,7 +224,7 @@ function Section({ title, content, diagram, diagramAlt }: {
                   key={i}
                   style={{
                     fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                    fontSize:   lxFs('0.82rem'),
+                    fontSize:   lxFs('var(--lx-fs-small)'),
                     color:      'var(--color-lx-text-secondary)',
                     lineHeight: 1.75,
                     margin:     i > 0 ? '0.75rem 0 0' : 0,
@@ -263,7 +263,7 @@ export default function HelpScreen() {
             border:         'none',
             cursor:         'pointer',
             fontFamily:     "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:       lxFs('0.7rem'),
+            fontSize:       lxFs('var(--lx-fs-micro)'),
             fontWeight:     500,
             letterSpacing:  '0.1em',
             textTransform:  'uppercase',
@@ -279,7 +279,7 @@ export default function HelpScreen() {
         <motion.div {...riseIn(reduced)}>
           <p style={{
             fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:      lxFs('0.58rem'),
+            fontSize:      lxFs('var(--lx-fs-micro)'),
             fontWeight:    600,
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
@@ -290,7 +290,7 @@ export default function HelpScreen() {
           </p>
           <h1 style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('clamp(2rem, 5vw, 2.75rem)'),
+            fontSize:   lxFs('var(--lx-fs-display)'),
             fontWeight: 700,
             fontStyle:  'italic',
             color:      'var(--color-lx-text-primary)',
@@ -301,7 +301,7 @@ export default function HelpScreen() {
           </h1>
           <p style={{
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:   lxFs('0.78rem'),
+            fontSize:   lxFs('var(--lx-fs-caption)'),
             color:      'var(--color-lx-text-muted)',
             margin:     0,
             lineHeight: 1.6,
@@ -340,7 +340,7 @@ export default function HelpScreen() {
           <span
             style={{
               fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize: lxFs('1.05rem'),
+              fontSize: lxFs('var(--lx-fs-title)'),
               fontWeight: 600,
               fontStyle: 'italic',
               color: 'var(--color-lx-text-primary)',
@@ -351,7 +351,7 @@ export default function HelpScreen() {
           <span
             style={{
               fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-              fontSize: lxFs('0.68rem'),
+              fontSize: lxFs('var(--lx-fs-micro)'),
               color: 'var(--color-lx-text-muted)',
             }}
           >
@@ -364,7 +364,7 @@ export default function HelpScreen() {
           style={{
             background: 'var(--color-lx-action)',
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize: lxFs('0.72rem'),
+            fontSize: lxFs('var(--lx-fs-caption)'),
             fontWeight: 600,
             color: 'var(--color-lx-on-action)',
             border: 'none',
@@ -395,7 +395,7 @@ export default function HelpScreen() {
       <p
         style={{
           fontFamily:  "var(--font-lexi-word), Georgia, serif",
-          fontSize:    lxFs('0.88rem'),
+          fontSize:    lxFs('var(--lx-fs-body)'),
           fontStyle:   'italic',
           color:       'var(--color-lx-text-muted)',
           marginTop:   '2.5rem',

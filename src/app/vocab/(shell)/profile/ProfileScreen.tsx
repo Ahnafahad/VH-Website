@@ -157,7 +157,7 @@ function HexAvatar({ initials: init }: { initials: string }) {
       >
         <span style={{
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-          fontSize:   lxFs(22),
+          fontSize:   lxFs('var(--lx-fs-heading)'),
           fontWeight: 700,
           color:      '#ffffff',
           letterSpacing: '-0.02em',
@@ -292,7 +292,7 @@ function SettingRow({
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-          fontSize:   lxFs(13),
+          fontSize:   lxFs('var(--lx-fs-small)'),
           fontWeight: 500,
           color:      'var(--color-lx-text-primary)',
           lineHeight: 1.3,
@@ -302,7 +302,7 @@ function SettingRow({
         {sublabel && (
           <div style={{
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:   lxFs(10),
+            fontSize:   lxFs('var(--lx-fs-micro)'),
             color:      'var(--color-lx-text-muted)',
             marginTop:  2,
             lineHeight: 1.4,
@@ -576,7 +576,7 @@ export default function ProfileScreen({
             >
               <span style={{
                 fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                fontSize:      lxFs(11),
+                fontSize:      lxFs('var(--lx-fs-micro)'),
                 fontWeight:    activeTab === tab ? 600 : 400,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
@@ -641,7 +641,7 @@ export default function ProfileScreen({
                           onKeyDown={e => { if (e.key === 'Enter') saveEdit(); if (e.key === 'Escape') cancelEdit(); }}
                           style={{
                             fontFamily:   "var(--font-lexi-word), Georgia, serif",
-                            fontSize:     lxFs(26),
+                            fontSize:     lxFs('var(--lx-fs-heading)'),
                             fontStyle:    'italic',
                             fontWeight:   600,
                             color:        'var(--color-lx-text-primary)',
@@ -681,7 +681,7 @@ export default function ProfileScreen({
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                       <h1 style={{
                         fontFamily: "var(--font-lexi-word), Georgia, serif",
-                        fontSize:   lxFs(26),
+                        fontSize:   lxFs('var(--lx-fs-heading)'),
                         fontStyle:  'italic',
                         fontWeight: 600,
                         color:      'var(--color-lx-text-primary)',
@@ -698,7 +698,7 @@ export default function ProfileScreen({
 
                   <p style={{
                     fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                    fontSize:      lxFs(10),
+                    fontSize:      lxFs('var(--lx-fs-micro)'),
                     fontWeight:    500,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
@@ -737,7 +737,7 @@ export default function ProfileScreen({
                     >
                       <span style={{
                         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:      lxFs(9.5),
+                        fontSize:      lxFs('var(--lx-fs-micro)'),
                         fontWeight:    600,
                         letterSpacing: '0.14em',
                         textTransform: 'uppercase',
@@ -759,7 +759,7 @@ export default function ProfileScreen({
                         })()}
                         <span style={{
                           fontFamily: "var(--font-lexi-word), Georgia, serif",
-                          fontSize:   lxFs('clamp(1.4rem, 5.5vw, 2.375rem)'),
+                          fontSize:   lxFs('var(--lx-fs-display)'),
                           fontWeight: 600,
                           lineHeight: 1,
                           color:      'var(--color-lx-text-primary)',
@@ -773,7 +773,7 @@ export default function ProfileScreen({
                         {stat.suffix && (
                           <span style={{
                             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                            fontSize:   lxFs(12),
+                            fontSize:   lxFs('var(--lx-fs-caption)'),
                             color:      'var(--color-lx-text-muted)',
                           }}>{stat.suffix}</span>
                         )}
@@ -790,7 +790,7 @@ export default function ProfileScreen({
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 8 }}>
                   <span style={{
                     fontFamily: "var(--font-lexi-word), Georgia, serif",
-                    fontSize:   lxFs('clamp(2rem, 9vw, 2.875rem)'),
+                    fontSize:   lxFs('var(--lx-fs-display)'),
                     fontWeight: 600,
                     color:      'var(--color-lx-text-primary)',
                     lineHeight: 1,
@@ -799,7 +799,7 @@ export default function ProfileScreen({
                   </span>
                   <span style={{
                     fontFamily:   "var(--font-lexi-ui), system-ui, sans-serif",
-                    fontSize:     lxFs(13),
+                    fontSize:     lxFs('var(--lx-fs-small)'),
                     color:        'var(--color-lx-text-muted)',
                     marginBottom: 4,
                   }}>
@@ -854,7 +854,7 @@ export default function ProfileScreen({
                     >
                       <span style={{
                         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:      lxFs(10),
+                        fontSize:      lxFs('var(--lx-fs-micro)'),
                         textTransform: 'capitalize',
                         color:         'var(--color-lx-text-secondary)',
                       }}>
@@ -862,7 +862,7 @@ export default function ProfileScreen({
                       </span>
                       <span style={{
                         fontFamily: "var(--font-lexi-word), Georgia, serif",
-                        fontSize:   lxFs(14),
+                        fontSize:   lxFs('var(--lx-fs-body)'),
                         fontStyle:  'italic',
                         color:      'var(--color-lx-text-primary)',
                       }}>
@@ -889,14 +889,14 @@ export default function ProfileScreen({
                     />
                     <p style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
-                      fontSize: lxFs(18), fontStyle: 'italic',
+                      fontSize: lxFs('var(--lx-fs-title)'), fontStyle: 'italic',
                       color: 'var(--color-lx-text-muted)', margin: 0, textAlign: 'center',
                     }}>
                       No distinctions yet.
                     </p>
                     <p style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                      fontSize: lxFs(11), color: 'var(--color-lx-text-muted)',
+                      fontSize: lxFs('var(--lx-fs-micro)'), color: 'var(--color-lx-text-muted)',
                       margin: 0, textAlign: 'center', maxWidth: 200, lineHeight: 1.5,
                     }}>
                       Complete study sessions and quizzes to earn your first badge.
@@ -956,7 +956,7 @@ export default function ProfileScreen({
 
                         <span style={{
                           fontFamily:       "var(--font-lexi-ui), system-ui, sans-serif",
-                          fontSize:         lxFs(9.5),
+                          fontSize:         lxFs('var(--lx-fs-micro)'),
                           lineHeight:       1.3,
                           textAlign:        'center',
                           color:            badge.earned ? 'var(--color-lx-text-secondary)' : 'var(--color-lx-text-muted)',
@@ -1012,7 +1012,7 @@ export default function ProfileScreen({
                     placeholder="Search words..."
                     style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                      fontSize:   lxFs(13),
+                      fontSize:   lxFs('var(--lx-fs-small)'),
                       fontStyle:  'italic',
                       color:      'var(--form-input-text)',
                       background: 'transparent',
@@ -1058,7 +1058,7 @@ export default function ProfileScreen({
                       )}
                       <span style={{
                         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:      lxFs(10),
+                        fontSize:      lxFs('var(--lx-fs-micro)'),
                         textTransform: 'capitalize',
                         color:         levelFilter === f ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
                         fontWeight:    levelFilter === f ? 600 : 400,
@@ -1083,7 +1083,7 @@ export default function ProfileScreen({
                     ) : null}
                     <span style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
-                      fontSize:   lxFs(20),
+                      fontSize:   lxFs('var(--lx-fs-heading)'),
                       fontStyle:  'italic',
                       color:      'var(--color-lx-text-muted)',
                     }}>
@@ -1123,7 +1123,7 @@ export default function ProfileScreen({
                             <div>
                               <div style={{
                                 fontFamily: "var(--font-lexi-word), Georgia, serif",
-                                fontSize:   lxFs(17),
+                                fontSize:   lxFs('var(--lx-fs-title)'),
                                 fontStyle:  'italic',
                                 color:      'var(--color-lx-text-primary)',
                                 lineHeight: 1.2,
@@ -1132,7 +1132,7 @@ export default function ProfileScreen({
                               </div>
                               <div style={{
                                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                                fontSize:   lxFs(10),
+                                fontSize:   lxFs('var(--lx-fs-micro)'),
                                 color:      'var(--color-lx-text-muted)',
                                 fontStyle:  'italic',
                               }}>
@@ -1173,7 +1173,7 @@ export default function ProfileScreen({
               <div style={{ marginBottom: 28 }}>
                 <h2 style={{
                   fontFamily: "var(--font-lexi-word), Georgia, serif",
-                  fontSize:   lxFs(32),
+                  fontSize:   lxFs('var(--lx-fs-display)'),
                   fontStyle:  'italic',
                   fontWeight: 600,
                   color:      'var(--color-lx-text-primary)',
@@ -1184,7 +1184,7 @@ export default function ProfileScreen({
                 </h2>
                 <p style={{
                   fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                  fontSize:      lxFs(10),
+                  fontSize:      lxFs('var(--lx-fs-micro)'),
                   fontWeight:    500,
                   letterSpacing: '0.12em',
                   textTransform: 'uppercase',
@@ -1223,7 +1223,7 @@ export default function ProfileScreen({
                     <>
                       <div style={{
                         fontFamily: "var(--font-lexi-word), Georgia, serif",
-                        fontSize:   lxFs('clamp(1.25rem, 6vw, 2.25rem)'),
+                        fontSize:   lxFs('var(--lx-fs-display)'),
                         fontWeight: 600,
                         fontStyle:  'italic',
                         color:      'var(--color-lx-text-primary)',
@@ -1237,7 +1237,7 @@ export default function ProfileScreen({
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <span style={{
                             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                            fontSize:   lxFs(10),
+                            fontSize:   lxFs('var(--lx-fs-micro)'),
                             color:      'var(--color-lx-text-muted)',
                             letterSpacing: '0.06em',
                           }}>
@@ -1259,7 +1259,7 @@ export default function ProfileScreen({
                         }}>
                           <span style={{
                             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                            fontSize:   lxFs(9.5),
+                            fontSize:   lxFs('var(--lx-fs-micro)'),
                             color:      'var(--color-lx-accent-gold)',
                             letterSpacing: '0.08em',
                             textTransform: 'uppercase',
@@ -1268,14 +1268,14 @@ export default function ProfileScreen({
                           </span>
                           <span style={{
                             fontFamily: "var(--font-lexi-word), Georgia, serif",
-                            fontSize:   lxFs(18),
+                            fontSize:   lxFs('var(--lx-fs-title)'),
                             fontWeight: 600,
                             color:      'var(--color-lx-accent-gold)',
                             lineHeight: 1,
                           }}>
                             <AnimatedNumber value={dailyTarget} />
                           </span>
-                          <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs(9.5), color: '#F4A82899' }}>
+                          <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-micro)'), color: '#F4A82899' }}>
                             words
                           </span>
                         </div>
@@ -1290,7 +1290,7 @@ export default function ProfileScreen({
                     }}>
                       <span style={{
                         fontFamily: "var(--font-lexi-word), Georgia, serif",
-                        fontSize:   lxFs(22),
+                        fontSize:   lxFs('var(--lx-fs-heading)'),
                         fontStyle:  'italic',
                         color:      'var(--color-lx-text-muted)',
                       }}>
@@ -1314,7 +1314,7 @@ export default function ProfileScreen({
                       borderRadius:  0,
                       cursor:        'pointer',
                       fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                      fontSize:      lxFs(11),
+                      fontSize:      lxFs('var(--lx-fs-micro)'),
                       fontWeight:    600,
                       letterSpacing: '0.08em',
                       textTransform: 'uppercase',
@@ -1338,7 +1338,7 @@ export default function ProfileScreen({
                         borderRadius:  0,
                         cursor:        'pointer',
                         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:      lxFs(11),
+                        fontSize:      lxFs('var(--lx-fs-micro)'),
                         fontWeight:    500,
                         color:         'var(--color-lx-text-muted)',
                       }}
@@ -1495,7 +1495,7 @@ export default function ProfileScreen({
                     transition={T.quick}
                     style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                      fontSize:   lxFs(10),
+                      fontSize:   lxFs('var(--lx-fs-micro)'),
                       color:      'var(--color-lx-accent-gold)',
                       margin:     '0 0 8px 50px',
                       lineHeight: 1.5,
@@ -1598,7 +1598,7 @@ export default function ProfileScreen({
                     >
                       <span style={{
                         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:   lxFs(12),
+                        fontSize:   lxFs('var(--lx-fs-caption)'),
                         fontWeight: 500,
                         color:      'var(--color-lx-text-secondary)',
                         letterSpacing: '0.02em',
@@ -1607,7 +1607,7 @@ export default function ProfileScreen({
                       </span>
                       <span style={{
                         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:   lxFs(10),
+                        fontSize:   lxFs('var(--lx-fs-micro)'),
                         color:      'var(--color-lx-text-muted)',
                       }}>
                         {link.sublabel}
@@ -1634,7 +1634,7 @@ export default function ProfileScreen({
                   }}>
                     <p style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
-                      fontSize:   lxFs(14),
+                      fontSize:   lxFs('var(--lx-fs-body)'),
                       fontStyle:  'italic',
                       color:      'var(--color-lx-text-muted)',
                       margin:     '0 0 14px',
@@ -1654,7 +1654,7 @@ export default function ProfileScreen({
                         borderRadius:  0,
                         cursor:        'pointer',
                         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:      lxFs(12),
+                        fontSize:      lxFs('var(--lx-fs-caption)'),
                         fontWeight:    600,
                         letterSpacing: '0.06em',
                         textTransform: 'uppercase',
@@ -1735,7 +1735,7 @@ export default function ProfileScreen({
                     </div>
                     <h2 style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
-                      fontSize:   lxFs(26), fontStyle: 'italic', fontWeight: 600,
+                      fontSize:   lxFs('var(--lx-fs-heading)'), fontStyle: 'italic', fontWeight: 600,
                       color:      'var(--color-lx-text-primary)', margin: '0 0 10px',
                     }}>
                       {b.name}
@@ -1747,7 +1747,7 @@ export default function ProfileScreen({
                     }} />
                     <p style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                      fontSize:   lxFs(13), color: 'var(--color-lx-text-muted)',
+                      fontSize:   lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-muted)',
                       lineHeight: 1.65, margin: '0 0 16px',
                     }}>
                       {b.description}
@@ -1755,13 +1755,13 @@ export default function ProfileScreen({
                     {b.earned && b.earnedAt ? (
                       <span style={{
                         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:   lxFs(11), color: `color-mix(in srgb, ${accent} 67%, transparent)`, letterSpacing: '0.05em',
+                        fontSize:   lxFs('var(--lx-fs-micro)'), color: `color-mix(in srgb, ${accent} 67%, transparent)`, letterSpacing: '0.05em',
                       }}>
                         Earned {fmtEarned(b.earnedAt)}
                       </span>
                     ) : !b.earned && (
                       <div style={{ width: '60%' }}>
-                        <p style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs(11), color: 'var(--color-lx-text-muted)', marginBottom: 6 }}>
+                        <p style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-micro)'), color: 'var(--color-lx-text-muted)', marginBottom: 6 }}>
                           {b.progress} progress
                         </p>
                         <div style={{ height: 2, background: 'rgba(255,255,255,0.07)', borderRadius: 1 }}>
@@ -1828,14 +1828,14 @@ export default function ProfileScreen({
 
               <p style={{
                 fontFamily: "var(--font-lexi-word), Georgia, serif",
-                fontSize:   lxFs(24), fontStyle: 'italic',
+                fontSize:   lxFs('var(--lx-fs-heading)'), fontStyle: 'italic',
                 color:      'var(--color-lx-text-primary)', textAlign: 'center', margin: '0 0 6px',
               }}>
                 Sign out?
               </p>
               <p style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                fontSize:   lxFs(13), color: 'var(--color-lx-text-muted)',
+                fontSize:   lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-muted)',
                 textAlign:  'center', margin: '0 0 28px', lineHeight: 1.5,
               }}>
                 Your progress is saved in the vault.
@@ -1900,14 +1900,14 @@ export default function ProfileScreen({
               <div style={{ marginBottom: 20 }}>
                 <h3 style={{
                   fontFamily: "var(--font-lexi-word), Georgia, serif",
-                  fontSize:   lxFs(26), fontStyle: 'italic', fontWeight: 600,
+                  fontSize:   lxFs('var(--lx-fs-heading)'), fontStyle: 'italic', fontWeight: 600,
                   color:      'var(--color-lx-text-primary)', margin: '0 0 4px',
                 }}>
                   Set Study Deadline
                 </h3>
                 <p style={{
                   fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                  fontSize:   lxFs(13), color: 'var(--form-helper)',
+                  fontSize:   lxFs('var(--lx-fs-small)'), color: 'var(--form-helper)',
                   margin:     0, lineHeight: 1.5,
                 }}>
                   We&apos;ll calculate your daily word target based on this date.
@@ -1926,7 +1926,7 @@ export default function ProfileScreen({
                 <label style={{
                   display:       'block',
                   fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-                  fontSize:      lxFs(11),
+                  fontSize:      lxFs('var(--lx-fs-micro)'),
                   fontWeight:    600,
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
@@ -1943,7 +1943,7 @@ export default function ProfileScreen({
                   style={{
                     width:        '100%',
                     fontFamily:   "var(--font-lexi-ui), system-ui, sans-serif",
-                    fontSize:     lxFs(15),
+                    fontSize:     lxFs('var(--lx-fs-body)'),
                     color:        'var(--form-input-text)',
                     background:   'var(--form-field-bg)',
                     border:       '1px solid var(--form-border)',
@@ -1971,13 +1971,13 @@ export default function ProfileScreen({
                   >
                     <span style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                      fontSize:   lxFs(11), color: 'var(--color-lx-accent-gold)',
+                      fontSize:   lxFs('var(--lx-fs-micro)'), color: 'var(--color-lx-accent-gold)',
                     }}>
                       Estimated daily target:
                     </span>
                     <span style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
-                      fontSize:   lxFs(22), fontWeight: 600, color: 'var(--color-lx-accent-gold)',
+                      fontSize:   lxFs('var(--lx-fs-heading)'), fontWeight: 600, color: 'var(--color-lx-accent-gold)',
                     }}>
                       {(() => {
                         const dLeft = Math.max(1, daysUntil(pickerDate + 'T00:00:00.000Z'));
@@ -1985,7 +1985,7 @@ export default function ProfileScreen({
                         return Math.max(1, Math.ceil(rem / dLeft));
                       })()}
                     </span>
-                    <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs(10), color: '#F4A82888' }}>
+                    <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-micro)'), color: '#F4A82888' }}>
                       words/day
                     </span>
                   </motion.div>
@@ -2040,7 +2040,7 @@ const iconBtn: React.CSSProperties = {
 
 const sheetBtn: React.CSSProperties = {
   fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-  fontSize:      lxFs(13),
+  fontSize:      lxFs('var(--lx-fs-small)'),
   fontWeight:    600,
   border:        'none',
   borderRadius:  2,
@@ -2068,7 +2068,7 @@ function SectionLabel({ children, center, icon }: { children: React.ReactNode; c
       )}
       <p style={{
         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-        fontSize:      lxFs(9.5),
+        fontSize:      lxFs('var(--lx-fs-micro)'),
         fontWeight:    600,
         letterSpacing: '0.18em',
         textTransform: 'uppercase',
@@ -2118,7 +2118,7 @@ function CardStylePanel({ word, initial }: { word: LivingCardWord; initial: Card
       </div>
       <CardStyleChips prefs={prefs} setPrefs={apply} />
       {error && (
-        <p role="alert" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs(12), color: 'var(--color-lx-danger)', margin: 0 }}>
+        <p role="alert" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-caption)'), color: 'var(--color-lx-danger)', margin: 0 }}>
           {error}
         </p>
       )}
