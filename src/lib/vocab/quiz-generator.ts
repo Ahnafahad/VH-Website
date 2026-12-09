@@ -9,6 +9,7 @@
  */
 
 import { fallbackModel, geminiUrl, primaryModel } from '@/lib/ai/model-registry';
+import { trackServerEvent } from '@/lib/telemetry';
 import { randomUUID } from 'crypto';
 import type { WordForDistractor, DistractorSelection } from '@/lib/vocab/distractor-selector';
 import type { VocabQuestionType } from '@/lib/db/schema';
@@ -353,7 +354,11 @@ async function callDeepSeek(prompt: string, maxTokens: number): Promise<AIQuesti
 
   const data = await response.json() as {
     choices?: { message?: { content?: string } }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
   };
+  void trackServerEvent('ai_tokens_used', {
+    provider: 'deepseek', model: primaryModel(), input: data?.usage?.prompt_tokens ?? null, output: data?.usage?.completion_tokens ?? null, purpose: 'quiz',
+  });
 
   return parseAIResponse(data?.choices?.[0]?.message?.content ?? '', 'DeepSeek');
 }
@@ -381,7 +386,11 @@ async function callGemini(prompt: string, maxTokens: number): Promise<AIQuestion
 
   const data = await response.json() as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
+    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
   };
+  void trackServerEvent('ai_tokens_used', {
+    provider: 'gemini', model: fallbackModel(), input: data?.usageMetadata?.promptTokenCount ?? null, output: data?.usageMetadata?.candidatesTokenCount ?? null, purpose: 'quiz',
+  });
 
   return parseAIResponse(data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '', 'Gemini');
 }

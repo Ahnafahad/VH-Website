@@ -6,6 +6,7 @@ import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { db, entitlements, paymentEvents, checkoutOrders } from '@/lib/db';
 import { isMissingSchemaError } from '@/lib/vocab/exams/flag';
+import { trackServerEvent } from '@/lib/telemetry';
 import { SKUS, skuPrice, type Provider } from './config';
 import { expiryFor, type NormalizedPayment } from './parse';
 
@@ -77,7 +78,8 @@ export type ProcessResult = 'granted' | 'duplicate' | 'ignored' | 'failed';
  */
 export async function processPayment(provider: Provider, p: NormalizedPayment, now: Date = new Date()): Promise<ProcessResult> {
   if (!p.eventId) return 'ignored';
-  return db.transaction(async (tx) => {
+  let granted: { userId: number; sku: string } | null = null;
+  const result = await db.transaction(async (tx) => {
     const [order] = p.orderId ? await tx.select().from(checkoutOrders).where(eq(checkoutOrders.id, p.orderId)).limit(1) : [];
     const ins = await tx.insert(paymentEvents).values({
       provider, providerEventId: p.eventId, eventType: p.eventType, userId: order?.userId ?? null,
@@ -103,6 +105,10 @@ export async function processPayment(provider: Provider, p: NormalizedPayment, n
       expiresAt: expiryFor(sku.days, now), externalRef: `order:${order.id}`,
     }).onConflictDoNothing();
     await mark('granted');
+    granted = { userId: order.userId, sku: order.sku };
     return 'granted' as const;
   });
+  const g = granted as { userId: number; sku: string } | null;   // assigned inside the transaction callback
+  if (g) void trackServerEvent('exam_pass_converted', { provider, sku: g.sku, amountMinor: p.amountMinor, currency: p.currency }, g.userId);
+  return result;
 }

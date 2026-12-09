@@ -8,6 +8,7 @@ import { NextRequest } from 'next/server';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 import { requireUser } from '@/lib/tests/route-helpers';
 import { rateLimit } from '@/lib/rate-limit';
+import { trackServerEvent } from '@/lib/telemetry';
 import { SKUS, currencyForProvider, isProvider, providerEnabled, providerForCountry } from '@/lib/payments/config';
 import { createOrder } from '@/lib/payments/service';
 import { createProviderCheckout } from '@/lib/payments/checkout';
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest) {
         orderId: order.id, amountMinor: order.amountMinor, currency, label: SKUS[sku].label,
         email: user.email, name: user.name ?? 'Student', baseUrl: req.nextUrl.origin,
       });
+      void trackServerEvent('exam_pass_checkout_started', { sku, provider, currency, amountMinor: order.amountMinor }, user.id);
       return { url };
     } catch {
       throw new ApiException('Could not start checkout', 502);

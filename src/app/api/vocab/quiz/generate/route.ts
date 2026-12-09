@@ -38,6 +38,7 @@ import {
 } from '@/lib/vocab/quiz-generator';
 import type { GeneratedQuestion } from '@/lib/vocab/quiz-generator';
 import { toClientExamQuestion, isExamQuestionType } from '@/lib/vocab/exam-questions';
+import { trackServerEvent } from '@/lib/telemetry';
 import { questionBankEnabled, loadPublishedBank, pickBankRow, assembleClassicFromBank, assembleExamFromBank, sessionQuestionSource } from '@/lib/vocab/question-bank';
 import { multiExamEnabled, getUserExams, getExamCourseTree, getExamWordIds, examCoreProgress, getPromptContextForUser, getPrimaryExam } from '@/lib/vocab/exams';
 import {
@@ -658,6 +659,9 @@ async function buildSession({
     })
     .returning({ id: vocabQuizSessions.id });
   await recordUse(userId, 'quizzes');
+  void trackServerEvent('quiz_source', {
+    source: questionSource, bank: generated.length - liveIdx.length, live: liveIdx.length, sessionType, examId: primaryExam?.id ?? null,
+  }, userId);
 
   return {
     sessionId:    session.id,
