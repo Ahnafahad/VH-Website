@@ -28,7 +28,7 @@ import {
 } from '@/lib/db/schema';
 import { safeApiHandler, validateAuth, ApiException } from '@/lib/api-utils';
 import { VocabCacheTag } from '@/lib/vocab/cache-keys';
-import { nextSrsState, isLongGap }  from '@/lib/vocab/srs/engine';
+import { nextSrsState, nextSrsStateWithSteps, learningStepsEnabled, isLongGap } from '@/lib/vocab/srs/engine';
 import { maxIntervalForDeadline }   from '@/lib/vocab/srs/deadline-cap';
 import { quizDelta, masteryLevel }  from '@/lib/vocab/mastery-score';
 import { isTypedAnswerCorrect }     from '@/lib/vocab/typed-answer';
@@ -223,7 +223,24 @@ export async function POST(req: NextRequest) {
       .limit(1);
     const intervalCap = maxIntervalForDeadline(progress?.deadline ?? null, now);
 
-    const newSrs = wordARecord
+    // Sub-day learning steps (spec §3.4), behind LEXICORE_SRS_STEPS.
+    const useSteps = learningStepsEnabled();
+    const stepped = useSteps
+      ? nextSrsStateWithSteps(
+          {
+            intervalDays:   wordARecord?.srsIntervalDays ?? 1,
+            easeFactor:     wordARecord?.srsEaseFactor ?? 2.5,
+            repetitions:    wordARecord?.srsRepetitions ?? 0,
+            nextReviewDate: wordARecord?.srsNextReviewDate ?? now,
+            learningStep:   wordARecord?.srsLearningStep ?? null,
+          },
+          isCorrect ? 'got_it' : 'missed_it',
+          intervalCap,
+          now,
+        )
+      : null;
+
+    const newSrs = stepped ? stepped : wordARecord
       ? nextSrsState(
           {
             intervalDays:   wordARecord.srsIntervalDays,
@@ -250,6 +267,7 @@ export async function POST(req: NextRequest) {
         srsRepetitions:     newSrs?.repetitions     ?? 0,
         srsNextReviewDate:  newSrs?.nextReviewDate  ?? now,
         inSrsPool:          true,
+        ...(stepped ? { srsLearningStep: stepped.learningStep } : {}),
         totalAttempts:      1,
         correctAttempts:    isCorrect ? 1 : 0,
         accuracyRate:       isCorrect ? 1 : 0,
@@ -271,6 +289,7 @@ export async function POST(req: NextRequest) {
           srsRepetitions:     newSrs?.repetitions   ?? sql`srs_repetitions`,
           srsNextReviewDate:  newSrs?.nextReviewDate ?? sql`srs_next_review_date`,
           inSrsPool:          true,
+          ...(stepped ? { srsLearningStep: stepped.learningStep } : {}),
           totalAttempts:      sql`total_attempts + 1`,
           correctAttempts:    isCorrect ? sql`correct_attempts + 1` : sql`correct_attempts`,
           accuracyRate:       sql`CAST(correct_attempts + ${isCorrect ? 1 : 0} AS REAL) / (total_attempts + 1)`,

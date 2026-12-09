@@ -38,6 +38,7 @@ import {
 } from '@/lib/vocab/quiz-generator';
 import type { GeneratedQuestion } from '@/lib/vocab/quiz-generator';
 import { toClientExamQuestion } from '@/lib/vocab/exam-questions';
+import { multiExamEnabled, getUserExams, getExamCourseTree, getExamWordIds, examCoreProgress, getPromptContextForUser } from '@/lib/vocab/exams';
 import {
   rankByPriority,
   weightedSample,
@@ -404,9 +405,26 @@ export async function POST(req: NextRequest) {
 
     // ── Exam quiz (IBA-style) — Advanced students only ────────────────────────
     if (type === 'exam') {
-      const studentLevel = await getStudentLevel(user.id);
-      if (studentLevel !== 'advanced') {
-        throw new ApiException('Exam Mode unlocks at Advanced level', 403);
+      // Exam Mode keyed by exam (spec §3.4): unlock at 70% of that exam's core themes.
+      const rawExamId = (body as Record<string, unknown>).examId;
+      let examScope: { examId: number; wordIds: Set<number> } | null = null;
+      if (multiExamEnabled() && typeof rawExamId === 'number') {
+        const mine = await getUserExams(user.id);
+        if (!mine.some(e => e.id === rawExamId)) throw new ApiException('You are not following that exam', 403);
+        const reviewedRows = await db
+          .select({ wordId: vocabUserWordRecords.wordId })
+          .from(vocabUserWordRecords)
+          .where(eq(vocabUserWordRecords.userId, user.id));
+        const progressInfo = examCoreProgress(await getExamCourseTree(rawExamId), new Set(reviewedRows.map(r => r.wordId)));
+        if (!progressInfo.unlocked) {
+          throw new ApiException('Exam Mode unlocks when you have completed 70% of this exam\'s core themes', 403);
+        }
+        examScope = { examId: rawExamId, wordIds: new Set(await getExamWordIds(rawExamId)) };
+      } else {
+        const studentLevel = await getStudentLevel(user.id);
+        if (studentLevel !== 'advanced') {
+          throw new ApiException('Exam Mode unlocks at Advanced level', 403);
+        }
       }
 
       const rawQCount = (body as Record<string, unknown>).questionCount;
@@ -417,7 +435,7 @@ export async function POST(req: NextRequest) {
       const allWords   = await getAllWordsCached();
       const allowedIds = await filterAccessibleWordIds(user.id, allWords.map(w => w.id));
       const allowedSet = new Set(allowedIds);
-      const accessible = allWords.filter(w => allowedSet.has(w.id));
+      const accessible = allWords.filter(w => allowedSet.has(w.id) && (!examScope || examScope.wordIds.has(w.id)));
       if (accessible.length < 10) {
         throw new ApiException('Not enough accessible words for an exam session', 400);
       }
@@ -455,6 +473,7 @@ export async function POST(req: NextRequest) {
         correctWords,
         pool,
         progress,
+        examId:    examScope?.examId,
       });
     }
 
@@ -591,7 +610,7 @@ async function buildSession({
   });
 
   // Call AI — DeepSeek primary, Gemini fallback (may throw — safeApiHandler will catch)
-  const generated = await generateQuizQuestions(inputs, studentLevel);
+  const generated = await generateQuizQuestions(inputs, studentLevel, await getPromptContextForUser(userId));
 
   // Persist session
   const questionsJson = JSON.stringify(generated);
@@ -630,6 +649,7 @@ interface BuildExamSessionParams {
   correctWords: WordForDistractor[];
   pool:         WordForDistractor[];
   progress:     { totalPoints: number; streakDays: number } | undefined;
+  examId?:      number;
 }
 
 async function buildExamSession({
@@ -637,6 +657,7 @@ async function buildExamSession({
   correctWords,
   pool,
   progress,
+  examId,
 }: BuildExamSessionParams) {
   const correctIds = correctWords.map(w => w.id);
 
@@ -694,7 +715,7 @@ async function buildExamSession({
   });
 
   if (aiInputs.length > 0) {
-    const aiGenerated = await generateQuizQuestions(aiInputs, 'advanced');
+    const aiGenerated = await generateQuizQuestions(aiInputs, 'advanced', await getPromptContextForUser(userId));
     aiSlots.forEach((slot, k) => { finalQuestions[slot] = aiGenerated[k]; });
   }
 
@@ -707,6 +728,7 @@ async function buildExamSession({
       themeId:         null,
       sessionType:     'practice',   // reuses practice plumbing (summary, badges)
       letterGroup:     'exam',       // marks the session as Exam Mode
+      ...(examId !== undefined ? { examId } : {}),
       questions:       JSON.stringify(generated),
       status:          'in_progress',
       totalQuestions:  generated.length,

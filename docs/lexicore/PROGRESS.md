@@ -11,8 +11,12 @@ Tool quirk: in this sandbox, big heredocs in Bash were sometimes refused; use th
 - WS1 §3.1 exams: service, API, seed script, per-exam deadline cap.
 - WS2 §3.2: enrichment read path (flashcards) + admin import columns. No UI renderer for IPA/collocations yet (data is on `FlashcardWord.enrichment`).
 
+- WS3 §3.3: exam question types (pure build/grade module, answer-route grading, ExamQuestionBody renderer). Not yet selected by live generator; waits on WS5 bank.
+- WS4 §3.4: SRS steps (engine+quiz route), Last Word link, Exam Mode by exam, exam badges, promptContext.
+
 ## Next
-- WS2 §3.2 ... WS11 §7 (see task list in the spec; order WS2 → WS11).
+- WS4 leftovers: wire `nextSrsStateWithSteps` into flashcard/[themeId]/rate and practice/rate routes; call `maxIntervalForExam` (per-exam deadline) in the three SRS routes.
+- WS5 §4.1 ... WS11 §7.
 
 ## Blockers
 - None.

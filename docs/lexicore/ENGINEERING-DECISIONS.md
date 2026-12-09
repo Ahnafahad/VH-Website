@@ -46,3 +46,11 @@ Then `node scripts/seed-vocab-exams.mjs --dry-run` and `--apply`. Until then eve
 - Points: collocation 10, word_form 15, GRE types 15, SAT 10 (between the existing MCQ and typed values; client to tune).
 - Local (no-AI) generation exists only for `collocation_cloze` (blank the headword inside a stored collocation). Other types come from `vocab_question_bank` items (WS5); they are not selected by `pickQuestionTypes` yet, so live quizzes are unchanged until the bank exists.
 - Timed-mode auto-submit skips exam types (no safe default answer).
+
+## §3.4 learning engine
+
+- Sub-day steps are a NEW function `nextSrsStateWithSteps` (10 min, 4 h, then 1-day graduate); `nextSrsState` is unchanged. Flag `LEXICORE_SRS_STEPS`. Wired into the quiz-answer route only so far; flashcard/practice rate routes still use plain SM-2 (see PROGRESS "Next"). `srs_learning_step` is only written when the flag is on.
+- Last Word link (`src/features/last-word/vocab-link.ts`, flag `LEXICORE_LASTWORD_LINK`): headword map is case-insensitive, lowest `vocab_words.id` wins on duplicate headwords; tutorial scenarios are skipped (guided exposure). Rating map: best=got_it, defensible=unsure, incorrect=missed_it. It runs inside the existing save transaction (so extending a saved session only applies new decisions) and is wrapped so a link failure never blocks the save. SRS event type `last_word`.
+- Exam Mode keyed by exam: POST quiz/generate `{type:'exam', examId}` (flag on) unlocks when >= 70% of the exam's CORE themes have every word reviewed (a word record exists), and draws only from that exam's word set; without `examId` the old Advanced-level gate applies.
+- Badges: 20 new ids `exam_<slug>_<25|50|75|100>` appended to `BADGE_DEFS`; existing badges untouched. Awarded in the checker only with `LEXICORE_MULTI_EXAM` on. "Reviewed" = has a word record (same definition as "The 800 Club").
+- Prompt context: `generateQuizQuestions(..., examPromptContext)`; default is the old Bangladeshi copy, so nothing changes with the flag off. User's primary exam supplies `vocab_exams.promptContext`.

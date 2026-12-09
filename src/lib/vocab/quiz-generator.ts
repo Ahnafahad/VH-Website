@@ -194,9 +194,19 @@ export function buildDeterministicQuestionCopy(input: QuizQuestionInput): AIQues
 
 // ─── Prompt builder ───────────────────────────────────────────────────────────
 
-function buildPrompt(
+/** Used when no exam context is supplied (flag off / user follows no exam): unchanged legacy copy. */
+export const DEFAULT_PROMPT_CONTEXT = 'advanced Bangladeshi university entrance exam preparation (IBA, BUP, FBS level)';
+
+/** Spec §6.1: exam context comes from `vocab_exams.promptContext`, not hard-coded copy. */
+export function promptContextLine(examPromptContext?: string | null): string {
+  const c = examPromptContext?.trim();
+  return c ? `advanced preparation for: ${c}` : DEFAULT_PROMPT_CONTEXT;
+}
+
+export function buildPrompt(
   inputs:       QuizQuestionInput[],
   studentLevel: StudentLevel,
+  examPromptContext?: string | null,
 ): string {
   const LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
@@ -247,7 +257,7 @@ For each sentence you write:
 IMPORTANT: Do NOT reuse the example sentence verbatim. Do NOT reveal which option is correct in the questionText.`;
   });
 
-  return `You are a vocabulary quiz writer for advanced Bangladeshi university entrance exam preparation (IBA, BUP, FBS level). Write ${inputs.length} quiz question(s) using the word data provided.
+  return `You are a vocabulary quiz writer for ${promptContextLine(examPromptContext)}. Write ${inputs.length} quiz question(s) using the word data provided.
 
 Rules:
 - questionText must NOT contain the correct answer word or its definition (correct_usage is the exception: its sentences contain the word).
@@ -391,9 +401,10 @@ const MAX_RETRIES = 2;
 export async function generateQuizQuestions(
   inputs:       QuizQuestionInput[],
   studentLevel: StudentLevel,
+  examPromptContext?: string | null,
 ): Promise<GeneratedQuestion[]> {
   const LETTERS  = ['A', 'B', 'C', 'D', 'E'] as const;
-  const prompt   = buildPrompt(inputs, studentLevel);
+  const prompt   = buildPrompt(inputs, studentLevel, examPromptContext);
   const maxTokens = computeMaxTokens(inputs.length);
 
   function assembleResults(results: AIQuestionResult[]): GeneratedQuestion[] {

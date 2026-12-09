@@ -5,6 +5,8 @@
  * 4 ultimate achievements (hidden until Admin enables them).
  */
 
+import { EXAM_BADGE_DEFS } from './exam-badges';
+
 export interface BadgeDefinition {
   id:          string;
   name:        string;
@@ -12,7 +14,7 @@ export interface BadgeDefinition {
   category:    'short_term' | 'mid_term' | 'long_term' | 'ultimate';
 }
 
-export const BADGE_DEFS: readonly BadgeDefinition[] = [
+const CORE_BADGE_DEFS: readonly BadgeDefinition[] = [
   // ── Short-term (4) ──────────────────────────────────────────────────────────
   {
     id:          'first_step',
@@ -183,6 +185,9 @@ export const BADGE_DEFS: readonly BadgeDefinition[] = [
     category:    'ultimate',
   },
 ] as const;
+
+// Per-exam percentage milestones sit alongside the core badges (spec §3.4).
+export const BADGE_DEFS: readonly BadgeDefinition[] = [...CORE_BADGE_DEFS, ...EXAM_BADGE_DEFS];
 
 export const BADGE_MAP = new Map<string, BadgeDefinition>(
   BADGE_DEFS.map(b => [b.id, b]),

@@ -1,3 +1,4 @@
+import { applyVocabLink } from '../vocab-link';
 import { and, eq, gte, inArray, lt, max, sql } from 'drizzle-orm';
 import type { LibSQLDatabase } from 'drizzle-orm/libsql';
 import * as schema from '@/lib/db/schema';
@@ -88,6 +89,12 @@ export class DatabaseLastWordPersistence implements LastWordPersistence {
       let sessionId = existing?.id;
       if (existing) await tx.update(sessions).set(row).where(eq(sessions.id, existing.id));
       else [{ id: sessionId }] = await tx.insert(sessions).values({ userId: this.userId, clientId: submission.id, startedAt: new Date(submission.startedAt), ...row }).returning({ id: sessions.id });
+
+      // Link to the main SRS/mastery/confusion engine (spec §3.4); flag-gated, never blocks the save.
+      if (records.length) {
+        const tutorialIds = new Set(this.sets.flatMap(set => set.chains.filter(chain => chain.purpose === 'tutorial').map(chain => chain.id)));
+        try { await applyVocabLink(tx, this.userId, records, tutorialIds); } catch (error) { console.error('[last-word] vocab link failed', error); }
+      }
 
       // Lexicore points: each decision's server-computed points, up to the daily cap. Same write path as quiz/flashcard/Word Hunt.
       // The cap is measured against what the day's stored decisions already add up to, so it holds across devices and retries.

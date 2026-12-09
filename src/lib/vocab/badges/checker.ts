@@ -8,6 +8,8 @@
  * so that badge-check failures never break the main API response.
  */
 
+import { multiExamEnabled, getUserExams, getExamWordIds } from '@/lib/vocab/exams';
+import { examBadgeId, milestonesReached } from './exam-badges';
 import { db } from '@/lib/db';
 import {
   vocabUserBadges,
@@ -240,6 +242,22 @@ export async function checkBadges(
     if (totalWords > 0 && wordsCovered >= halfwayThreshold) await award('halfway_there');
     await setProgress('the_800_club', wordsCovered);
     if (totalWords > 0 && wordsCovered >= totalWords) await award('the_800_club');
+
+    // Per-exam percentage milestones (spec §3.4) — flag-gated, additive.
+    if (multiExamEnabled()) {
+      try {
+        const reviewed = new Set(
+          (await db.select({ wordId: vocabUserWordRecords.wordId }).from(vocabUserWordRecords)
+            .where(eq(vocabUserWordRecords.userId, userId))).map((r) => r.wordId),
+        );
+        for (const exam of await getUserExams(userId)) {
+          const ids = await getExamWordIds(exam.id);
+          const covered = ids.filter((id) => reviewed.has(id)).length;
+          await setProgress(examBadgeId(exam.slug, 100), covered);
+          for (const pct of milestonesReached(covered, ids.length)) await award(examBadgeId(exam.slug, pct));
+        }
+      } catch (e) { console.error('[badges] exam milestones failed', e); }
+    }
 
     // Total correct quiz answers (used by sharp_shooter + question_machine)
     const [{ totalCorrect }] = await db

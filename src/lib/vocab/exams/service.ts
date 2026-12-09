@@ -12,7 +12,7 @@ import {
   vocabExams, vocabExamUnits, vocabExamThemes, vocabExamThemeWords,
   vocabUserExams, vocabWordSyllabuses,
 } from '@/lib/db';
-import { isMissingSchemaError } from './flag';
+import { isMissingSchemaError, multiExamEnabled } from './flag';
 
 export interface ExamSummary {
   id: number;
@@ -203,4 +203,10 @@ export async function getExamWordIds(examId: number): Promise<number[]> {
       .where(eq(vocabWordSyllabuses.syllabusId, syllabusId));
     return rows.map((r) => r.wordId);
   });
+}
+
+/** The user's primary exam's prompt context, or undefined (flag off / no exam) -> legacy default copy. */
+export async function getPromptContextForUser(userId: number): Promise<string | undefined> {
+  if (!multiExamEnabled()) return undefined;
+  return (await getPrimaryExam(userId))?.promptContext;
 }
