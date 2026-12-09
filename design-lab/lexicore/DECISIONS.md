@@ -21,3 +21,7 @@
 
 ## Client direction (2026-12-09): assets
 - "Ensure each asset is designed with attention and care." Every illustration, badge, 3D render or icon made or recoloured in later stages is designed individually (not batch-recoloured blindly), reviewed at real size on a phone, and shown on a contact sheet before it ships.
+
+## 3D direction (2026-12-09)
+- Client: "Use 3D extensively, but high quality, great assets." This lifts the kit's Three.js limit for LexiCore, under these conditions: assets ship as pre-rendered images by default; runtime 3D only in 2–3 moments, behind a lazy wrapper with a still fallback and a device check; every asset is designed individually.
+- Plan: `3D/PLAN.md` (waiting for approval).

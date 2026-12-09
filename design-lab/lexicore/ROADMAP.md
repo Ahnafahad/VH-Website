@@ -21,7 +21,7 @@ Status key:
 |---|---|---|---|
 | Q1 | Approve the stage B plan (calmer app screens) | `B/PLAN.md` | ❓ |
 | Q2 | Phone checklist results for stage C motion (PR #4) | PR #4 | ❓ |
-| Q3 | 3D: allow Three.js beyond Last Word ("celebrate and hero moments only, lazy, with a static fallback")? | `3D-OPPORTUNITIES.md` §E | ❓ |
+| Q3 | 3D: allow Three.js beyond Last Word? | DECISIONS.md | ✅ Yes: "extensively, high quality". Approve `3D/PLAN.md`. |
 | Q4 | 3D: pre-rendered stills or objects you can turn? Who makes the models (artist, bought assets)? | `3D-OPPORTUNITIES.md` §E | ❓ |
 | Q5 | 3D: which moments to keep (badge, shelf, quiz complete, LexiWrap, onboarding, ember, Word Hunt, podium)? | `3D-OPPORTUNITIES.md` §B | ❓ |
 | Q6 | Open sign-in to all Google accounts (today only @gmail.com, site-wide)? | `PRODUCT-BRIEF.md` §3 F7 | ❓ |
@@ -62,7 +62,7 @@ Rules for every stage are in `.claude/skills/LEXICORE-KIT.md`: plan first, then 
 
 ## 2. 3D (Three.js) track
 
-Research is done: `3D-OPPORTUNITIES.md`. No build until Q3–Q5 are answered.
+Research: `3D-OPPORTUNITIES.md`. **Client said to use 3D extensively, high quality (2026-12-09).** Plan: `3D/PLAN.md` (📝 waiting for approval). Pipeline: code-modelled Three.js objects rendered offline to WebP/AVIF; runtime 3D only for badge unlock, LexiWrap and maybe Word Hunt. New families: 3D-10 icon set (replaces the 114 red icons), 3D-11 game covers, 3D-12 empty states.
 
 | ID | Idea | Approach | Score (1–5) | Recommended |
 |---|---|---|---|---|
