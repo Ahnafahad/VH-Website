@@ -11,6 +11,7 @@ import { db } from '@/lib/db';
 import { skillLabel } from '@/lib/redline/taxonomy';
 import type { WrapKind } from './types';
 
+/** Default local offset (Asia/Dhaka, UTC+6, no DST); callers may pass a per-user offset instead. */
 const DHAKA = 6 * 3600;
 
 export interface MockStat {
@@ -133,12 +134,12 @@ function eventsUnion(userId: number, kind: WrapKind): SQL {
       WHERE t.user_id = ${userId} AND an.selected_key IS NOT NULL`;
 }
 
-async function getActivity(userId: number, kind: WrapKind): Promise<RawStats['activity']> {
+async function getActivity(userId: number, kind: WrapKind, offsetSec: number): Promise<RawStats['activity']> {
   const ev = eventsUnion(userId, kind);
   const [hours, days] = await Promise.all([
-    all<Row>(sql`SELECT CAST(strftime('%H', ts + ${DHAKA}, 'unixepoch') AS INTEGER) AS h, count(*) AS c
+    all<Row>(sql`SELECT CAST(strftime('%H', ts + ${offsetSec}, 'unixepoch') AS INTEGER) AS h, count(*) AS c
                  FROM (${ev}) WHERE ts IS NOT NULL GROUP BY h`),
-    all<Row>(sql`SELECT date(ts + ${DHAKA}, 'unixepoch') AS d, count(*) AS c
+    all<Row>(sql`SELECT date(ts + ${offsetSec}, 'unixepoch') AS d, count(*) AS c
                  FROM (${ev}) WHERE ts IS NOT NULL GROUP BY d ORDER BY d`),
   ]);
   const byHour = Array.from({ length: 24 }, () => 0);
@@ -150,8 +151,11 @@ async function getActivity(userId: number, kind: WrapKind): Promise<RawStats['ac
 export async function collectStats(
   user: { id: number; name: string; batch: string | null },
   kind: WrapKind,
+  /** Learner's UTC offset in seconds for hour/day bucketing (spec 6.1); omitted = Asia/Dhaka. */
+  opts: { offsetSec?: number } = {},
 ): Promise<RawStats> {
   const u = user.id;
+  const offsetSec = opts.offsetSec ?? DHAKA;
   const one = async (q: SQL) => (await all<Row>(q))[0] ?? {};
   const iba = kind === 'iba';
 
@@ -276,7 +280,7 @@ export async function collectStats(
         bestWeekRank: r.best == null ? null : num(r.best), badges: num(b.n),
       };
     }),
-    safe({ total: 0, byHour: Array.from({ length: 24 }, () => 0), days: [] } as RawStats['activity'], () => getActivity(u, kind)),
+    safe({ total: 0, byHour: Array.from({ length: 24 }, () => 0), days: [] } as RawStats['activity'], () => getActivity(u, kind, offsetSec)),
     safe(0, async () => {
       if (!iba) return 0;
       const r = await one(sql`SELECT

@@ -3,7 +3,7 @@
  *
  * Runs daily just after midnight Dhaka time (configured in vercel.json).
  * Finds users whose streaks have been broken (lastStudyDate is not
- * today or yesterday in Asia/Dhaka), resets their streakDays to 0, and
+ * today or yesterday in the user's own zone; Asia/Dhaka when unset / flag off), resets their streakDays to 0, and
  * sends a streak-lost notification email.
  *
  * Protected by CRON_SECRET header.
@@ -13,7 +13,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { eq, and, gt, lt, ne } from 'drizzle-orm';
 import { db, users, vocabUserProgress } from '@/lib/db';
 import { sendStreakLost } from '@/lib/email';
-import { dhakaYesterdayStart } from '@/lib/vocab/dhaka-time';
+import { userYesterdayStart } from '@/lib/time/user-time';
+import { multiExamEnabled } from '@/lib/vocab/exams/flag';
 import { withCronLog } from '@/lib/super/ops/cron-log';
 
 const CRON_SECRET = process.env.CRON_SECRET;
@@ -30,13 +31,17 @@ async function cronGetHandler(req: NextRequest) {
   }
 
   try {
-    const yesterdayStart = dhakaYesterdayStart();
+    const now = new Date();
+    // A user's local "yesterday start" is always <= now - 24h, so that is a safe SQL prefilter; the exact
+    // per-user test (their IANA zone, Dhaka when unset / flag off) runs below.
+    const prefilter = new Date(now.getTime() - 86_400_000);
+    const perUserZones = multiExamEnabled();
 
     // Find users with an active streak whose lastStudyDate predates yesterday
     // in Dhaka time (i.e., they haven't studied today or yesterday — streak is
     // broken). lastStudyDate < yesterdayStart means the last study was before
     // yesterday's midnight in Dhaka.
-    const brokenStreakRows = await db
+    const candidateRows = await db
       .select({
         userId:        vocabUserProgress.userId,
         streakDays:    vocabUserProgress.streakDays,
@@ -44,16 +49,21 @@ async function cronGetHandler(req: NextRequest) {
         email:         users.email,
         name:          users.name,
         emailSummaryEnabled: vocabUserProgress.emailSummaryEnabled,
+        timezone:      users.timezone,
       })
       .from(vocabUserProgress)
       .innerJoin(users, eq(vocabUserProgress.userId, users.id))
       .where(
         and(
           gt(vocabUserProgress.streakDays, 0),           // had a streak
-          lt(vocabUserProgress.lastStudyDate, yesterdayStart), // last study before yesterday
+          lt(vocabUserProgress.lastStudyDate, prefilter),   // coarse prefilter (see above)
           ne(users.status, 'inactive'),
         )
       );
+
+    // Exact per-user check: last study before the start of the user's local yesterday.
+    const brokenStreakRows = candidateRows.filter((r) =>
+      r.lastStudyDate && r.lastStudyDate < userYesterdayStart(now, perUserZones ? r.timezone : null));
 
     if (brokenStreakRows.length === 0) {
       return NextResponse.json({ streaksReset: 0, emailsSent: 0 });

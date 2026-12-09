@@ -18,7 +18,8 @@ import { db } from '@/lib/db';
 import { users, vocabGameRounds, vocabGameSessions, vocabGameGuesses } from '@/lib/db/schema';
 import { safeApiHandler, validateAuth, ApiException } from '@/lib/api-utils';
 import { logVocabErrorSafe } from '@/lib/vocab/error-log';
-import { isFutureDate, isPastDate } from '@/lib/vocab/game/dates';
+import { isFutureDate, isPastDate, todayInZone } from '@/lib/vocab/game/dates';
+import { getUserTimeZone } from '@/lib/time/user-timezone';
 import { normalizeWord, sameFamily } from '@/lib/vocab/game/word-family';
 import { SENTENCE_POINTS_CLEAR, SENTENCE_POINTS_BASIC, applyCatchUp } from '@/lib/vocab/game/scoring';
 import { judgeGuess } from '@/lib/vocab/game/judge';
@@ -44,16 +45,17 @@ export async function POST(req: NextRequest) {
     if (typeof sentence !== 'string' || sentence.trim() === '') {
       throw new ApiException('sentence is required', 400);
     }
-    if (isFutureDate(date)) throw new ApiException('Round not available yet', 403);
-
     const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
     if (!user) throw new ApiException('User not found', 404);
+    // "Today" follows the user's zone (spec 6.1); NULL / flag off = Dhaka as before.
+    const today = todayInZone(await getUserTimeZone(user.id));
+    if (isFutureDate(date, today)) throw new ApiException('Round not available yet', 403);
 
     const [round] = await db.select().from(vocabGameRounds).where(eq(vocabGameRounds.roundDate, date)).limit(1);
     if (!round) throw new ApiException('No round for this date', 404);
 
     const content = JSON.parse(round.content) as RoundContent;
-    const isCatchUp = isPastDate(date);
+    const isCatchUp = isPastDate(date, today);
 
     // ── Ensure a session exists (create on first guess) ────────────────────
     let [session] = await db

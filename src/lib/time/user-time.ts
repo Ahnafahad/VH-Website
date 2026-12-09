@@ -44,6 +44,11 @@ function offsetMs(date: Date, tz: string): number {
   return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - Math.floor(date.getTime() / 1000) * 1000;
 }
 
+/** Offset of `tz` from UTC in whole seconds at the instant `date` (Dhaka = 21600). */
+export function userOffsetSeconds(date: Date = new Date(), tz?: string | null): number {
+  return Math.round(offsetMs(date, normalizeTimeZone(tz)) / 1000);
+}
+
 /** Calendar day in `tz` as "YYYY-MM-DD". */
 export function userDayString(date: Date, tz?: string | null): string {
   const z = normalizeTimeZone(tz);

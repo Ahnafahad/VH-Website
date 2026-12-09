@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  normalizeTimeZone, isValidTimeZone, userDayString, userDayStart, userYesterdayStart, userWeekStart, userHour,
+  normalizeTimeZone, isValidTimeZone, userDayString, userDayStart, userYesterdayStart, userWeekStart, userHour, userOffsetSeconds,
 } from '../../time/user-time';
 import { dhakaDayString, dhakaDayStart, dhakaWeekStart, dhakaHour, dhakaYesterdayStart } from '../dhaka-time';
 
@@ -41,5 +41,13 @@ describe('other zones', () => {
   it('week starts on Monday in local time', () => {
     // Wed 2026-12-09 in London -> Mon 2026-12-07 00:00 GMT
     expect(userWeekStart(new Date('2026-12-09T10:00:00Z'), 'Europe/London').toISOString()).toBe('2026-12-07T00:00:00.000Z');
+  });
+});
+
+describe("userOffsetSeconds", () => {
+  it("Dhaka is +6h, New York follows DST, null means Dhaka", () => {
+    expect(userOffsetSeconds(new Date("2026-06-01T00:00:00Z"), null)).toBe(6 * 3600);
+    expect(userOffsetSeconds(new Date("2026-06-01T00:00:00Z"), "America/New_York")).toBe(-4 * 3600);
+    expect(userOffsetSeconds(new Date("2026-12-01T00:00:00Z"), "America/New_York")).toBe(-5 * 3600);
   });
 });

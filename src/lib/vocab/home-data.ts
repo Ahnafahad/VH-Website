@@ -7,7 +7,8 @@ import { eq, and, lte, gte, gt, count, sql, inArray, isNotNull, min } from 'driz
 import { reachableWordCount } from './word-bank';
 import { unstable_cache } from 'next/cache';
 import { VocabCacheTag } from './cache-keys';
-import { dhakaWeekStart } from './dhaka-time';
+import { userWeekStart } from '@/lib/time/user-time';
+import { getUserTimeZone } from '@/lib/time/user-timezone';
 import { sortByBriefingPriority, computeRequiredPace, computeRepeatOffenders, isResumeStale, type BriefingKind } from './briefing';
 import type { WordPriorityInput } from './priority-score';
 import { getSyllabusCatalogVersion } from './syllabus-prompt';
@@ -93,12 +94,14 @@ async function _getHomeData(email: string): Promise<HomeData | null> {
   // insert one when an admin adds the student) — that's still a first visit.
   if (!progress || !progress.onboardingComplete) return null;
 
+  // Week boundary follows the user's zone (spec 6.1); NULL / flag off = Dhaka, as before.
+  const userTz = await getUserTimeZone(user.id);
   const [weeklyRecall] = await db.select({ value: count() })
     .from(vocabQuizAnswers)
     .where(and(
       eq(vocabQuizAnswers.userId, user.id),
       eq(vocabQuizAnswers.isCorrect, true),
-      gte(vocabQuizAnswers.answeredAt, dhakaWeekStart()),
+      gte(vocabQuizAnswers.answeredAt, userWeekStart(new Date(), userTz)),
     ));
 
   const now = new Date();

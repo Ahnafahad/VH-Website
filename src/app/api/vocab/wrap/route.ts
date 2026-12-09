@@ -11,6 +11,8 @@ import { requireUser } from '@/lib/tests/route-helpers';
 import { getUserById } from '@/lib/db-access-control';
 import { isStaffRole } from '@/lib/auth/roles';
 import { collectStats } from '@/lib/wrap/stats';
+import { getUserTimeZone } from '@/lib/time/user-timezone';
+import { userOffsetSeconds } from '@/lib/time/user-time';
 import { buildLexiWrap, isLexiWrapLive, lexiEligible } from '@/lib/vocab/wrap';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +32,10 @@ export async function GET(req: NextRequest) {
     // Outside the window, only staff previews do the work.
     if (!live && !isStaffRole(viewer.role)) return { live, wrap: null };
 
-    const stats = await collectStats({ id: learner.id, name: learner.name, batch: learner.batch ?? null }, 'lexicore');
+    // Hour/day buckets follow the learner's zone (NULL / flag off = Dhaka, as before).
+    const tz = await getUserTimeZone(learner.id);
+    const stats = await collectStats({ id: learner.id, name: learner.name, batch: learner.batch ?? null }, 'lexicore',
+      { offsetSec: userOffsetSeconds(new Date(), tz) });
     if (!lexiEligible(stats)) return { live, wrap: null };
     return { live, wrap: buildLexiWrap(stats, { examBound: learner.products.includes('iba') }) };
   }, 'api/vocab/wrap');
