@@ -90,6 +90,10 @@ export default function MarathonResultsScreen({ results }: { results: MarathonRe
                   {isOpen && (
                     <div className="px-4 pb-4 border-t border-exam-border pt-4">
                       <div className="text-sm leading-relaxed mb-3"><RichText content={q.stem} /></div>
+                      {q.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={q.imageUrl} alt="" className="mb-3 max-w-full rounded-lg" />
+                      )}
                       <div className="space-y-1.5 mb-4">
                         {q.options.map(opt => (
                           <div key={opt.key} className={[

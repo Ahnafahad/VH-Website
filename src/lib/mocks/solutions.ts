@@ -12,7 +12,7 @@ export async function buildSolutionSheetData(test: { id: number; slug: string },
   const row = await db.select().from(mockSolutions).where(eq(mockSolutions.testSlug, test.slug)).get();
   if (!row) return null;
 
-  const qs = await db.select({ id: testQuestions.id, order: testQuestions.order, so: testSections.order })
+  const qs = await db.select({ id: testQuestions.id, order: testQuestions.order, so: testSections.order, imageUrl: testQuestions.imageUrl })
     .from(testQuestions).innerJoin(testSections, eq(testSections.id, testQuestions.sectionId))
     .where(eq(testSections.testId, test.id));
   const qidOf = new Map(qs.map(q => [q.id, `${'LMA'[q.so - 1]}${q.order}`]));
@@ -28,7 +28,10 @@ export async function buildSolutionSheetData(test: { id: number; slug: string },
     ? await db.select().from(testAnswers).where(inArray(testAnswers.attemptId, attemptIds))
     : [];
 
-  const data = JSON.parse(row.data) as { questions: { id: string; correctKey: string }[] };
+  const data = JSON.parse(row.data) as { questions: { id: string; correctKey: string; imageUrl?: string | null }[] };
+  // The stored JSON carries no image; the question's diagram lives on test_questions.image_url.
+  const imageOf = new Map(qs.filter(q => q.imageUrl).map(q => [qidOf.get(q.id), q.imageUrl]));
+  for (const q of data.questions) q.imageUrl ??= imageOf.get(q.id) ?? null;
   const correct = new Map(data.questions.map(q => [q.id, q.correctKey]));
 
   const myAnswers: Record<string, { picked: string | null; flagged: boolean }> = {};

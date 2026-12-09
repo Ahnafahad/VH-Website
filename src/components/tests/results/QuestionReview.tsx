@@ -198,6 +198,10 @@ function QuestionItem({
           <div className="text-[var(--color-exam-ink)] text-sm leading-relaxed whitespace-pre-line">
             <RichText content={q.stem} />
           </div>
+          {q.imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={q.imageUrl} alt={`Question ${q.number} diagram`} className="mt-3 max-w-full rounded-lg border border-exam-border" />
+          )}
         </div>
       </div>
 
