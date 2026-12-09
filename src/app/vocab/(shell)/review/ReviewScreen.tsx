@@ -50,36 +50,6 @@ const C = {
 const SERIF = "var(--font-lexi-word), Georgia, serif";
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 
-// ─── SRS due-state config (overdue > due-now > due-later) ────────────────────
-
-function DueStateIcon({ masteryScore }: { masteryScore: number }) {
-  // masteryScore: higher = more overdue. 0 = not yet due/due later.
-  if (masteryScore >= 0.7) {
-    return <LexiArtwork path="review/overdue.svg" width={14} height={14} alt="Overdue" />;
-  }
-  if (masteryScore >= 0.4) {
-    return <LexiArtwork path="review/due-now.svg" width={14} height={14} alt="Due now" />;
-  }
-  return <LexiArtwork path="review/due-later.svg" width={14} height={14} alt="Due later" />;
-}
-
-// ─── Mastery level badge ──────────────────────────────────────────────────────
-
-const LEVEL_COLORS: Record<string, string> = {
-  new:      'rgba(180,180,180,0.2)',
-  learning: 'var(--color-lx-mastery-learning)',
-  familiar: 'color-mix(in srgb, var(--color-lx-mastery-familiar) 20%, transparent)',
-  strong:   'color-mix(in srgb, var(--color-lx-mastery-strong) 20%, transparent)',
-  mastered: 'var(--color-lx-elevated)',
-};
-const LEVEL_TEXT: Record<string, string> = {
-  new:      'rgba(180,180,180,0.9)',
-  learning: 'var(--color-lx-accent-gold)',
-  familiar: 'var(--color-lx-mastery-familiar)',
-  strong:   'var(--color-lx-mastery-strong)',
-  mastered: 'var(--color-lx-text-primary)',
-};
-
 // ─── Completion screen ────────────────────────────────────────────────────────
 
 function ReviewComplete({
@@ -330,9 +300,6 @@ export default function ReviewScreen({ words, dueCount }: Props) {
         </button>
 
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: C.textMuted, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
-            SRS Review
-          </p>
           <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600, color: C.textPrim }}>
             {idx + 1} <span style={{ color: C.textMuted, fontWeight: 400 }}>/ {words.length}</span>
           </p>
@@ -346,7 +313,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
         <motion.div
           animate={{ scaleX: progress / 100 }}
           transition={T.base}
-          style={{ height: '100%', borderRadius: 4, originX: 0, background: C.gold, boxShadow: '0 0 6px rgba(244,168,40,0.5)' }}
+          style={{ height: '100%', borderRadius: 4, originX: 0, background: C.gold }}
         />
       </div>
 
@@ -373,31 +340,10 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '0.75rem',
             }}
           >
-            {/* ambient glow */}
-            <div aria-hidden style={{
-              position: 'absolute', top: '-40%', right: '-10%',
-              width: '60%', height: '120%',
-              background: 'radial-gradient(circle, rgba(244,168,40,0.07) 0%, transparent 70%)',
-              filter: 'blur(20px)',
-              pointerEvents: 'none',
-            }} />
-
-            {/* Level badge + due-state icon */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{
-                fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 700,
-                letterSpacing: '0.1em', textTransform: 'uppercase',
-                padding: '0.2rem 0.6rem', borderRadius: 20,
-                background: LEVEL_COLORS[current.masteryLevel] ?? 'rgba(180,180,180,0.15)',
-                color: LEVEL_TEXT[current.masteryLevel] ?? C.textMuted,
-              }}>
-                {current.masteryLevel}
-              </span>
-              <DueStateIcon masteryScore={current.masteryScore} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, fontStyle: 'italic' }}>
-                {current.partOfSpeech}
-              </span>
-            </div>
+            {/* Part of speech: the only label before the answer */}
+            <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: C.textMuted, fontStyle: 'italic' }}>
+              {current.partOfSpeech}
+            </span>
 
             {/* Word */}
             <h2 style={{

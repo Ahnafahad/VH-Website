@@ -148,20 +148,6 @@ function VocabShellInner({ children }: { children: React.ReactNode }) {
           WebkitFontSmoothing: 'antialiased',
         }}
       >
-        {/* Subtle noise texture overlay for premium feel */}
-        <div
-          aria-hidden
-          style={{
-            position:        'fixed',
-            inset:           0,
-            opacity:         0.025,
-            pointerEvents:   'none',
-            zIndex:          0,
-            backgroundImage: "url('/lexicore-assets/textures/charcoal-grain.svg'), url('/lexicore-assets/textures/lexicon-pattern.svg')",
-            backgroundSize:  '128px 128px, 360px 360px',
-          }}
-        />
-
         {/* Desktop sidebar — hidden on mobile, fixed on md+ */}
         <DesktopSidebar />
 

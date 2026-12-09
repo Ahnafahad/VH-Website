@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronDown, GraduationCap } from 'lucide-react';
+import { ChevronLeft, ChevronDown } from 'lucide-react';
 import DemoModal from './DemoModal';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
@@ -268,8 +268,9 @@ export default function HelpScreen() {
             letterSpacing:  '0.1em',
             textTransform:  'uppercase',
             color:          'var(--color-lx-text-muted)',
-            marginBottom:   '1.5rem',
+            marginBottom:   '1rem',
             padding:        0,
+            minHeight:      44,
           }}
         >
           <ChevronLeft size={14} />
@@ -277,17 +278,6 @@ export default function HelpScreen() {
         </button>
 
         <motion.div {...riseIn(reduced)}>
-          <p style={{
-            fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:      lxFs('var(--lx-fs-micro)'),
-            fontWeight:    600,
-            letterSpacing: '0.2em',
-            textTransform: 'uppercase',
-            color:         'var(--color-lx-text-secondary)',
-            marginBottom:  8,
-          }}>
-            Help & Guides
-          </p>
           <h1 style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
             fontSize:   lxFs('var(--lx-fs-display)'),
@@ -319,59 +309,21 @@ export default function HelpScreen() {
         style={{ height: 1, background: 'var(--color-lx-border)', marginBottom: '0.5rem' }}
       />
 
-      {/* Tour hero */}
-      <div
-        className="mb-6 flex items-center gap-4 rounded-2xl p-5"
-        style={{
-          background: 'var(--color-lx-surface)',
-          border: '1px solid var(--color-lx-border)',
-        }}
-      >
-        <div
-          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full"
-          style={{
-            background: 'var(--color-lx-elevated)',
-            color: 'var(--color-lx-text-secondary)',
-          }}
-        >
-          <GraduationCap size={20} />
-        </div>
-        <div className="flex flex-1 flex-col gap-1">
-          <span
-            style={{
-              fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize: lxFs('var(--lx-fs-title)'),
-              fontWeight: 600,
-              fontStyle: 'italic',
-              color: 'var(--color-lx-text-primary)',
-            }}
-          >
-            Want a guided tour?
-          </span>
-          <span
-            style={{
-              fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-              fontSize: lxFs('var(--lx-fs-micro)'),
-              color: 'var(--color-lx-text-muted)',
-            }}
-          >
-            Revisit the app walkthrough
-          </span>
-        </div>
+      {/* Tour: one quiet row */}
+      <div className="mb-4 flex items-center justify-between gap-3" style={{ minHeight: 44 }}>
+        <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-secondary)' }}>
+          New here? See the app walkthrough.
+        </span>
         <button
           onClick={() => setTourOpen(true)}
-          className="lx-press flex-shrink-0 rounded-lg px-4 py-2"
+          className="lx-press flex-shrink-0"
           style={{
-            background: 'var(--color-lx-action)',
-            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize: lxFs('var(--lx-fs-caption)'),
-            fontWeight: 600,
-            color: 'var(--color-lx-on-action)',
-            border: 'none',
-            cursor: 'pointer',
+            minHeight: 44, padding: '0 4px', background: 'transparent', border: 'none', cursor: 'pointer',
+            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'),
+            fontWeight: 600, color: 'var(--color-lx-text-primary)', textDecoration: 'underline', textUnderlineOffset: 3,
           }}
         >
-          Take the Tour
+          Take the tour
         </button>
       </div>
 

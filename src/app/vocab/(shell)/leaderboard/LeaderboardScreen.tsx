@@ -86,22 +86,6 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
         font:       'inherit',
       }}
     >
-      {/* Watermark numeral */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-1 -top-1 select-none font-serif leading-none"
-        style={{
-          fontFamily: "var(--font-lexi-word), Georgia, serif",
-          fontSize:   lxFs('var(--lx-fs-figure)'),
-          fontWeight: 700,
-          fontStyle:  'italic',
-          color:      isMe ? 'var(--color-lx-border)' : `${m.ring.replace('0.9)', '0.08)')}`,
-          lineHeight: 1,
-        }}
-      >
-        {m.numeral}
-      </span>
-
       {/* Avatar — the place medal (star + ribbon) is the emblem; no initials
           overlaid on top of it (the name sits directly below). */}
       <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center">
@@ -284,8 +268,8 @@ interface SessionGroupProps {
 
 const HALL_COLORS: Record<number, string> = {
   1: 'var(--color-lx-accent-gold)',
-  2: '#C0C0C0',
-  3: '#CD7F32',
+  2: 'var(--color-lx-accent-silver)',
+  3: 'var(--color-lx-accent-bronze)',
 };
 
 function SessionGroup({ label, entries }: SessionGroupProps) {
@@ -384,10 +368,6 @@ function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
       {/* Podium */}
       {top3.length > 0 && (
         <div className="relative">
-          {/* 3D-7: podium still above the top three */}
-          <div aria-hidden className="flex justify-center">
-            <LexiRender name="podium/podium" size={200} width={128} height={128} />
-          </div>
           <div className="flex gap-2.5 relative z-10">
             {top3.map((e, i) => (
               <PodiumCard
@@ -550,12 +530,6 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
   return (
     <div className="relative flex flex-col pb-8 pt-10 md:pt-12 md:max-w-2xl md:mx-auto md:w-full">
 
-      {/* Ambient gradient */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-12 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full blur-3xl"
-      />
-
       {/* Header */}
       <motion.div
         {...riseIn(reduced)}
@@ -628,8 +602,8 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
         </div>
       </div>
 
-      {/* My rank banner (weekly/alltime only) */}
-      {tab !== 'hall' && (
+      {/* My rank banner: only when your own row is not in the visible list */}
+      {tab !== 'hall' && !(activeRank && activeRank <= (tab === 'weekly' ? data.weekly.length : data.allTime.length)) && (
         <div className="px-5 mb-4 md:px-8 md:max-w-2xl md:w-full">
           <MyBanner
             rank={activeRank}

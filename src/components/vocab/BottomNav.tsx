@@ -19,7 +19,7 @@ export default function BottomNav() {
   const fb        = useVocabFeedback();
   const { watch } = useSafeNavigate();
 
-  // /vocab/review is the due-review flow reached from Study's Review tab.
+  // /vocab/review is the due-review flow reached from Home (Due) and the recommended card; it lives under Study.
   const active = pathname.startsWith('/vocab/review') ? 'study' : TABS.find(t => pathname.startsWith(t.href))?.id ?? 'home';
 
   const activeIndex = TABS.findIndex(t => t.id === active);
@@ -40,10 +40,8 @@ export default function BottomNav() {
       aria-label="Main navigation"
       className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-[430px] md:hidden"
       style={{
-        background:    'rgba(26, 26, 26, 0.85)',
-        backdropFilter:'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        borderTop:     '1px solid rgba(255,255,255,0.06)',
+        background:    'var(--color-lx-surface)',
+        borderTop:     '1px solid var(--color-lx-border)',
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}
     >
@@ -94,9 +92,10 @@ export default function BottomNav() {
 
               {/* Label */}
               <span
-                className="relative z-10 text-[10px] font-medium tracking-wide"
+                className="relative z-10 font-medium tracking-wide"
                 style={{
                   fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
+                  fontSize: 'calc(var(--lx-fs-micro) * var(--lx-text-scale, 1))',
                   color: isActive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
                   letterSpacing: '0.04em',
                 }}

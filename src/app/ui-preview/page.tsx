@@ -221,7 +221,6 @@ export default function UIPreviewPage() {
               syllabusLocked:      false,
             }}
             letterIndex={[]}
-            reviewData={{ dueWords: [], weakWords: [] }}
           />
         </Section>
 
