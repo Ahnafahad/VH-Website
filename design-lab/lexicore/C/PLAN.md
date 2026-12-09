@@ -13,7 +13,7 @@ Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens)
 | ✅ 1 | `design-motion-principles` (**audit** mode) | Every LexiCore screen and game (`src/app/vocab/**`, `src/components/vocab/**`, `src/features/last-word/**`) | `C/MOTION-AUDIT.md`: per screen, what moves now, what's missing, and AI-slop motion. Emil's weighting for study screens, Jhey's for games | Each screen has one line: has / missing / cut, with a file:line |
 | ✅ 2 | `remove-animations` (**findings only**, no code) | MOTION-AUDIT.md | A "Cut" list in MOTION-AUDIT.md: motion with no job (loops, decorative springs, motion on keyboard actions) | Each cut has a reason; nothing edited yet |
 | ✅ 3 | `motion-system` | The existing framer-motion and CSS durations in code | `C/MOTION-TOKENS.md`: 3–4 durations, 2–3 easings, reduced-motion rules, and the frozen-frame rule, mapped onto the existing lx vars | Every motion in the audit maps to one token; no new library |
-| 4 | `micro-interaction-spec` | Audit gaps plus tokens | `C/SPECS.md`: the ~8 interactions that matter most (correct, wrong, points pop-in, streak tick, card flip, sheet open/close, button press, page forward/back, game start/end) as trigger → rules → feedback → loops → reduced-motion | Every spec has a reduced-motion version and a frozen-frame check |
+| ✅ 4 | `micro-interaction-spec` | Audit gaps plus tokens | `C/SPECS.md`: the ~8 interactions that matter most (correct, wrong, points pop-in, streak tick, card flip, sheet open/close, button press, page forward/back, game start/end) as trigger → rules → feedback → loops → reduced-motion | Every spec has a reduced-motion version and a frozen-frame check |
 | 5 | `transitions-dev` | SPECS.md | `C/index.html` contact sheet: **Motion C1…**, **Game C…**: live, clickable, with the reduced-motion version beside each, in 390px frames, ⭐ on my picks | Each tile has an ID, one-line idea, skill, and duration/easing in words |
 | 6 | `animation-performance` | C/index.html | `C/PERF.md`: each tile run in Chromium at 4× CPU throttle, frame timing; anything off-compositor is flagged | Every tile uses compositor-only properties (transform/opacity), and dropped frames are listed |
 | 7 | `frontend-visual-qa` | C/index.html | Screenshots plus **frame strips** (4–5 frames with timings) per tile, shown in chat | IDs readable, strips show the motion → **STOP for your picks** |
@@ -25,6 +25,8 @@ Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens)
 **Client direction change (mid-stage):** more motion on every press, answer, point, streak, combo and badge, in one consistent direction ("premium, sleek, noticeable, not overwhelming"). Loops are still cut; feedback is added everywhere. Step 4's spec list grows to cover combos, streaks, badges, achievements and quiz completion.
 
 **Step 3 result:** 6 durations (100–900ms), 3 easings and 2 springs, one signature direction ("rise and settle"), choreography caps, reduced-motion and frozen-frame rules. All 23 audit items are mapped. The only combo is in Word Charge; a quiz "in a row" chip will be offered as a separate tile.
+
+**Step 4 result:** 16 specs (S1–S16 plus the optional S7b quiz "in a row" chip), each with trigger, rules, feedback, loops, reduced motion and frozen frame. Celebrations are queued, one at a time. Haptics reuse the existing patterns.
 
 **Step 2 result:** 17 cut or reduce verdicts, each with the gate branch that decided it and the hazard to handle. 5 animations kept, with reasons. Nothing edited.
 
