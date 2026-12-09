@@ -11,7 +11,7 @@ Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens)
 | # | Skill | Input | Output | Done when |
 |---|---|---|---|---|
 | ✅ 1 | `design-motion-principles` (**audit** mode) | Every LexiCore screen and game (`src/app/vocab/**`, `src/components/vocab/**`, `src/features/last-word/**`) | `C/MOTION-AUDIT.md`: per screen, what moves now, what's missing, and AI-slop motion. Emil's weighting for study screens, Jhey's for games | Each screen has one line: has / missing / cut, with a file:line |
-| 2 | `remove-animations` (**findings only**, no code) | MOTION-AUDIT.md | A "Cut" list in MOTION-AUDIT.md: motion with no job (loops, decorative springs, motion on keyboard actions) | Each cut has a reason; nothing edited yet |
+| ✅ 2 | `remove-animations` (**findings only**, no code) | MOTION-AUDIT.md | A "Cut" list in MOTION-AUDIT.md: motion with no job (loops, decorative springs, motion on keyboard actions) | Each cut has a reason; nothing edited yet |
 | 3 | `motion-system` | The existing framer-motion and CSS durations in code | `C/MOTION-TOKENS.md`: 3–4 durations, 2–3 easings, reduced-motion rules, and the frozen-frame rule, mapped onto the existing lx vars | Every motion in the audit maps to one token; no new library |
 | 4 | `micro-interaction-spec` | Audit gaps plus tokens | `C/SPECS.md`: the ~8 interactions that matter most (correct, wrong, points pop-in, streak tick, card flip, sheet open/close, button press, page forward/back, game start/end) as trigger → rules → feedback → loops → reduced-motion | Every spec has a reduced-motion version and a frozen-frame check |
 | 5 | `transitions-dev` | SPECS.md | `C/index.html` contact sheet: **Motion C1…**, **Game C…**: live, clickable, with the reduced-motion version beside each, in 390px frames, ⭐ on my picks | Each tile has an ID, one-line idea, skill, and duration/easing in words |
@@ -21,6 +21,8 @@ Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens)
 **After your picks:** build only the picked tiles into the app (framer-motion + CSS), then run `review-animations` on the diff, open the PR, and send the preview link and a phone checklist.
 
 **Step 1 result:** 9 Critical, 18 Important, 9 Opportunity. 3 animations ignore reduced motion (`AnimatedNumber`, the `SlideSessions` pulse, the `AccessRequestSheet` spinner). The weighting comes from the kit (Emil for study, Jhey for games), so no extra confirmation was needed.
+
+**Step 2 result:** 17 cut or reduce verdicts, each with the gate branch that decided it and the hazard to handle. 5 animations kept, with reasons. Nothing edited.
 
 ## Why this order
 

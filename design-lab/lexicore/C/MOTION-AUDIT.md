@@ -270,3 +270,45 @@ Also worth a look later: badge earned burst as a single CSS keyframe (O9), one g
 
 - Token candidates seen in the code: durations 120 (press, route), 160 (small enter), 240 (flip, medium), 300 (sheet), plus celebration-only 450-700; curves `cubic-bezier(0.23,1,0.32,1)` (out), `cubic-bezier(0.77,0,0.175,1)` (in-out), `cubic-bezier(0.32,0.72,0,1)` (sheet), one spring (360/28, no bounce) for tab pills and layout moves.
 - Last Word's `tokens.ts` timing set (110, 200, 320, 480) is the closest thing to an existing system and could seed the shell's tokens.
+
+---
+
+## 9. Cut list (step 2, `remove-animations`: findings only, nothing edited yet)
+
+Each candidate from §4–5 was put through the skill's gate (keyboard → 100+/day → functional data → named purpose → frequency/budget). These edits go into the build only after the client picks from the contact sheet.
+
+### Part 1: Delete or reduce
+
+| # | Location | Today | Verdict | Deciding branch | Hazard to handle |
+|---|---|---|---|---|---|
+| 1 | `PageTransition.tsx` (`mode="wait"`) | 440 ms exit fade, then enter, on every tab | **Reduce** → opacity enter-only 120 ms, no exit | 100+/day (route changes) | Exit removal unmounts at once; check `onExitComplete` users |
+| 2 | Card-swap exits `FlashcardScreen.tsx:463-469`, `ReviewScreen.tsx:368-374`, `QuizScreen.tsx:1336-1342` | 500 ms exit + enter per card | **Reduce** → enter-only 140 ms | 100+/day (each card) | `initial` start states stay paired with an enter |
+| 3 | Quiz option stagger `QuizScreen.tsx:366-372,616` | Options re-stagger on every question | **Delete** stagger (options appear together) | 100+/day | Remove `initial` opacity 0 with it |
+| 4 | `LivingFlashcard.tsx:266-279` sheen | Sheen sweep on every card | **Delete** | 100+/day | none |
+| 5 | `LivingFlashcard.tsx:299-312` tap hint | Infinite opacity loop | **Reduce** → shows once, then static | Purpose: explanation; loop fails | Static end state must stay visible |
+| 6 | `BottomNav.tsx:67-79` limelight and icon/label springs | Invisible limelight (B0 made it transparent) + springs | **Delete** limelight; **reduce** icon spring to none (keep 2 px bar slide) | 100+/day; limelight has no purpose | none |
+| 7 | `StepWelcome.tsx:20-58` blobs + halo | 3 infinite `blur-3xl` loops painting `transparent` | **Delete** (elements and loops) | No purpose | none |
+| 8 | Home pulses `HomeScreen.tsx:203-208,275-281`; avatar ring `ProfileScreen.tsx:202-208`; leaderboard glow loop `LeaderboardScreen.tsx:685-700` | Infinite pulses on persistent UI | **Delete** loops; keep static end state | No purpose (decoration on a daily screen) | Keep end opacity at 1 |
+| 9 | 4 of 5 sheen sweeps `GamesHubScreen.tsx:97-103,347-353`, `HomeScreen.tsx:1160-1175` | Decorative sweeps | **Delete**; keep the one on the Word Hunt win card | No purpose / delight budget only at the win | none |
+| 10 | Per-answer `Celebration` `QuizScreen.tsx:1330-1334` | Glow, sweep and 14 flecks on every correct answer | **Delete** per-answer; keep `Celebration` for pass, badge and 5-streak | Tens/day, so the burst becomes noise | Check timers sized to its duration |
+| 11 | 13 height-auto tweens (accordions, expanders) | Layout-property animation, 300–850 ms | **Reduce** → instant height, content fades 150 ms | Over budget + hard limit (transform/opacity only) | Layout jump may appear; list it, don't fix it here |
+| 12 | 4 width/height progress bars | Width tween | **Reduce** → `scaleX` (moved to step 4 as a spec, since that's a rebuild, not a cut) | Hard limit | — |
+| 13 | Count-ups on mount (`AnimatedNumber`, 20 call sites) | Counts from 0 on every mount; reads 0 if frozen | **Delete** mount count-up; animate only a real change (old → new) | Functional data | Final value must render on first paint |
+| 14 | 52 uniform `opacity+y` mount enters (Home 18, Profile, Help) | Same fade-up on every element | **Reduce** → section-level opacity 150 ms or none; no per-item y | Uniform decoration on daily screens | Remove `initial` start states with them |
+| 15 | 18 stagger sites (Study, Profile, Practice, Leaderboard) | Delay-by-index lists | **Reduce** → ≤30 ms per item, max 150 ms total, or none | Tens/day | — |
+| 16 | `SlideSessions.tsx:82`, `AccessRequestSheet.tsx:447` | Loop with no reduced-motion handling | **Delete** loop under reduced motion (spinner → static "Sending…" label) | Accessibility | Spinner meaning must survive as text |
+| 17 | Dead CSS `globals.css:410-419`, duplicate `lx-pulse` ×4, `shimmer` ×2 | Unused / duplicated | **Delete** (cleanup) | Orphaned | grep before removing |
+
+### Part 2: Kept (and why)
+
+- `WordChargeScreen.tsx:1288` low-time ring: **kept**. It carries time pressure, which is the game's point. (B0 already made it amber.)
+- Word Hunt reveal-card win sheen: **kept**. It's a rare, earned moment (delight budget).
+- `Celebration` / `BadgeCelebration` for pass, badge and 5-streak: **kept**. They're rare milestones. Their build quality goes to `improve-animations`.
+- `BottomNav` 2 px indicator slide: **kept**. It shows spatial orientation between tabs.
+- Flashcard flip: **kept** (it's how the user reveals the answer), but it's over budget at 460 ms, so it goes to step 4 to be specced at about 240 ms.
+
+**Kept but badly built** (for `improve-animations` / the build, not cut here): `Celebration.tsx:121-127` and `WordChargeScreen.tsx:557` set `transform` in `style` on framer-animated elements, which is likely to mis-centre them. 7 bouncy 500/15 springs on utility actions. `easeOut` ×32 default curves.
+
+### Part 3: Verdict
+
+LexiCore was over-animated where people spend the most time (cards, quiz, tabs) and under-animated where it counts (wrong answers, streaks, points). The cuts remove about 30 loops, staggers and exits from screens seen hundreds of times a week, while the milestone moments are kept. Feel can't be judged from code: perceived speed on a real cheap Android phone needs a human check after the build. No dependency removal proposed; framer-motion stays.
