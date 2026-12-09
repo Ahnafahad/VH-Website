@@ -18,3 +18,6 @@
 - Client picked **C1b** (physical press), **C4b** (digit roll, over my C4a), **C11a** (full badge), and "Yes", read as yes to **Game C2** (quiz in-a-row chip).
 - Everything else built as starred: C2, C3, C5–C10, C12 (applied to existing toast-like surfaces; there is no small-win trigger to hang new ones on), Game C1, Game C3.
 - §9 cut list and PERF.md build risks applied in the same build.
+
+## Client direction (2026-12-09): assets
+- "Ensure each asset is designed with attention and care." Every illustration, badge, 3D render or icon made or recoloured in later stages is designed individually (not batch-recoloured blindly), reviewed at real size on a phone, and shown on a contact sheet before it ships.
