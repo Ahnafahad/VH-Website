@@ -91,7 +91,7 @@ You study theme by theme. Once you've completed flashcards for a theme, a quiz u
   },
   {
     title: 'Letters (A–Z)',
-    content: `The "By Letter" tab lets you browse and practice words alphabetically.
+    content: `In Learn, open Practice and choose By Letter to work through words alphabetically.
 
 Each letter card shows how many words start with that letter, and your mastery percentage for those words.
 
@@ -128,7 +128,7 @@ Stronger mastery ratings earn more points. Consistent daily activity earns strea
 • Long-term — deep mastery milestones (e.g. The 800 Club, Review Legend)
 • Ultimate — rare achievements for exceptional performance (Word Sovereign, Immortal)
 
-Visit your Profile to see all badges, your progress toward each, and the dates you earned them.`,
+Open Me to see all badges, your progress toward each, and the dates you earned them.`,
   },
   {
     title: 'Free plan and unlimited access',
@@ -260,7 +260,7 @@ export default function HelpScreen() {
           lineHeight: 1.6,
         }}
       >
-        How flashcards, quizzes, reviews and badges work.
+        How flashcards, quizzes, reviews and badges work. Learn holds your path, reviews and practice. Play has the games. Me has your leaderboard, progress, settings and this help page.
       </motion.p>
 
       {/* Tour: one quiet row */}

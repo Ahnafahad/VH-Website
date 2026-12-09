@@ -87,7 +87,7 @@ export default function DeadlineBanner() {
       {/* CTA */}
       <button
         className="lx-press"
-        onClick={() => router.push('/vocab/profile?tab=settings')}
+        onClick={() => router.push('/vocab/profile/settings')}
         aria-label="Update deadline"
         style={{
           flexShrink:    0,
