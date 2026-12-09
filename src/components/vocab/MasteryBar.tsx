@@ -33,11 +33,13 @@ export function MasteryBar({
     >
       <div
         style={{
-          height:       '100%',
-          width:        `${clamped}%`,
-          borderRadius: 1,
-          background:   masteryBarColor(clamped),
-          transition:   'width 0.3s ease, background-color 0.3s ease',
+          height:          '100%',
+          width:           '100%',
+          borderRadius:    1,
+          background:      masteryBarColor(clamped),
+          transform:       `scaleX(${clamped / 100})`,
+          transformOrigin: 'left',
+          transition:      'transform var(--lx-dur-base) var(--lx-ease-out), background-color var(--lx-dur-base) var(--lx-ease-out)',
         }}
       />
     </div>

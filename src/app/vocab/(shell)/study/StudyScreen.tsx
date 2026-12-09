@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { ChevronDown, Circle } from 'lucide-react';
 import type { UnitWithThemes, ThemeWithStatus, ThemeStatus, StudyBriefingCard } from '@/lib/vocab/study-data';
@@ -15,6 +15,7 @@ import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
 import { BriefingSection } from '@/components/vocab/BriefingCards';
 import SyllabusFilterRow from '@/components/vocab/SyllabusFilterRow';
 import { lxFs } from '@/lib/vocab/ui';
+import { SPRING, T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Props {
   data: {
@@ -74,12 +75,8 @@ function LetterCard({ summary }: { summary: LetterSummary }) {
   );
 
   return (
-    <motion.button
-      initial={{ opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      whileTap={{ scale: 0.95 }}
-      whileHover={{ scale: 1.02 }}
-      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+    <button
+      className="lx-press"
       onClick={() => { fb.play('tap'); navigate(`/vocab/study/letter/${summary.letter}`); }}
       style={{
         background: 'var(--color-lx-surface)',
@@ -132,7 +129,7 @@ function LetterCard({ summary }: { summary: LetterSummary }) {
           color="var(--color-lx-text-secondary)"
         />
       </div>
-    </motion.button>
+    </button>
   );
 }
 
@@ -170,6 +167,7 @@ function TabSwitcher({
           role="tab"
           aria-selected={active === id}
           onClick={() => onChange(id)}
+          className="lx-press"
           style={{
             padding: '0.5rem 1.25rem',
             minHeight: 44,
@@ -201,7 +199,7 @@ function TabSwitcher({
           {active === id && (
             <motion.div
               layoutId="study-tab-indicator"
-              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              transition={SPRING.press}
               style={{
                 position: 'absolute', bottom: -1, left: 0, right: 0,
                 height: 2, background: 'var(--color-lx-indicator)',
@@ -288,14 +286,13 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
         <TabSwitcher active={activeTab} onChange={setActiveTab} reviewCount={reviewCount} />
       </div>
 
-      <AnimatePresence mode="wait">
+      {/* Enter-only tab swap: no exit, no mode="wait" */}
         {activeTab === 'review' ? (
           <motion.div
             key="review-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={T.quick}
             className="md:max-w-2xl md:w-full md:mx-auto"
           >
             <ReviewTab reviewData={reviewData} />
@@ -305,8 +302,7 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
             key="theme-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={T.quick}
           >
             {data.units.length === 0 && (
               <p className="text-sm" style={{ color: 'var(--color-lx-text-secondary)' }}>
@@ -316,21 +312,15 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
 
             {/* On desktop: constrain accordion list to a readable max-width, centered */}
             <div className="md:max-w-2xl md:w-full md:mx-auto">
-              {data.units.map((unit, i) => (
-                <motion.div
-                  key={unit.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.06, ease: [0.16, 1, 0.3, 1], duration: 0.4 }}
-                  className="mb-4"
-                >
+              {data.units.map(unit => (
+                <div key={unit.id} className="mb-4">
                   <UnitAccordion
                     unit={unit}
                     isOpen={openUnitId === unit.id}
                     onToggle={() => setOpenUnitId(openUnitId === unit.id ? null : unit.id)}
                     resumeThemeId={data.resumeThemeId}
                   />
-                </motion.div>
+                </div>
               ))}
             </div>
           </motion.div>
@@ -339,8 +329,7 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
             key="letter-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={T.quick}
             className="md:max-w-2xl md:w-full md:mx-auto"
           >
             {letterIndex.length === 0 ? (
@@ -363,21 +352,15 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
                 gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))',
                 gap: 10,
               }}>
-                {letterIndex.map((summary, i) => (
-                  <motion.div
-                    key={summary.letter}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.03, type: 'spring', stiffness: 360, damping: 28 }}
-                  >
+                {letterIndex.map(summary => (
+                  <div key={summary.letter}>
                     <LetterCard summary={summary} />
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             )}
           </motion.div>
         )}
-      </AnimatePresence>
     </div>
   );
 }
@@ -391,6 +374,7 @@ function UnitAccordion({
   resumeThemeId: number | null;
 }) {
   const { navigate } = useSafeNavigate();
+  const reduced = useLxReducedMotion();
 
   function handleThemeTap(theme: ThemeWithStatus) {
     if (theme.locked) return;
@@ -415,7 +399,7 @@ function UnitAccordion({
       {/* Header row */}
       <button
         onClick={onToggle}
-        className="flex w-full flex-col p-4"
+        className="lx-press lx-press-lg flex w-full flex-col p-4"
         style={{ color: 'var(--color-lx-text-primary)', cursor: 'pointer' }}
       >
         <div className="flex items-center justify-between">
@@ -433,7 +417,7 @@ function UnitAccordion({
             </span>
             </div>
           </div>
-          <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.25 }}>
+          <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={T.quick}>
             <ChevronDown size={18} style={{ color: 'var(--color-lx-text-muted)' }} />
           </motion.div>
         </div>
@@ -449,22 +433,18 @@ function UnitAccordion({
               background: 'var(--color-lx-indicator)',
               originX: 0,
             }}
-            initial={{ scaleX: 0 }}
             animate={{ scaleX: unit.completePct / 100 }}
-            transition={{ duration: 0.85, ease: 'easeOut', delay: 0.1 }}
+            transition={T.base}
           />
         </div>
       </button>
 
       {/* Theme cards */}
-      <AnimatePresence initial={false}>
-        {isOpen && (
+      {/* Instant height; the content fades in */}
+      {isOpen && (
           <motion.div
             key="themes"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            {...riseIn(reduced)}
             className="overflow-hidden"
           >
             <div className="flex flex-col gap-2 px-3 pb-3">
@@ -478,8 +458,7 @@ function UnitAccordion({
               ))}
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+      )}
     </div>
   );
 }
@@ -499,7 +478,6 @@ function ThemeCard({
   onTap:    () => void;
 }) {
   const cfg           = STATUS_CONFIG[theme.status];
-  const shouldReduce  = useReducedMotion();
   const fb            = useVocabFeedback();
   const celebratedRef = useRef(false);
   const isComplete    = theme.status === 'complete';
@@ -515,10 +493,10 @@ function ThemeCard({
   }, []);
 
   return (
-    <motion.button
-      whileTap={theme.locked ? {} : { scale: 0.97 }}
+    <button
+      aria-disabled={theme.locked || undefined}
       onClick={() => { if (!theme.locked) { fb.play('tap'); onTap(); } }}
-      className="relative flex items-center justify-between overflow-hidden rounded-xl p-3 text-left"
+      className="lx-press lx-press-lg relative flex items-center justify-between overflow-hidden rounded-xl p-3 text-left"
       style={{
         background: isResume
           ? 'var(--color-lx-elevated)'
@@ -562,27 +540,23 @@ function ThemeCard({
       </div>
 
       <div className="flex items-center gap-2">
-        {/* Status chip — brief pop + green glow on first complete render */}
-        <motion.span
-          className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+        {/* Status chip — brief pop on first complete render */}
+        <span
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium${isComplete ? ' lx-anim-pop' : ''}`}
           style={{
             color:      cfg.color,
             background: cfg.bg,
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
           }}
-          {...(isComplete && !shouldReduce ? {
-            animate: { scale: [1, 1.1, 1], boxShadow: ['0 0 0px rgba(46,204,113,0)', '0 0 8px rgba(46,204,113,0.55)', '0 0 0px rgba(46,204,113,0)'] },
-            transition: { duration: 0.55, ease: 'easeOut' },
-          } : {})}
         >
           {cfg.icon}
           {cfg.label}
-        </motion.span>
+        </span>
 
         {theme.locked && (
           <LexiIcon path="study/theme-locked.svg" size={13} color="var(--color-lx-text-muted)" label="Locked" />
         )}
       </div>
-    </motion.button>
+    </button>
   );
 }

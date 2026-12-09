@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import type { PracticePageData, PracticeUnitItem } from '@/lib/vocab/practice-data';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -11,6 +11,7 @@ import { BriefingSection } from '@/components/vocab/BriefingCards';
 import { MasteryBar } from '@/components/vocab/MasteryBar';
 import SyllabusFilterRow from '@/components/vocab/SyllabusFilterRow';
 import { lxFs } from '@/lib/vocab/ui';
+import { SPRING, T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 type PracticeTab = 'unit' | 'letter';
 
@@ -33,6 +34,7 @@ function TabSwitcher({ active, onChange }: { active: PracticeTab; onChange: (t: 
           role="tab"
           aria-selected={active === tab}
           onClick={() => { fb.play('select'); onChange(tab); }}
+          className="lx-press"
           style={{
             padding: '0.5rem 1.25rem',
             minHeight: 44,
@@ -47,7 +49,7 @@ function TabSwitcher({ active, onChange }: { active: PracticeTab; onChange: (t: 
           {active === tab && (
             <motion.div
               layoutId="practice-tab-indicator"
-              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              transition={SPRING.press}
               style={{
                 position: 'absolute', bottom: -1, left: 0, right: 0,
                 height: 2, background: 'var(--color-lx-indicator)', borderRadius: 1,
@@ -106,12 +108,8 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
   );
 
   return (
-    <motion.button
-      initial={{ opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      whileTap={{ scale: 0.94 }}
-      whileHover={{ scale: 1.02 }}
-      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+    <button
+      className="lx-press"
       onClick={() => { fb.play('select'); onToggle(); }}
       style={{
         background: selected ? 'var(--color-lx-elevated)' : 'var(--color-lx-surface)',
@@ -122,20 +120,17 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
         display: 'flex', flexDirection: 'column', alignItems: 'center',
         gap: '0.4rem',
         boxShadow: 'none',
-        transition: 'background 0.18s, border-color 0.18s, box-shadow 0.18s',
         position: 'relative',
         width: '100%',
       }}
     >
-      <AnimatePresence>
-        {selected && (
+      {selected && (
           <>
             {/* letter-selected.svg: edge highlight for selected letter tiles */}
             <motion.span
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              transition={T.quick}
               aria-hidden
               style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}
             >
@@ -147,11 +142,8 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
               />
             </motion.span>
             {/* Check badge */}
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 480, damping: 26 }}
+            <div
+              className="lx-anim-pop-in"
               style={{
                 position: 'absolute', top: 5, right: 5,
                 width: 14, height: 14,
@@ -164,10 +156,9 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
               <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
                 <path d="M1.5 4l2 2 3-3" stroke="var(--color-lx-base)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </motion.div>
+            </div>
           </>
-        )}
-      </AnimatePresence>
+      )}
 
       <span style={{
         fontFamily: "var(--font-lexi-word), Georgia, serif",
@@ -208,7 +199,7 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
           <MasteryBar pct={masteryPct * 100} />
         </div>
       )}
-    </motion.button>
+    </button>
   );
 }
 
@@ -225,7 +216,7 @@ function AnimatedCheck({ checked }: { checked: boolean }) {
           strokeOpacity: checked ? 1 : 0.35,
           fill: checked ? 'var(--color-lx-elevated)' : 'transparent',
         }}
-        transition={{ duration: 0.18 }}
+        transition={T.quick}
       />
       <motion.path
         d="M6 11.5l3.5 3.5 6.5-7"
@@ -234,9 +225,9 @@ function AnimatedCheck({ checked }: { checked: boolean }) {
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
-        initial={{ pathLength: 0, opacity: 0 }}
-        animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
-        transition={{ duration: 0.28, ease: 'easeOut' }}
+        initial={false}
+        animate={{ opacity: checked ? 1 : 0 }}
+        transition={T.quick}
       />
     </svg>
   );
@@ -253,7 +244,7 @@ function UnitCheckbox({ state }: { state: 'none' | 'partial' | 'all' }) {
   return (
     <motion.span
       animate={{ opacity }}
-      transition={{ duration: 0.18 }}
+      transition={T.quick}
       style={{ display: 'inline-flex' }}
     >
       <LexiArtwork path={icon} width={22} height={22} alt={label} />
@@ -276,10 +267,9 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
   const fb         = useVocabFeedback();
 
   return (
-    <motion.button
+    <button
       onClick={() => { fb.play('select'); onToggle(); }}
-      whileTap={{ scale: 0.98 }}
-      className="w-full text-left"
+      className="lx-press lx-press-lg w-full text-left"
       style={{ cursor: 'pointer' }}
     >
       <motion.div
@@ -287,7 +277,7 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
           borderColor: selected ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)',
           background:  selected ? 'var(--color-lx-elevated)' : 'transparent',
         }}
-        transition={{ duration: 0.18 }}
+        transition={T.quick}
         style={{
           display: 'flex', alignItems: 'center', gap: 12,
           border: '1px solid var(--color-lx-border)',
@@ -310,7 +300,7 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
         {/* Left bar accent when selected */}
         <motion.div
           animate={{ opacity: selected ? 1 : 0, scaleY: selected ? 1 : 0.4 }}
-          transition={{ duration: 0.2 }}
+          transition={T.quick}
           style={{
             width: 2, height: 28, borderRadius: 1, flexShrink: 0,
             background: 'var(--color-lx-indicator)',
@@ -342,16 +332,11 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
           <AnimatedCheck checked={selected} />
         </div>
       </motion.div>
-    </motion.button>
+    </button>
   );
 }
 
 // ─── Unit accordion card ──────────────────────────────────────────────────────
-
-const accordionBodyVariants: Variants = {
-  collapsed: { height: 0, opacity: 0 },
-  expanded:  { height: 'auto', opacity: 1, transition: { height: { type: 'spring' as const, stiffness: 380, damping: 36 }, opacity: { duration: 0.2 } } },
-};
 
 interface UnitAccordionCardProps {
   unit:           PracticeUnitItem;
@@ -360,11 +345,11 @@ interface UnitAccordionCardProps {
   selected:       Set<number>;
   onToggleTheme:  (id: number) => void;
   onSelectAll:    () => void;
-  index:          number;
 }
 
-function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleTheme, onSelectAll, index }: UnitAccordionCardProps) {
+function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleTheme, onSelectAll }: UnitAccordionCardProps) {
   const fb            = useVocabFeedback();
+  const reduced       = useLxReducedMotion();
   const selectedCount = unit.themes.filter(t => selected.has(t.id)).length;
   const selectionState: 'none' | 'partial' | 'all' =
     selectedCount === 0 ? 'none' :
@@ -373,10 +358,7 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
   const masteredPct = unit.totalWords > 0 ? Math.round((unit.totalMastered / unit.totalWords) * 100) : 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 320, damping: 28, delay: index * 0.04 }}
+    <div
       style={{
         border: selectionState !== 'none'
           ? '1px solid rgba(212,175,55,0.35)'
@@ -394,6 +376,7 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
         {/* Expand toggle — takes up most of the row */}
         <button
           onClick={onToggleExpand}
+          className="lx-press lx-press-lg"
           style={{
             flex: 1, display: 'flex', alignItems: 'center', gap: 12,
             padding: '1rem 0.75rem 1rem 1rem',
@@ -404,7 +387,7 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
           <motion.svg
             width="16" height="16" viewBox="0 0 16 16" fill="none"
             animate={{ rotate: expanded ? 90 : 0 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            transition={T.quick}
             style={{ flexShrink: 0, color: 'var(--color-lx-text-muted)' }}
           >
             <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
@@ -421,10 +404,8 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
                 {unit.name}
               </span>
               {selectedCount > 0 && (
-                <motion.span
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
+                <span
+                  className="lx-anim-pop-in"
                   style={{
                     fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                     fontSize: lxFs('0.65rem'), fontWeight: 700,
@@ -436,7 +417,7 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
                   }}
                 >
                   {selectedCount}/{unit.themes.length}
-                </motion.span>
+                </span>
               )}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
@@ -467,6 +448,7 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
         {/* Tri-state unit select-all button */}
         <button
           onClick={(e) => { e.stopPropagation(); fb.play('select'); onSelectAll(); }}
+          className="lx-press"
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             padding: '1rem 1rem',
@@ -484,22 +466,18 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
         <div style={{ height: 2, background: 'var(--color-lx-elevated)', margin: '0 1rem' }}>
           <motion.div
             style={{ height: '100%', background: 'var(--color-lx-success)', originX: 0 }}
-            initial={{ scaleX: 0 }}
             animate={{ scaleX: masteredPct / 100 }}
-            transition={{ duration: 0.7, ease: 'easeOut', delay: index * 0.04 + 0.2 }}
+            transition={T.base}
           />
         </div>
       )}
 
       {/* ── Accordion body: themes ── */}
-      <AnimatePresence initial={false}>
-        {expanded && (
+      {/* Instant height; the content fades in */}
+      {expanded && (
           <motion.div
             key="body"
-            variants={accordionBodyVariants}
-            initial="collapsed"
-            animate="expanded"
-            exit="collapsed"
+            {...riseIn(reduced)}
             style={{ overflow: 'hidden' }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0.75rem 0.75rem 0.875rem' }}>
@@ -515,9 +493,8 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
               ))}
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      )}
+    </div>
   );
 }
 
@@ -525,12 +502,10 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
 
 function ExamModeCard({ unlocked, onStart }: { unlocked: boolean; onStart: () => void }) {
   return (
-    <motion.button
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 340, damping: 28 }}
-      whileTap={unlocked ? { scale: 0.98 } : {}}
+    <button
+      aria-disabled={!unlocked || undefined}
       onClick={() => unlocked && onStart()}
+      className="lx-press lx-press-lg"
       style={{
         width: '100%', textAlign: 'left',
         display: 'flex', alignItems: 'center', gap: '0.875rem',
@@ -588,7 +563,7 @@ function ExamModeCard({ unlocked, onStart }: { unlocked: boolean; onStart: () =>
           <path d="M4 11h14M13 6l5 5-5 5" stroke="var(--color-lx-accent-gold)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
-    </motion.button>
+    </button>
   );
 }
 
@@ -596,6 +571,7 @@ function ExamModeCard({ unlocked, onStart }: { unlocked: boolean; onStart: () =>
 
 export default function PracticeScreen({ data }: { data: PracticePageData }) {
   const { navigate } = useSafeNavigate();
+  const reduced = useLxReducedMotion();
   const [activeTab, setActiveTab]         = useState<PracticeTab>('unit');
   const [selected, setSelected]           = useState<Set<number>>(new Set());
   const [selectedLetters, setSelectedLetters] = useState<Set<string>>(new Set());
@@ -681,11 +657,7 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
     return (
       <div className="flex flex-col items-center justify-center gap-5 px-6 pt-24 text-center">
         <LexiArtwork path="practice/no-selection.webp" width={144} height={144} />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring' as const, stiffness: 280, damping: 20 }}
-        >
+        <motion.div {...riseIn(reduced)}>
           <p style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
             fontSize: lxFs('1.8rem'), fontWeight: 700, fontStyle: 'italic',
@@ -716,19 +688,14 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
           height={104}
           style={{ position: 'absolute', right: 12, top: 30, opacity: 0.82 }}
         />
-        <motion.p
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
+        <motion.div {...riseIn(reduced)}>
+        <p
           className="text-xs font-medium tracking-widest uppercase mb-1"
           style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
           Practice Mode
-        </motion.p>
-        <motion.h1
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.05 }}
+        </p>
+        <h1
           style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
             fontSize: lxFs('clamp(2rem, 8vw, 2.5rem)'), fontWeight: 700, fontStyle: 'italic',
@@ -736,18 +703,16 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
           }}
         >
           {activeTab === 'unit' ? 'Select Units' : 'Select Letters'}
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.15 }}
+        </h1>
+        <p
           className="mt-2 text-sm"
           style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
           {activeTab === 'unit'
             ? 'Select a whole unit or pick individual themes to include'
             : 'Tap letters to include in your practice quiz'}
-        </motion.p>
+        </p>
+        </motion.div>
       </div>
 
       {/* ── Syllabus filter — narrows which words show up everywhere below ── */}
@@ -778,14 +743,13 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
         />
       </div>
 
-      <AnimatePresence mode="wait">
+      {/* Enter-only tab swap: no exit, no mode="wait" */}
         {activeTab === 'unit' ? (
           <motion.div
             key="unit-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={T.quick}
           >
             {/* ── Global select all / deselect all ── */}
             <div className="px-5 mb-3 flex items-center justify-between md:px-8">
@@ -795,26 +759,24 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
               >
                 {data.units.length} units · {allThemes.length} themes
               </span>
-              <motion.button
-                whileTap={{ scale: 0.94 }}
+              <button
                 onClick={() => {
                   if (selected.size === allThemeIds.length) setSelected(new Set());
                   else setSelected(new Set(allThemeIds));
                 }}
-                className="text-xs font-semibold"
+                className="lx-press text-xs font-semibold"
                 style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
               >
                 {selected.size === allThemeIds.length ? 'Deselect all' : 'Select all'}
-              </motion.button>
+              </button>
             </div>
 
             {/* ── Unit accordion list ── */}
             <div className="flex flex-col gap-2.5 px-5 md:px-8 pb-4">
-              {data.units.map((unit, i) => (
+              {data.units.map(unit => (
                 <UnitAccordionCard
                   key={unit.id}
                   unit={unit}
-                  index={i}
                   expanded={expandedUnits.has(unit.id)}
                   onToggleExpand={() => toggleUnitExpand(unit.id)}
                   selected={selected}
@@ -829,8 +791,7 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
             key="letter-tab"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={T.quick}
             className="px-5 md:px-8 pb-8"
           >
             {data.letters.length === 0 ? (
@@ -839,25 +800,19 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
               </p>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 10 }}>
-                {data.letters.map((summary, i) => (
-                  <motion.div
-                    key={summary.letter}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.025, type: 'spring', stiffness: 360, damping: 28 }}
-                  >
+                {data.letters.map(summary => (
+                  <div key={summary.letter}>
                     <LetterCard
                       summary={summary}
                       selected={selectedLetters.has(summary.letter)}
                       onToggle={() => toggleLetter(summary.letter)}
                     />
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             )}
           </motion.div>
         )}
-      </AnimatePresence>
 
       {/* ── Floating Start Practice button ── */}
       <div
@@ -865,10 +820,9 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
         inert={!showCta}
         style={{ opacity: showCta ? 1 : 0, pointerEvents: showCta ? 'auto' : 'none', transition: 'opacity 0.22s ease' }}
       >
-        <motion.button
+        <button
           onClick={handleStart}
-          whileTap={{ scale: 0.97 }}
-          className="w-full md:max-w-2xl md:mx-auto rounded-2xl py-4 flex items-center justify-between px-6"
+          className="lx-press w-full md:max-w-2xl md:mx-auto rounded-2xl py-4 flex items-center justify-between px-6"
           style={{ background: 'var(--color-lx-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", position: 'relative', overflow: 'hidden' }}
         >
           {/* start-accent.svg: decorative energy mark on the CTA */}
@@ -886,7 +840,7 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ position: 'relative', flexShrink: 0 }}>
             <path d="M4 11h14M13 6l5 5-5 5" stroke="var(--color-lx-base)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </motion.button>
+        </button>
       </div>
     </div>
   );

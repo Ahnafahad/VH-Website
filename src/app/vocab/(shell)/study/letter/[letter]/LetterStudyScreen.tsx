@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
@@ -13,6 +13,7 @@ import type { FlashcardSessionData, FlashcardWord } from '@/lib/vocab/flashcard-
 import type { LetterWordData } from '@/lib/vocab/letter-data';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -54,25 +55,18 @@ const LEVEL_TEXT: Record<string, string> = {
 
 // ─── Word row ─────────────────────────────────────────────────────────────────
 
-const rowVariant: Variants = {
-  hidden: { opacity: 0, y: 8 },
-  show:   (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.025, type: 'spring' as const, stiffness: 360, damping: 28 } }),
-};
-
-function WordRow({ w, index }: { w: LetterWordData; index: number }) {
+function WordRow({ w }: { w: LetterWordData }) {
   const [expanded, setExpanded] = useState(false);
+  const reduced = useLxReducedMotion();
   const fb = useVocabFeedback();
 
   return (
-    <motion.div
-      custom={index}
-      variants={rowVariant}
-      initial="hidden"
-      animate="show"
+    <div
       style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, overflow: 'hidden' }}
     >
       <button
         onClick={() => { fb.play('flip'); setExpanded(e => !e); }}
+        className="lx-press lx-press-lg"
         style={{
           width: '100%', display: 'flex', alignItems: 'center',
           padding: '0.875rem 1rem', gap: '0.75rem',
@@ -100,20 +94,17 @@ function WordRow({ w, index }: { w: LetterWordData; index: number }) {
 
         <motion.div
           animate={{ rotate: expanded ? 180 : 0 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+          transition={T.quick}
         >
           <ChevronDown size={14} color={C.textMuted} />
         </motion.div>
       </button>
 
-      <AnimatePresence initial={false}>
-        {expanded && (
+      {/* Instant height; the content fades in */}
+      {expanded && (
           <motion.div
             key="body"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            {...riseIn(reduced)}
             style={{ overflow: 'hidden' }}
           >
             <div style={{ padding: '0 1rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -131,21 +122,16 @@ function WordRow({ w, index }: { w: LetterWordData; index: number }) {
               )}
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      )}
+    </div>
   );
 }
 
 // ─── Locked word row (blurred preview, non-interactive) ─────────────────────
 
-function LockedWordRow({ w, index }: { w: LetterWordData; index: number }) {
+function LockedWordRow({ w }: { w: LetterWordData }) {
   return (
-    <motion.div
-      custom={index}
-      variants={rowVariant}
-      initial="hidden"
-      animate="show"
+    <div
       aria-hidden
       style={{
         background: C.surface,
@@ -187,7 +173,7 @@ function LockedWordRow({ w, index }: { w: LetterWordData; index: number }) {
 
         <ChevronDown size={14} color={C.textMuted} />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -288,6 +274,7 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
           <button
             onClick={() => { fb.play('back'); router.back(); }}
+            className="lx-press"
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
           >
             <ArrowLeft size={20} />
@@ -318,9 +305,8 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
               }}
             >
               <motion.div
-                initial={{ scaleX: 0 }}
                 animate={{ scaleX: completePct / 100 }}
-                transition={{ duration: 0.85, ease: 'easeOut', delay: 0.1 }}
+                transition={T.base}
                 style={{
                   height: '100%',
                   borderRadius: 99,
@@ -339,8 +325,8 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
       {/* Actions — only enabled if the user has any unlocked words to work with */}
       {unlockedWords.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
+            className="lx-press"
             onClick={() => { fb.play('tap'); setPhase('flashcard'); }}
             style={{
               width: '100%', padding: '0.875rem',
@@ -350,10 +336,10 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
             }}
           >
             Start Flashcards
-          </motion.button>
+          </button>
 
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
+            className="lx-press"
             onClick={() => { fb.play('tap'); setPhase('config'); }}
             style={{
               width: '100%', padding: '0.8rem',
@@ -363,7 +349,7 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
             }}
           >
             Practice Quiz
-          </motion.button>
+          </button>
         </div>
       )}
 
@@ -382,14 +368,14 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
         </p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {unlockedWords.slice(0, shown).map((w, i) => (
-            <WordRow key={w.wordId} w={w} index={i} />
+          {unlockedWords.slice(0, shown).map(w => (
+            <WordRow key={w.wordId} w={w} />
           ))}
-          {lockedWords.slice(0, Math.max(0, shown - unlockedWords.length)).map((w, i) => (
-            <LockedWordRow key={w.wordId} w={w} index={unlockedWords.length + i} />
+          {lockedWords.slice(0, Math.max(0, shown - unlockedWords.length)).map(w => (
+            <LockedWordRow key={w.wordId} w={w} />
           ))}
           {words.length > shown && (
-            <button type="button" onClick={() => setShown(s => s + 30)} className="lx-action lx-action-secondary" style={{ alignSelf: 'center', marginTop: 4, fontFamily: SANS, fontSize: lxFs('0.8rem') }}>
+            <button type="button" onClick={() => setShown(s => s + 30)} className="lx-action lx-action-secondary lx-press" style={{ alignSelf: 'center', marginTop: 4, fontFamily: SANS, fontSize: lxFs('0.8rem') }}>
               Load more ({words.length - shown} left)
             </button>
           )}

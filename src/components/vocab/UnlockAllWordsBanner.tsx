@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { Sparkles, ChevronRight } from 'lucide-react';
 import { lxFs } from '@/lib/vocab/ui';
 
@@ -18,11 +17,9 @@ export default function UnlockAllWordsBanner({ lockedCount, unlockedCount }: Pro
 
   return (
     <>
-      <motion.button
+      <button
         onClick={() => router.push('/lexicore/upgrade')}
-        whileTap={{ scale: 0.98 }}
-        whileHover={{ scale: 1.01 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+        className="lx-press lx-press-lg"
         style={{
           width:         '100%',
           display:       'flex',
@@ -88,7 +85,7 @@ export default function UnlockAllWordsBanner({ lockedCount, unlockedCount }: Pro
         </div>
 
         <ChevronRight size={16} strokeWidth={2} style={{ color: '#C9A84C', flexShrink: 0 }} />
-      </motion.button>
+      </button>
 
     </>
   );

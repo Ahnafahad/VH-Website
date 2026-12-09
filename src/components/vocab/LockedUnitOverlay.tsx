@@ -13,10 +13,11 @@
  */
 
 import { useRouter } from 'next/navigation';
-import { motion, useReducedMotionConfig } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Props {
   /** Unit name to display in the card and the bottom sheet header */
@@ -25,15 +26,13 @@ interface Props {
 
 export default function LockedUnitOverlay({ unitName = 'this unit' }: Props) {
   const router = useRouter();
-  const shouldReduceMotion = useReducedMotionConfig();
+  const shouldReduceMotion = useLxReducedMotion();
   const openSheet = () => router.push('/lexicore/upgrade');
 
   return (
     <>
       <motion.div
-        initial={shouldReduceMotion ? undefined : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        {...riseIn(shouldReduceMotion)}
         className="overflow-hidden rounded-2xl"
         style={{
           position:   'relative',
@@ -47,6 +46,7 @@ export default function LockedUnitOverlay({ unitName = 'this unit' }: Props) {
           aria-label={`Request access to unlock ${unitName}`}
           tabIndex={0}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(); } }}
+          className="lx-press lx-press-lg"
           style={{
             display:        'flex',
             flexDirection:  'column',
@@ -58,18 +58,15 @@ export default function LockedUnitOverlay({ unitName = 'this unit' }: Props) {
           }}
         >
           <div style={{ position: 'relative', width: 56, height: 56 }}>
-            {!shouldReduceMotion && (
-              <motion.div
-                animate={{ opacity: [0.35, 0.7, 0.35] }}
-                transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
-                style={{
-                  position:   'absolute',
-                  inset:      -5,
-                  borderRadius: '50%',
-                  background: 'radial-gradient(circle, rgba(201,168,76,0.35) 0%, transparent 70%)',
-                }}
-              />
-            )}
+            <div
+              style={{
+                position:   'absolute',
+                inset:      -5,
+                borderRadius: '50%',
+                opacity:    0.5,
+                background: 'radial-gradient(circle, rgba(201,168,76,0.35) 0%, transparent 70%)',
+              }}
+            />
             <div
               style={{
                 position:       'relative',

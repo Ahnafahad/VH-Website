@@ -1,11 +1,7 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion,
-} from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, RotateCcw } from 'lucide-react';
 import type { FlashcardSessionData, FlashcardWord } from '@/lib/vocab/flashcard-data';
@@ -20,6 +16,7 @@ import UpgradeModal from '@/components/vocab/UpgradeModal';
 import { limitKindOf } from '@/lib/vocab/limit';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
+import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 type Rating = 'got_it' | 'unsure' | 'missed_it';
 
@@ -44,6 +41,7 @@ function SessionComplete({
 
   const [celebActive, setCelebActive] = useState(true);
   const fb = useVocabFeedback();
+  const reduced = useLxReducedMotion();
 
   // Fire complete feedback once on mount
   useEffect(() => {
@@ -56,20 +54,15 @@ function SessionComplete({
       <Celebration active={celebActive} intensity="full" onDone={() => setCelebActive(false)} />
       <div className="flex flex-col items-center gap-6 px-6 pt-16 pb-8 text-center md:max-w-xl md:mx-auto md:w-full" style={{ paddingBottom: 'calc(72px + env(safe-area-inset-bottom) + 1.5rem)' }}>
         {/* Trophy */}
-        <motion.div
-          initial={{ scale: 0, rotate: -20 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 18, delay: 0.3 }}
-          className="flex h-24 w-24 items-center justify-center rounded-full"
+        <div
+          className="lx-anim-pop-in flex h-24 w-24 items-center justify-center rounded-full"
           style={{ background: 'rgba(244,168,40,0.15)', border: '2px solid rgba(244,168,40,0.4)' }}
         >
           <LexiArtwork path="flashcards/session-complete.svg" width={88} height={88} />
-        </motion.div>
+        </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+          {...riseIn(reduced, staggerDelay(1))}
           className="flex flex-col gap-2"
         >
           <h2
@@ -90,21 +83,17 @@ function SessionComplete({
 
         {/* Score ring */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.65, type: 'spring', stiffness: 260, damping: 22 }}
+          {...riseIn(reduced, staggerDelay(2))}
           className="relative flex h-32 w-32 items-center justify-center"
         >
           <svg width={128} height={128} style={{ transform: 'rotate(-90deg)' }}>
             <circle cx={64} cy={64} r={56} fill="none" strokeWidth={8} stroke="var(--color-lx-elevated)" />
-            <motion.circle
+            <circle
               cx={64} cy={64} r={56} fill="none" strokeWidth={8}
               stroke={pct >= 70 ? 'var(--color-lx-success)' : pct >= 40 ? 'var(--color-lx-warning)' : 'var(--color-lx-danger)'}
               strokeLinecap="round"
               strokeDasharray={2 * Math.PI * 56}
-              initial={{ strokeDashoffset: 2 * Math.PI * 56 }}
-              animate={{ strokeDashoffset: 2 * Math.PI * 56 * (1 - pct / 100) }}
-              transition={{ delay: 0.8, duration: 1, ease: 'easeOut' }}
+              strokeDashoffset={2 * Math.PI * 56 * (1 - pct / 100)}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -116,9 +105,7 @@ function SessionComplete({
 
         {/* Stats row */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.75 }}
+          {...riseIn(reduced, staggerDelay(3))}
           className="flex w-full gap-3"
         >
           {[
@@ -140,21 +127,19 @@ function SessionComplete({
 
         {/* CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.9 }}
+          {...riseIn(reduced, staggerDelay(4))}
           className="flex w-full flex-col gap-3"
         >
           <button
             onClick={() => onNext()}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-semibold"
+            className="lx-press flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-semibold"
             style={{ background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
             Take the Quiz →
           </button>
           <button
             onClick={onReview}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-medium"
+            className="lx-press flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-medium"
             style={{ background: 'var(--color-lx-elevated)', color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
             <RotateCcw size={15} /> Review Again
@@ -166,6 +151,7 @@ function SessionComplete({
 }
 /* ─── Rating buttons ─────────────────────────────────────── */
 function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disabled: boolean }) {
+  const reduced = useLxReducedMotion();
   const btns: { rating: Rating; label: string; icon: React.ReactNode; color: string; bg: string }[] = [
     { rating: 'missed_it', label: 'Missed',  icon: <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />, color: 'var(--color-lx-danger)', bg: 'color-mix(in srgb, var(--color-lx-danger) 12%, var(--color-lx-surface))' },
     { rating: 'unsure',    label: 'Unsure',  icon: <LexiArtwork path="flashcards/unsure.svg" width={28} height={28} />, color: 'var(--color-lx-warning)', bg: 'rgba(243,156,18,0.12)' },
@@ -174,10 +160,7 @@ function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disa
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 8 }}
-      transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+      {...riseIn(reduced)}
       className="fixed left-0 right-0 md:left-[220px] flex gap-3 px-4"
       style={{
         bottom: 'calc(72px + env(safe-area-inset-bottom) + 8px)',
@@ -185,12 +168,11 @@ function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disa
       }}
     >
       {btns.map(b => (
-        <motion.button
+        <button
           key={b.rating}
           onClick={() => !disabled && onRate(b.rating)}
-          whileTap={disabled ? {} : { scale: 0.94 }}
           disabled={disabled}
-          className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl py-3.5"
+          className="lx-press lx-press-lg flex flex-1 flex-col items-center gap-1.5 rounded-2xl py-3.5"
           style={{
             background: b.bg,
             border:     `1px solid ${b.color}40`,
@@ -203,7 +185,7 @@ function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disa
         >
           {b.icon}
           <span className="text-xs font-semibold">{b.label}</span>
-        </motion.button>
+        </button>
       ))}
     </motion.div>
   );
@@ -214,7 +196,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
   const router      = useRouter();
   const { push }    = useBadgeQueue();
   const fb          = useVocabFeedback();
-  const reduce      = useReducedMotion() ?? false;
+  const reduce      = useLxReducedMotion();
   // Ratings whose save failed. Retried only when the user taps Retry (flashcard rate is not safe to replay).
   const [unsaved, setUnsaved]   = useState<{ url: string; body: Record<string, unknown> }[]>([]);
   const [retrying, setRetrying] = useState(false);
@@ -423,15 +405,14 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
 
       {/* ── Header ──────────────────────────────────────── */}
       <div className="flex items-center justify-between">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
+        <button
           onClick={() => router.back()}
-          className="flex h-10 w-10 items-center justify-center rounded-full"
+          className="lx-press flex h-10 w-10 items-center justify-center rounded-full"
           style={{ background: 'var(--color-lx-elevated)' }}
           aria-label="Go back"
         >
           <ChevronLeft size={20} style={{ color: 'var(--color-lx-text-secondary)' }} />
-        </motion.button>
+        </button>
 
         <div className="flex flex-col items-center gap-0.5">
           <p className="text-xs font-medium tracking-wide"
@@ -454,19 +435,16 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
           className="h-full rounded-full"
           style={{ background: 'var(--color-lx-indicator)', originX: 0 }}
           animate={{ scaleX: progress / 100 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
+          transition={T.base}
         />
       </div>
 
       {/* ── Card area ───────────────────────────────────── */}
       <div className="flex flex-1 flex-col gap-2 min-h-0">
-        <AnimatePresence mode="wait" initial={false}>
+        {/* Enter-only card swap (C5): no exit, no mode="wait" */}
           <motion.div
             key={word.id}
-            initial={{ opacity: 0, x: direction * 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -direction * 30 }}
-            transition={{ duration: reduce ? 0.1 : 0.25, ease: 'easeOut' }}
+            {...cardEnter(reduce, direction >= 0 ? 1 : -1)}
             style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}
           >
             <LivingFlashcard
@@ -479,13 +457,13 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
               reduce={reduce}
             />
           </motion.div>
-        </AnimatePresence>
 
         {/* Flip prompt if not yet flipped */}
         {!flipped && (
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
+            transition={T.quick}
             className="text-center text-xs"
             style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
@@ -495,11 +473,9 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
       </div>
 
       {/* ── Rating buttons — fixed above BottomNav ────── */}
-      <AnimatePresence>
-        {flipped && (
-          <RatingButtons onRate={handleRate} disabled={submitting.current} />
-        )}
-      </AnimatePresence>
+      {flipped && (
+        <RatingButtons onRate={handleRate} disabled={submitting.current} />
+      )}
     </div>
   );
 }

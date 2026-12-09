@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, BookOpen, Zap } from 'lucide-react';
 import type { ReviewData, ReviewWord } from '@/lib/vocab/review-data';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
@@ -38,28 +39,18 @@ const LEVEL_TEXT: Record<string, string> = {
   mastered: 'var(--color-lx-text-primary)',
 };
 
-// ─── Row animation variant ─────────────────────────────────────────────────────
-
-const rowVariant: Variants = {
-  hidden: { opacity: 0, y: 8 },
-  show:   (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.025, type: 'spring' as const, stiffness: 360, damping: 28 },
-  }),
-};
-
 // ─── ReviewWordRow ─────────────────────────────────────────────────────────────
 
 type RowVariant = 'due' | 'weak';
 
 function ReviewWordRow({
-  w, index, variant,
+  w, variant,
 }: {
   w: ReviewWord;
-  index: number;
   variant: RowVariant;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const reduced = useLxReducedMotion();
 
   const metaLabel = variant === 'due'
     ? (w.daysOverdue === 0 ? 'Due today' : `${w.daysOverdue}d overdue`)
@@ -71,11 +62,7 @@ function ReviewWordRow({
     : 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))';
 
   return (
-    <motion.div
-      custom={index}
-      variants={rowVariant}
-      initial="hidden"
-      animate="show"
+    <div
       style={{
         background: C.surface,
         border: `1px solid ${C.border}`,
@@ -83,8 +70,8 @@ function ReviewWordRow({
         overflow: 'hidden',
       }}
     >
-      <motion.button
-        whileTap={{ scale: 0.98 }}
+      <button
+        className="lx-press lx-press-lg"
         onClick={() => setExpanded(e => !e)}
         style={{
           width: '100%', display: 'flex', alignItems: 'center',
@@ -134,21 +121,18 @@ function ReviewWordRow({
 
         <motion.div
           animate={{ rotate: expanded ? 180 : 0 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+          transition={T.quick}
           style={{ flexShrink: 0 }}
         >
           <ChevronDown size={13} color={C.textMuted} />
         </motion.div>
-      </motion.button>
+      </button>
 
-      <AnimatePresence initial={false}>
-        {expanded && (
+      {/* Instant height; the content fades in */}
+      {expanded && (
           <motion.div
             key="body"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+            {...riseIn(reduced)}
             style={{ overflow: 'hidden' }}
           >
             <div style={{
@@ -183,9 +167,8 @@ function ReviewWordRow({
               </div>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      )}
+    </div>
   );
 }
 
@@ -227,8 +210,8 @@ function CtaRow({
   return (
     <div style={{ display: 'flex', gap: 8, marginBottom: '0.5rem' }}>
       {/* Study — outlined */}
-      <motion.button
-        whileTap={{ scale: 0.97 }}
+      <button
+        className="lx-press"
         onClick={() => router.push(`/vocab/study/review?wordIds=${ids}`)}
         style={{
           flex: 1, padding: '0.75rem 0.5rem',
@@ -242,11 +225,11 @@ function CtaRow({
       >
         <BookOpen size={13} />
         Study {count}
-      </motion.button>
+      </button>
 
       {/* Quiz — ivory */}
-      <motion.button
-        whileTap={{ scale: 0.97 }}
+      <button
+        className="lx-press"
         onClick={() => router.push(`/vocab/practice/quiz?wordIds=${ids}`)}
         style={{
           flex: 1, padding: '0.75rem 0.5rem',
@@ -260,7 +243,7 @@ function CtaRow({
       >
         <Zap size={13} />
         Quiz {count}
-      </motion.button>
+      </button>
     </div>
   );
 }
@@ -297,8 +280,8 @@ function ReviewSection({
       <SectionDivider label={label} count={words.length} accent={accent} />
       <CtaRow wordIds={wordIds} count={words.length} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-        {words.map((w, i) => (
-          <ReviewWordRow key={w.wordId} w={w} index={i} variant={variant} />
+        {words.map(w => (
+          <ReviewWordRow key={w.wordId} w={w} variant={variant} />
         ))}
       </div>
     </>
@@ -314,14 +297,13 @@ interface Props {
 export default function ReviewTab({ reviewData }: Props) {
   const { dueWords, weakWords } = reviewData;
   const bothEmpty = dueWords.length === 0 && weakWords.length === 0;
+  const reduced = useLxReducedMotion();
 
   // Both empty — full editorial empty state
   if (bothEmpty) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+        {...riseIn(reduced)}
         style={{
           display: 'flex', flexDirection: 'column', alignItems: 'center',
           padding: '3rem 1rem',
@@ -359,9 +341,7 @@ export default function ReviewTab({ reviewData }: Props) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
       {/* Summary bar */}
       <motion.div
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+        {...riseIn(reduced)}
         style={{
           display: 'flex', alignItems: 'center', gap: '0.5rem',
           padding: '0.5rem 0.875rem',
