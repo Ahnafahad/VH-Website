@@ -6,7 +6,7 @@ import { Sparkles, Flame, Scale } from 'lucide-react';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import type { GameStateResponse } from '@/lib/vocab/game/types';
 import type { ChargeSummaryResponse } from '@/lib/vocab/word-charge/types';
 import type { LastWordSummaryResponse } from '@/app/api/vocab/games/last-word/summary/route';
@@ -93,11 +93,12 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
       }}
     >
 
-      <LexiArtwork
-        path="games/word-hunt.webp"
-        width={104}
-        height={104}
-        style={{ position: 'absolute', right: 10, top: 54, opacity: 0.82, zIndex: 0 }}
+      <LexiRender
+        name="cover/word-hunt"
+        size={180}
+        width={112}
+        height={112}
+        style={{ position: 'absolute', right: 8, top: 48, opacity: 0.92, zIndex: 0 }}
       />
 
       <div style={{ position: 'relative', zIndex: 1 }}>
@@ -204,6 +205,15 @@ function LastWordCard({ summary, onPlay }: { summary: LastWordSummaryResponse | 
         background: 'radial-gradient(ellipse, rgba(244,168,40,0.10) 0%, transparent 60%)',
         pointerEvents: 'none',
       }} />
+
+      <LexiRender
+        name="cover/last-word"
+        size={180}
+        width={104}
+        height={104}
+        loading="eager"
+        style={{ position: 'absolute', right: 10, top: 48, opacity: 0.92, zIndex: 0 }}
+      />
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -318,11 +328,12 @@ function WordChargeCard({
         background: 'linear-gradient(105deg, rgba(91,163,245,0.07) 0%, transparent 45%, rgba(244,168,40,0.07) 55%, transparent 100%)',
       }} />
 
-      <LexiArtwork
-        path="games/word-charge.webp"
-        width={100}
-        height={100}
-        style={{ position: 'absolute', right: 12, top: 52, opacity: 0.8, zIndex: 0 }}
+      <LexiRender
+        name="cover/word-charge"
+        size={180}
+        width={108}
+        height={108}
+        style={{ position: 'absolute', right: 10, top: 48, opacity: 0.92, zIndex: 0 }}
       />
 
 

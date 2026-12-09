@@ -695,11 +695,11 @@
  {
   "name": "badges/full-lexicon",
   "budget": 20000,
-  "1x": 1856,
-  "2x": 3910,
-  "3x": 6144,
+  "1x": 3256,
+  "2x": 7072,
+  "3x": 11430,
   "q": 84,
-  "avif3x": 5350
+  "avif3x": 8875
  },
  {
   "name": "badges/hall-of-fame",
@@ -848,11 +848,11 @@
  {
   "name": "flashcards/session-complete",
   "budget": 20000,
-  "1x": 1946,
-  "2x": 4062,
-  "3x": 6352,
+  "1x": 4100,
+  "2x": 8880,
+  "3x": 14440,
   "q": 84,
-  "avif3x": 5909
+  "avif3x": 10427
  },
  {
   "name": "games/completed",
@@ -965,38 +965,38 @@
  {
   "name": "games/word-charge/result-weak",
   "budget": 20000,
-  "1x": 1754,
-  "2x": 3610,
-  "3x": 5548,
+  "1x": 2244,
+  "2x": 4762,
+  "3x": 7510,
   "q": 84,
-  "avif3x": 3838
+  "avif3x": 4530
  },
  {
   "name": "games/word-charge/result-good",
   "budget": 20000,
-  "1x": 1520,
-  "2x": 2936,
-  "3x": 4384,
+  "1x": 1888,
+  "2x": 3828,
+  "3x": 5794,
   "q": 84,
-  "avif3x": 2845
+  "avif3x": 3276
  },
  {
   "name": "games/word-charge/result-excellent",
   "budget": 20000,
-  "1x": 1768,
-  "2x": 3414,
-  "3x": 5114,
+  "1x": 2220,
+  "2x": 4482,
+  "3x": 6936,
   "q": 84,
-  "avif3x": 3739
+  "avif3x": 4395
  },
  {
   "name": "games/word-charge/result-perfect",
   "budget": 20000,
-  "1x": 1722,
-  "2x": 3430,
-  "3x": 5314,
+  "1x": 2170,
+  "2x": 4660,
+  "3x": 7372,
   "q": 84,
-  "avif3x": 3516
+  "avif3x": 4589
  },
  {
   "name": "games/word-charge/time-pressure",
@@ -1235,29 +1235,29 @@
  {
   "name": "leaderboard/first-place",
   "budget": 20000,
-  "1x": 1752,
-  "2x": 3688,
-  "3x": 5650,
+  "1x": 2332,
+  "2x": 5046,
+  "3x": 7838,
   "q": 84,
-  "avif3x": 4218
+  "avif3x": 5140
  },
  {
   "name": "leaderboard/second-place",
   "budget": 20000,
-  "1x": 1620,
-  "2x": 3346,
-  "3x": 5112,
+  "1x": 2118,
+  "2x": 4470,
+  "3x": 6930,
   "q": 84,
-  "avif3x": 3481
+  "avif3x": 4337
  },
  {
   "name": "leaderboard/third-place",
   "budget": 20000,
-  "1x": 1720,
-  "2x": 3606,
-  "3x": 5658,
+  "1x": 2258,
+  "2x": 4992,
+  "3x": 7780,
   "q": 84,
-  "avif3x": 4131
+  "avif3x": 5129
  },
  {
   "name": "leaderboard/hall-of-fame",
@@ -1379,20 +1379,20 @@
  {
   "name": "quiz/pass",
   "budget": 20000,
-  "1x": 1946,
-  "2x": 4062,
-  "3x": 6352,
-  "q": 84,
-  "avif3x": 5909
+  "1x": 6288,
+  "2x": 14096,
+  "3x": 19342,
+  "q": 78,
+  "avif3x": 14585
  },
  {
   "name": "quiz/perfect-score",
   "budget": 20000,
-  "1x": 1872,
-  "2x": 3796,
-  "3x": 5928,
+  "1x": 2420,
+  "2x": 5210,
+  "3x": 8182,
   "q": 84,
-  "avif3x": 4476
+  "avif3x": 5587
  },
  {
   "name": "quiz/points-earned",
@@ -1433,11 +1433,11 @@
  {
   "name": "quiz/try-again",
   "budget": 20000,
-  "1x": 1598,
-  "2x": 3106,
-  "3x": 4722,
+  "1x": 4368,
+  "2x": 9484,
+  "3x": 14258,
   "q": 84,
-  "avif3x": 3082
+  "avif3x": 7001
  },
  {
   "name": "review/due-later",
@@ -1469,11 +1469,11 @@
  {
   "name": "review/srs-orbit",
   "budget": 20000,
-  "1x": 1686,
-  "2x": 3376,
-  "3x": 5078,
+  "1x": 3372,
+  "2x": 6832,
+  "3x": 10470,
   "q": 84,
-  "avif3x": 3322
+  "avif3x": 5623
  },
  {
   "name": "states/update-available",

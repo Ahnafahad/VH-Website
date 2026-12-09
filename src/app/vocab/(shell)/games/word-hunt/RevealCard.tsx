@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Trophy, BookOpen } from 'lucide-react';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
 import Burst from '@/components/vocab/motion/Burst';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import type { PublicReveal } from '@/lib/vocab/game/types';
 import { lxFs } from '@/lib/vocab/ui';
 import { EASE, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
@@ -60,14 +60,18 @@ export default function RevealCard({
       {/* Reveal artwork — win or fail */}
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', position: 'relative' }}>
         <Burst trigger={won ? 'win' : null} delay={200} />
-        <LexiArtwork
-          path={won ? 'games/word-hunt/reveal-success.webp' : 'games/word-hunt/reveal-failed.webp'}
-          alt={won ? 'Round solved' : 'Round over'}
-          width={96}
-          height={96}
-          loading="eager"
-          style={{ borderRadius: 12, opacity: 0.9 }}
-        />
+        {won ? (
+          <LexiRender name="win/word-hunt-key" size={160} width={112} height={112} alt="Round solved" loading="eager" />
+        ) : (
+          <LexiArtwork
+            path="games/word-hunt/reveal-failed.webp"
+            alt="Round over"
+            width={96}
+            height={96}
+            loading="eager"
+            style={{ borderRadius: 12, opacity: 0.9 }}
+          />
+        )}
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.875rem' }}>

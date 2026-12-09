@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } f
 import { signIn } from 'next-auth/react';
 import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingFlashcard';
 import LSays from '@/components/vocab/onboarding/L';
+import { LexiRender } from '@/components/vocab/LexiAsset';
 import { Fade, PrimaryButton, CardStyleChips } from '@/components/vocab/onboarding/ui';
 import { DEFAULT_CARD_PREFS, type CardPrefs } from '@/lib/vocab/card-prefs';
 import { readDraft, clearDraft, writeDraft, draftToParam, draftFromParam, type DiagnosticAnswer, type OnboardingDraft } from '@/lib/vocab/onboarding/state';
@@ -150,6 +151,8 @@ export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: Livi
 function Thesis({ onNext }: { onNext: () => void }) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-8 py-10">
+      {/* 3D-3: the lexicon, a pre-rendered book; above the fold so it loads eagerly */}
+      <LexiRender name="hero/onboarding-book" size={200} width={140} height={140} loading="eager" style={{ marginBottom: '-1rem' }} />
       <h1 style={{
         fontFamily: "var(--font-lexi-word), Georgia, serif",
         fontSize: lxFs('clamp(2.1rem, 10vw, 3.4rem)'),

@@ -36,13 +36,8 @@ import { useRouter }       from 'next/navigation';
 import { signOut }         from 'next-auth/react';
 import {
   Pencil, Check, X as XIcon, Search, LogOut,
-  Star, Flame, Shield, Target, BookOpen, Crosshair, Zap, Layers,
-  TrendingUp, Calendar, RefreshCw, Compass, Database, Brain,
-  Trophy, Award, CheckCircle2, Crown, Cpu, Sparkles,
-  Infinity as InfinityIcon,
   Bell, BellOff, Mail, MailOpen, Sun, Moon, CalendarDays,
   Volume2, Vibrate, Accessibility, Type,
-  Puzzle, Hammer, Gem,
   type LucideIcon,
 } from 'lucide-react';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -52,66 +47,12 @@ import { useLexiAccessibility } from '@/hooks/useLexiAccessibility';
 import { Capacitor } from '@capacitor/core';
 import { readReminderEnabled, writeReminderEnabled, rescheduleFromCache, cancelReminders } from '@/lib/vocab/local-reminders';
 import type { ProfileData, BadgeRow, WordRow } from './page';
-import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiBadge, LexiIcon, LexiRender } from '@/components/vocab/LexiAsset';
 import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingFlashcard';
 import { CardStyleChips } from '@/components/vocab/onboarding/ui';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
 import { T, SPRING, staggerDelay, riseIn, cardEnter, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
-
-// ─── Badge icons ──────────────────────────────────────────────────────────────
-
-const BADGE_ICONS: Record<string, LucideIcon> = {
-  first_step:          Star,     quiz_starter:        BookOpen,
-  on_a_roll:           Flame,    perfectionist:       Target,
-  week_warrior:        Shield,   sharp_shooter:       Crosshair,
-  unit_slayer:         Zap,      analogy_apprentice:  Layers,
-  halfway_there:       TrendingUp, streak_keeper:     Calendar,
-  review_regular:      RefreshCw, speed_demon:        Zap,
-  leaderboard_climber: TrendingUp, vocab_explorer:    Compass,
-  the_800_club:        Database,  analogy_master:     Brain,
-  unit_conqueror:      Trophy,    review_legend:      Award,
-  completionist:       CheckCircle2, leaderboard_legend: Crown,
-  question_machine:    Cpu,       flawless_run:       Sparkles,
-  word_sovereign:      Crown,     immortal:           InfinityIcon,
-  vocab_game_explorer: Puzzle,    vocab_game_builder: Hammer,
-  vocab_game_master:   Gem,
-};
-
-const BADGE_ASSETS: Record<string, string> = {
-  // short_term
-  first_step:          'badges/first-recall.svg',
-  quiz_starter:        'badges/first-quiz.svg',
-  on_a_roll:           'badges/streak-3.svg',
-  perfectionist:       'badges/perfect-quiz.svg',
-  week_warrior:        'badges/streak-7.svg',
-  sharp_shooter:       'badges/perfect-quiz.svg',
-  // mid_term
-  streak_keeper:       'badges/streak-14.svg',
-  halfway_there:       'badges/mastered-50.svg',
-  review_regular:      'badges/review-guardian.svg',
-  unit_slayer:         'badges/mastered-10.svg',
-  analogy_apprentice:  'badges/practice-specialist.svg',
-  // long_term
-  the_800_club:        'badges/full-lexicon.svg',
-  review_legend:       'badges/review-guardian.svg',
-  leaderboard_legend:  'badges/hall-of-fame.svg',
-  completionist:       'badges/mastered-500.svg',
-  unit_conqueror:      'badges/mastered-250.svg',
-  analogy_master:      'badges/mastered-100.svg',
-  speed_demon:         'badges/practice-specialist.svg',
-  leaderboard_climber: 'badges/weekly-champion.svg',
-  vocab_explorer:      'badges/mastered-10.svg',
-  question_machine:    'badges/mastered-100.svg',
-  // ultimate
-  word_sovereign:      'badges/mastered-500.svg',
-  immortal:            'badges/streak-100.svg',
-  flawless_run:        'badges/perfect-quiz.svg',
-  // games
-  vocab_game_explorer: 'badges/word-charge-specialist.svg',
-  vocab_game_builder:  'badges/word-hunt-winner.svg',
-  vocab_game_master:   'badges/weekly-champion.svg',
-};
 
 // ─── Colour helpers ───────────────────────────────────────────────────────────
 
@@ -805,11 +746,17 @@ export default function ProfileScreen({
                         {stat.label}
                       </span>
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, minWidth: 0 }}>
-                        {stat.flame && stat.value > 0 && (
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="#F4A828" style={{ marginBottom: 2 }}>
-                            <path d="M12 2C6 10 9 13 9 16c0 1.7 1.3 3 3 3s3-1.3 3-3c0-1.8-1.5-3.5-1.5-6.5 0 0 2 2 2 4.5 1.1-.8 2-2.3 2-4 0-3.5-3-6-5.5-8z"/>
-                          </svg>
-                        )}
+                        {stat.flame && stat.value > 0 && (() => {
+                          // 3D-5: the ember grows at 3, 7, 30 and 100 days; below 3 the small flame stays.
+                          const milestone = [100, 30, 7, 3].find(m => stat.value >= m);
+                          return milestone ? (
+                            <LexiRender name={`ember/streak-${milestone}`} size={112} width={28} height={28} alt={`${milestone}-day streak ember`} style={{ marginBottom: 0 }} />
+                          ) : (
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--color-lx-accent-gold)" style={{ marginBottom: 2 }}>
+                              <path d="M12 2C6 10 9 13 9 16c0 1.7 1.3 3 3 3s3-1.3 3-3c0-1.8-1.5-3.5-1.5-6.5 0 0 2 2 2 4.5 1.1-.8 2-2.3 2-4 0-3.5-3-6-5.5-8z"/>
+                            </svg>
+                          );
+                        })()}
                         <span style={{
                           fontFamily: "var(--font-lexi-word), Georgia, serif",
                           fontSize:   lxFs('clamp(1.4rem, 5.5vw, 2.375rem)'),
@@ -963,8 +910,6 @@ export default function ProfileScreen({
                   background:          'rgba(255,255,255,0.05)',
                 }}>
                   {data.badges.map(badge => {
-                    const Icon   = BADGE_ICONS[badge.id] ?? Star;
-                    const asset  = BADGE_ASSETS[badge.id];
                     const accent = badgeAccent(badge.category);
                     return (
                       <button
@@ -987,27 +932,14 @@ export default function ProfileScreen({
                         }}
                       >
                         {/* Badge art container */}
-                        <div style={{
-                          position: 'relative',
-                          filter:   badge.earned ? 'none' : 'grayscale(1) brightness(0.3)',
-                          opacity:  badge.earned ? 1 : 0.85,
-                        }}>
-                          {asset ? (
-                            <LexiArtwork
-                              path={asset}
-                              width={56}
-                              height={56}
-                              loading="lazy"
-                              style={badge.earned ? { filter: `drop-shadow(0 0 6px color-mix(in srgb, ${accent} 33%, transparent))` } : undefined}
-                            />
-                          ) : (
-                            <Icon
-                              size={24}
-                              color={badge.earned ? accent : '#ffffff'}
-                              strokeWidth={1.5}
-                              style={badge.earned ? { filter: `drop-shadow(0 0 4px color-mix(in srgb, ${accent} 50%, transparent))` } : {}}
-                            />
-                          )}
+                        <div style={{ position: 'relative' }}>
+                          <LexiBadge
+                            badgeId={badge.id}
+                            locked={!badge.earned}
+                            size={56}
+                            alt=""
+                            style={badge.earned ? { filter: `drop-shadow(0 0 6px color-mix(in srgb, ${accent} 33%, transparent))` } : undefined}
+                          />
 
                           {/* State overlay: locked or newly-earned */}
                           {!badge.earned && (
@@ -1777,8 +1709,6 @@ export default function ProfileScreen({
 
               {(() => {
                 const b      = selectedBadge;
-                const Icon   = BADGE_ICONS[b.id] ?? Star;
-                const asset  = BADGE_ASSETS[b.id];
                 const accent = badgeAccent(b.category);
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
@@ -1793,13 +1723,8 @@ export default function ProfileScreen({
                       alignItems:     'center',
                       justifyContent: 'center',
                       marginBottom:   16,
-                      filter:         b.earned ? 'none' : 'grayscale(1) brightness(0.4)',
                     }}>
-                      {asset ? (
-                        <LexiArtwork path={asset} width={68} height={68} />
-                      ) : (
-                        <Icon size={32} color={accent} strokeWidth={1.4} style={b.earned ? { filter: `drop-shadow(0 0 6px color-mix(in srgb, ${accent} 50%, transparent))` } : {}} />
-                      )}
+                      <LexiBadge badgeId={b.id} locked={!b.earned} size={68} alt="" />
                       {/* State overlays */}
                       {!b.earned && (
                         <LexiArtwork

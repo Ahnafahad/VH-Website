@@ -22,7 +22,7 @@ import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vo
 import { trackFeature } from '@/lib/analytics/tracker';
 import { RETENTION_EVENTS, trackRetention } from '@/lib/vocab/retention-events';
 import { shareLexiCore } from '@/lib/vocab/native-share';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
 
@@ -466,21 +466,13 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             path="quiz/summary-ring.svg" width={140} height={140}
             style={{ position: 'absolute', inset: 0, opacity: 0.12, flexShrink: 0 }}
           />
-          {/* perfect-score for 100%, otherwise pass/try-again watermark */}
-          {scorePct === 100 ? (
-            <LexiArtwork
-              path="quiz/perfect-score.svg" width={52} height={52}
-              alt="Perfect score"
-              style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 3, marginTop: -22 }}
-            />
-          ) : (
-            <LexiArtwork
-              path={passed ? 'quiz/pass.svg' : 'quiz/try-again.svg'}
-              width={140}
-              height={140}
-              style={{ position: 'absolute', inset: 0, opacity: 0.28, flexShrink: 0 }}
-            />
-          )}
+          {/* pass / try-again watermark */}
+          <LexiArtwork
+            path={passed ? 'quiz/pass.svg' : 'quiz/try-again.svg'}
+            width={140}
+            height={140}
+            style={{ position: 'absolute', inset: 0, opacity: 0.28, flexShrink: 0 }}
+          />
           <svg width={140} height={140} style={{ transform: 'rotate(-90deg)', position: 'relative', zIndex: 1 }}>
             <circle cx={70} cy={70} r={54} fill="none" strokeWidth={9} stroke={C.elevated} />
             <circle
@@ -493,21 +485,19 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
               style={{ filter: `drop-shadow(0 0 6px ${ringColor}60)` }}
             />
           </svg>
-          {/* Score label — hidden behind perfect-score icon when 100% */}
-          {scorePct !== 100 && (
-            <div style={{
-              position: 'absolute', inset: 0,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-              zIndex: 2,
-            }}>
-              <span style={{ fontFamily: SERIF, fontSize: lxFs('2.1rem'), fontWeight: 700, lineHeight: 1, color: C.textPrim }}>
-                <AnimatedNumber value={scorePct} />%
-              </span>
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), color: C.textMuted, marginTop: 2, letterSpacing: '0.06em' }}>
-                SCORE
-              </span>
-            </div>
-          )}
+          {/* Score label */}
+          <div style={{
+            position: 'absolute', inset: 0,
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            zIndex: 2,
+          }}>
+            <span style={{ fontFamily: SERIF, fontSize: lxFs('2.1rem'), fontWeight: 700, lineHeight: 1, color: C.textPrim }}>
+              <AnimatedNumber value={scorePct} />%
+            </span>
+            <span style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), color: C.textMuted, marginTop: 2, letterSpacing: '0.06em' }}>
+              SCORE
+            </span>
+          </div>
           {/* Results burst (S6): strong score only, ≤12 particles, centred on the ring */}
           <Burst trigger={scorePct >= 80 ? 'results' : null} count={12} />
         </div>
@@ -515,6 +505,20 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
         {/* Premium celebration — passed quizzes only */}
         {/* One celebration at a time: the ≥80% Burst replaces it. */}
         {passed && scorePct < 80 && <Celebration active intensity="full" anchor={{ x: 0.5, y: 0.32 }} />}
+
+        {/* 3D-4: quiz seal, strong scores only (80% solid, 90% strong, 100% perfect) */}
+        {scorePct >= 80 && (
+          <motion.div {...riseIn(reduced)} style={{ marginBottom: '-0.25rem' }}>
+            <LexiRender
+              name={`seal/${scorePct === 100 ? 'perfect' : scorePct >= 90 ? 'strong' : 'solid'}`}
+              size={112}
+              width={96}
+              height={96}
+              alt={scorePct === 100 ? 'Perfect recall seal' : scorePct >= 90 ? 'Strong recall seal' : 'Solid recall seal'}
+              loading="eager"
+            />
+          </motion.div>
+        )}
 
         {/* Verdict */}
         <motion.div style={{ textAlign: 'center' }} {...riseIn(reduced)}>

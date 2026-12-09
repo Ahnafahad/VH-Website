@@ -1,7 +1,9 @@
 // 3D-10: replaces the old #E63946 SVG icons. Name = original path without .svg, under public/lexicore-assets/3d/.
 // Body (rim) + tier + glyph + optional inlay colour (lx semantic tokens: success 67BE84, danger F2787F, warning DD9653, study 86A8D2, strong 5FB9B9).
 const OK = 0x67BE84, BAD = 0xF2787F, WARN = 0xDD9653, STUDY = 0x86A8D2, STRONG = 0x5FB9B9;
-const I = (name, rim, tier, glyph, extra = {}) => ({ name, base: 48, budget: 20000, spec: { kind: 'badge', px: 384, res: 512, rim, tier, glyph, deco: 'none', gs: 0.98, rot: [-0.08, 0.2, 0], ...extra } });
+// Icons shown larger than 48 px get a bigger base so 2x/3x stay sharp.
+const BASE = { 'review/srs-orbit': 96, 'flashcards/session-complete': 96, 'badges/full-lexicon': 80, 'quiz/perfect-score': 64, 'leaderboard/first-place': 64, 'leaderboard/second-place': 64, 'leaderboard/third-place': 64, 'games/word-charge/result-weak': 64, 'games/word-charge/result-good': 64, 'games/word-charge/result-excellent': 64, 'games/word-charge/result-perfect': 64, 'quiz/pass': 140, 'quiz/try-again': 140 };
+const I = (name, rim, tier, glyph, extra = {}) => ({ name, base: BASE[name] || 48, budget: 20000, spec: { kind: 'badge', px: (BASE[name] || 48) > 48 ? 768 : 384, res: (BASE[name] || 48) > 48 ? 1024 : 512, rim, tier, glyph, deco: 'none', gs: 0.98, rot: [-0.08, 0.2, 0], ...extra } });
 module.exports = [
   // badges (legacy set still shown on profile / celebrations)
   I('badges/first-quiz', 'round', 'bronze', 'quiz_starter'),

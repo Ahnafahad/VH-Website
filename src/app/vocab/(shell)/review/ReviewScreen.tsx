@@ -8,7 +8,7 @@ import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import Celebration from '@/components/vocab/Celebration';
 import UpgradeModal from '@/components/vocab/UpgradeModal';
 import { limitKindOf } from '@/lib/vocab/limit';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
 import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
@@ -208,14 +208,8 @@ function NoReviews({ onBack }: { onBack: () => void }) {
         padding: '2rem 1.5rem', gap: '1.25rem', textAlign: 'center',
       }}
     >
-      {/* srs-orbit: interval/empty-queue visual framing the main artwork */}
-      <div style={{ position: 'relative', width: 128, height: 128 }}>
-        <LexiArtwork
-          path="review/srs-orbit.svg" width={128} height={128}
-          style={{ position: 'absolute', inset: 0, opacity: 0.15, flexShrink: 0 }}
-        />
-        <LexiArtwork path="review/all-caught-up.webp" width={128} height={128} style={{ position: 'relative', zIndex: 1 }} />
-      </div>
+      {/* 3D-12: all caught up */}
+      <LexiRender name="empty/all-caught-up" size={160} width={128} height={128} />
       <div>
         <h2 style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim }}>
           All caught up

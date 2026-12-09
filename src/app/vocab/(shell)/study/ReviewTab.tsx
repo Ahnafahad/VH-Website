@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, BookOpen, Zap } from 'lucide-react';
 import type { ReviewData, ReviewWord } from '@/lib/vocab/review-data';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
@@ -310,15 +310,8 @@ export default function ReviewTab({ reviewData }: Props) {
           gap: '0.75rem',
         }}
       >
-        {/* srs-orbit: SRS empty-queue visual */}
-        <div style={{
-          width: 64, height: 64,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          marginBottom: '0.5rem',
-          position: 'relative',
-        }}>
-          <LexiArtwork path="review/srs-orbit.svg" width={64} height={64} style={{ opacity: 0.25 }} />
-        </div>
+        {/* 3D-12: nothing due */}
+        <LexiRender name="empty/nothing-due" size={160} width={96} height={96} />
         <h3 style={{
           fontFamily: SERIF, fontSize: lxFs('1.5rem'), fontWeight: 700, fontStyle: 'italic',
           color: C.textPrim, textAlign: 'center', lineHeight: 1.2,

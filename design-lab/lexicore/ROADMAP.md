@@ -62,32 +62,29 @@ Rules for every stage are in `.claude/skills/LEXICORE-KIT.md`: plan first, then 
 
 ## 2. 3D (Three.js) track
 
-Research: `3D-OPPORTUNITIES.md`. **Client said to use 3D extensively, high quality (2026-12-09).** Plan: `3D/PLAN.md` (📝 waiting for approval). Pipeline: code-modelled Three.js objects rendered offline to WebP/AVIF; runtime 3D only for badge unlock, LexiWrap and maybe Word Hunt. New families: 3D-10 icon set (replaces the 114 red icons), 3D-11 game covers, 3D-12 empty states.
+Research: `3D-OPPORTUNITIES.md`. **Client said to use 3D extensively, high quality (2026-12-09), then went away and told us to proceed with the best decisions.** Plan: `3D/PLAN.md`. Pipeline: code-modelled Three.js objects rendered offline to WebP/AVIF (kit in `3D/kit/`, manifests in `3D/kit/manifests/`, output in `public/lexicore-assets/3d/`). **Status 2026-12-09: assets built and wired as images; runtime 3D not started.** Direction **3D-AD1 Brass & ink, auto-picked (client away)**, see `DECISIONS.md`. Sheet: `3D/index.html` (round 1 art direction, round 2 assets). Docs: `3D/MATERIALS.md`, `3D/MOMENTS.md`, `3D/SPECS.md`, `3D/PERF.md`.
 
-| ID | Idea | Approach | Score (1–5) | Recommended |
-|---|---|---|---|---|
-| 3D-1 | Badge medallion (unlock + profile shelf) | Pre-rendered stills + CSS rise and sheen. Can later become a runtime tilt. | 5 | ⭐ first |
-| 3D-2 | LexiWrap year-in-review hero | Runtime object with a still poster fallback | 4 | ⭐ |
-| 3D-3 | Onboarding welcome hero | Pre-rendered (2 art directions) | 4 | ⭐ |
-| 3D-4 | Quiz-complete seal (only for high scores) | Pre-rendered frame strip | 4 | ⭐ |
-| 3D-5 | Streak ember at 3/7/30/100 days | Stills | 3 | optional |
-| 3D-6 | Word Hunt win object | Stills | 3 | optional |
-| 3D-7 | Leaderboard podium | Still | 2 | optional |
-| 3D-8 | Word Charge combo burst | — | 1 | rejected (too frequent, perf cost) |
-| 3D-9 | Last Word: bring its existing 3D inside the rules (device-memory tiers, stop the idle loop) | Maintenance | 3 | after approval |
+| ID | Idea | Approach | Status |
+|---|---|---|---|
+| 3D-1 | Badge medallions | 27 badges, each its own emblem, bronze/silver/gold/obsidian, plus 27 matte locked twins. Wired into the profile shelf and detail sheet and `BadgeCelebration`. | built and wired |
+| 3D-2 | LexiWrap year-in-review hero | Needs runtime `<Lexi3D>` | deferred |
+| 3D-3 | Onboarding hero (book) | Still, wired above the welcome headline | built and wired (1 asset) |
+| 3D-4 | Quiz seal, 3 grades | Solid 80, strong 90, perfect 100; wired on quiz results | built and wired |
+| 3D-5 | Streak ember at 3/7/30/100 | Stills; wired to the profile streak stat | built and wired |
+| 3D-6 | Word Hunt win key | Still; wired to the reveal card on a win | built and wired |
+| 3D-7 | Podium and Hall of Fame plaque | Stills; wired to the leaderboard top three and hall tab | built and wired |
+| 3D-8 | Word Charge combo burst | — | rejected (too frequent, perf cost) |
+| 3D-9 | Last Word upkeep | Maintenance | after approval |
+| 3D-10 | Icon set (replaces old red icons) | 93 rendered icons; `LexiArtwork` auto-swaps any legacy SVG listed in `src/lib/vocab/render-assets.ts` | built and wired. Left as 2D on purpose: frames and backdrops (avatar and initials frames, summary and daily-goal rings, dossier decor, kit parts, evidence motifs, meter frame, word card, front frame, flip corner, question card) |
+| 3D-11 | Game covers | Word Hunt dossier, Word Charge coin, Last Word keystone; wired to the games hub | built and wired |
+| 3D-12 | Empty and error states | 6 rendered; 4 wired (error, locked, all caught up, nothing due). Offline and no results are rendered but no screen uses them yet | built, partly wired |
 
 **Approach:**
 - Prefer pre-rendered 3D (Blender → WebP/AVIF): zero runtime JS.
 - Keep runtime Three.js for 1–2 moments the user touches, behind a shared lazy `<Lexi3D>` wrapper with a static fallback and a device tier check.
 - Perf bar: p95 frame ≤ 20 ms at 4× CPU throttle, 0 frames over 33 ms, GPU memory back to baseline after close.
 
-**Steps once approved (one skill per step):**
-1. `design-motion-principles` (keep or cut each tile).
-2. `animation-performance` (Last Word baseline).
-3. `micro-interaction-spec` (specs).
-4. Contact sheet `3D/index.html`, then picks, then build.
-
-Prototype order: 3D-1 → 3D-3 → 3D-2.
+**Still open for 3D:** client review on the Vercel preview (phone), then runtime `<Lexi3D>` for badge unlock turn and LexiWrap (plan step 5 perf measurement), 3D-9 Last Word upkeep, a home for the offline and no-results objects, and an optional second onboarding hero.
 
 ---
 

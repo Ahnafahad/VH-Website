@@ -5,7 +5,7 @@ import { motion, Variants, useInView } from 'framer-motion';
 import type { LeaderboardData, LeaderEntry, AllTimeEntry, HallEntry } from '@/lib/vocab/leaderboard-data';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import PublicProfileSheet from '@/components/vocab/PublicProfileSheet';
-import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiIcon, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { T, SPRING, staggerDelay, riseIn, cardEnter, useLxReducedMotion } from '@/lib/vocab/motion';
 
@@ -384,6 +384,10 @@ function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
       {/* Podium */}
       {top3.length > 0 && (
         <div className="relative">
+          {/* 3D-7: podium still above the top three */}
+          <div aria-hidden className="flex justify-center">
+            <LexiRender name="podium/podium" size={200} width={128} height={128} />
+          </div>
           <div className="flex gap-2.5 relative z-10">
             {top3.map((e, i) => (
               <PodiumCard
@@ -671,7 +675,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                   {/* TODO: drop-in illustration hook */}
 
                   <div aria-hidden>
-                    <LexiArtwork path="leaderboard/hall-of-fame-empty.webp" width={116} height={116} />
+                    <LexiRender name="podium/hall-of-fame-plaque" size={200} width={150} height={150} />
                   </div>
 
                   {/* Title */}
@@ -697,9 +701,14 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                   </p>
                 </div>
               ) : (
-                hallGroups.map(g => (
-                  <SessionGroup key={g.label} label={g.label} entries={g.entries} />
-                ))
+                <>
+                  <div aria-hidden className="flex justify-center">
+                    <LexiRender name="podium/hall-of-fame-plaque" size={200} width={120} height={120} />
+                  </div>
+                  {hallGroups.map(g => (
+                    <SessionGroup key={g.label} label={g.label} entries={g.entries} />
+                  ))}
+                </>
               )}
             </div>
           )}

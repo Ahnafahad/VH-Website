@@ -15,7 +15,7 @@
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
@@ -80,7 +80,7 @@ export default function LockedUnitOverlay({ unitName = 'this unit' }: Props) {
                 justifyContent: 'center',
               }}
             >
-              <LexiArtwork path="states/content-locked.webp" width={50} height={50} />
+              <LexiRender name="empty/locked" size={160} width={50} height={50} />
             </div>
           </div>
 
