@@ -2782,6 +2782,7 @@
         <!-- Stem with Markup & Negation Alert -->
         <div class="stem-container">
           <p>${renderFormattedText(q.stem, Boolean(q.negation))}</p>
+          ${q.imageUrl ? `<details ${String(q.stimulusId || '').startsWith('fig') ? 'open' : ''} style="margin:0.75rem 0;"><summary style="cursor:pointer;font-size:0.85rem;color:var(--color-exam-gold);">Question as printed (with diagram)</summary><img src="${escapeHtml(q.imageUrl)}" alt="Question diagram" style="display:block;max-width:100%;margin-top:0.5rem;border-radius:6px;background:#fff;"></details>` : ''}
           ${q.negation ? `
             <div class="negation-callout">
               ⚠️ Negation question: Find the option that is <strong>${escapeHtml(q.negation)}</strong> true.
