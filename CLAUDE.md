@@ -54,6 +54,7 @@ New machine? See `MACHINE_SETUP.md` (outer repo root) for what to install/config
 - `db-schema-change` — the correct workflow for changing the DB schema (edit `schema.ts` → `npx drizzle-kit push`, not `generate` → the `NODE_EXTRA_CA_CERTS`/`win-roots.pem` TLS gotcha → the 2026-08-05 journal-desync gotcha). Both Claude and the user can invoke it (Claude reaches for it automatically on schema-change tasks).
 - `lms-feature-conventions` — Claude-only background knowledge (`user-invocable: false`) on the role-tier system (`isStaffRole`/`isAdminRole`/`isSuperAdminRole`, the `isAdminEmail()`-is-actually-staff-level gotcha, the `isUltimateTesterEmail` visibility-vs-authorization rule) and the LMS shared-primitive modules (tx-retry, vocab points/attempt-stats, `resolveAudience`, admin LMS design tokens). Loaded automatically whenever Claude touches auth/admin/LMS code — not meant to be run as a `/slash` command.
 - Pre-existing: `magic-ui`, `ui-ux-pro-max`, `test-import` (see their own SKILL.md files).
+- **LexiCore redesign kit** (2026-12-09): ~30 design/motion/UX skills vendored for the LexiCore polish pass. Start at `.claude/skills/LEXICORE-KIT.md` (client feedback, hard limits, which skill for which job). Licences: `.claude/skills/THIRD-PARTY.md`.
 
 **Hooks** (`vh-website/.claude/settings.json`, team-shared/git-tracked):
 - **PostToolUse** on `Edit|Write|MultiEdit` — after any `.ts`/`.tsx`/`.js`/`.jsx` write under `src/`, runs ESLint on that file and surfaces findings back to Claude. Report-only, never blocks — a lint error doesn't stop the edit.
