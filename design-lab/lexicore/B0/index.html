@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexiCore B0 · Colour contact sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── B0 token values (TOKENS.md, after steps 2–4) ── */
+.dark {
+  --color-lx-base:#0E0E0D; --color-lx-surface:#191817; --color-lx-elevated:#242321; --color-lx-border:#33322F;
+  --color-lx-text-primary:#EDEBE6; --color-lx-text-secondary:#ABA8A1; --color-lx-text-muted:#94918B;
+  --color-lx-accent-red:#C4303D; --color-lx-danger:#E5666F; --color-lx-accent-gold:#D9A441; --color-lx-success:#62B97F;
+  --on-accent:#FFFFFF;
+}
+.light {
+  --color-lx-base:#F6F5F2; --color-lx-surface:#FFFFFF; --color-lx-elevated:#EEEDE9; --color-lx-border:#E0DED8;
+  --color-lx-text-primary:#161514; --color-lx-text-secondary:#55534E; --color-lx-text-muted:#64625D;
+  --color-lx-accent-red:#B82A36; --color-lx-danger:#B02A35; --color-lx-accent-gold:#8C6302; --color-lx-success:#1C7948;
+  --on-accent:#FFFFFF;
+}
+/* today's values, for the "Now" reference row */
+.now {
+  --color-lx-base:#0F0F0F; --color-lx-surface:#1A1A1A; --color-lx-elevated:#242424; --color-lx-border:#363636;
+  --color-lx-text-primary:#F5F5F5; --color-lx-text-secondary:#B0B0B0; --color-lx-text-muted:#858585;
+  --color-lx-accent-red:#E63946; --color-lx-danger:#E63946; --color-lx-accent-gold:#F4A828; --color-lx-success:#2ECC71;
+  --on-accent:#FFFFFF;
+}
+
+/* ── Direction switches: where red is allowed ── */
+/* --cta-bg/--cta-fg: primary button. --err: wrong-answer mark. --nav: active nav mark. --eyebrow: kicker labels. */
+.d0 { --cta-bg:var(--color-lx-accent-red); --cta-fg:var(--on-accent); --err:var(--color-lx-danger); --nav:var(--color-lx-accent-red); --eyebrow:var(--color-lx-accent-red); --sel:var(--color-lx-accent-red); --tint:color-mix(in srgb,var(--color-lx-accent-red) 12%,var(--color-lx-surface)); --glow:0 0 24px rgba(230,57,70,.35); }
+.d1 { --cta-bg:var(--color-lx-accent-red); --cta-fg:var(--on-accent); --err:var(--color-lx-text-primary); --nav:var(--color-lx-text-primary); --eyebrow:var(--color-lx-text-secondary); --sel:var(--color-lx-text-primary); --tint:var(--color-lx-elevated); --glow:none; }
+.d2 { --cta-bg:var(--color-lx-accent-red); --cta-fg:var(--on-accent); --err:var(--color-lx-danger); --nav:var(--color-lx-text-primary); --eyebrow:var(--color-lx-text-secondary); --sel:var(--color-lx-text-primary); --tint:var(--color-lx-elevated); --glow:none; }
+.d3 { --cta-bg:var(--color-lx-text-primary); --cta-fg:var(--color-lx-base); --err:var(--color-lx-danger); --nav:var(--color-lx-text-primary); --eyebrow:var(--color-lx-text-secondary); --sel:var(--color-lx-text-primary); --tint:var(--color-lx-elevated); --glow:none; }
+.d4 { --cta-bg:var(--color-lx-accent-red); --cta-fg:var(--on-accent); --err:var(--color-lx-danger); --nav:var(--color-lx-accent-red); --eyebrow:var(--color-lx-text-secondary); --sel:var(--color-lx-text-primary); --tint:var(--color-lx-elevated); --glow:none; }
+
+* { box-sizing:border-box; }
+body { margin:0; background:#E9E7E2; color:#1b1a18; font:400 14px/1.5 Sora, system-ui, sans-serif; }
+header.sheet { padding:32px 40px 8px; max-width:1360px; margin:0 auto; }
+header.sheet h1 { font:700 34px/1.1 'Cormorant Garamond', Georgia, serif; margin:0 0 6px; }
+header.sheet p { margin:0; color:#55534E; max-width:80ch; }
+section.dir { max-width:1360px; margin:24px auto; padding:24px 40px 32px; background:#F6F5F2; border-radius:18px; }
+.dir-head { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+.dir-head .id { font:700 22px/1 Sora, sans-serif; letter-spacing:-.01em; }
+.dir-head .idea { font-size:15px; color:#2b2a27; }
+.dir-head .skill { font-size:12px; color:#64625D; }
+.dir-head .star { font-size:13px; font-weight:600; color:#8C6302; }
+.frames { display:flex; gap:24px; flex-wrap:wrap; }
+.frame-wrap { display:flex; flex-direction:column; gap:8px; }
+.frame-wrap > span { font-size:12px; color:#64625D; }
+
+/* ── Phone ── */
+.phone { width:390px; height:760px; border-radius:34px; overflow:hidden; position:relative; background:var(--color-lx-base); color:var(--color-lx-text-primary); display:flex; flex-direction:column; box-shadow:0 0 0 8px #1b1a18; margin:8px; }
+.status { height:36px; display:flex; justify-content:space-between; align-items:center; padding:0 26px; font-size:12px; font-weight:600; color:var(--color-lx-text-primary); }
+.screen { flex:1; padding:12px 20px 0; display:flex; flex-direction:column; gap:16px; overflow:hidden; }
+.eyebrow { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--eyebrow); }
+.serif { font-family:'Cormorant Garamond', Georgia, serif; }
+.meta { font-size:13px; color:var(--color-lx-text-secondary); }
+.muted { color:var(--color-lx-text-muted); }
+.row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.chip-gold { font-size:12px; font-weight:600; color:var(--color-lx-accent-gold); }
+.card { background:var(--color-lx-surface); border:1px solid var(--color-lx-border); border-radius:16px; padding:18px; }
+.cta { min-height:52px; border:0; border-radius:12px; width:100%; background:var(--cta-bg); color:var(--cta-fg); font:600 15px/1 Sora, sans-serif; box-shadow:var(--glow); }
+.ghost { min-height:48px; border:1px solid var(--color-lx-border); border-radius:12px; width:100%; background:transparent; color:var(--color-lx-text-primary); font:500 14px/1 Sora, sans-serif; }
+.ring { width:56px; height:56px; border-radius:50%; background:conic-gradient(var(--color-lx-success) 0 62%, var(--color-lx-elevated) 62% 100%); display:grid; place-items:center; }
+.ring::after { content:''; width:44px; height:44px; border-radius:50%; background:var(--color-lx-surface); }
+.list-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-top:1px solid var(--color-lx-border); font-size:14px; }
+.list-row .dot { width:8px; height:8px; border-radius:50%; background:var(--eyebrow); display:inline-block; margin-right:10px; }
+.nav { height:68px; display:flex; justify-content:space-around; align-items:center; border-top:1px solid var(--color-lx-border); background:var(--color-lx-surface); padding-bottom:6px; }
+.nav div { display:flex; flex-direction:column; align-items:center; gap:5px; font-size:10.5px; color:var(--color-lx-text-muted); position:relative; }
+.nav i { width:22px; height:22px; border-radius:6px; border:1.6px solid currentColor; display:block; }
+.nav .on { color:var(--nav); font-weight:600; }
+.nav .on::before { content:''; position:absolute; top:-12px; width:22px; height:2px; border-radius:2px; background:var(--nav); box-shadow:var(--glow); }
+.opt { min-height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border:1px solid var(--color-lx-border); border-radius:12px; background:var(--color-lx-surface); font-size:16px; }
+.opt.right { border-color:var(--color-lx-success); }
+.opt.right b { color:var(--color-lx-success); font-size:12px; }
+.opt.wrong { border-color:var(--err); border-width:1.5px; }
+.opt.wrong b { color:var(--err); font-size:12px; }
+.feedback { display:flex; gap:10px; align-items:flex-start; padding:14px; border-radius:12px; background:var(--color-lx-elevated); font-size:13px; color:var(--color-lx-text-secondary); }
+.feedback strong { color:var(--err); font-weight:600; }
+.goal { min-height:64px; display:flex; align-items:center; gap:14px; padding:0 16px; border:1px solid var(--color-lx-border); border-radius:14px; background:var(--color-lx-surface); }
+.goal .ic { width:36px; height:36px; border-radius:10px; background:var(--color-lx-elevated); display:grid; place-items:center; font-size:14px; color:var(--color-lx-text-secondary); }
+.goal.sel { border-color:var(--sel); background:var(--tint); }
+.goal.sel .ic { color:var(--sel); }
+.goal small { display:block; font-size:12px; color:var(--color-lx-text-secondary); }
+.dots { display:flex; gap:6px; }
+.dots span { width:22px; height:4px; border-radius:4px; background:var(--color-lx-border); }
+.dots span.on { background:var(--sel); }
+.legend { font-size:12px; color:#55534E; margin-top:10px; }
+</style>
+</head>
+<body>
+<header class="sheet">
+  <h1>LexiCore B0 · Colour contact sheet</h1>
+  <p>Four ways to make red rare, on the same three screens (Home, quiz feedback, onboarding goal). All use the B0 token values from TOKENS.md; the only difference is <b>where red is allowed</b>. Row “Now” is today’s app for reference. Pick by ID.</p>
+</header>
+<main id="sheet"></main>
+
+<template id="tpl">
+  <div class="frame-wrap"><span>Home · next action</span>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● 82%</span></div>
+    <div class="screen">
+      <div class="row"><div><div class="eyebrow">Good evening</div><div class="serif" style="font-size:30px;font-weight:700;line-height:1.05">Nadia</div></div>
+        <div style="text-align:right"><div class="chip-gold">1,240 pts</div><div class="meta" style="font-size:12px">12-day streak</div></div></div>
+      <div class="card" style="display:grid;gap:12px">
+        <div class="row"><span class="eyebrow">Next up</span><span class="meta" style="font-size:12px">~6 min</span></div>
+        <div class="serif" style="font-size:28px;font-weight:700;line-height:1.08">Review 12 words before they fade</div>
+        <div class="meta">Including <i>inherent</i>, <i>tautological</i> and <i>belabor</i>.</div>
+        <button class="cta">Start review</button>
+      </div>
+      <div class="card" style="display:flex;gap:14px;align-items:center;padding:14px 18px">
+        <div class="ring"></div><div><div style="font-weight:600">62% mastered</div><div class="meta" style="font-size:12px">Theme · Precise distinctions</div></div>
+      </div>
+      <div>
+        <div class="list-row"><span><span class="dot"></span>Practice quiz · 10 questions</span><span class="muted">›</span></div>
+        <div class="list-row"><span><span class="dot"></span>Last Word · daily set</span><span class="muted">›</span></div>
+      </div>
+    </div>
+    <nav class="nav"><div class="on"><i></i>Home</div><div><i></i>Study</div><div><i></i>Review</div><div><i></i>Games</div><div><i></i>Profile</div></nav>
+  </div></div>
+
+  <div class="frame-wrap"><span>Quiz · wrong answer, then correct one shown</span>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● 82%</span></div>
+    <div class="screen">
+      <div class="row"><span class="meta">Question 4 of 10</span><span class="chip-gold">+0</span></div>
+      <div style="height:3px;border-radius:3px;background:var(--color-lx-border)"><div style="width:40%;height:3px;border-radius:3px;background:var(--color-lx-text-primary)"></div></div>
+      <div class="eyebrow">Which word fits?</div>
+      <div class="serif" style="font-size:25px;font-weight:600;line-height:1.25">Existing as a permanent, inseparable, structural feature of a thing, system, or activity.</div>
+      <div style="display:grid;gap:10px">
+        <div class="opt wrong"><span>innate</span><b>✕ Your pick</b></div>
+        <div class="opt right"><span>inherent</span><b>✓ Correct</b></div>
+        <div class="opt"><span>intrinsic</span><span></span></div>
+        <div class="opt"><span>latent</span><span></span></div>
+      </div>
+      <div class="feedback"><span><strong>Not quite.</strong> <i>Innate</i> is for living beings (born with it). <i>Inherent</i> fits systems and things.</span></div>
+      <button class="cta">Next question</button>
+    </div>
+  </div></div>
+
+  <div class="frame-wrap"><span>Onboarding · pick a goal</span>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● 82%</span></div>
+    <div class="screen" style="padding-bottom:20px">
+      <div class="row"><div class="dots"><span class="on"></span><span class="on"></span><span></span><span></span></div><span class="meta" style="font-size:12px">Step 2 of 4</span></div>
+      <div><div class="eyebrow">Your goal</div>
+      <div class="serif" style="font-size:32px;font-weight:700;line-height:1.05;margin-top:6px">What are you studying for?</div>
+      <div class="meta" style="margin-top:8px">We’ll shape your daily set around it. You can change it later.</div></div>
+      <div style="display:grid;gap:10px">
+        <div class="goal sel"><div class="ic">◆</div><div><div style="font-weight:600">IBA DU admission</div><small>Analogies, sentence completion</small></div></div>
+        <div class="goal"><div class="ic">◇</div><div><div style="font-weight:600">BUP / FBS</div><small>Synonyms, usage</small></div></div>
+        <div class="goal"><div class="ic">○</div><div><div style="font-weight:600">Better everyday English</div><small>Words you’ll actually use</small></div></div>
+      </div>
+      <div style="flex:1"></div>
+      <button class="cta">Continue</button>
+    </div>
+  </div></div>
+</template>
+
+<script>
+const dirs = [
+  { id:'Now', cls:'now d0', idea:'Today’s app: red on CTA, eyebrows, nav, selection, glows.', skill:'reference', star:false },
+  { id:'Colour B0-1', cls:'dark d1', idea:'Ink only. Red on the one primary CTA. Errors use off-white text plus ✕ icon, never red.', skill:'impeccable quieter · color-system', star:false },
+  { id:'Colour B0-2', cls:'dark d2', idea:'Red means act or wrong. Red on primary CTA and errors only. Nav, selection and eyebrows go neutral.', skill:'impeccable quieter · color-system · better-colors', star:true },
+  { id:'Colour B0-3', cls:'dark d3', idea:'No red button. CTA is an off-white fill; red is kept for errors alone. Most monochrome.', skill:'color-system · dark-mode-design', star:false },
+  { id:'Colour B0-4', cls:'dark d4', idea:'B0-2 plus a thin red active-nav mark. The upper limit of “rare”.', skill:'color-system', star:false },
+  { id:'Colour B0-2 · light', cls:'light d2', idea:'The ⭐ direction in the light theme (true token swap).', skill:'better-colors', star:false },
+];
+const tpl = document.getElementById('tpl').innerHTML;
+document.getElementById('sheet').innerHTML = dirs.map(d => `
+  <section class="dir" id="${d.id.replace(/[^A-Za-z0-9]+/g,'-')}">
+    <div class="dir-head"><span class="id">${d.id}</span>${d.star?'<span class="star">⭐ Recommended</span>':''}
+      <span class="idea">${d.idea}</span><span class="skill">Shaped by: ${d.skill}</span></div>
+    <div class="frames ${d.cls}">${tpl}</div>
+  </section>`).join('');
+</script>
+</body>
+</html>
