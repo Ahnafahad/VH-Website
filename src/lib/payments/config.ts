@@ -22,6 +22,15 @@ export const SKUS: Record<string, Sku> = {
   annual:               { id: 'annual', label: 'Annual', days: 365, prices: { BDT: 149900, USD: 3999 } },
 };
 
+/**
+ * RevenueCat store product id -> our SKU id (allowlist; anything else is rejected). CLIENT TO CONFIRM the
+ * real store product ids. The SKU fixes the maximum access window; the store's expiry can only shorten it.
+ */
+export const REVENUECAT_PRODUCTS: Record<string, string> = {
+  lexicore_exam_pass_90d: 'exam_pass_90d_global',
+  lexicore_annual: 'annual',
+};
+
 /** Default provider by ISO country (client to confirm). */
 export function providerForCountry(country: string | null | undefined): Provider {
   switch ((country ?? '').toUpperCase()) {

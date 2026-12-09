@@ -18,6 +18,7 @@ import { getServerSession } from 'next-auth/next';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { authOptions } from '@/lib/auth';
+import { isAdminRole } from '@/lib/auth/roles';
 import { revalidateTag } from 'next/cache';
 import { WORD_BANK_TAG } from '@/lib/vocab/word-bank';
 import { db, vocabWords } from '@/lib/db';
@@ -52,11 +53,14 @@ const bodySchema = z.object({
 
 // ─── Auth helper ──────────────────────────────────────────────────────────────
 
-async function requireAdmin(): Promise<void> {
+// Gate is the ADMIN tier (admin | super_admin). `session.user.isAdmin` is staff-level and admits instructors,
+// which would let them publish content through this route (security review H1).
+async function requireAdmin(): Promise<boolean> {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.isAdmin) {
+  if (!isAdminRole(session?.user?.role)) {
     throw new ApiException('Admin access required', 403);
   }
+  return true;
 }
 
 export interface WordImportRow {
@@ -74,14 +78,16 @@ export interface WordImportRow {
 }
 
 /** Enrichment columns, included only when the row supplies them (keeps the import working pre-push). */
-function enrichmentFields(row: WordImportRow): Record<string, string> {
+function enrichmentFields(row: WordImportRow, isAdmin: boolean): Record<string, string> {
   const out: Record<string, string> = {};
   if (row.ipa_uk?.trim()) out.ipaUk = row.ipa_uk.trim();
   if (row.ipa_us?.trim()) out.ipaUs = row.ipa_us.trim();
   if (row.cefr_level) out.cefrLevel = row.cefr_level;
   if (row.register) out.register = row.register;
   if (row.source_list?.trim()) out.sourceList = row.source_list.trim();
-  if (row.review_status) out.reviewStatus = row.review_status;
+  // Only the admin tier may set a review status via import; anyone else is forced to draft. Publishing goes
+  // through /admin/content-review.
+  if (row.review_status) out.reviewStatus = isAdmin ? row.review_status : 'draft';
   if (row.collocations?.trim()) {
     out.collocations = JSON.stringify(row.collocations.split(/[|,]/).map(s => s.trim()).filter(Boolean));
   }
@@ -101,7 +107,7 @@ function parseCommaSeparated(value?: string): string[] {
 
 export async function POST(req: NextRequest) {
   return safeApiHandler(async () => {
-    await requireAdmin();
+    const isAdmin = await requireAdmin();
 
     const rawBody = await req.json();
     const parsed  = bodySchema.safeParse(rawBody);
@@ -180,7 +186,7 @@ export async function POST(req: NextRequest) {
               partOfSpeech:    row.part_of_speech?.trim()   ?? '',
               difficultyBase,
               unitId,
-              ...enrichmentFields(row),
+              ...enrichmentFields(row, isAdmin),
               updatedAt:       now,
             })
             .where(eq(vocabWords.id, existing.id));
@@ -199,7 +205,7 @@ export async function POST(req: NextRequest) {
               difficultyBase,
               unitId,
               themeId,
-              ...enrichmentFields(row),
+              ...enrichmentFields(row, isAdmin),
               createdAt:       now,
               updatedAt:       now,
             });

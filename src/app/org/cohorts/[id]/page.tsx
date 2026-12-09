@@ -19,7 +19,7 @@ const card: React.CSSProperties = {
 const h2: React.CSSProperties = { fontFamily: FONT_HEADING, fontSize: T_LG, color: SLATE, margin: '0 0 12px' };
 const cell: React.CSSProperties = { padding: '6px 8px', fontSize: T_BASE, color: SLATE, borderBottom: `1px solid ${BORDER}` };
 
-// Teacher membership of this cohort or any staff role only; students and strangers get a 404.
+// Teacher membership of this cohort or the admin tier only; everyone else gets a 404.
 export default async function CohortDashboardPage({ params }: { params: Promise<{ id: string }> }) {
   if (!cohortsEnabled()) notFound();
   const session = await getServerSession(authOptions);

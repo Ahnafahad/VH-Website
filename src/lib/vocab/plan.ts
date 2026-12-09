@@ -74,14 +74,15 @@ export function quizCaps(isIba: boolean, isPaid: boolean, now: Date = new Date()
   return { hourly: base.hourly * x, daily: base.daily * x, weekly: base.weekly * x };
 }
 
-export async function isUnlimited(userId: number): Promise<boolean> {
+/** `examId`: when known, exam-scoped entitlements only count for that exam (unscoped ones always count). */
+export async function isUnlimited(userId: number, examId?: number): Promise<boolean> {
   const [u, prog, course, claim, entitled] = await Promise.all([
     db.select({ role: users.role }).from(users).where(eq(users.id, userId)).get(),
     db.select({ phase: vocabUserProgress.phase }).from(vocabUserProgress).where(eq(vocabUserProgress.userId, userId)).get(),
     db.select({ id: userAccess.id }).from(userAccess)
       .where(and(eq(userAccess.userId, userId), eq(userAccess.active, true), inArray(userAccess.product, COURSE_PRODUCTS))).get(),
     hasLiveClaim(userId),
-    hasLiveEntitlement(userId),
+    hasLiveEntitlement(userId, new Date(), examId),
   ]);
   return isStaffRole(u?.role) || prog?.phase === 1 || !!course || claim || entitled;
 }

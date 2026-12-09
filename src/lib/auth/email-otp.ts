@@ -3,7 +3,7 @@
  * email-otp-core.ts. Everything is behind LEXICORE_EMAIL_OTP.
  */
 
-import { and, desc, eq, gt, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { Resend } from 'resend';
 import { db, authEmailCodes } from '@/lib/db';
 import { rateLimit } from '@/lib/rate-limit';
@@ -20,8 +20,9 @@ function secret(): string {
 /** Issue a code. Returns false when rate limited. Never reveals whether the address is known. */
 export async function requestEmailCode(rawEmail: string, ip: string | null): Promise<boolean> {
   const email = normalizeEmail(rawEmail);
-  if (!(await rateLimit(`${email}:email_otp_request`, 5, 60 * 60_000))) return false;
-  if (ip && !(await rateLimit(`${ip}:email_otp_request_ip`, 20, 60 * 60_000))) return false;
+  // strict: shared DB counters, fail closed (security review H3)
+  if (!(await rateLimit(`${email}:email_otp_request`, 5, 60 * 60_000, { strict: true }))) return false;
+  if (ip && !(await rateLimit(`${ip}:email_otp_request_ip`, 20, 60 * 60_000, { strict: true }))) return false;
 
   const code = generateCode();
   const now = new Date();
@@ -46,23 +47,36 @@ export async function requestEmailCode(rawEmail: string, ip: string | null): Pro
   return true;
 }
 
-/** Check a code (counts the attempt). 'ok' consumes it. */
+/**
+ * Check a code. Counts the attempt ATOMICALLY: one `UPDATE ... SET attempts = attempts + 1 WHERE attempts < 5`
+ * claims an attempt slot, so parallel guesses cannot exceed 5 per code (security review H3). The per-email
+ * limiter spans re-issued codes (10 checks / 15 min) and is strict (shared DB, fail closed).
+ */
 export async function verifyEmailCode(rawEmail: string, code: string): Promise<OtpVerdict> {
   const email = normalizeEmail(rawEmail);
   if (!/^\d{6}$/.test(code)) return 'wrong';
-  if (!(await rateLimit(`${email}:email_otp_verify`, 20, 60 * 60_000))) return 'locked';
+  if (!(await rateLimit(`${email}:email_otp_verify`, 10, 15 * 60_000, { strict: true }))) return 'locked';
 
   const now = new Date();
   const [row] = await db.select().from(authEmailCodes)
     .where(and(eq(authEmailCodes.email, email), isNull(authEmailCodes.usedAt), gt(authEmailCodes.expiresAt, now)))
     .orderBy(desc(authEmailCodes.id)).limit(1);
   const verdict = judgeAttempt(row, email, code, secret(), now);
-  if (!row) return verdict;
+  if (!row || verdict === 'expired' || verdict === 'used' || verdict === 'locked') return verdict;
+
+  const claimed = await db.update(authEmailCodes).set({ attempts: sql`${authEmailCodes.attempts} + 1` })
+    .where(and(eq(authEmailCodes.id, row.id), lt(authEmailCodes.attempts, OTP_MAX_ATTEMPTS), isNull(authEmailCodes.usedAt)))
+    .returning({ attempts: authEmailCodes.attempts });
+  if (claimed.length === 0) return 'locked';          // lost the race for the last attempt slot
+
   if (verdict === 'ok') {
-    await db.update(authEmailCodes).set({ usedAt: now }).where(eq(authEmailCodes.id, row.id));
-  } else if (verdict === 'wrong') {
-    await db.update(authEmailCodes).set({ attempts: row.attempts + 1 }).where(eq(authEmailCodes.id, row.id));
-    if (row.attempts + 1 >= OTP_MAX_ATTEMPTS) await db.update(authEmailCodes).set({ usedAt: now }).where(eq(authEmailCodes.id, row.id));
+    // single-use: only one concurrent winner can flip used_at
+    const used = await db.update(authEmailCodes).set({ usedAt: now })
+      .where(and(eq(authEmailCodes.id, row.id), isNull(authEmailCodes.usedAt))).returning({ id: authEmailCodes.id });
+    return used.length === 1 ? 'ok' : 'used';
   }
-  return verdict;
+  if (claimed[0].attempts >= OTP_MAX_ATTEMPTS) {
+    await db.update(authEmailCodes).set({ usedAt: now }).where(eq(authEmailCodes.id, row.id));
+  }
+  return 'wrong';
 }

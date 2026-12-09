@@ -1,7 +1,7 @@
 /**
  * GET /api/org/cohorts/:id/dashboard
  * Teacher dashboard data (seats, weekly completion, top missed words / confusion
- * pairs, private leaderboard). Allowed: a teacher member of this cohort, or any staff role.
+ * pairs, private leaderboard). Allowed: a teacher member of this cohort, or the admin tier.
  */
 import { NextRequest } from 'next/server';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';

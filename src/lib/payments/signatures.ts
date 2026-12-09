@@ -37,11 +37,20 @@ export function verifyPaystack(rawBody: string, signature: string | null, secret
 /**
  * SSLCommerz IPN: take the fields named in `verify_key` (comma list), add `store_passwd` = md5(store password),
  * sort keys alphabetically, join as `k=v&k=v`, md5 the string, compare with `verify_sign`.
- * (SSLCommerz also recommends calling the order-validation API; the webhook route does that when enabled.)
+ * The signed key list is attacker-chosen, so the signature only counts if it COVERS tran_id, status, amount,
+ * val_id and a currency field (security review M2). The route then still calls the validation API (val_id).
  */
+export const SSLCOMMERZ_REQUIRED_SIGNED = ['tran_id', 'status', 'amount', 'val_id'] as const;
+
+export function sslcommerzSignedFieldsOk(keys: string): boolean {
+  const set = new Set(keys.split(',').map((k) => k.trim()));
+  return SSLCOMMERZ_REQUIRED_SIGNED.every((k) => set.has(k)) && (set.has('currency_type') || set.has('currency'));
+}
+
 export function verifySslcommerz(fields: Record<string, string>, storePassword: string): boolean {
   const { verify_sign: sign, verify_key: keys } = fields;
   if (!sign || !keys || !storePassword) return false;
+  if (!sslcommerzSignedFieldsOk(keys)) return false;
   const picked: Record<string, string> = {};
   for (const k of keys.split(',')) picked[k] = fields[k] ?? '';
   picked.store_passwd = createHash('md5').update(storePassword).digest('hex');

@@ -151,7 +151,13 @@ export const authOptions: NextAuthOptions = {
       // already verified in its authorize(); we still run it through the same
       // gmail-authorized / auto-provision path below.
       const isDevLogin = IS_DEV && account?.provider === 'dev-login'
-      const email = user.email?.toLowerCase() || ''
+      const email = (user.email ?? '').trim().toLowerCase()
+      // No identity without an email: an empty address would otherwise provision (or collide on) one shared
+      // account row for every such sign-in (security review M6). Applies to every provider.
+      if (!email) {
+        await logAuthEvent('signin_denied', { email: '' })
+        return false
+      }
       // Email-code and Apple sign-in (flagged providers) skip the @gmail.com rule below;
       // that rule is unchanged for Google (removing it is ENG-07).
       const isFlaggedProvider = (account?.provider === 'email-otp' && emailOtpEnabled())
@@ -171,7 +177,9 @@ export const authOptions: NextAuthOptions = {
       }
       // Auto-provision new gmail user. If access-control.json lists them as an
       // admin/super_admin, honor that role; otherwise default to free-tier student.
-      const configRole = getConfigUser(email)?.role ?? 'student'
+      // Email-code and Apple provisioning is ALWAYS 'student': a mailbox-only proof must never mint a role from
+      // access-control.json. Only Google (and dev-login) keep the configured-role behaviour.
+      const configRole = isFlaggedProvider ? 'student' : (getConfigUser(email)?.role ?? 'student')
       const configName = getConfigUser(email)?.name
       try {
         await db.insert(users).values({

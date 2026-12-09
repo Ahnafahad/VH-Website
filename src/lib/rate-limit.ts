@@ -50,15 +50,19 @@ export function bucketFor(key: string, windowMs: number, now: number): { bucketK
  * @param key        Unique identifier, e.g. `${userId}:${routeName}`
  * @param maxAttempts Maximum number of requests allowed in the window
  * @param windowMs   Time window in milliseconds
+ * @param opts       `strict`: security-sensitive keys (OTP, invite redemption). Always uses the shared DB
+ *                   counters regardless of LEXICORE_DB_RATE_LIMIT and FAILS CLOSED (denies) if the DB errors,
+ *                   because a per-instance counter is no defence against a distributed guesser.
  * @returns true if the request is allowed, false if it should be rejected
  */
 export async function rateLimit(
   key: string,
   maxAttempts: number,
   windowMs: number,
+  opts: { strict?: boolean } = {},
 ): Promise<boolean> {
   const now = Date.now();
-  if (!dbRateLimitEnabled()) return memoryLimit(key, maxAttempts, windowMs, now);
+  if (!opts.strict && !dbRateLimitEnabled()) return memoryLimit(key, maxAttempts, windowMs, now);
 
   try {
     // Lazy import keeps the DB client out of unit tests and out of the default path.
@@ -71,6 +75,10 @@ export async function rateLimit(
     const count = Number((result.rows[0] as Record<string, unknown> | undefined)?.count ?? 1);
     return count <= maxAttempts;
   } catch (err) {
+    if (opts.strict) {
+      console.error('[rate-limit] DB limiter failed for a strict key; denying', err);
+      return false;
+    }
     console.error('[rate-limit] DB limiter failed, using in-memory fallback', err);
     return memoryLimit(key, maxAttempts, windowMs, now);
   }

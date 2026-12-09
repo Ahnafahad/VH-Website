@@ -2,21 +2,27 @@
  * Payments service: live-entitlement check, idempotent webhook processing, checkout order creation.
  * Degrades safely when the §6.2 tables are not pushed yet (isMissingSchemaError).
  */
-import { and, eq, gt, isNull, or } from 'drizzle-orm';
+import { and, eq, gt, isNull, lte, or } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { db, entitlements, paymentEvents, checkoutOrders } from '@/lib/db';
 import { isMissingSchemaError } from '@/lib/vocab/exams/flag';
 import { trackServerEvent } from '@/lib/telemetry';
 import { SKUS, skuPrice, type Provider } from './config';
+import { planRevenueCat, revenuecatSandboxAllowed } from './revenuecat';
 import { expiryFor, type NormalizedPayment } from './parse';
 
-/** Additive read used by plan.ts isUnlimited: any non-revoked, started, unexpired entitlement. */
-export async function hasLiveEntitlement(userId: number, now: Date = new Date()): Promise<boolean> {
+/**
+ * Additive read used by plan.ts isUnlimited: any non-revoked, STARTED, unexpired entitlement.
+ * With an `examId`, exam-scoped entitlements only count for that exam (unscoped ones always count).
+ */
+export async function hasLiveEntitlement(userId: number, now: Date = new Date(), examId?: number): Promise<boolean> {
   try {
     const [row] = await db.select({ id: entitlements.id }).from(entitlements)
       .where(and(
         eq(entitlements.userId, userId),
         isNull(entitlements.revokedAt),
+        lte(entitlements.startsAt, now),
+        examId === undefined ? undefined : or(isNull(entitlements.examId), eq(entitlements.examId, examId)),
         or(isNull(entitlements.expiresAt), gt(entitlements.expiresAt, now)),
       )).limit(1);
     return !!row;
@@ -35,37 +41,51 @@ export async function createOrder(userId: number, provider: Provider, skuId: str
 }
 
 /**
- * RevenueCat stub (Play / App Store). `app_user_id` must be set to our numeric user id by the app.
- * Grants on purchase/renewal events with the store's expiry; idempotent on the RevenueCat event id.
- * Product-to-SKU mapping and refund/expiry revocation are not wired yet (see PROGRESS).
+ * RevenueCat (Play / App Store). `app_user_id` must be OUR numeric user id (set by the app).
+ * Decisions live in the pure `planRevenueCat` (sandbox rejection, product->SKU allowlist, expiry rules,
+ * refund/expiry/cancellation revocation). Idempotent on the RevenueCat event id.
  */
-export async function processRevenueCat(body: { event?: Record<string, unknown> }, now: Date = new Date()): Promise<ProcessResult> {
+export async function processRevenueCat(
+  body: { event?: Record<string, unknown> }, now: Date = new Date(),
+  opts: { allowSandbox?: boolean } = { allowSandbox: revenuecatSandboxAllowed() },
+): Promise<ProcessResult> {
   const ev = body.event ?? {};
   const eventId = typeof ev.id === 'string' ? ev.id : '';
-  const type = typeof ev.type === 'string' ? ev.type : '';
   if (!eventId) return 'ignored';
-  const userId = Number(ev.app_user_id);
-  const grants = ['INITIAL_PURCHASE', 'RENEWAL', 'NON_RENEWING_PURCHASE'].includes(type);
-  const store = ev.store === 'PLAY_STORE' ? 'play' : ev.store === 'APP_STORE' ? 'appstore' : null;
-  const expMs = typeof ev.expiration_at_ms === 'number' ? ev.expiration_at_ms : null;
+  const plan = planRevenueCat(ev, now, opts);
   return db.transaction(async (tx) => {
     const ins = await tx.insert(paymentEvents).values({
-      provider: 'revenuecat', providerEventId: eventId, eventType: type,
-      userId: Number.isInteger(userId) && userId > 0 ? userId : null,
-      sku: typeof ev.product_id === 'string' ? ev.product_id : null, status: 'received',
+      provider: 'revenuecat', providerEventId: eventId, eventType: typeof ev.type === 'string' ? ev.type : '',
+      userId: plan.userId, sku: plan.sku ?? (typeof ev.product_id === 'string' ? ev.product_id : null), status: 'received',
     }).onConflictDoNothing().returning({ id: paymentEvents.id });
     if (ins.length === 0) return 'duplicate' as const;
     const mark = (status: string, detail?: string) =>
       tx.update(paymentEvents).set({ status, detail: detail ?? null }).where(eq(paymentEvents.id, ins[0].id));
-    if (!grants) { await mark('ignored', 'event type not a grant'); return 'ignored' as const; }
-    if (!Number.isInteger(userId) || userId <= 0 || !store || typeof ev.product_id !== 'string') {
-      await mark('failed', 'missing user, store or product'); return 'failed' as const;
+
+    if (plan.action === 'ignore') { await mark('ignored', plan.reason); return 'ignored' as const; }
+    if (plan.action === 'reject') { await mark('failed', plan.reason); return 'failed' as const; }
+
+    if (plan.action === 'grant') {
+      await tx.insert(entitlements).values({
+        userId: plan.userId!, source: plan.source, sku: plan.sku!, startsAt: now,
+        expiresAt: plan.expiresAt, externalRef: `rc:${eventId}`,
+      }).onConflictDoNothing();
+      await mark('granted');
+      return 'granted' as const;
     }
-    await tx.insert(entitlements).values({
-      userId, source: store, sku: ev.product_id, startsAt: now,
-      expiresAt: expMs ? new Date(expMs) : null, externalRef: `rc:${eventId}`,
-    }).onConflictDoNothing();
-    await mark('granted');
+
+    const own = and(
+      eq(entitlements.userId, plan.userId!), eq(entitlements.source, plan.source), eq(entitlements.sku, plan.sku!),
+      isNull(entitlements.revokedAt),
+    );
+    if (plan.action === 'revoke') {
+      await tx.update(entitlements).set({ revokedAt: now }).where(own);
+    } else {
+      // shorten: never extends; only pulls a later (or unlimited) expiry back to `to`
+      await tx.update(entitlements).set({ expiresAt: plan.to })
+        .where(and(own, or(isNull(entitlements.expiresAt), gt(entitlements.expiresAt, plan.to))));
+    }
+    await mark('granted', plan.action);
     return 'granted' as const;
   });
 }
@@ -96,6 +116,7 @@ export async function processPayment(provider: Provider, p: NormalizedPayment, n
       await mark('failed', `amount/currency mismatch: expected ${order.amountMinor} ${order.currency}`);
       return 'failed' as const;
     }
+    if (order.status === 'paid') { await mark('ignored', 'order already paid'); return 'ignored' as const; }
     const sku = SKUS[order.sku];
     if (!sku) { await mark('failed', 'unknown sku'); return 'failed' as const; }
 

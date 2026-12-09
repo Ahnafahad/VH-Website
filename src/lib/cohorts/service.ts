@@ -9,7 +9,7 @@ import {
   db, users, cohorts, cohortMemberships, entitlements, vocabUserExams, vocabUserProgress,
   vocabConfusionPairs, vocabQuizAnswers, vocabWords,
 } from '@/lib/db';
-import { isStaffRole } from '@/lib/auth/roles';
+import { isAdminRole } from '@/lib/auth/roles';
 import { publicName } from '@/lib/vocab/profile-prefs';
 import { userWeekStart } from '@/lib/time/user-time';
 import {
@@ -38,7 +38,7 @@ export async function addTeacher(cohortId: number, userId: number): Promise<void
     .onConflictDoUpdate({ target: [cohortMemberships.cohortId, cohortMemberships.userId], set: { role: 'teacher' } });
 }
 
-/** Redeem: lock exam + grant cohort entitlement. Idempotent for an existing member. */
+/** Redeem: lock exam + grant cohort entitlement. Idempotent for an existing member. The seat cap is enforced by SQL. */
 export async function redeemInvite(userId: number, code: string, now: Date = new Date()): Promise<{ cohortId: number; examId: number | null }> {
   const [cohort] = await db.select().from(cohorts).where(eq(cohorts.inviteCodeHash, hashInviteCode(code))).limit(1);
   if (!cohort) throw new CohortError('NOT_FOUND', 'That invite code is not valid');
@@ -52,7 +52,19 @@ export async function redeemInvite(userId: number, code: string, now: Date = new
     if (block === 'expired') throw new CohortError('EXPIRED', 'This cohort has ended');
     if (block === 'full') throw new CohortError('FULL', 'This cohort has no seats left');
 
-    if (!already) await tx.insert(cohortMemberships).values({ cohortId: cohort.id, userId, role: 'student' });
+    if (!already) {
+      // Atomic seat check: a single INSERT ... SELECT ... WHERE (count) < limit, so parallel redeems cannot
+      // overshoot the seat limit (security review M4). 0 rows = full, or the user joined concurrently.
+      const ins = await tx.run(sql`
+        INSERT OR IGNORE INTO cohort_memberships (cohort_id, user_id, role, joined_at)
+        SELECT ${cohort.id}, ${userId}, 'student', ${Math.floor(now.getTime() / 1000)}
+         WHERE (SELECT COUNT(*) FROM cohort_memberships WHERE cohort_id = ${cohort.id} AND role = 'student') < ${cohort.seatLimit}`);
+      if (ins.rowsAffected === 0) {
+        const [now2] = await tx.select({ id: cohortMemberships.id }).from(cohortMemberships)
+          .where(and(eq(cohortMemberships.cohortId, cohort.id), eq(cohortMemberships.userId, userId))).limit(1);
+        if (!now2) throw new CohortError('FULL', 'This cohort has no seats left');
+      }
+    }
 
     if (cohort.examId !== null) {
       // Auto-lock the student to the cohort's exam and make it primary.
@@ -74,16 +86,20 @@ export async function redeemInvite(userId: number, code: string, now: Date = new
   });
 }
 
-/** Teacher membership of this cohort, or any staff role. */
+/** Admin tier sees every cohort; everyone else (instructors included) only cohorts where they are a teacher member. */
 export async function canViewCohort(user: { id: number; role: string | null }, cohortId: number): Promise<boolean> {
-  if (isStaffRole(user.role)) return true;
+  if (isAdminRole(user.role)) return true;
   const [m] = await db.select({ role: cohortMemberships.role }).from(cohortMemberships)
     .where(and(eq(cohortMemberships.cohortId, cohortId), eq(cohortMemberships.userId, user.id))).limit(1);
   return m?.role === 'teacher';
 }
 
 export async function getCohortDashboard(cohortId: number, now: Date = new Date()) {
-  const [cohort] = await db.select().from(cohorts).where(eq(cohorts.id, cohortId)).limit(1);
+  // Explicit columns: never return inviteCodeHash (security review M3).
+  const [cohort] = await db.select({
+    id: cohorts.id, orgName: cohorts.orgName, name: cohorts.name, examId: cohorts.examId,
+    seatLimit: cohorts.seatLimit, expiresAt: cohorts.expiresAt, inviteCodeHint: cohorts.inviteCodeHint,
+  }).from(cohorts).where(eq(cohorts.id, cohortId)).limit(1);
   if (!cohort) return null;
 
   const studentRows = await db

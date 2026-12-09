@@ -7,7 +7,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isProvider, providerEnabled, type Provider } from '@/lib/payments/config';
 import { verifyStripe, verifyRazorpay, verifyPaystack, verifySslcommerz, verifyRevenueCat } from '@/lib/payments/signatures';
-import { parseStripe, parseRazorpay, parsePaystack, parseSslcommerz } from '@/lib/payments/parse';
+import { parseStripe, parseRazorpay, parsePaystack } from '@/lib/payments/parse';
+import { validateSslcommerz } from '@/lib/payments/sslcommerz-validate';
 import { processPayment, processRevenueCat } from '@/lib/payments/service';
 
 export const runtime = 'nodejs';
@@ -35,7 +36,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ provider: 
     if (p === 'sslcommerz') {
       const fields = Object.fromEntries(new URLSearchParams(raw)) as Record<string, string>;
       if (!verifySslcommerz(fields, env.SSLCOMMERZ_STORE_PASSWORD ?? '')) return unauthorized();
-      return ok(await processPayment(p, parseSslcommerz(fields)));
+      // Signature is not enough: confirm with SSLCommerz (val_id) and use ITS tran_id/amount/currency.
+      const validated = await validateSslcommerz(fields, env as Record<string, string | undefined>);
+      return ok(await processPayment(p, validated));
     }
 
     let valid = false;

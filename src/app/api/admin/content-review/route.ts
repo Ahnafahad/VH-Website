@@ -1,13 +1,13 @@
 /**
  * /api/admin/content-review  (staff: admin | super_admin | instructor, via requireStaff)
  *   GET   ?kind=sense,translation,...&status=draft,approved   unified review queue
- *   POST  { kind, id, to }   draft -> approved -> published (or rejected), validated transitions
+ *   POST  { kind, id, to }   draft -> approved -> published (or rejected), validated transitions; `published` is admin-tier only
  */
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 import { requireStaff } from '@/lib/tests/route-helpers';
-import { REVIEW_KINDS, type ReviewKind, type ReviewStatus } from '@/lib/content-review/core';
+import { REVIEW_KINDS, canSetStatus, type ReviewKind, type ReviewStatus } from '@/lib/content-review/core';
 import { listQueue, transition } from '@/lib/content-review/service';
 
 const STATUSES = ['draft', 'approved', 'published', 'rejected'] as const;
@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
     const staff = await requireStaff();
     const parsed = postSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) throw new ApiException('Invalid request body', 400);
+    if (!canSetStatus(staff.role, parsed.data.to)) throw new ApiException('Only an administrator can publish content', 403, 'FORBIDDEN');
     const r = await transition(parsed.data.kind, parsed.data.id, parsed.data.to, staff.id);
     if (!r.ok) {
       if (r.reason === 'not_found') throw new ApiException('Item not found', 404);

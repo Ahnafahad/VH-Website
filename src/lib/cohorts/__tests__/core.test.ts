@@ -5,7 +5,7 @@ import { canTransition, contrastStatusFor } from '@/lib/content-review/core';
 describe('cohort invite codes', () => {
   it('generates XXXX-XXXX and normalises to the same hash', () => {
     const c = generateInviteCode();
-    expect(c).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    expect(c).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
     expect(hashInviteCode(normalizeInviteCode(c.toLowerCase()))).toBe(hashInviteCode(normalizeInviteCode(c)));
   });
 });

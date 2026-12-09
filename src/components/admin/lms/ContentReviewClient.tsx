@@ -13,7 +13,7 @@ const KINDS: { id: ReviewKind | 'all'; label: string }[] = [
   { id: 'translation', label: 'Translations' }, { id: 'contrast', label: 'Contrasts' }, { id: 'question', label: 'Questions' },
 ];
 
-export default function ContentReviewClient() {
+export default function ContentReviewClient({ canPublish = false }: { canPublish?: boolean }) {
   const [kind, setKind] = useState<ReviewKind | 'all'>('all');
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +75,7 @@ export default function ContentReviewClient() {
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   {it.status === 'draft' && <PrimaryBtn small disabled={disabled} onClick={() => move(it, 'approved')}>Approve</PrimaryBtn>}
-                  {it.status === 'approved' && <PrimaryBtn small disabled={disabled} onClick={() => move(it, 'published')}>Publish</PrimaryBtn>}
+                  {it.status === 'approved' && canPublish && <PrimaryBtn small disabled={disabled} onClick={() => move(it, 'published')}>Publish</PrimaryBtn>}
                   <DangerBtn small disabled={disabled} onClick={() => move(it, 'rejected')}>Reject</DangerBtn>
                 </div>
               </div>

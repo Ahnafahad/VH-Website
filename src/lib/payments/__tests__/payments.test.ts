@@ -23,8 +23,8 @@ describe('signatures', () => {
   });
   it('sslcommerz verify_sign', () => {
     const pass = 'pw';
-    const f: Record<string, string> = { tran_id: 'o1', status: 'VALID', amount: '499.00', verify_key: 'tran_id,status,amount' };
-    const str = `amount=499.00&status=VALID&store_passwd=${createHash('md5').update(pass).digest('hex')}&tran_id=o1`;
+    const f: Record<string, string> = { tran_id: 'o1', status: 'VALID', amount: '499.00', verify_key: 'tran_id,status,amount,val_id,currency_type', val_id: 'v1', currency_type: 'BDT' };
+    const str = `amount=499.00&currency_type=BDT&status=VALID&store_passwd=${createHash('md5').update(pass).digest('hex')}&tran_id=o1&val_id=v1`;
     f.verify_sign = createHash('md5').update(str).digest('hex');
     expect(verifySslcommerz(f, pass)).toBe(true);
     expect(verifySslcommerz({ ...f, amount: '1.00' }, pass)).toBe(false);

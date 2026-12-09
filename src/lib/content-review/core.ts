@@ -32,3 +32,9 @@ export interface QueueItem {
   title: string;
   detail: string;
 }
+
+/** Staff may view and set draft/approved/rejected; only the admin tier may publish (security review M5). */
+export function canSetStatus(role: string | null | undefined, to: ReviewStatus): boolean {
+  if (to !== 'published') return true;
+  return role === 'admin' || role === 'super_admin';
+}
