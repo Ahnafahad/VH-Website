@@ -22,8 +22,13 @@ const DEFAULT_COLORS = ['var(--color-lx-accent-gold)', 'var(--color-lx-text-prim
  */
 export default function Burst({ trigger, count = 12, radius = 56, delay = 0, colors = DEFAULT_COLORS }: Props) {
   const reduced = useLxReducedMotion();
-  const [live, setLive] = useState(trigger);
-  if (live !== trigger && trigger) setLive(trigger);
+  // Fires on mount when a trigger is given (celebrations mount with theirs), then on every change.
+  const [fired, setFired] = useState(trigger);
+  const [live, setLive] = useState(trigger || null);
+  if (trigger !== fired) {
+    setFired(trigger);
+    if (trigger) setLive(trigger);
+  }
 
   useEffect(() => {
     if (!live) return;
