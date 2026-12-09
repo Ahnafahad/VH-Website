@@ -28,5 +28,7 @@ export function canSeeSeries(user: UserWithProducts, series: Pick<EssaySeries, '
   // prompts stay hidden from trial walk-ins until the trial opens
   if (series.id === MOCK_TRIAL.essaySeriesId && inMockTrialAccess() && new Date() >= MOCK_TRIAL.startsAt) return true;
   if (series.product === 'mock') return !!user.mockAccess; // a mock's essays follow Mock Access
+  // FBS Detailed students sit the FBS mocks too (tests allow ['fbs','fbs_detailed']); their essays must follow
+  if (series.product === 'fbs' && user.products.includes('fbs_detailed')) return series.batch === null || user.batch === series.batch;
   return canAccessLmsContent(user, { product: series.product, batch: series.batch });
 }
