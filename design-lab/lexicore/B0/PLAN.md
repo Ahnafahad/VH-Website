@@ -1,0 +1,32 @@
+# LexiCore B0: colour tokens only (PLAN, awaiting client approval)
+
+Goal: red becomes a rare accent (primary CTA and errors only). The app leans on near-black, off-white text and one quiet neutral scale. Gold and green stay, but used less and smaller. No layout or motion changes in B0.
+
+## What I found before planning
+
+- `--color-lx-accent-red` is used **176 times** (in 57 files). Most of those uses aren't CTAs: eyebrow labels, icons, hover borders, focus rings, progress dots, the "next action" card border.
+- `#E63946` is hard-coded **167 times in 10 files**, so token changes never reach those uses.
+- So **changing token values alone cannot meet the brief**. If I dim the red value, the CTA dims too, and the hard-coded reds stay loud. B0 needs two things: (a) new values, and (b) moving the non-CTA red uses onto existing neutral tokens. The `lx-*` system stays as it is: no new prefix and no fork.
+
+## Steps (one skill per step, run in order)
+
+| # | Skill | Input | Output | Done when |
+|---|-------|-------|--------|-----------|
+| 1 | `impeccable` (quieter) | `src/app/globals.css` lx blocks, every file using `lx-accent-red` / `#E63946` | `B0/RED-AUDIT.md`: every red use sorted into **keep** (primary CTA, error, destructive) or **demote** (and to which neutral token) | Every use has a label, and the keep + demote counts add up to 176 + 167 |
+| 2 | `color-system` | RED-AUDIT.md, current dark and light lx values | `B0/TOKENS.md`: a neutral scale (base→text), semantic roles, new values for red, gold, success and the mastery colours, in dark and light | Every existing `--color-lx-*` token has a new value or is marked "unchanged", and no token is added or removed |
+| 3 | `dark-mode-design` | TOKENS.md (dark is the default theme) | Changes to TOKENS.md: surface elevation steps, less-saturated gold and green on near-black | Each of base, surface and elevated is visibly distinct (ΔL noted), and gold and green are less saturated than now |
+| 4 | `better-colors` | TOKENS.md, both themes | `B0/CONTRAST.md`: contrast ratio for every text/background pair and for CTA label on red | Every body-text pair is ≥ 4.5:1, every UI or focus edge is ≥ 3:1, and any pair that fails has been fixed in TOKENS.md |
+| 5 | Contact sheet (built from steps 1–4, no new skill) | TOKENS.md + real LexiCore content | `B0/index.html`: **Colour B0-1…B0-4**, four restraint levels (from "red only on the CTA" to "red on CTA, errors and active nav"), each shown on 3 real screens (Home next-action, quiz right/wrong, onboarding goal pick) in 390px frames, ⭐ on my pick | Four clearly different directions, each tile shows its ID, a one-line idea and the skill that shaped it |
+| 6 | `frontend-visual-qa` | `B0/index.html` | Screenshots at 390px and 1440px, one per category, shown in chat | IDs readable, no clipping or overflow, both themes shown → **STOP for your picks** |
+
+**After your picks** (not counted in the steps above): apply the picked values in `globals.css`, move the demoted uses from RED-AUDIT.md onto neutral tokens, and swap the hard-coded `#E63946` for tokens. Then open a PR on `claude/lexicore-B0`, give you the Vercel preview link and a phone checklist, and log the picks in `design-lab/lexicore/DECISIONS.md`.
+
+## Why this order
+
+Audit first, so the palette is built for real usage. Next the system, then dark-mode tuning (dark is the default), then contrast to check the values hold, then the sheet, built only from checked values.
+
+## Kit skills left out of B0, and why
+
+- `unslop-anything`, `better-typography`, `better-interface`, `critique-visual-hierarchy`, `mobile-native`: about layout, type and feel. They belong to the later B (screens) stage, not to tokens.
+- `critique-color`: overlaps with step 4 for one palette. It's better used in stage D on the finished screens.
+- Every motion skill: stage C.
