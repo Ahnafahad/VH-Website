@@ -166,7 +166,7 @@ function buildRows(data: HomeData): RowSpec[] {
     rows.push({
       key: 'review',
       title: `${data.dueWordsCount} word${data.dueWordsCount !== 1 ? 's' : ''} to review`,
-      href: '/vocab/review',
+      href: '/vocab/review?start=1',
     });
   }
   rows.push({ key: 'hunt', title: 'Daily Word Hunt', hint: 'Play', href: '/vocab/games/word-hunt' });
