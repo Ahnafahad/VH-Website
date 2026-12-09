@@ -18,6 +18,20 @@ Playbook for the LexiCore (vocab app) polish and motion pass. Every skill named 
 - No Duolingo-style mascots or candy colours. No glassmorphism or SaaS gradients.
 - Vibration/sound are enhancements only.
 
+## Plan first, then one skill at a time (mandatory)
+
+Every session opens with a plan, and the client approves it before any work starts.
+
+1. **Write the plan** to `design-lab/lexicore/<stage>/PLAN.md`. It is an ordered list of steps, with **one skill per step**:
+   `Step N · <skill> · input (files/screens) · output (file or finding) · done when (a check you can verify)`
+   Take the skills from this kit's stage list. Say why each one is in that order, and name any kit skill you are leaving out, with the reason.
+2. **Show the plan in chat and STOP** until the client approves or edits it.
+3. **Run the steps in order, one at a time.** Load only that step's skill, use it, write its output, tick the step in `PLAN.md` with a one-line result, then load the next skill. Never load several skills together, and never skip or merge steps on your own.
+4. **If a step shows the plan is wrong,** stop. Propose the change in chat, update `PLAN.md` only after the client agrees, and then go on.
+5. Each reply starts with a progress line: `Step 3/7 done (impeccable quieter) → next: Step 4 (color-system)`.
+
+The contact sheet is the last planned step(s) before the client picks. It brings together what the earlier skill steps found.
+
 ## Contact sheet before every stage (mandatory)
 
 Like a photographer's contact sheet: show ideas small, get picks, then build. **No production code for a stage until the client has picked from that stage's sheet.**
