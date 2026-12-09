@@ -99,7 +99,7 @@ function SessionComplete({
             <circle cx={64} cy={64} r={56} fill="none" strokeWidth={8} stroke="var(--color-lx-elevated)" />
             <motion.circle
               cx={64} cy={64} r={56} fill="none" strokeWidth={8}
-              stroke={pct >= 70 ? 'var(--color-lx-success)' : pct >= 40 ? 'var(--color-lx-warning)' : 'var(--color-lx-accent-red)'}
+              stroke={pct >= 70 ? 'var(--color-lx-success)' : pct >= 40 ? 'var(--color-lx-warning)' : 'var(--color-lx-danger)'}
               strokeLinecap="round"
               strokeDasharray={2 * Math.PI * 56}
               initial={{ strokeDashoffset: 2 * Math.PI * 56 }}
@@ -124,7 +124,7 @@ function SessionComplete({
           {[
             { label: 'Got It',   count: gotIt,  color: 'var(--color-lx-success)' },
             { label: 'Unsure',   count: unsure, color: 'var(--color-lx-warning)' },
-            { label: 'Missed',   count: missed, color: 'var(--color-lx-accent-red)' },
+            { label: 'Missed',   count: missed, color: 'var(--color-lx-danger)' },
           ].map(s => (
             <div key={s.label}
               className="flex flex-1 flex-col items-center gap-1 rounded-xl py-3"
@@ -148,7 +148,7 @@ function SessionComplete({
           <button
             onClick={() => onNext()}
             className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-semibold"
-            style={{ background: 'var(--color-lx-accent-red)', color: '#fff', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+            style={{ background: 'var(--color-lx-text-primary)', color: 'var(--color-lx-base)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
             Take the Quiz →
           </button>
@@ -167,7 +167,7 @@ function SessionComplete({
 /* ─── Rating buttons ─────────────────────────────────────── */
 function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disabled: boolean }) {
   const btns: { rating: Rating; label: string; icon: React.ReactNode; color: string; bg: string }[] = [
-    { rating: 'missed_it', label: 'Missed',  icon: <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />, color: 'var(--color-lx-accent-red)', bg: 'rgba(230,57,70,0.12)' },
+    { rating: 'missed_it', label: 'Missed',  icon: <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />, color: 'var(--color-lx-danger)', bg: 'color-mix(in srgb, var(--color-lx-danger) 12%, var(--color-lx-surface))' },
     { rating: 'unsure',    label: 'Unsure',  icon: <LexiArtwork path="flashcards/unsure.svg" width={28} height={28} />, color: 'var(--color-lx-warning)', bg: 'rgba(243,156,18,0.12)' },
     { rating: 'got_it',    label: 'Got It',  icon: <LexiArtwork path="flashcards/got-it.svg" width={28} height={28} />, color: 'var(--color-lx-success)', bg: 'rgba(46,204,113,0.12)' },
   ];
@@ -371,9 +371,9 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
   };
 
   const saveBanner = unsaved.length > 0 && (
-    <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-accent-red)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.8125rem'), fontWeight: 500 }}>
+    <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-danger)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.8125rem'), fontWeight: 500 }}>
       {unsaved.length === 1 ? "Couldn't save 1 rating." : `Couldn't save ${unsaved.length} ratings.`}{' '}
-      <button onClick={() => void retryUnsaved()} disabled={retrying} style={{ color: 'var(--color-lx-accent-red)', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
+      <button onClick={() => void retryUnsaved()} disabled={retrying} style={{ color: 'var(--color-lx-danger)', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
         {retrying ? 'Retrying…' : 'Retry'}
       </button>
     </p>
@@ -452,7 +452,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
       <div className="overflow-hidden rounded-full" style={{ height: 3, background: 'var(--color-lx-elevated)' }}>
         <motion.div
           className="h-full rounded-full"
-          style={{ background: 'var(--color-lx-accent-red)', boxShadow: '0 0 8px rgba(230,57,70,0.5)', originX: 0 }}
+          style={{ background: 'var(--color-lx-text-primary)', originX: 0 }}
           animate={{ scaleX: progress / 100 }}
           transition={{ duration: 0.4, ease: 'easeOut' }}
         />

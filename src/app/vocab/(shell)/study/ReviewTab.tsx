@@ -17,7 +17,6 @@ const C = {
   surface:   'var(--color-lx-surface)',
   elevated:  'var(--color-lx-elevated)',
   border:    'var(--color-lx-border)',
-  red:       'var(--color-lx-accent-red)',
   gold:      'var(--color-lx-accent-gold)',
   textPrim:  'var(--color-lx-text-primary)',
   textSec:   'var(--color-lx-text-secondary)',
@@ -29,14 +28,14 @@ const LEVEL_BG: Record<string, string> = {
   learning: 'rgba(244,168,40,0.15)',
   familiar: 'rgba(56,189,248,0.15)',
   strong:   'rgba(46,204,113,0.15)',
-  mastered: 'rgba(230,57,70,0.15)',
+  mastered: 'var(--color-lx-elevated)',
 };
 const LEVEL_TEXT: Record<string, string> = {
   new:      'rgba(160,160,160,0.9)',
   learning: 'var(--color-lx-accent-gold)',
   familiar: '#38bdf8',
   strong:   'var(--color-lx-success)',
-  mastered: 'var(--color-lx-accent-red)',
+  mastered: 'var(--color-lx-text-primary)',
 };
 
 // ─── Row animation variant ─────────────────────────────────────────────────────
@@ -66,10 +65,10 @@ function ReviewWordRow({
     ? (w.daysOverdue === 0 ? 'Due today' : `${w.daysOverdue}d overdue`)
     : `${Math.round(w.accuracyRate * 100)}% accuracy`;
 
-  const metaColor = variant === 'due' ? C.gold : C.red;
+  const metaColor = variant === 'due' ? C.gold : 'var(--color-lx-danger)';
   const metaBg    = variant === 'due'
     ? 'rgba(244,168,40,0.1)'
-    : 'rgba(230,57,70,0.1)';
+    : 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))';
 
   return (
     <motion.div
@@ -112,7 +111,7 @@ function ReviewWordRow({
           }}>
             {w.word}
           </p>
-          <p style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), color: C.red, fontStyle: 'italic', marginTop: 1 }}>
+          <p style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), color: 'var(--color-lx-text-secondary)', fontStyle: 'italic', marginTop: 1 }}>
             {w.partOfSpeech}
           </p>
         </div>
@@ -177,7 +176,7 @@ function ReviewWordRow({
                   {w.totalAttempts} attempt{w.totalAttempts !== 1 ? 's' : ''}
                 </span>
                 {w.consecutiveWrong > 0 && (
-                  <span style={{ fontFamily: SANS, fontSize: lxFs('0.6rem'), color: C.red }}>
+                  <span style={{ fontFamily: SANS, fontSize: lxFs('0.6rem'), color: 'var(--color-lx-danger)' }}>
                     {w.consecutiveWrong} wrong in a row
                   </span>
                 )}
@@ -245,19 +244,18 @@ function CtaRow({
         Study {count}
       </motion.button>
 
-      {/* Quiz — solid red */}
+      {/* Quiz — ivory */}
       <motion.button
         whileTap={{ scale: 0.97 }}
         onClick={() => router.push(`/vocab/practice/quiz?wordIds=${ids}`)}
         style={{
           flex: 1, padding: '0.75rem 0.5rem',
-          background: C.red,
+          background: 'var(--color-lx-text-primary)',
           border: 'none',
           borderRadius: 13, cursor: 'pointer',
           fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 600,
-          color: '#fff',
+          color: 'var(--color-lx-base)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
-          boxShadow: '0 3px 14px rgba(230,57,70,0.25)',
         }}
       >
         <Zap size={13} />
@@ -393,7 +391,7 @@ export default function ReviewTab({ reviewData }: Props) {
           )}
           {weakWords.length > 0 && (
             <span>
-              <span style={{ color: C.red, fontWeight: 700 }}>{weakWords.length}</span>
+              <span style={{ color: 'var(--color-lx-danger)', fontWeight: 700 }}>{weakWords.length}</span>
               {' '}struggling
             </span>
           )}
@@ -419,7 +417,7 @@ export default function ReviewTab({ reviewData }: Props) {
         label="Struggling"
         words={weakWords}
         variant="weak"
-        accent={C.red}
+        accent="var(--color-lx-danger)"
         emptyMessage="No struggling words detected yet."
       />
     </div>

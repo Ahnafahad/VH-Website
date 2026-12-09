@@ -50,7 +50,7 @@ function TabSwitcher({ active, onChange }: { active: PracticeTab; onChange: (t: 
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               style={{
                 position: 'absolute', bottom: -1, left: 0, right: 0,
-                height: 2, background: 'var(--color-lx-accent-red)', borderRadius: 1,
+                height: 2, background: 'var(--color-lx-text-primary)', borderRadius: 1,
               }}
             />
           )}
@@ -79,7 +79,7 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
       ? 'var(--color-lx-accent-gold)'
       : masteryPct >= 0.4
         ? '#f97316'
-        : 'var(--color-lx-accent-red)';
+        : 'var(--color-lx-text-muted)';
 
   const Chip = ({
     n, label, color,
@@ -114,16 +114,14 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
       transition={{ type: 'spring', stiffness: 380, damping: 28 }}
       onClick={() => { fb.play('select'); onToggle(); }}
       style={{
-        background: selected ? 'rgba(230,57,70,0.1)' : 'var(--color-lx-surface)',
-        border: selected ? '1.5px solid rgba(230,57,70,0.55)' : '1px solid var(--color-lx-border)',
+        background: selected ? 'var(--color-lx-elevated)' : 'var(--color-lx-surface)',
+        border: selected ? '1.5px solid var(--color-lx-text-primary)' : '1px solid var(--color-lx-border)',
         borderRadius: 16,
         padding: '0.625rem 0.5rem',
         cursor: 'pointer',
         display: 'flex', flexDirection: 'column', alignItems: 'center',
         gap: '0.4rem',
-        boxShadow: selected
-          ? 'inset 0 0 0 1px rgba(230,57,70,0.25), 0 1px 8px rgba(230,57,70,0.12)'
-          : 'none',
+        boxShadow: 'none',
         transition: 'background 0.18s, border-color 0.18s, box-shadow 0.18s',
         position: 'relative',
         width: '100%',
@@ -144,7 +142,7 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
               <LexiIcon
                 path="practice/letter-selected.svg"
                 size="100%"
-                color="var(--color-lx-accent-red)"
+                color="var(--color-lx-text-primary)"
                 style={{ width: '100%', height: '100%', opacity: 0.18, borderRadius: 16 }}
               />
             </motion.span>
@@ -158,13 +156,13 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
                 position: 'absolute', top: 5, right: 5,
                 width: 14, height: 14,
                 borderRadius: '50%',
-                background: 'var(--color-lx-accent-red)',
+                background: 'var(--color-lx-text-primary)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 zIndex: 2,
               }}
             >
               <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                <path d="M1.5 4l2 2 3-3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M1.5 4l2 2 3-3" stroke="var(--color-lx-base)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </motion.div>
           </>
@@ -174,7 +172,7 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
       <span style={{
         fontFamily: "var(--font-lexi-word), Georgia, serif",
         fontSize: lxFs('1.75rem'), fontWeight: 700,
-        color: selected ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-primary)',
+        color: 'var(--color-lx-text-primary)',
         lineHeight: 1, transition: 'color 0.18s',
       }}>
         {summary.letter}
@@ -221,17 +219,17 @@ function AnimatedCheck({ checked }: { checked: boolean }) {
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
       <motion.rect
         x="1" y="1" width="20" height="20" rx="5"
-        stroke="var(--color-lx-accent-red)"
+        stroke="var(--color-lx-text-primary)"
         strokeWidth="1.5"
         animate={{
           strokeOpacity: checked ? 1 : 0.35,
-          fill: checked ? 'rgba(230,57,70,0.15)' : 'transparent',
+          fill: checked ? 'var(--color-lx-elevated)' : 'transparent',
         }}
         transition={{ duration: 0.18 }}
       />
       <motion.path
         d="M6 11.5l3.5 3.5 6.5-7"
-        stroke="var(--color-lx-accent-red)"
+        stroke="var(--color-lx-text-primary)"
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -286,8 +284,8 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
     >
       <motion.div
         animate={{
-          borderColor: selected ? 'rgba(230,57,70,0.35)' : 'var(--color-lx-border)',
-          background:  selected ? 'rgba(230,57,70,0.05)' : 'transparent',
+          borderColor: selected ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)',
+          background:  selected ? 'var(--color-lx-elevated)' : 'transparent',
         }}
         transition={{ duration: 0.18 }}
         style={{
@@ -304,7 +302,7 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
             <LexiIcon
               path="practice/theme-selected-edge.svg"
               size={28}
-              color="var(--color-lx-accent-red)"
+              color="var(--color-lx-text-primary)"
               style={{ width: 28, height: '100%', opacity: 0.18 }}
             />
           </span>
@@ -315,7 +313,7 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
           transition={{ duration: 0.2 }}
           style={{
             width: 2, height: 28, borderRadius: 1, flexShrink: 0,
-            background: 'var(--color-lx-accent-red)',
+            background: 'var(--color-lx-text-primary)',
             transformOrigin: 'center',
           }}
         />
@@ -804,7 +802,7 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
                   else setSelected(new Set(allThemeIds));
                 }}
                 className="text-xs font-semibold"
-                style={{ color: 'var(--color-lx-accent-red)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+                style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
               >
                 {selected.size === allThemeIds.length ? 'Deselect all' : 'Select all'}
               </motion.button>
@@ -871,22 +869,22 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
           onClick={handleStart}
           whileTap={{ scale: 0.97 }}
           className="w-full md:max-w-2xl md:mx-auto rounded-2xl py-4 flex items-center justify-between px-6"
-          style={{ background: 'var(--color-lx-accent-red)', boxShadow: '0 4px 24px rgba(230,57,70,0.4)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", position: 'relative', overflow: 'hidden' }}
+          style={{ background: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", position: 'relative', overflow: 'hidden' }}
         >
           {/* start-accent.svg: decorative energy mark on the CTA */}
           <span aria-hidden style={{ position: 'absolute', right: 56, top: 0, bottom: 0, width: 32, pointerEvents: 'none', display: 'flex', alignItems: 'center' }}>
             <LexiArtwork path="practice/start-accent.svg" width={28} height={28} />
           </span>
           <div className="flex flex-col items-start" style={{ position: 'relative' }}>
-            <span className="text-base font-bold text-white leading-tight">Start Practice</span>
-            <span className="text-xs text-white/70 mt-0.5">
+            <span className="text-base font-bold leading-tight" style={{ color: 'var(--color-lx-base)' }}>Start Practice</span>
+            <span className="text-xs mt-0.5" style={{ color: 'var(--color-lx-base)', opacity: 0.7 }}>
               {activeTab === 'unit'
                 ? `${selected.size} theme${selected.size !== 1 ? 's' : ''} selected · up to ${Math.min(totalSelectedWords, 20)} questions`
                 : `${selectedLetters.size} letter${selectedLetters.size !== 1 ? 's' : ''} · up to ${Math.min(totalLetterWords, 20)} questions`}
             </span>
           </div>
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ position: 'relative', flexShrink: 0 }}>
-            <path d="M4 11h14M13 6l5 5-5 5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M4 11h14M13 6l5 5-5 5" stroke="var(--color-lx-base)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </motion.button>
       </div>

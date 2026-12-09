@@ -46,8 +46,8 @@ export default function SlideThemes({ onNext, stepLabel }: Props) {
             onClick={() => setExpanded(e => !e)}
             className="w-full rounded-xl px-4 py-3 text-left"
             style={{
-              background: expanded ? 'rgba(230,57,70,0.06)' : 'var(--color-lx-elevated)',
-              border: `1px solid ${expanded ? 'rgba(230,57,70,0.3)' : 'var(--color-lx-border)'}`,
+              background: expanded ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+              border: `1px solid ${expanded ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
               cursor: 'pointer',
               transition: 'background 0.2s, border-color 0.2s',
             }}
@@ -118,7 +118,7 @@ export default function SlideThemes({ onNext, stepLabel }: Props) {
                     >
                       <div
                         className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: 'var(--color-lx-accent-red)' }}
+                        style={{ background: 'var(--color-lx-text-primary)' }}
                       />
                       <span
                         className="lx-word"

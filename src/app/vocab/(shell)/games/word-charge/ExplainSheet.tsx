@@ -148,7 +148,7 @@ export default function ExplainSheet(props: Props) {
 
             {/* Verdict (wrong only) */}
             {props.mode === 'wrong' && (
-              <p style={{ fontFamily: SANS, fontSize: lxFs('0.78rem'), fontWeight: 600, color: 'var(--color-lx-accent-red)', marginBottom: '0.75rem' }}>
+              <p style={{ fontFamily: SANS, fontSize: lxFs('0.78rem'), fontWeight: 600, color: 'var(--color-lx-danger)', marginBottom: '0.75rem' }}>
                 Wrong — <em style={{ fontFamily: SERIF, fontSize: lxFs('0.9rem'), fontStyle: 'italic' }}>{word.word}</em> is{' '}
                 <SideChip connotation={word.connotation} />
               </p>
@@ -238,10 +238,10 @@ function WrongFooter({ onContinue, reduce }: { onContinue: () => void; reduce: b
       style={{
         width: '100%', minHeight: 48,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: 'var(--color-lx-accent-red)',
+        background: 'var(--color-lx-text-primary)',
         border: 'none', borderRadius: 14,
         fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 700,
-        color: '#fff', cursor: 'pointer',
+        color: 'var(--color-lx-base)', cursor: 'pointer',
       }}
     >
       Continue →

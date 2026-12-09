@@ -217,7 +217,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
       {saveError && (
         <div style={{
           padding: '1rem 1.125rem', borderRadius: 12, marginBottom: '1.25rem',
-          background: 'rgba(230,57,70,0.06)', border: '1px solid rgba(230,57,70,0.2)',
+          background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
           fontFamily: SANS, fontSize: lxFs('0.8rem'), color: 'var(--color-lx-text-secondary)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
         }}>
@@ -225,7 +225,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
           <button
             onClick={onSaveRetry}
             style={{
-              background: 'var(--color-lx-accent-red)', color: '#fff', border: 'none',
+              background: 'var(--color-lx-text-primary)', color: 'var(--color-lx-base)', border: 'none',
               borderRadius: 8, padding: '0.4rem 0.75rem',
               fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 700, cursor: 'pointer', minHeight: 36, flexShrink: 0,
             }}
@@ -309,7 +309,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
           <div style={{ display: 'flex', gap: 8, marginBottom: '1.25rem' }}>
             {[
               { label: 'Correct', value: result.correct,  color: 'var(--color-lx-success)' },
-              { label: 'Wrong',   value: result.wrong,    color: 'var(--color-lx-accent-red)' },
+              { label: 'Wrong',   value: result.wrong,    color: 'var(--color-lx-danger)' },
               { label: 'Skipped', value: result.skipped,  color: 'var(--color-lx-text-muted)' },
             ].map(s => (
               <div key={s.label} style={{

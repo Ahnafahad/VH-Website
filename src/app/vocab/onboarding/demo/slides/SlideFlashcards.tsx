@@ -11,7 +11,7 @@ import { lxFs } from '@/lib/vocab/ui';
 const RATINGS = [
   { label: 'Got It',    color: 'var(--color-lx-success)', points: '+10' },
   { label: 'Unsure',    color: 'var(--color-lx-accent-gold)', points: '+2' },
-  { label: 'Missed It', color: 'var(--color-lx-accent-red)', points: '+0' },
+  { label: 'Missed It', color: 'var(--color-lx-danger)', points: '+0' },
 ];
 
 interface Props { onNext: () => void; stepLabel: string }
@@ -114,8 +114,8 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
                 <div
                   className="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-2xl px-4 text-center"
                   style={{
-                    background: 'linear-gradient(135deg, rgba(230,57,70,0.08) 0%, rgba(230,57,70,0.02) 100%)',
-                    border: '1px solid rgba(230,57,70,0.25)',
+                    background: 'var(--color-lx-elevated)',
+                    border: '1px solid var(--color-lx-border)',
                     transform: 'rotateY(180deg)',
                   }}
                 >

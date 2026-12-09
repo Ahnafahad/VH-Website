@@ -123,14 +123,14 @@ const LEVEL_COLORS: Record<string, string> = {
 };
 
 const CATEGORY_ACCENT: Record<string, string> = {
-  short_term: '#E63946',
-  mid_term:   '#E63946',
+  short_term: 'var(--color-lx-text-secondary)',
+  mid_term:   'var(--color-lx-text-secondary)',
   long_term:  '#F4A828',
   ultimate:   '#F4A828',
 };
 
 function badgeAccent(category: BadgeRow['category']): string {
-  return CATEGORY_ACCENT[category] ?? '#E63946';
+  return CATEGORY_ACCENT[category] ?? 'var(--color-lx-text-secondary)';
 }
 
 // ─── Animation variants ───────────────────────────────────────────────────────
@@ -209,7 +209,7 @@ function HexAvatar({ initials: init }: { initials: string }) {
         style={{
           position:     'absolute',
           inset:        -3,
-          background:   'conic-gradient(from 0deg, var(--color-lx-accent-red), var(--color-lx-accent-gold) 50%, transparent 55%, transparent 65%, #E6394660, var(--color-lx-accent-red))',
+          background:   'conic-gradient(from 0deg, var(--color-lx-text-secondary), var(--color-lx-accent-gold) 50%, transparent 55%, transparent 65%, var(--color-lx-text-secondary))',
           clipPath:     'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)',
         }}
       />
@@ -218,7 +218,7 @@ function HexAvatar({ initials: init }: { initials: string }) {
         style={{
           position:       'absolute',
           inset:          3,
-          background:     'var(--color-lx-accent-red)',
+          background:     'var(--color-lx-elevated)',
           clipPath:       'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)',
           display:        'flex',
           alignItems:     'center',
@@ -275,7 +275,7 @@ interface ToggleProps {
   accent?:  string;
 }
 
-function LuxToggle({ on, onChange, disabled, accent = '#E63946' }: ToggleProps) {
+function LuxToggle({ on, onChange, disabled, accent = 'var(--color-lx-text-primary)' }: ToggleProps) {
   return (
     <motion.button
       role="switch"
@@ -288,8 +288,8 @@ function LuxToggle({ on, onChange, disabled, accent = '#E63946' }: ToggleProps) 
         width:         46,
         height:        26,
         borderRadius:  13,
-        background:    on ? `${accent}33` : 'rgba(255,255,255,0.07)',
-        border:        on ? `1.5px solid ${accent}66` : '1.5px solid rgba(255,255,255,0.12)',
+        background:    on ? `color-mix(in srgb, ${accent} 20%, transparent)` : 'rgba(255,255,255,0.07)',
+        border:        on ? `1.5px solid color-mix(in srgb, ${accent} 40%, transparent)` : '1.5px solid rgba(255,255,255,0.12)',
         cursor:        disabled ? 'not-allowed' : 'pointer',
         flexShrink:    0,
         outline:       'none',
@@ -309,7 +309,7 @@ function LuxToggle({ on, onChange, disabled, accent = '#E63946' }: ToggleProps) 
           height:       18,
           borderRadius: '50%',
           background:   on ? accent : 'rgba(255,255,255,0.4)',
-          boxShadow:    on ? `0 0 8px ${accent}60` : 'none',
+          boxShadow:    on ? `0 0 8px color-mix(in srgb, ${accent} 38%, transparent)` : 'none',
         }}
       />
     </motion.button>
@@ -651,7 +651,7 @@ export default function ProfileScreen({
                 fontWeight:    activeTab === tab ? 600 : 400,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color:         activeTab === tab ? '#D62B38' : 'var(--color-lx-text-muted)',
+                color:         activeTab === tab ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
                 transition:    'color 0.2s',
               }}>
                 {tab}
@@ -668,8 +668,8 @@ export default function ProfileScreen({
                     left:      '20%',
                     right:     '20%',
                     height:    2,
-                    background:'#D62B38',
-                    boxShadow: '0 0 8px #D62B3860',
+                    background:'var(--color-lx-text-primary)',
+                    boxShadow: 'none',
                   }}
                 />
               )}
@@ -721,7 +721,7 @@ export default function ProfileScreen({
                             color:        'var(--color-lx-text-primary)',
                             background:   'transparent',
                             border:       'none',
-                            borderBottom: '1.5px solid var(--color-lx-accent-red)',
+                            borderBottom: '1.5px solid var(--color-lx-text-primary)',
                             outline:      'none',
                             width:        '100%',
                             padding:      '0 0 2px',
@@ -737,7 +737,7 @@ export default function ProfileScreen({
                             left:            0,
                             width:           '100%',
                             height:          1.5,
-                            background:      'var(--color-lx-accent-red)',
+                            background:      'var(--color-lx-text-primary)',
                             transformOrigin: 'left center',
                             pointerEvents:   'none',
                           }}
@@ -860,7 +860,7 @@ export default function ProfileScreen({
                     fontFamily: "var(--font-lexi-word), Georgia, serif",
                     fontSize:   lxFs('clamp(2rem, 9vw, 2.875rem)'),
                     fontWeight: 600,
-                    color:      'var(--color-lx-accent-red)',
+                    color:      'var(--color-lx-text-primary)',
                     lineHeight: 1,
                   }}>
                     {data.levelStats.mastered.toLocaleString()}
@@ -882,7 +882,7 @@ export default function ProfileScreen({
                     transition={{ type: 'spring' as const, stiffness: 90, damping: 22, delay: 0.3 }}
                     style={{
                       height:          '100%',
-                      background:      'linear-gradient(90deg, var(--color-lx-accent-red), var(--color-lx-accent-gold))',
+                      background:      'var(--color-lx-text-primary)',
                       transformOrigin: 'left center',
                     }}
                   />
@@ -1002,7 +1002,7 @@ export default function ProfileScreen({
                           alignItems:    'center',
                           gap:           6,
                           overflow:      'hidden',
-                          ...(badge.earned ? { boxShadow: `inset 0 0 0 1px ${accent}55` } : {}),
+                          ...(badge.earned ? { boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${accent} 33%, transparent)` } : {}),
                         }}
                       >
                         {/* Badge art container */}
@@ -1017,14 +1017,14 @@ export default function ProfileScreen({
                               width={56}
                               height={56}
                               loading="lazy"
-                              style={badge.earned ? { filter: `drop-shadow(0 0 6px ${accent}55)` } : undefined}
+                              style={badge.earned ? { filter: `drop-shadow(0 0 6px color-mix(in srgb, ${accent} 33%, transparent))` } : undefined}
                             />
                           ) : (
                             <Icon
                               size={24}
                               color={badge.earned ? accent : '#ffffff'}
                               strokeWidth={1.5}
-                              style={badge.earned ? { filter: `drop-shadow(0 0 4px ${accent}80)` } : {}}
+                              style={badge.earned ? { filter: `drop-shadow(0 0 4px color-mix(in srgb, ${accent} 50%, transparent))` } : {}}
                             />
                           )}
 
@@ -1067,7 +1067,7 @@ export default function ProfileScreen({
                               <div style={{
                                 height:     '100%',
                                 width:      `${Math.min(100, badge.progress)}%`,
-                                background: 'var(--color-lx-accent-red)',
+                                background: 'var(--color-lx-text-primary)',
                               }} />
                             )}
                           </div>
@@ -1133,8 +1133,8 @@ export default function ProfileScreen({
                         alignItems: 'center',
                         gap:        5,
                         padding:    '4px 10px',
-                        background: levelFilter === f ? 'rgba(228,57,70,0.18)' : 'rgba(255,255,255,0.04)',
-                        border:     levelFilter === f ? '1px solid var(--color-lx-accent-red)' : '1px solid transparent',
+                        background: levelFilter === f ? 'var(--color-lx-elevated)' : 'rgba(255,255,255,0.04)',
+                        border:     levelFilter === f ? '1px solid var(--color-lx-text-primary)' : '1px solid transparent',
                         borderRadius: 2,
                         cursor:     'pointer',
                         whiteSpace: 'nowrap',
@@ -1403,8 +1403,8 @@ export default function ProfileScreen({
                       alignItems:    'center',
                       gap:           6,
                       padding:       '8px 14px',
-                      background:    'rgba(214,43,56,0.1)',
-                      border:        '1px solid rgba(214,43,56,0.25)',
+                      background:    'var(--color-lx-elevated)',
+                      border:        '1px solid var(--color-lx-border)',
                       borderRadius:  0,
                       cursor:        'pointer',
                       fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
@@ -1412,7 +1412,7 @@ export default function ProfileScreen({
                       fontWeight:    600,
                       letterSpacing: '0.08em',
                       textTransform: 'uppercase',
-                      color:         '#D62B38',
+                      color:         'var(--color-lx-text-secondary)',
                     }}
                   >
                     <CalendarDays size={13} />
@@ -1580,7 +1580,7 @@ export default function ProfileScreen({
                     on={notificationsEnabled && notifSupported && notifPermission !== 'unsupported' && notifPermission !== 'denied'}
                     onChange={toggleNotifications}
                     disabled={!notifSupported || notifPermission === 'unsupported' || notifPermission === 'denied' || notifLoading}
-                    accent="#D62B38"
+                   
                   />
                 </SettingRow>
 
@@ -1609,7 +1609,7 @@ export default function ProfileScreen({
                     <LuxToggle
                       on={dailyReminderEnabled}
                       onChange={toggleDailyReminder}
-                      accent="#D62B38"
+                     
                     />
                   </SettingRow>
                 )}
@@ -1622,7 +1622,7 @@ export default function ProfileScreen({
                   <LuxToggle
                     on={fb.soundEnabled}
                     onChange={(next) => { fb.setSoundEnabled(next); if (next) fb.play('tap'); }}
-                    accent="#D62B38"
+                   
                   />
                 </SettingRow>
 
@@ -1634,7 +1634,7 @@ export default function ProfileScreen({
                   <LuxToggle
                     on={fb.hapticsEnabled}
                     onChange={(next) => { fb.setHapticsEnabled(next); fb.play('tap'); }}
-                    accent="#D62B38"
+                   
                   />
                 </SettingRow>
               </motion.div>
@@ -1645,11 +1645,11 @@ export default function ProfileScreen({
                 <GoldRule />
 
                 <SettingRow icon={Accessibility} label="Reduce Motion" sublabel="Use calm fades instead of flips, sweeps, and celebration motion">
-                  <LuxToggle on={accessibility.reduceMotion} onChange={accessibility.setReduceMotion} accent="#D62B38" />
+                  <LuxToggle on={accessibility.reduceMotion} onChange={accessibility.setReduceMotion} />
                 </SettingRow>
 
                 <SettingRow icon={Type} label="Larger Text" sublabel="Increase interface text while keeping layouts responsive">
-                  <LuxToggle on={accessibility.largeText} onChange={accessibility.setLargeText} accent="#D62B38" />
+                  <LuxToggle on={accessibility.largeText} onChange={accessibility.setLargeText} />
                 </SettingRow>
               </motion.div>
 
@@ -1720,7 +1720,7 @@ export default function ProfileScreen({
                 <div style={{
                   marginTop:   12,
                   padding:     '1px',
-                  background:  'linear-gradient(135deg, rgba(214,43,56,0.15), rgba(214,43,56,0.05))',
+                  background:  'var(--color-lx-surface)',
                   borderRadius: 0,
                 }}>
                   <div style={{
@@ -1745,8 +1745,8 @@ export default function ProfileScreen({
                         alignItems:    'center',
                         gap:           8,
                         padding:       '10px 16px',
-                        background:    'rgba(214,43,56,0.08)',
-                        border:        '1px solid rgba(214,43,56,0.3)',
+                        background:    'var(--color-lx-elevated)',
+                        border:        '1px solid var(--color-lx-border)',
                         borderRadius:  0,
                         cursor:        'pointer',
                         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
@@ -1754,7 +1754,7 @@ export default function ProfileScreen({
                         fontWeight:    600,
                         letterSpacing: '0.06em',
                         textTransform: 'uppercase',
-                        color:         '#D62B38',
+                        color:         'var(--color-lx-text-secondary)',
                       }}
                     >
                       <LexiArtwork path="profile/sign-out.svg" width={14} height={14} />
@@ -1818,8 +1818,8 @@ export default function ProfileScreen({
                       width:          72,
                       height:         72,
                       borderRadius:   '50%',
-                      background:     b.earned ? `${accent}12` : 'rgba(255,255,255,0.04)',
-                      border:         b.earned ? `1px solid ${accent}40` : '1px solid rgba(255,255,255,0.08)',
+                      background:     b.earned ? `color-mix(in srgb, ${accent} 7%, transparent)` : 'rgba(255,255,255,0.04)',
+                      border:         b.earned ? `1px solid color-mix(in srgb, ${accent} 25%, transparent)` : '1px solid rgba(255,255,255,0.08)',
                       display:        'flex',
                       alignItems:     'center',
                       justifyContent: 'center',
@@ -1829,7 +1829,7 @@ export default function ProfileScreen({
                       {asset ? (
                         <LexiArtwork path={asset} width={68} height={68} />
                       ) : (
-                        <Icon size={32} color={accent} strokeWidth={1.4} style={b.earned ? { filter: `drop-shadow(0 0 6px ${accent}80)` } : {}} />
+                        <Icon size={32} color={accent} strokeWidth={1.4} style={b.earned ? { filter: `drop-shadow(0 0 6px color-mix(in srgb, ${accent} 50%, transparent))` } : {}} />
                       )}
                       {/* State overlays */}
                       {!b.earned && (
@@ -1861,7 +1861,7 @@ export default function ProfileScreen({
                     {b.earned && b.earnedAt ? (
                       <span style={{
                         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                        fontSize:   lxFs(11), color: `${accent}aa`, letterSpacing: '0.05em',
+                        fontSize:   lxFs(11), color: `color-mix(in srgb, ${accent} 67%, transparent)`, letterSpacing: '0.05em',
                       }}>
                         Earned {fmtEarned(b.earnedAt)}
                       </span>
@@ -1873,7 +1873,7 @@ export default function ProfileScreen({
                         <div style={{ height: 2, background: 'rgba(255,255,255,0.07)', borderRadius: 1 }}>
                           <div style={{
                             height: '100%', width: `${Math.min(100, b.progress)}%`,
-                            background: 'linear-gradient(90deg, var(--color-lx-accent-red), var(--color-lx-accent-gold))', borderRadius: 1,
+                            background: 'var(--color-lx-text-primary)', borderRadius: 1,
                             minWidth: b.progress > 0 ? 4 : 0,
                           }} />
                         </div>
@@ -1925,11 +1925,11 @@ export default function ProfileScreen({
                 <div style={{
                   width:          52, height: 52,
                   borderRadius:   '50%',
-                  background:     'rgba(214,43,56,0.1)',
-                  border:         '1px solid rgba(214,43,56,0.25)',
+                  background:     'color-mix(in srgb, var(--color-lx-danger) 10%, transparent)',
+                  border:         '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
                   display:        'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <LogOut size={22} color="#D62B38" strokeWidth={1.5} />
+                  <LogOut size={22} color="var(--color-lx-danger)" strokeWidth={1.5} />
                 </div>
               </div>
 
@@ -1956,7 +1956,7 @@ export default function ProfileScreen({
                 </button>
                 <button
                   onClick={() => signOut({ callbackUrl: '/auth/signin' })}
-                  style={{ ...sheetBtn, background: 'rgba(214,43,56,0.12)', color: '#D62B38', border: '1px solid rgba(214,43,56,0.3)', flex: 1 }}
+                  style={{ ...sheetBtn, background: 'transparent', color: 'var(--color-lx-danger)', border: '1px solid var(--color-lx-danger)', flex: 1 }}
                 >
                   Sign Out
                 </button>
@@ -2115,9 +2115,9 @@ export default function ProfileScreen({
                   disabled={!pickerDate || deadlineSaving}
                   style={{
                     ...sheetBtn,
-                    background: !pickerDate ? 'rgba(214,43,56,0.06)' : 'rgba(214,43,56,0.14)',
-                    color:      '#D62B38',
-                    border:     '1px solid rgba(214,43,56,0.3)',
+                    background: !pickerDate ? 'var(--color-lx-elevated)' : 'var(--color-lx-text-primary)',
+                    color:      !pickerDate ? 'var(--color-lx-text-disabled)' : 'var(--color-lx-base)',
+                    border:     'none',
                     flex:       1,
                     opacity:    deadlineSaving ? 0.6 : 1,
                   }}
@@ -2229,7 +2229,7 @@ function CardStylePanel({ word, initial }: { word: LivingCardWord; initial: Card
       </div>
       <CardStyleChips prefs={prefs} setPrefs={apply} />
       {error && (
-        <p role="alert" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs(12), color: 'var(--color-lx-accent-red)', margin: 0 }}>
+        <p role="alert" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs(12), color: 'var(--color-lx-danger)', margin: 0 }}>
           {error}
         </p>
       )}

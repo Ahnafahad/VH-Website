@@ -54,11 +54,11 @@ function GameError({ message, onBack }: { message: string; onBack: () => void })
       alignItems: 'center', justifyContent: 'center', padding: '2rem 1.5rem', gap: '1.25rem', textAlign: 'center',
     }}>
       <div style={{
-        background: 'rgba(230,57,70,0.08)', border: '1px solid rgba(230,57,70,0.25)',
+        background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
         borderRadius: 16, padding: '2rem 1.5rem',
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem',
       }}>
-        <AlertTriangle size={30} color="var(--color-lx-accent-red)" />
+        <AlertTriangle size={30} color="var(--color-lx-danger)" />
         <p style={{ fontFamily: SERIF, fontSize: lxFs('1.3rem'), fontWeight: 700, color: 'var(--color-lx-text-primary)' }}>
           Round unavailable
         </p>
@@ -68,7 +68,7 @@ function GameError({ message, onBack }: { message: string; onBack: () => void })
       </div>
       <button
         onClick={onBack}
-        style={{ fontFamily: SANS, fontSize: lxFs('0.85rem'), color: 'var(--color-lx-accent-red)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem' }}
+        style={{ fontFamily: SANS, fontSize: lxFs('0.85rem'), color: 'var(--color-lx-text-primary)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem' }}
       >
         ← Back to games
       </button>
@@ -315,10 +315,10 @@ export default function WordHuntScreen({ date }: { date?: string }) {
                 >
                   <div style={{
                     display: 'flex', alignItems: 'center', gap: 8, padding: '0.6rem 0.75rem',
-                    background: 'rgba(230,57,70,0.08)', border: '1px solid rgba(230,57,70,0.25)', borderRadius: 10,
+                    background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)', borderRadius: 10,
                   }}>
-                    {submitError.kind === 'judge-retry' ? <RotateCcw size={13} color="var(--color-lx-accent-red)" /> : <AlertTriangle size={13} color="var(--color-lx-accent-red)" />}
-                    <p style={{ fontFamily: SANS, fontSize: lxFs('0.76rem'), color: 'var(--color-lx-accent-red)', margin: 0, flex: 1 }}>
+                    {submitError.kind === 'judge-retry' ? <RotateCcw size={13} color="var(--color-lx-danger)" /> : <AlertTriangle size={13} color="var(--color-lx-danger)" />}
+                    <p style={{ fontFamily: SANS, fontSize: lxFs('0.76rem'), color: 'var(--color-lx-danger)', margin: 0, flex: 1 }}>
                       {submitError.kind === 'judge-retry' ? 'Could not evaluate — try again' : submitError.message}
                     </p>
                   </div>

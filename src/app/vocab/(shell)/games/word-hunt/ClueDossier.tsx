@@ -55,7 +55,7 @@ export default function ClueDossier({
         <span style={{
           fontFamily: SANS, fontSize: lxFs('0.58rem'), fontWeight: 700,
           letterSpacing: '0.16em', textTransform: 'uppercase',
-          color: 'var(--color-lx-accent-red)',
+          color: 'var(--color-lx-text-secondary)',
         }}>
           Today&apos;s Word
         </span>

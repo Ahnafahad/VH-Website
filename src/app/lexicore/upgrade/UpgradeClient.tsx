@@ -16,7 +16,7 @@ interface Plan {
 
 const C = {
   base: 'var(--color-lx-base)', surface: 'var(--color-lx-surface)', elevated: 'var(--color-lx-elevated)',
-  border: 'var(--color-lx-border)', red: 'var(--color-lx-accent-red)', gold: 'var(--color-lx-accent-gold)',
+  border: 'var(--color-lx-border)', gold: 'var(--color-lx-accent-gold)',
   textPrim: 'var(--color-lx-text-primary)', textSec: 'var(--color-lx-text-secondary)', textMuted: 'var(--color-lx-text-muted)',
   success: 'var(--color-lx-success)',
 } as const;
@@ -34,7 +34,7 @@ const inputStyle: React.CSSProperties = {
 const labelStyle: React.CSSProperties = { fontFamily: SANS, fontSize: '0.7rem', fontWeight: 600, color: C.textSec, display: 'block', marginBottom: 6 };
 const btnStyle: React.CSSProperties = {
   display: 'block', width: '100%', padding: 14, borderRadius: 12, border: 'none', textAlign: 'center',
-  background: C.red, color: '#fff', fontFamily: SANS, fontSize: '0.875rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'none',
+  background: 'var(--color-lx-accent-red)', color: '#fff', fontFamily: SANS, fontSize: '0.875rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'none',
   boxSizing: 'border-box',
 };
 
@@ -173,7 +173,7 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
 
       {claim?.status === 'rejected' && (
         <Card>
-          <p style={{ margin: 0, fontSize: '0.8rem', color: C.red, fontWeight: 600 }}>Your last claim was not accepted.</p>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-lx-danger)', fontWeight: 600 }}>Your last claim was not accepted.</p>
           {claim.note && <p style={{ margin: '6px 0 0', fontSize: '0.78rem', color: C.textSec }}>{claim.note}</p>}
           <p style={{ margin: '6px 0 0', fontSize: '0.78rem', color: C.textMuted }}>You can send a new claim below.</p>
         </Card>
@@ -189,7 +189,7 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
               <input id="code" value={codeInput} onChange={e => setCodeInput(e.target.value)} autoCapitalize="characters" autoComplete="off" placeholder="Enter code" style={inputStyle} />
               <button type="button" onClick={applyCode} disabled={!codeInput.trim()} style={{ padding: '0 16px', borderRadius: 10, background: C.elevated, border: `1px solid ${C.border}`, color: C.textPrim, fontFamily: SANS, fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', opacity: codeInput.trim() ? 1 : 0.6 }}>Apply</button>
             </div>
-            {codeError && <p style={{ margin: '6px 0 0', fontSize: '0.72rem', color: C.red }}>{codeError}</p>}
+            {codeError && <p style={{ margin: '6px 0 0', fontSize: '0.72rem', color: 'var(--color-lx-danger)' }}>{codeError}</p>}
           </>
         )}
       </Card>
@@ -219,9 +219,9 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
         <div>
           <label htmlFor="shot" style={labelStyle}>Payment screenshot (optional, JPG/PNG/WebP, max 5 MB)</label>
           <input id="shot" ref={fileRef} type="file" accept={TYPES.join(',')} onChange={e => pickFile(e.target.files?.[0] ?? null)} style={{ ...inputStyle, fontSize: 14 }} />
-          {fileError && <p style={{ margin: '6px 0 0', fontSize: '0.72rem', color: C.red }}>{fileError}</p>}
+          {fileError && <p style={{ margin: '6px 0 0', fontSize: '0.72rem', color: 'var(--color-lx-danger)' }}>{fileError}</p>}
         </div>
-        {error && <p role="alert" style={{ margin: 0, fontSize: '0.8rem', color: C.red }}>{error}</p>}
+        {error && <p role="alert" style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-lx-danger)' }}>{error}</p>}
         {note && <p style={{ margin: 0, fontSize: '0.75rem', color: C.textMuted }}>{note}</p>}
         <button type="submit" disabled={busy || !trxId.trim()} style={{ ...btnStyle, opacity: busy || !trxId.trim() ? 0.6 : 1 }}>
           {busy ? 'Sending…' : 'Submit payment'}

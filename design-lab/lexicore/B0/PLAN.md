@@ -50,3 +50,7 @@ Audit first, so the palette is built for real usage. Next the system, then dark-
 - `unslop-anything`, `better-typography`, `better-interface`, `critique-visual-hierarchy`, `mobile-native`: about layout, type and feel. They belong to the later B (screens) stage, not to tokens.
 - `critique-color`: overlaps with step 4 for one palette. It's better used in stage D on the finished screens.
 - Every motion skill: stage C.
+
+## Build (after picks)
+
+✅ Tokens in `globals.css` (both themes), `.lx-*` rules neutralised, `DESIGN.md` §4 and §Buttons rewritten. ✅ About 60 components moved to neutral, danger, warning or Btn-5 roles (two Sonnet subagents on separate files, then checked here). ✅ Zero hard-coded LexiCore reds left (`#E63946`, `#D62B38`, `#c42d39`, and their rgba forms). ESLint: 0 errors. tsc: clean apart from one missing generated file that existed before. Last Word vitest: 78/78.

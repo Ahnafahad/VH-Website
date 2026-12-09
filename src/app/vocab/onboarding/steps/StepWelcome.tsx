@@ -19,14 +19,14 @@ export default function StepWelcome({ userName, onNext }: Props) {
       <motion.div
         aria-hidden
         className="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(230,57,70,0.18) 0%, transparent 70%)' }}
+        style={{ background: 'transparent' }}
         animate={shouldReduceMotion ? {} : { x: [0, 14, -8, 0], y: [0, -12, 7, 0], scale: [1, 1.08, 0.95, 1] }}
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
         aria-hidden
         className="pointer-events-none absolute -bottom-24 -right-20 h-80 w-80 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(230,57,70,0.12) 0%, transparent 70%)' }}
+        style={{ background: 'transparent' }}
         animate={shouldReduceMotion ? {} : { x: [0, -16, 10, 0], y: [0, 10, -14, 0], scale: [1, 0.91, 1.07, 1] }}
         transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
       />
@@ -49,7 +49,7 @@ export default function StepWelcome({ userName, onNext }: Props) {
         <motion.div
           aria-hidden
           className="absolute inset-0 rounded-full blur-2xl"
-          style={{ background: 'rgba(230,57,70,0.28)' }}
+          style={{ background: 'transparent' }}
           animate={shouldReduceMotion ? { opacity: 0.5 } : { scale: [1, 1.22, 1], opacity: [0.5, 0.9, 0.5] }}
           transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
         />
@@ -66,7 +66,6 @@ export default function StepWelcome({ userName, onNext }: Props) {
               objectFit: 'contain',
               position:  'relative',
               zIndex:    1,
-              filter:    'drop-shadow(0 2px 16px rgba(230,57,70,0.55)) drop-shadow(0 0 32px rgba(230,57,70,0.25))',
             }}
           />
         </div>
@@ -101,7 +100,7 @@ export default function StepWelcome({ userName, onNext }: Props) {
           }}
         >
           {firstName},<br />
-          <span style={{ color: 'var(--color-lx-accent-red)' }}>exam day is coming.</span>
+          <span style={{ color: 'var(--color-lx-text-primary)' }}>exam day is coming.</span>
         </h1>
         <p
           style={{
@@ -137,16 +136,17 @@ export default function StepWelcome({ userName, onNext }: Props) {
         <motion.div
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-[10px] blur-xl"
-          style={{ background: 'rgba(230,57,70,0.45)' }}
+          style={{ background: 'transparent' }}
           animate={shouldReduceMotion ? { opacity: 0.55 } : { opacity: [0.55, 1, 0.55] }}
           transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={onNext}
-          className="relative w-full rounded-[10px] py-4 text-lg font-semibold text-white lx-glow-red"
+          className="relative w-full rounded-[10px] py-4 text-lg font-semibold"
           style={{
-            background: 'linear-gradient(135deg, var(--color-lx-accent-red) 0%, #c42d39 100%)',
+            background: 'var(--color-lx-text-primary)',
+            color:      'var(--color-lx-base)',
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             minHeight:  56,
           }}
