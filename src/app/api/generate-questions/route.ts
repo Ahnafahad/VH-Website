@@ -1,3 +1,4 @@
+import { fallbackModel, geminiUrl, primaryModel } from '@/lib/ai/model-registry';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
           'Authorization': `Bearer ${deepSeekKey}`,
         },
         body: JSON.stringify({
-          model:    'deepseek-v4-flash',
+          model:    primaryModel(),
           messages: [{ role: 'user', content: prompt }],
           temperature: 0.7,
           max_tokens:  2048,
@@ -82,7 +83,7 @@ export async function POST(request: NextRequest) {
 
     if (!data && geminiKey) {
       const gmRes = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
+        geminiUrl(fallbackModel()),
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },

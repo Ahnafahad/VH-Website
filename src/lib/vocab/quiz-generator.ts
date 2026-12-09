@@ -8,6 +8,7 @@
  * Retries up to 2 times on parse failure.
  */
 
+import { fallbackModel, geminiUrl, primaryModel } from '@/lib/ai/model-registry';
 import { randomUUID } from 'crypto';
 import type { WordForDistractor, DistractorSelection } from '@/lib/vocab/distractor-selector';
 import type { VocabQuestionType } from '@/lib/db/schema';
@@ -337,7 +338,7 @@ async function callDeepSeek(prompt: string, maxTokens: number): Promise<AIQuesti
       'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model:       'deepseek-v4-flash',
+      model:       primaryModel(),
       messages:    [{ role: 'user', content: prompt }],
       temperature: 0.87,
       max_tokens:  maxTokens,
@@ -362,7 +363,7 @@ async function callGemini(prompt: string, maxTokens: number): Promise<AIQuestion
   if (!apiKey) throw new Error('GOOGLE_GEMINI_API_KEY is not configured');
 
   const response = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
+    geminiUrl(fallbackModel()),
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },

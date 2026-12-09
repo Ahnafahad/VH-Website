@@ -11,6 +11,7 @@
  * its own templated letter (src/lib/vocab/wrap.ts).
  */
 
+import { primaryModel } from '@/lib/ai/model-registry';
 import { and, eq } from 'drizzle-orm';
 import { db, wrapLetters } from '@/lib/db';
 import type { WrapCard } from './types';
@@ -86,7 +87,7 @@ async function callDeepSeek(text: string): Promise<string> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: 'deepseek-v4-flash',
+      model: primaryModel(),
       messages: [{ role: 'user', content: text }],
       temperature: 0.9,
       max_tokens: 260,

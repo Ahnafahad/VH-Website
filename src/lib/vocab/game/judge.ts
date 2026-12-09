@@ -7,6 +7,7 @@
  * total failure the caller must reject the request (attempt not consumed).
  */
 
+import { primaryModel } from '@/lib/ai/model-registry';
 import type { GuessRelation } from './types';
 
 const DEEPSEEK_URL   = 'https://api.deepseek.com/v1/chat/completions';
@@ -174,7 +175,7 @@ async function callDeepSeekJudge(prompt: string): Promise<JudgeResult> {
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model:       'deepseek-v4-flash',
+        model:       primaryModel(),
         messages:    [{ role: 'user', content: prompt }],
         temperature: 0.2,
         max_tokens:  600,

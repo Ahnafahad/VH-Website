@@ -7,6 +7,7 @@
  * Cached in vocabUserProgress (dailyMessage + dailyMessageDate).
  */
 
+import { primaryModel } from '@/lib/ai/model-registry';
 import { db, users, vocabUserProgress, vocabUserWordRecords } from '@/lib/db';
 import { eq, count } from 'drizzle-orm';
 import { getUnlockedWordIds } from './access-check';
@@ -134,7 +135,7 @@ Rules:
       'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model:       'deepseek-v4-flash',
+      model:       primaryModel(),
       messages:    [{ role: 'user', content: prompt }],
       temperature: 0.9,
       max_tokens:  120,

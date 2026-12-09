@@ -54,3 +54,11 @@ Then `node scripts/seed-vocab-exams.mjs --dry-run` and `--apply`. Until then eve
 - Exam Mode keyed by exam: POST quiz/generate `{type:'exam', examId}` (flag on) unlocks when >= 70% of the exam's CORE themes have every word reviewed (a word record exists), and draws only from that exam's word set; without `examId` the old Advanced-level gate applies.
 - Badges: 20 new ids `exam_<slug>_<25|50|75|100>` appended to `BADGE_DEFS`; existing badges untouched. Awarded in the checker only with `LEXICORE_MULTI_EXAM` on. "Reviewed" = has a word record (same definition as "The 800 Club").
 - Prompt context: `generateQuizQuestions(..., examPromptContext)`; default is the old Bangladeshi copy, so nothing changes with the flag off. User's primary exam supplies `vocab_exams.promptContext`.
+
+## §4.1 model registry, question bank
+
+- `src/lib/ai/model-registry.ts` holds all model ids (env `AI_PRIMARY_MODEL`/`AI_FALLBACK_MODEL`/`AI_CRITIC_MODEL`); defaults equal the old hard-coded ids. All 5 call sites now use it. Primary must be a DeepSeek-compatible id (endpoint choice is not yet model-driven); the registry exports `providerFor` for later.
+- Runtime assembly (flag `LEXICORE_QUESTION_BANK`): classic types (fill_blank, analogy, type_word, type_cloze) use the banked stem plus the existing personalised `selectDistractors` options; exam types take the user's confusion words first, then the row's static fallback distractors. correct_usage/synonym/antonym are not banked (built locally or already no-AI). Live LLM only for slots with no published row.
+- Every third slot is an exam-type item when the user has a primary exam and a published exam-type row exists (client to tune the mix).
+- Writer/critic script writes `draft` (QA + critic >= 0.8) or `rejected`; humans publish via the admin review queue. Dry-run by default; no API call without `--apply` and a key.
+- `questionSource` (bank|live_llm|mixed) is stored on the quiz session only when the bank flag is on (column may not exist pre-push).

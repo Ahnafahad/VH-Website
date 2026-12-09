@@ -37,8 +37,9 @@ import {
   buildLexicalQuestion,
 } from '@/lib/vocab/quiz-generator';
 import type { GeneratedQuestion } from '@/lib/vocab/quiz-generator';
-import { toClientExamQuestion } from '@/lib/vocab/exam-questions';
-import { multiExamEnabled, getUserExams, getExamCourseTree, getExamWordIds, examCoreProgress, getPromptContextForUser } from '@/lib/vocab/exams';
+import { toClientExamQuestion, isExamQuestionType } from '@/lib/vocab/exam-questions';
+import { questionBankEnabled, loadPublishedBank, pickBankRow, assembleClassicFromBank, assembleExamFromBank, sessionQuestionSource } from '@/lib/vocab/question-bank';
+import { multiExamEnabled, getUserExams, getExamCourseTree, getExamWordIds, examCoreProgress, getPromptContextForUser, getPrimaryExam } from '@/lib/vocab/exams';
 import {
   rankByPriority,
   weightedSample,
@@ -609,8 +610,34 @@ async function buildSession({
     };
   });
 
-  // Call AI — DeepSeek primary, Gemini fallback (may throw — safeApiHandler will catch)
-  const generated = await generateQuizQuestions(inputs, studentLevel, await getPromptContextForUser(userId));
+  // Question bank first (spec §4.1): reviewed stems + runtime personalised distractors.
+  // Live LLM (DeepSeek primary, Gemini fallback; may throw — safeApiHandler will catch)
+  // only for words without a published bank item.
+  const bankOn = questionBankEnabled();
+  const primaryExam = bankOn && multiExamEnabled() ? await getPrimaryExam(userId) : null;
+  const bankRows = bankOn ? await loadPublishedBank(correctIds, primaryExam?.id ?? null) : [];
+  const poolById = new Map(pool.map(w => [w.id, w.word]));
+  const slots: (GeneratedQuestion | null)[] = inputs.map((input, i) => {
+    if (bankRows.length === 0) return null;
+    if (primaryExam && i % 3 === 2) {
+      const examRow = bankRows.find(r => r.wordId === input.correct.id && isExamQuestionType(r.questionType));
+      const personal = (confusionByWord.get(input.correct.id) ?? [])
+        .sort((a, b) => b.count - a.count)
+        .map(c => poolById.get(c.wordBId))
+        .filter((w): w is string => !!w);
+      const q = examRow ? assembleExamFromBank(examRow, personal) : null;
+      if (q) return q;
+    }
+    const row = pickBankRow(bankRows, input.correct.id, input.type, input.difficulty);
+    return row ? assembleClassicFromBank(input, row) : null;
+  });
+  const liveIdx = slots.map((q, i) => (q ? -1 : i)).filter(i => i >= 0);
+  if (liveIdx.length > 0) {
+    const live = await generateQuizQuestions(liveIdx.map(i => inputs[i]), studentLevel, await getPromptContextForUser(userId));
+    liveIdx.forEach((slot, k) => { slots[slot] = live[k]; });
+  }
+  const generated = slots as GeneratedQuestion[];
+  const questionSource = sessionQuestionSource(generated.length - liveIdx.length, liveIdx.length);
 
   // Persist session
   const questionsJson = JSON.stringify(generated);
@@ -626,6 +653,7 @@ async function buildSession({
       correctAnswers: 0,
       difficultyLevel: studentLevel === 'beginner' ? 'beginner'
                      : studentLevel === 'intermediate' ? 'intermediate' : 'advanced',
+      ...(bankOn ? { questionSource, ...(primaryExam ? { examId: primaryExam.id } : {}) } : {}),
       startedAt: new Date(),
     })
     .returning({ id: vocabQuizSessions.id });
