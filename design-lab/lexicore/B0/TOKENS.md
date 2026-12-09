@@ -14,24 +14,24 @@ The same 20 `--color-lx-*` tokens, with new values only. Nothing is added or rem
 | Token | Now | New | Role after B0 |
 |---|---|---|---|
 | `base` | #0F0F0F | **#0E0E0D** | Page |
-| `surface` | #1A1A1A | **#171716** | Cards, sheets |
-| `elevated` | #242424 | **#201F1E** | Inputs, wells, selected rows (takes over red tints) |
-| `border` | #363636 | **#2C2B29** | Decorative hairlines (quieter). Input edges use `text-muted` |
+| `surface` | #1A1A1A | **#191817** | Cards, sheets |
+| `elevated` | #242424 | **#242321** | Inputs, wells, selected rows (takes over red tints) |
+| `border` | #363636 | **#33322F** | Decorative hairlines (quieter). Input edges use `text-muted` |
 | `text-primary` | #F5F5F5 | **#EDEBE6** | Headings, active nav, selected state, focus ring |
 | `text-secondary` | #B0B0B0 | **#ABA8A1** | Body, eyebrows (taking over from red eyebrows) |
-| `text-muted` | #858585 | **#8C8983** | Metadata, inactive nav |
-| `text-placeholder` | #7A7A7A | **#85827C** | Placeholders |
+| `text-muted` | #858585 | **#94918B** | Metadata, inactive nav |
+| `text-placeholder` | #7A7A7A | **#8F8C86** | Placeholders |
 | `text-disabled` | #737373 | **#6B6863** | Unavailable (no contrast minimum) |
 | `accent-red` | #E63946 | **#C4303D** | **Primary CTA fill only.** White label 5.47:1 |
 | `danger` | #E63946 | **#E5666F** | Wrong answer, error text, destructive. 5.1–5.9:1 as text |
 | `accent-gold` | #F4A828 | **#D9A441** | Points, milestones: small, and brief |
 | `accent-silver` | #A8A8A8 | **#A9A6A0** | Rank 2 |
 | `accent-bronze` | #CD7F32 | **#B98352** | Rank 3 |
-| `success` | #2ECC71 | **#5DB886** | Correct, mastered |
-| `warning` | #F39C12 | **#D99A45** | Offline, caution |
+| `success` | #2ECC71 | **#62B97F** | Correct, mastered |
+| `warning` | #F39C12 | **#D9924A** | Offline, caution |
 | `mastery-learning` | #F97316 | **#D08A55** | Mastery 1 |
 | `mastery-familiar` | #5BA3F5 | **#86A8D2** | Mastery 2 |
-| `mastery-strong` | #2DD4BF | **#66BBAC** | Mastery 3 |
+| `mastery-strong` | #2DD4BF | **#5FB9B9** | Mastery 3 |
 | `study` | #5BA3F5 | **#86A8D2** | Same value as familiar, as now |
 
 ## Light theme
@@ -75,3 +75,12 @@ The same 20 `--color-lx-*` tokens, with new values only. Nothing is added or rem
 - Games hub: should **one** play button be red, or none? (The audit found 3 red CTAs on one screen.)
 - Timers at low time: `danger`, or `warning`?
 - Steps 3 and 4 to check: teal (`mastery-strong`) and green (`success`) are close in hue. Step 3 checks that they still read as different steps.
+
+## Step 3 changes (`dark-mode-design`, measured in OKLCH)
+
+- **Surface steps were too tight for cheap screens** (ΔL 4.1 / 3.6). They're now base L16.3 → surface L21.0 → elevated L25.6 → border L31.7, steps of about 4.7, 4.6 and 6.1, all at one warm hue (68–107°, chroma ≤ 0.005, which reads as neutral).
+- **Muted text and placeholders moved up** (to #94918B and #8F8C86), because placeholders sit on `elevated` inputs and the old values only reached 4.1:1 there.
+- **Less saturated, as measured in OKLCH chroma:** gold 0.156 → 0.130, success 0.181 → 0.120, CTA red 0.208 → 0.184, learning 0.187 → 0.110, familiar 0.141 → 0.072, strong 0.133 → 0.086.
+- **Teal and green are pulled apart:** strong moves from hue 181° to 195° (bluer), and success from 158° to 153°. They're now 42° apart (was 23°), and the chroma difference adds to the separation.
+- **Warning moves off gold:** hue 72° → 64°, so offline and caution read amber-orange rather than points-gold.
+- Text stays off-white (#EDEBE6, L≈93); white is never used as text on near-black.

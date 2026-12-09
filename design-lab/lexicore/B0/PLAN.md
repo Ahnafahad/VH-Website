@@ -14,7 +14,7 @@ Goal: red becomes a rare accent (primary CTA and errors only). The app leans on 
 |---|-------|-------|--------|-----------|
 | ✅ 1 | `impeccable` (quieter) | `src/app/globals.css` lx blocks, every file using `lx-accent-red` / `#E63946` | `B0/RED-AUDIT.md`: every red use sorted into **keep** (primary CTA, error, destructive) or **demote** (and to which neutral token) | Every use has a label, and the keep + demote counts add up to 176 + 183 = 359 |
 | ✅ 2 | `color-system` | RED-AUDIT.md, current dark and light lx values | `B0/TOKENS.md`: a neutral scale (base→text), semantic roles, new values for red, gold, success and the mastery colours, in dark and light | Every existing `--color-lx-*` token has a new value or is marked "unchanged", and no token is added or removed |
-| 3 | `dark-mode-design` | TOKENS.md (dark is the default theme) | Changes to TOKENS.md: surface elevation steps, less-saturated gold and green on near-black | Each of base, surface and elevated is visibly distinct (ΔL noted), and gold and green are less saturated than now |
+| ✅ 3 | `dark-mode-design` | TOKENS.md (dark is the default theme) | Changes to TOKENS.md: surface elevation steps, less-saturated gold and green on near-black | Each of base, surface and elevated is visibly distinct (ΔL noted), and gold and green are less saturated than now |
 | 4 | `better-colors` | TOKENS.md, both themes | `B0/CONTRAST.md`: contrast ratio for every text/background pair and for CTA label on red | Every body-text pair is ≥ 4.5:1, every UI or focus edge is ≥ 3:1, and any pair that fails has been fixed in TOKENS.md |
 | 5 | Contact sheet (built from steps 1–4, no new skill) | TOKENS.md + real LexiCore content | `B0/index.html`: **Colour B0-1…B0-4**, four restraint levels (from "red only on the CTA" to "red on CTA, errors and active nav"), each shown on 3 real screens (Home next-action, quiz right/wrong, onboarding goal pick) in 390px frames, ⭐ on my pick | Four clearly different directions, each tile shows its ID, a one-line idea and the skill that shaped it |
 | 6 | `frontend-visual-qa` | `B0/index.html` | Screenshots at 390px and 1440px, one per category, shown in chat | IDs readable, no clipping or overflow, both themes shown → **STOP for your picks** |
@@ -24,6 +24,8 @@ Goal: red becomes a rare accent (primary CTA and errors only). The app leans on 
 **Step 1 result:** 359 uses: keep 86 (28 CTA, 58 error), demote 193, remove 75 (glows and gradients), exclude 5. Only 24% of red stays.
 
 **Step 2 result:** all 20 tokens have new values (dark and light). White on the current red CTA is only 4.17:1, which fails AA; the new CTA red gives 5.47:1. `danger` now has its own value, a softer red that is readable as text.
+
+**Step 3 result:** surface steps widened to ΔL ≈ 4.7/4.6/6.1, teal and green moved 42° apart (was 23°), warning moved off gold, and all feedback hues are 15–50% less saturated.
 
 ## Why this order
 
