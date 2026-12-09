@@ -3,7 +3,7 @@ import { eq, and, lte, sql, inArray } from 'drizzle-orm';
 import { getLetterIndex, type LetterSummary } from '@/lib/vocab/letter-data';
 import { unstable_cache } from 'next/cache';
 import { VocabCacheTag } from './cache-keys';
-import { FREE_WORD_POOL, PAID_WORD_POOL } from './constants';
+import { reachableWordCount } from './word-bank';
 import { getUnlockedWordIds, filterAccessibleWordIds } from './access-check';
 import { resolveStudentLevel, type StudentLevel } from './quiz-generator';
 import type { WordPriorityInput } from './priority-score';
@@ -172,7 +172,6 @@ async function _getPracticePageData(email: string): Promise<PracticePageData | n
       .where(eq(vocabUserSyllabuses.userId, user.id)),
   ]);
 
-  const phase = progress?.phase ?? 2;
 
   const { ids: unlockedIds, themeIds: unlockedThemes } = await getUnlockedWordIds(user.id);
 
@@ -275,7 +274,7 @@ async function _getPracticePageData(email: string): Promise<PracticePageData | n
 
   // The Deadline File — pace-sized batch of the next unmastered words in curriculum order
   const totalMastered = masteredRows.reduce((s, r) => s + r.count, 0);
-  const pool           = phase === 1 ? PAID_WORD_POOL : FREE_WORD_POOL;
+  const pool           = await reachableWordCount(unlockedIds);
   const remainingWords = Math.max(0, pool - totalMastered);
   const { requiredPace } = computeRequiredPace(progress?.deadline ?? null, remainingWords);
   if (requiredPace !== null) {

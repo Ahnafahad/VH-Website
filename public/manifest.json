@@ -1,7 +1,7 @@
 {
   "name": "LexiCore — VH Vocabulary",
   "short_name": "LexiCore",
-  "description": "Master 1000 words through smart flashcards and AI quizzes",
+  "description": "Master 1,000+ words through smart flashcards and AI quizzes",
   "start_url": "/vocab",
   "display": "standalone",
   "background_color": "#0F0F0F",

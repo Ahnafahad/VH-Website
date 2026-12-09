@@ -20,3 +20,13 @@ export const getAllWordsCached = unstable_cache(
   ['vocab-all-words'],
   { revalidate: 3600, tags: [WORD_BANK_TAG] },
 );
+
+/**
+ * Number of words a user can actually reach: the size of their unlocked set
+ * (`ids` from getUnlockedWordIds), or the whole cached bank when access is
+ * full (`ids === null`). Drives pace / "remaining words" math.
+ */
+export async function reachableWordCount(ids: Set<number> | null): Promise<number> {
+  if (ids) return ids.size;
+  return (await getAllWordsCached()).length;
+}

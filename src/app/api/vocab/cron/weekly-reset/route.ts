@@ -3,15 +3,16 @@
  *
  * Runs every Sunday midnight UTC (configured in vercel.json).
  * 1. Saves the top-3 weekly scorers to vocabHallOfFame.
- * 2. Resets all vocabUserProgress.weeklyPoints to 0.
+ * 2. Snapshots every user with weeklyPoints > 0 into vocabWeeklyLeaderboard.
+ * 3. Resets all vocabUserProgress.weeklyPoints to 0.
  *
  * Protected by CRON_SECRET header (set in Vercel environment variables).
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { desc, sql } from 'drizzle-orm';
-import { db, users, vocabUserProgress, vocabHallOfFame } from '@/lib/db';
-import { eq, ne } from 'drizzle-orm';
+import { db, users, vocabUserProgress, vocabHallOfFame, vocabWeeklyLeaderboard } from '@/lib/db';
+import { eq, ne, gt } from 'drizzle-orm';
 import { checkBadges } from '@/lib/vocab/badges/checker';
 import { withCronLog } from '@/lib/super/ops/cron-log';
 
@@ -87,6 +88,32 @@ async function cronGetHandler(req: NextRequest) {
         .catch(() => {});
     }
 
+    // Snapshot this week's points BEFORE zeroing so weekly-summary / admin
+    // leaderboard / wrap stats have something to read. weekStart is keyed as the
+    // UTC Sunday midnight that follows this run (Sat 18:00 UTC + 6h), which is
+    // exactly what weekly-summary's getWeekStartUTC() computes ~6h later.
+    // Idempotent: delete-then-insert for that key, in one atomic batch.
+    const keyBase = new Date(Date.now() + 6 * 3600_000);
+    const snapshotWeekStart = new Date(Date.UTC(
+      keyBase.getUTCFullYear(), keyBase.getUTCMonth(), keyBase.getUTCDate() - keyBase.getUTCDay(),
+    ));
+    const scorers = await db
+      .select({ userId: vocabUserProgress.userId, points: vocabUserProgress.weeklyPoints })
+      .from(vocabUserProgress)
+      .where(gt(vocabUserProgress.weeklyPoints, 0))
+      .orderBy(desc(vocabUserProgress.weeklyPoints));
+    const now = new Date();
+    const snapshotOps = [
+      db.delete(vocabWeeklyLeaderboard).where(eq(vocabWeeklyLeaderboard.weekStart, snapshotWeekStart)),
+      ...Array.from({ length: Math.ceil(scorers.length / 200) }, (_, i) =>
+        db.insert(vocabWeeklyLeaderboard).values(
+          scorers.slice(i * 200, i * 200 + 200).map(r => ({
+            userId: r.userId, weekStart: snapshotWeekStart, points: r.points ?? 0, updatedAt: now,
+          })),
+        )),
+    ];
+    await db.batch(snapshotOps as unknown as Parameters<typeof db.batch>[0]);
+
     // Reset all weekly points to 0
     await db
       .update(vocabUserProgress)
@@ -98,6 +125,7 @@ async function cronGetHandler(req: NextRequest) {
     return NextResponse.json({
       ok:      true,
       saved:   top3.length,
+      snapshotted: scorers.length,
       resetAt: new Date().toISOString(),
     });
   } catch (err) {
