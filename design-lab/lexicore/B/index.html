@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>LexiCore Stage B contact sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--base:#0E0E0D;--surface:#191817;--elev:#242321;--bd:#33322F;--t1:#EDEBE6;--t2:#B9B5AE;--tm:#9E9C96;--gold:#D9A441;--red:#C4303E;--ok:#67BE84}
+*{box-sizing:border-box}body{margin:0;background:#f3f1ec;color:#161514;font:14px/1.45 Sora,system-ui,sans-serif;padding:24px}
+h1{font:700 26px Georgia,serif;margin:0 0 4px}h2{font:700 18px Georgia,serif;margin:36px 0 4px}p.n{margin:0 0 14px;color:#55534E;max-width:70ch}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.tile{background:#fff;border:1px solid #e0ded8;border-radius:12px;padding:12px;width:270px}
+.tile.star{border-color:#161514;box-shadow:0 0 0 2px #161514}
+.tile h3{margin:0;font:700 13px Sora,sans-serif}.tile .s{font-size:11px;color:#64625D;margin:2px 0 8px}
+.tile ul{margin:8px 0 0;padding-left:16px;font-size:11.5px;color:#3a3935}
+.phone{width:246px;background:var(--base);border-radius:20px;padding:10px;border:1px solid #000;color:var(--t1);font-size:10px;position:relative;overflow:hidden}
+.blk{border-radius:8px;padding:7px 9px;margin-bottom:6px;background:var(--surface);border:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.blk b{font:600 10px Sora}.blk i{font:italic 600 13px Georgia,serif}.blk small{color:var(--tm);font-size:9px}
+.blk.p{background:#EDEBE6;color:#0E0E0D;border-color:#EDEBE6}.blk.p small{color:#44423e}
+.blk.m{background:transparent;border-style:dashed;color:var(--tm)}
+.blk.g{background:repeating-linear-gradient(45deg,#2a1214,#2a1214 6px,#3a1a1d 6px,#3a1a1d 12px);border-color:#6b2a30;color:#e9a3a9;text-decoration:line-through}
+.blk.f{background:var(--elev);border-color:var(--bd)}
+.nav{display:flex;border-top:1px solid var(--bd);background:var(--surface);margin:8px -10px -10px;padding:6px 4px}.nav span{flex:1;text-align:center;font-size:9px;color:var(--tm)}.nav span.a{color:var(--t1)}.nav span u{display:block;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;margin:0 auto 2px}
+.pair{display:flex;gap:8px;align-items:flex-start}.pair img{width:110px;height:200px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid #000}
+.legend{font-size:11px;color:#55534E;margin:8px 0 18px}.legend span{display:inline-block;padding:1px 8px;border-radius:6px;margin-right:6px}
+.ty div{margin:3px 0;color:var(--t1)}
+.asset{display:flex;gap:10px;background:var(--base);padding:10px;border-radius:12px}.asset figure{margin:0;text-align:center;color:var(--tm);font-size:10px}.asset img{width:64px;height:64px;display:block;margin:auto}
+.ring{width:54px;height:54px;border-radius:50%;border:5px solid var(--gold);border-right-color:var(--elev);display:grid;place-items:center;font:700 13px Georgia,serif}
+</style></head><body>
+<h1>LexiCore stage B: calmer app screens</h1>
+<p class="n">Contact sheet, one round. Dark base, 390px phone scale, real LexiCore content. Wireframe blocks use real labels. <b>Black outline + star = recommended</b> (client away: auto-picked, logged in DECISIONS.md). Red-hatched struck rows are cut from the screen. Dashed rows are demoted.</p>
+<div class="legend"><span style="background:#EDEBE6;border:1px solid #000">ivory = the one primary action</span><span style="background:#3a1a1d;color:#e9a3a9">struck = cut</span><span style="border:1px dashed #999">dashed = demoted</span></div>
+<div id="app"></div>
+<script>
+const $=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const blk=(l,k='',r='')=>`<div class="blk ${k}"><b>${l}</b><small>${r}</small></div>`;
+const nav=(a=0,labels=['Home','Study','Practice','Board','Games'])=>`<div class="nav">${labels.map((l,i)=>`<span class="${i==a?'a':''}"><u></u>${l}</span>`).join('')}</div>`;
+const phone=(inner,n)=>`<div class="phone">${inner}${n===false?'':nav(0)}</div>`;
+const tile=(id,title,skill,body,list,star)=>`<div class="tile ${star?'star':''}"><h3>${id}${star?' ⭐':''}: ${title}</h3><div class="s">${skill}</div>${body}<ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+const sec=(t,n,tiles)=>`<h2>${t}</h2><p class="n">${n}</p><div class="row">${tiles.join('')}</div>`;
+const now=(n)=>`<img src="shots/now-${n}-dark.png" alt="now ${n}">`;
+const out=[];
+
+/* Screen density levels */
+out.push(sec('Screens: density levels','Each screen at three levels of "cut". Level 2 is recommended; level 3 starts removing things learners use.',[
+ tile('Screen B1','Home, level 1 (light)','impeccable quieter',`<div class="pair">${now('home')}<div class="phone" style="width:120px">${blk('Name','','pts')}${blk('Recommended','p')}${blk('Daily message','g')}${blk('Sessions x3','g')}${blk('Streak/Due/Week')}${blk('Goal+histogram')}${blk('Weekly','m')}${blk('Mastery bar')}</div></div>`,['Cuts the duplicate message and the session list only','Height 1650px to 1200px'],false),
+ tile('Screen B2','Home, level 2','impeccable distill',`<div class="pair">${now('home')}<div class="phone" style="width:120px">${blk('Name','','pts')}${blk('Recommended','p')}${blk('Streak . Due')}${blk('Goal ring+mastery bar')}${blk('Weekly','m')}${blk('Upgrade','m')}</div></div>`,['Cut: VH link, daily message, sessions, this-week stat, histogram, outcome row, help icon','Height 1650px to about 850px: one screen, no scroll','One primary action: Start the recommended session'],true),
+ tile('Screen B3','Home, level 3 (max)','impeccable distill',`<div class="pair">${now('home')}<div class="phone" style="width:120px">${blk('Name')}${blk('Recommended','p')}${blk('Goal ring')}</div></div>`,['Also cuts streak, due, mastery, weekly, upgrade','Loses the streak: the retention hook. Not recommended'],false),
+ tile('Screen B4','Study','impeccable + unslop',`<div class="phone">${blk('Study','f')}${blk('Syllabus filter (only if 2+)','m')}${blk('Today\'s Briefing x2','g')}${blk('By Theme | By Letter')}${blk('Review tab (17)','g')}${blk('Unit 1 (open)','','Resume','')}${blk('Describing people','p','Resume')}${blk('Everyday verbs')}${blk('Unit 2')}${blk('Unit 3')}</div>`,['Cut briefing (Home owns it), Review tab, gradient card','Letter tile: one line "learned / total"','Primary: Resume the current theme'],true),
+ tile('Screen B5','Practice','impeccable + unslop',`<div class="phone">${blk('Select units','f')}${blk('Header medallion','g')}${blk('Today\'s Briefing x2','g')}${blk('Exam mode (IBA) card to a line','m')}${blk('By Unit | By Letter')}${blk('3 units, 6 themes','','Select all')}${blk('Unit 1')}${blk('Unit 2')}${blk('Start Practice','p')}</div>`,['Cut hero art, briefing; demote exam mode','Start bar sits above the nav with a gap','Primary: Start Practice'],true),
+ tile('Screen B6','Profile','impeccable + unslop',`<div class="phone">${blk('Profile | Settings')}${blk('Nadia Rahman','f')}${blk('Points . Streak . Best')}${blk('Word progress bar')}${blk('2nd medallion','g')}${blk('Badges: 5 earned + next 4','','Show all 27')}${blk('22 locked tiles','g')}${blk('Lexicon (12 rows)','','Show all')}</div>`,['Cut decor medallion; collapse badge wall and word list','Help link moves to Settings','No primary action (read-only)'],true),
+ tile('Screen B7','Leaderboard','impeccable + unslop',`<div class="phone">${blk('This Week | All-Time | Hall')}${blk('Your rank card','g')}${blk('3D podium image','g')}${blk('Podium: 1 . 2 . 3','f')}${blk('4 Sumaiya')}${blk('5 Farhan')}${blk('6 Nadia . you','p','415')}${blk('7 Mehrin')}</div>`,['Cut rank card (own row is highlighted), podium image, ghost numerals','No primary action (read-only)'],true),
+ tile('Screen B8','Review (card session)','impeccable',`<div class="phone">${blk('< Review','','1 / 12')}${blk('"SRS Review" caption','g')}${blk('Progress (no glow)')}${blk('abate . verb','f')}${blk('Level pill + due icon','g')}${blk('Tap card to reveal','m')}${blk('Missed | Unsure | Got it','p')}</div>`,['Cut caption, glow, level pill, due icon','Primary: reveal, then rate'],true),
+]));
+
+/* Home layouts */
+out.push(sec('Home layouts','Three ways to arrange what is left on Home (after the level 2 cuts).',[
+ tile('Home B-H1','Action first','critique-visual-hierarchy',`<div class="phone">${blk('Nadia','','2,840')}${blk('Recommended next: Repeat Offenders, 9 words','p','Open the case')}${blk('Streak 12 . Due 12')}<div class="blk"><div class="ring">36%</div><b>Today's goal: 10 words</b></div>${blk('Mastery bar 36/805','m')}${blk('Weekly challenge','m')}</div>`,['Recommended card is the first and only ivory control','Goal and mastery sit below as one card'],true),
+ tile('Home B-H2','Ring first','critique-visual-hierarchy',`<div class="phone">${blk('Nadia','','2,840')}<div class="blk f" style="justify-content:center;padding:14px"><div class="ring">36%</div></div>${blk('Recommended','p','Open the case')}${blk('Streak . Due')}${blk('Mastery bar','m')}</div>`,['Progress leads, action second','Two things compete for the eye'],false),
+ tile('Home B-H3','Plain list','unslop',`<div class="phone">${blk('Nadia','','2,840')}${blk('Open the case (9 words)','p','5 min')}${blk('Review 12 due')}${blk('Learn Describing people')}${blk('Practice weak words')}${blk('Goal 36%','m')}</div>`,['Reads like a to-do list','Four choices, no single primary action'],false),
+]));
+
+/* Nav */
+out.push(sec('Navigation','Bottom bar variants. Today: translucent, blurred, 10px labels.',[
+ tile('Nav B-N1','Five tabs, solid, 11px labels','mobile-native',`<div class="phone" style="min-height:70px">${blk('(screen)','m')}${nav(1)}</div>`,['Solid surface, no blur. Same five tabs','Active: ivory label + 2px indicator (as built)'],true),
+ tile('Nav B-N2','Four tabs','impeccable distill',`<div class="phone" style="min-height:70px">${blk('(screen)','m')}${nav(0,['Home','Study','Practice','Board'])}</div>`,['Games folded into Practice: breaks a stage C and 3D path','More restructure than asked'],false),
+ tile('Nav B-N3','Icons only','unslop',`<div class="phone" style="min-height:70px">${blk('(screen)','m')}${nav(1,['','','','',''])}</div>`,['Cleaner, but fails "colour-independent, labelled" targets','Not recommended'],false),
+]));
+
+/* Type */
+const ty=(rows)=>`<div class="phone ty">${rows.map(r=>`<div style="font:${r[0]}">${r[1]}</div>`).join('')}</div>`;
+out.push(sec('Type','Sora for UI, Cormorant for words. Only the number of sizes changes. Full mapping in TYPE.md.',[
+ tile('Type B-T1','8 tokens, floor 11px','better-typography',ty([['italic 700 22px Georgia','Study (display)'],['600 13px Sora','Describing people (title)'],['400 11px Sora','8 words . Resume (caption)'],['600 9px Sora','EYEBROW 11px NOT 8.8px'],['700 30px Georgia','48 (figure)']]),['35 sizes to 8; smallest 11px','micro, caption, small, body, title, heading, display, figure'],true),
+ tile('Type B-T2','6 tokens','better-typography',ty([['italic 700 22px Georgia','Study (display)'],['600 13px Sora','Describing people (title)'],['400 11px Sora','8 words . Resume (small)']]),['Merges caption+small and heading+display','Flatter: headings and figures lose rank'],false),
+ tile('Type B-T3','Keep today (35 sizes)','none',ty([['600 8.8px Sora','EYEBROW 0.55rem'],['400 9.3px Sora','Legend 0.58rem'],['600 10.6px Sora','Row 0.66rem']]),['Status quo; 8 sizes under 11px','Fails Larger Text'],false),
+]));
+
+/* Empty */
+const R='../../../public/lexicore-assets/3d/empty/';
+const em=(n,l,sub,cta)=>`<div class="phone" style="text-align:center;padding:18px"><img src="${R}${n}@2x.webp" width=84 height=84 alt=""><div style="font:italic 700 15px Georgia,serif;margin:6px 0 2px">${l}</div><div style="color:var(--tm)">${sub}</div>${cta?`<div class="blk p" style="justify-content:center;margin:10px 0 0"><b>${cta}</b></div>`:''}</div>`;
+out.push(sec('Empty states','Using the 3D empty-state renders already shipped.',[
+ tile('Empty B-E1','Render + one line','unslop',em('all-caught-up','All caught up','Nothing due. Next review is tomorrow.',''),['One render, one heading, one line','No button: the nav is the way out'],true),
+ tile('Empty B-E2','Text only','impeccable distill',`<div class="phone" style="text-align:center;padding:30px 18px"><div style="font:italic 700 15px Georgia,serif">All caught up</div><div style="color:var(--tm)">Nothing due.</div></div>`,['Quietest; loses the 3D asset we just built'],false),
+ tile('Empty B-E3','Render + button','unslop',em('all-caught-up','All caught up','Nothing due right now.','Go to Study'),['Adds a second path out; the screen had none before'],false),
+]));
+
+/* Assets */
+const BD='../../../public/lexicore-assets/3d/badge/';
+const F='filter:grayscale(1) brightness(.52) contrast(.72);opacity:.9';
+const asset=(id,l,f)=>`<figure><img src="${BD}${id}${l?'-locked':''}@2x.webp" style="${f?F:''}">${l?(f?'locked, after':'locked, before'):'earned'}</figure>`;
+out.push(sec('Assets','Step 7 was already done by the 3D stage (93 rendered icons). The one open asset issue: silver locked twins looked like earned silver.',[
+ tile('Asset B-A1','Locked twins: CSS treatment','better-colors',`<div class="asset">${asset('week_warrior',0,0)}${asset('week_warrior',1,0)}${asset('week_warrior',1,1)}</div><div class="asset" style="margin-top:6px">${asset('first_step',0,0)}${asset('first_step',1,0)}${asset('first_step',1,1)}</div>`,['grayscale + brightness .52 + contrast .72 on every locked twin','Flat graphite at every tier, no metal highlight','One rule in LexiBadge, no re-render, no new files'],true),
+ tile('Asset B-A2','Re-render locked twins','better-colors',`<div class="asset">${asset('week_warrior',0,0)}${asset('week_warrior',1,0)}</div>`,['Needs the render kit and 27 new files; the same visual result as A1','Not recommended'],false),
+]));
+document.getElementById('app').innerHTML=out.join('');
+</script></body></html>
