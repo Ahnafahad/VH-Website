@@ -131,6 +131,13 @@ type LexiBadgeProps = {
   style?: CSSProperties;
 };
 
+/**
+ * Locked twins read as "not yet earned" at every tier: darker, flatter, no metal
+ * highlights. The render is already matte graphite; this filter pulls silver's
+ * light rim down so it cannot be mistaken for the earned silver medallion.
+ */
+export const LOCKED_BADGE_FILTER = 'grayscale(1) brightness(0.52) contrast(0.72)';
+
 /** Medallion for one of the 27 badges (3D-1). Rendered at 96 px intrinsic. */
 export function LexiBadge({ badgeId, locked = false, size = 64, alt = '', loading = 'lazy', style }: LexiBadgeProps) {
   return (
@@ -141,7 +148,7 @@ export function LexiBadge({ badgeId, locked = false, size = 64, alt = '', loadin
       height={size}
       alt={alt}
       loading={loading}
-      style={style}
+      style={locked ? { filter: LOCKED_BADGE_FILTER, opacity: 0.9, ...style } : style}
     />
   );
 }
