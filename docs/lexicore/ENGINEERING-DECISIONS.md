@@ -62,3 +62,11 @@ Then `node scripts/seed-vocab-exams.mjs --dry-run` and `--apply`. Until then eve
 - Every third slot is an exam-type item when the user has a primary exam and a published exam-type row exists (client to tune the mix).
 - Writer/critic script writes `draft` (QA + critic >= 0.8) or `rejected`; humans publish via the admin review queue. Dry-run by default; no API call without `--apply` and a key.
 - `questionSource` (bank|live_llm|mixed) is stored on the quiz session only when the bank flag is on (column may not exist pre-push).
+
+## §4.2 rate limit, batching, rollup
+
+- Chose a DB fixed-window counter (`rate_limit_buckets`, upsert + RETURNING) over Redis: no new vendor/keys, works on Turso. Flag `LEXICORE_DB_RATE_LIMIT`; fails open to in-memory counters if the DB errors. Fixed windows allow up to 2x burst at a boundary; acceptable for abuse limits.
+- `rateLimit()` keeps its arguments but now returns a Promise; the 7 call sites were updated to `await`. (A sync return cannot be DB-backed; leaving a Promise un-awaited would silently disable limits, hence the update everywhere.)
+- Decay and weekly reset now run in 1,000-row id-cursor chunks (`processInChunks`). Decay still applies exactly one step per row per run. Weekly reset only touches rows with `weekly_points > 0`; the existing weekly-leaderboard snapshot logic is untouched and still runs first.
+- Rollup keeps 4 closed months of raw `vocab_srs_events`; older months are folded into `vocab_srs_event_rollups` and deleted atomically per month (transaction), so retries cannot double-count. Gated by `LEXICORE_SRS_PRUNE`. New cron `/api/vocab/cron/prune` (daily 19:45 UTC) also prunes expired rate-limit buckets.
+- "Partition by month" is realised as roll-up + prune (SQLite has no table partitioning).

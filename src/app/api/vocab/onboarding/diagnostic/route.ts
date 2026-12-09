@@ -14,7 +14,7 @@ import { getDiagnosticPool } from '@/lib/vocab/onboarding/diagnostic';
 export async function GET(req: NextRequest) {
   return safeApiHandler(async () => {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-    if (!rateLimit(`${ip}:onboarding_diagnostic`, 60, 60 * 60_000)) {
+    if (!(await rateLimit(`${ip}:onboarding_diagnostic`, 60, 60 * 60_000))) {
       throw new ApiException('Too many requests', 429);
     }
     return { pool: await getDiagnosticPool() };

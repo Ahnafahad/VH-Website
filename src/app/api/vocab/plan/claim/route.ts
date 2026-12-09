@@ -11,7 +11,7 @@ import { getPlanStatus, submitClaim } from '@/lib/vocab/plan-claims';
 export async function POST(req: NextRequest) {
   return safeApiHandler(async () => {
     const user = await requireUser();
-    if (!rateLimit(`${user.id}:lexicore_claim`, 5, 60 * 60_000)) throw new ApiException('Too many attempts. Try again later.', 429);
+    if (!(await rateLimit(`${user.id}:lexicore_claim`, 5, 60 * 60_000))) throw new ApiException('Too many attempts. Try again later.', 429);
     await submitClaim(user.id, (await req.json()) as Record<string, unknown>);
     revalidateTag(VocabCacheTag.home(user.email));
     return getPlanStatus(user.id);

@@ -35,7 +35,7 @@ export async function POST(
   if (!session?.user?.email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   // Rate limit: 300 ratings per minute per user (prevents point farming)
-  if (!rateLimit(`${session.user.email}:flashcard_rate`, 300, 60_000)) {
+  if (!(await rateLimit(`${session.user.email}:flashcard_rate`, 300, 60_000))) {
     return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
   }
 

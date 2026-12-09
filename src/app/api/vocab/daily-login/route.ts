@@ -55,7 +55,7 @@ async function handleDailyLogin() {
 export async function GET(_req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (session?.user?.email) {
-    if (!rateLimit(`${session.user.email}:daily_login`, 5, 60 * 60_000)) {
+    if (!(await rateLimit(`${session.user.email}:daily_login`, 5, 60 * 60_000))) {
       return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
     }
   }
@@ -65,7 +65,7 @@ export async function GET(_req: NextRequest) {
 export async function POST(_req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (session?.user?.email) {
-    if (!rateLimit(`${session.user.email}:daily_login`, 5, 60 * 60_000)) {
+    if (!(await rateLimit(`${session.user.email}:daily_login`, 5, 60 * 60_000))) {
       return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
     }
   }

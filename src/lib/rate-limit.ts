@@ -1,8 +1,16 @@
 /**
- * Simple in-memory rate limiter compatible with Vercel serverless.
- * Note: resets per cold start — adequate for basic abuse protection.
- * For stronger guarantees use a Redis-backed limiter (e.g. Upstash).
+ * Rate limiter (spec §4.2).
+ *
+ * Default: per-instance in-memory counters (resets per cold start) — the
+ * previous behaviour. With LEXICORE_DB_RATE_LIMIT=1 the counters live in the
+ * `rate_limit_buckets` table (fixed window), so limits hold across serverless
+ * instances. If the DB is unavailable (or the table does not exist yet) the
+ * limiter fails open to the in-memory counters rather than blocking users.
+ *
+ * Same arguments as before; the result is now a Promise (callers `await` it).
  */
+
+import { sql } from 'drizzle-orm';
 
 interface RateLimitEntry {
   count: number;
@@ -11,6 +19,32 @@ interface RateLimitEntry {
 
 const attempts = new Map<string, RateLimitEntry>();
 
+function memoryLimit(key: string, maxAttempts: number, windowMs: number, now: number): boolean {
+  const entry = attempts.get(key);
+  if (!entry || entry.resetAt < now) {
+    attempts.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxAttempts) return false;
+  entry.count++;
+  return true;
+}
+
+export function dbRateLimitEnabled(): boolean {
+  const v = process.env.LEXICORE_DB_RATE_LIMIT;
+  return v === '1' || v === 'true';
+}
+
+/** Pure: the bucket key and expiry for a fixed window. */
+export function bucketFor(key: string, windowMs: number, now: number): { bucketKey: string; expiresAt: number } {
+  const windowStart = Math.floor(now / windowMs) * windowMs;
+  return {
+    bucketKey: `${key}:${windowStart}`,
+    // keep the row a minute past the window so late reads still see it; the prune cron removes it
+    expiresAt: Math.ceil((windowStart + windowMs) / 1000) + 60,
+  };
+}
+
 /**
  * Check whether the given key is within its rate limit.
  * @param key        Unique identifier, e.g. `${userId}:${routeName}`
@@ -18,21 +52,33 @@ const attempts = new Map<string, RateLimitEntry>();
  * @param windowMs   Time window in milliseconds
  * @returns true if the request is allowed, false if it should be rejected
  */
-export function rateLimit(
+export async function rateLimit(
   key: string,
   maxAttempts: number,
   windowMs: number,
-): boolean {
-  const now   = Date.now();
-  const entry = attempts.get(key);
+): Promise<boolean> {
+  const now = Date.now();
+  if (!dbRateLimitEnabled()) return memoryLimit(key, maxAttempts, windowMs, now);
 
-  if (!entry || entry.resetAt < now) {
-    attempts.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
+  try {
+    // Lazy import keeps the DB client out of unit tests and out of the default path.
+    const { db } = await import('@/lib/db');
+    const { bucketKey, expiresAt } = bucketFor(key, windowMs, now);
+    const result = await db.run(sql`
+      INSERT INTO rate_limit_buckets (key, count, expires_at) VALUES (${bucketKey}, 1, ${expiresAt})
+      ON CONFLICT(key) DO UPDATE SET count = count + 1
+      RETURNING count`);
+    const count = Number((result.rows[0] as Record<string, unknown> | undefined)?.count ?? 1);
+    return count <= maxAttempts;
+  } catch (err) {
+    console.error('[rate-limit] DB limiter failed, using in-memory fallback', err);
+    return memoryLimit(key, maxAttempts, windowMs, now);
   }
+}
 
-  if (entry.count >= maxAttempts) return false;
-
-  entry.count++;
-  return true;
+/** Delete expired buckets; called by the prune cron. Returns rows removed. */
+export async function pruneRateLimitBuckets(nowMs: number = Date.now()): Promise<number> {
+  const { db } = await import('@/lib/db');
+  const r = await db.run(sql`DELETE FROM rate_limit_buckets WHERE expires_at < ${Math.floor(nowMs / 1000)}`);
+  return r.rowsAffected ?? 0;
 }

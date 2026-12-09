@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
     const caps = quizCaps(await hasProduct(email, 'iba'), await hasLiveClaim(user.id));
 
     // Rate limit: hourly quiz generations per user (AI API cost + abuse prevention)
-    if (!rateLimit(`${email}:quiz_generate`, caps.hourly, 60 * 60_000)) {
+    if (!(await rateLimit(`${email}:quiz_generate`, caps.hourly, 60 * 60_000))) {
       throw new ApiException(`You've started ${caps.hourly} quizzes in the last hour, which is the limit. Please try again within an hour.`, 429);
     }
 

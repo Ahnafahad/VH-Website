@@ -12,7 +12,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { desc, sql } from 'drizzle-orm';
 import { db, users, vocabUserProgress, vocabHallOfFame, vocabWeeklyLeaderboard } from '@/lib/db';
-import { eq, ne, gt } from 'drizzle-orm';
+import { eq, ne, gt, and, asc, inArray } from 'drizzle-orm';
+import { processInChunks } from '@/lib/vocab/batch';
 import { checkBadges } from '@/lib/vocab/badges/checker';
 import { withCronLog } from '@/lib/super/ops/cron-log';
 
@@ -114,13 +115,20 @@ async function cronGetHandler(req: NextRequest) {
     ];
     await db.batch(snapshotOps as unknown as Parameters<typeof db.batch>[0]);
 
-    // Reset all weekly points to 0
-    await db
-      .update(vocabUserProgress)
-      .set({
-        weeklyPoints: 0,
-        updatedAt:    new Date(),
-      });
+    // Reset weekly points in cursor-paginated batches of 1,000 (spec §4.2).
+    // Only rows with points need touching; the snapshot above already ran.
+    await processInChunks(
+      async (afterId, limit) => (await db
+        .select({ id: vocabUserProgress.id })
+        .from(vocabUserProgress)
+        .where(and(gt(vocabUserProgress.id, afterId), gt(vocabUserProgress.weeklyPoints, 0)))
+        .orderBy(asc(vocabUserProgress.id))
+        .limit(limit)).map(r => r.id),
+      async (ids) => (await db
+        .update(vocabUserProgress)
+        .set({ weeklyPoints: 0, updatedAt: new Date() })
+        .where(inArray(vocabUserProgress.id, ids))).rowsAffected ?? 0,
+    );
 
     return NextResponse.json({
       ok:      true,

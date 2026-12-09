@@ -14,7 +14,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { sql } from 'drizzle-orm';
+import { sql, and, asc, gt, inArray } from 'drizzle-orm';
+import { processInChunks } from '@/lib/vocab/batch';
 import { db } from '@/lib/db';
 import { vocabUserWordRecords } from '@/lib/db/schema';
 import { withCronLog } from '@/lib/super/ops/cron-log';
@@ -36,7 +37,18 @@ async function cronGetHandler(req: NextRequest) {
   }
 
   try {
-    const result = await db
+    // Cursor-paginated batches of 1,000 rows (spec §4.2) instead of one full-table UPDATE.
+    const dueWhere = sql`mastery_score > 0
+        AND last_interaction_at IS NOT NULL
+        AND last_interaction_at < unixepoch() - ${GRACE_SECONDS}`;
+    const { affected: decayed } = await processInChunks(
+      async (afterId, limit) => (await db
+        .select({ id: vocabUserWordRecords.id })
+        .from(vocabUserWordRecords)
+        .where(and(gt(vocabUserWordRecords.id, afterId), dueWhere))
+        .orderBy(asc(vocabUserWordRecords.id))
+        .limit(limit)).map(r => r.id),
+      async (ids) => (await db
       .update(vocabUserWordRecords)
       .set({
         masteryScore: sql`mastery_score * ${DECAY_FACTOR}`,
@@ -50,11 +62,8 @@ async function cronGetHandler(req: NextRequest) {
         END`,
         updatedAt: new Date(),
       })
-      .where(sql`mastery_score > 0
-        AND last_interaction_at IS NOT NULL
-        AND last_interaction_at < unixepoch() - ${GRACE_SECONDS}`);
-
-    const decayed = result.rowsAffected ?? 0;
+      .where(inArray(vocabUserWordRecords.id, ids))).rowsAffected ?? 0,
+    );
     console.log(`[vocab-decay] Decayed ${decayed} word records`);
     // Piggybacks on this daily run: ends the 30-day LexiCore access granted by mock registrations.
     const mockExpired = await expireMockVocabAccess();

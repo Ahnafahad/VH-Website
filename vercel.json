@@ -17,6 +17,10 @@
       "schedule": "30 18 * * *"
     },
     {
+      "path": "/api/vocab/cron/prune",
+      "schedule": "45 19 * * *"
+    },
+    {
       "path": "/api/cron/weekly-summary",
       "schedule": "0 6 * * 0"
     },
