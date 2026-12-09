@@ -31,7 +31,11 @@ Goal: red becomes a rare accent (primary CTA and errors only). The app leans on 
 
 **Step 5 result:** `index.html` has the Now reference plus B0-1…B0-4 and a light version of B0-2, each on Home, quiz feedback and onboarding. ⭐ B0-2.
 
-**Step 6 result:** screenshots in `B0/shots/`. Fonts loaded, no clipping. Fixed a 56px sideways overflow at 390px. **Waiting for the client's picks.**
+**Step 6 result:** screenshots in `B0/shots/`. Fonts loaded, no clipping. Fixed a 56px sideways overflow at 390px. Round 1 shown.
+
+| ✅ 7 (added at the client's request, 2026-12-09) | Contact sheet round 2 (no new skill), with theory | THEORY.md + measured palettes | `B0/r2.html`, `r2.js` and `THEORY.md`: Neutrals N1–N5, Accents A1–A6, Feedback F1–F4, each with its theory tags, contrast and clash notes | Every tile measured, screenshots in chat → **STOP for picks (last round allowed)** |
+
+**Step 7 result:** 15 tiles across 3 categories. Recommended: N1 + A1 + F1.
 
 ## Why this order
 
