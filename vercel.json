@@ -21,6 +21,10 @@
       "schedule": "45 19 * * *"
     },
     {
+      "path": "/api/cron/purge-payment-screenshots",
+      "schedule": "15 20 * * *"
+    },
+    {
       "path": "/api/cron/weekly-summary",
       "schedule": "0 6 * * 0"
     },

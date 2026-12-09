@@ -13,7 +13,8 @@ import { eq, lte } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users, vocabGameRounds, vocabGameSessions } from '@/lib/db/schema';
 import { safeApiHandler, validateAuth, ApiException } from '@/lib/api-utils';
-import { todayDhaka } from '@/lib/vocab/game/dates';
+import { todayInZone } from '@/lib/vocab/game/dates';
+import { getUserTimeZone } from '@/lib/time/user-timezone';
 
 export async function GET() {
   return safeApiHandler(async () => {
@@ -22,7 +23,7 @@ export async function GET() {
     const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
     if (!user) throw new ApiException('User not found', 404);
 
-    const today = todayDhaka();
+    const today = todayInZone(await getUserTimeZone(user.id));
 
     const rounds = await db
       .select({ id: vocabGameRounds.id, roundDate: vocabGameRounds.roundDate })

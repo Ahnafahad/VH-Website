@@ -7,6 +7,8 @@
  * claim simply fall back to free with no cron.
  */
 
+import { getUserTimeZone } from '@/lib/time/user-timezone';
+import { userDayString } from '@/lib/time/user-time';
 import { db, users, userAccess, vocabUserProgress, lexicoreClaims, lexicoreDailyUsage } from '@/lib/db';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import { isStaffRole } from '@/lib/auth/roles';
@@ -37,6 +39,12 @@ export type QuotaKind = 'cards' | 'quizzes';
 /** Dhaka calendar date (UTC+6, no DST) as YYYY-MM-DD. */
 export function dhakaDay(now: Date = new Date()): string {
   return new Date(now.getTime() + 6 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** The user's calendar day for daily caps (spec 6.1): their IANA zone, Dhaka when unset / flag off. */
+async function usageDay(userId: number): Promise<string> {
+  const tz = await getUserTimeZone(userId);
+  return tz ? userDayString(new Date(), tz) : dhakaDay();
 }
 
 export function limitFor(kind: QuotaKind): number {
@@ -79,7 +87,7 @@ export async function isUnlimited(userId: number): Promise<boolean> {
 export async function usageToday(userId: number): Promise<{ cards: number; quizzes: number }> {
   const row = await db.select({ cards: lexicoreDailyUsage.cards, quizzes: lexicoreDailyUsage.quizzes })
     .from(lexicoreDailyUsage)
-    .where(and(eq(lexicoreDailyUsage.userId, userId), eq(lexicoreDailyUsage.day, dhakaDay()))).get();
+    .where(and(eq(lexicoreDailyUsage.userId, userId), eq(lexicoreDailyUsage.day, await usageDay(userId)))).get();
   return { cards: row?.cards ?? 0, quizzes: row?.quizzes ?? 0 };
 }
 
@@ -94,7 +102,7 @@ export async function hasQuota(userId: number, kind: QuotaKind): Promise<boolean
  * ponytail: check-then-record, so two parallel requests can each pass at limit-1 (one extra use at most).
  */
 export async function recordUse(userId: number, kind: QuotaKind): Promise<void> {
-  const day = dhakaDay();
+  const day = await usageDay(userId);
   const col = kind === 'cards' ? sql`cards` : sql`quizzes`;
   await db.run(sql`INSERT INTO lexicore_daily_usage (user_id, day, ${col}) VALUES (${userId}, ${day}, 1)
     ON CONFLICT(user_id, day) DO UPDATE SET ${col} = ${col} + 1`);

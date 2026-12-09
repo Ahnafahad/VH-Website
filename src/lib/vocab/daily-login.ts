@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
-import { db, vocabUserProgress } from '@/lib/db';
-import { dhakaDayString } from '@/lib/vocab/dhaka-time';
+import { db, vocabUserProgress, users } from '@/lib/db';
+import { userDayString } from '@/lib/time/user-time';
+import { multiExamEnabled } from '@/lib/vocab/exams/flag';
 
 export const DAILY_LOGIN_POINTS = 5;
 
@@ -26,6 +27,7 @@ export async function ensureDailyLoginAwarded(
   userId: number,
   now: Date = new Date(),
   runner: DBOrTx = db,
+  timeZone?: string | null,
 ): Promise<DailyLoginResult> {
   const [progress] = await runner
     .select({
@@ -42,9 +44,16 @@ export async function ensureDailyLoginAwarded(
     return { awarded: false, streakDays: 0, longestStreak: 0, totalPointsAfter: 0 };
   }
 
-  // Day boundaries are anchored to Asia/Dhaka, where the students are.
-  const todayStr = dhakaDayString(now);
-  const lastStr  = progress.lastStudyDate ? dhakaDayString(progress.lastStudyDate) : undefined;
+  // Day boundaries follow the user's IANA zone (spec §6.1); NULL / flag off = Asia/Dhaka, unchanged.
+  let tz = timeZone;
+  if (tz === undefined && multiExamEnabled()) {
+    try {
+      const [u] = await runner.select({ timezone: users.timezone }).from(users).where(eq(users.id, userId)).limit(1);
+      tz = u?.timezone ?? null;
+    } catch { tz = null; }
+  }
+  const todayStr = userDayString(now, tz);
+  const lastStr  = progress.lastStudyDate ? userDayString(progress.lastStudyDate, tz) : undefined;
   if (lastStr === todayStr) {
     return {
       awarded:          false,
@@ -55,7 +64,7 @@ export async function ensureDailyLoginAwarded(
   }
 
   const yesterday = new Date(now.getTime() - 86_400_000);
-  const isConsecutive = lastStr === dhakaDayString(yesterday);
+  const isConsecutive = lastStr === userDayString(yesterday, tz);
   const streakDays    = isConsecutive ? (progress.streakDays ?? 0) + 1 : 1;
   const longestStreak = Math.max(progress.longestStreak ?? 0, streakDays);
 

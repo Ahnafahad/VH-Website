@@ -1,6 +1,9 @@
 import { NextAuthOptions } from 'next-auth'
 import GoogleProvider from 'next-auth/providers/google'
 import CredentialsProvider from 'next-auth/providers/credentials'
+import AppleProvider from 'next-auth/providers/apple'
+import { emailOtpEnabled, looksLikeEmail } from '@/lib/auth/email-otp-core'
+import { verifyEmailCode } from '@/lib/auth/email-otp'
 import { OAuth2Client } from 'google-auth-library'
 import { timingSafeEqual } from 'crypto'
 import fernet from 'fernet'
@@ -48,6 +51,11 @@ function decryptDevLoginCode(): string | null {
   }
 }
 
+// Sign in with Apple (spec 6.1): only constructed with LEXICORE_APPLE_SIGNIN=1 and keys present.
+// APPLE_CLIENT_SECRET is the ES256 JWT from scripts/generate-apple-client-secret.mjs (max 6 months).
+const APPLE_ENABLED = (process.env.LEXICORE_APPLE_SIGNIN === '1' || process.env.LEXICORE_APPLE_SIGNIN === 'true')
+  && !!process.env.APPLE_ID && !!process.env.APPLE_CLIENT_SECRET
+
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
@@ -82,6 +90,30 @@ export const authOptions: NextAuthOptions = {
             },
           }),
         ]
+      : []),
+    // Email one-time code (spec 6.1). Behind LEXICORE_EMAIL_OTP. The code is issued by
+    // POST /api/auth/email-otp/request and verified here (hashed, 5 attempts, 10 min).
+    ...(emailOtpEnabled()
+      ? [
+          CredentialsProvider({
+            id: 'email-otp',
+            name: 'Email code',
+            credentials: {
+              email: { label: 'Email', type: 'email' },
+              code:  { label: 'Code', type: 'text' },
+            },
+            async authorize(credentials) {
+              if (!emailOtpEnabled() || !looksLikeEmail(credentials?.email) || !credentials?.code) return null
+              const email = credentials.email.trim().toLowerCase()
+              const verdict = await verifyEmailCode(email, credentials.code.trim())
+              if (verdict !== 'ok') return null
+              return { id: `otp-${email}`, name: email.split('@')[0], email, image: null }
+            },
+          }),
+        ]
+      : []),
+    ...(APPLE_ENABLED
+      ? [AppleProvider({ clientId: process.env.APPLE_ID!, clientSecret: process.env.APPLE_CLIENT_SECRET! })]
       : []),
     CredentialsProvider({
       id: 'google-native',
@@ -120,11 +152,15 @@ export const authOptions: NextAuthOptions = {
       // gmail-authorized / auto-provision path below.
       const isDevLogin = IS_DEV && account?.provider === 'dev-login'
       const email = user.email?.toLowerCase() || ''
-      if (account?.provider !== 'google' && account?.provider !== 'google-native' && !isDevLogin) {
+      // Email-code and Apple sign-in (flagged providers) skip the @gmail.com rule below;
+      // that rule is unchanged for Google (removing it is ENG-07).
+      const isFlaggedProvider = (account?.provider === 'email-otp' && emailOtpEnabled())
+        || (account?.provider === 'apple' && APPLE_ENABLED)
+      if (account?.provider !== 'google' && account?.provider !== 'google-native' && !isDevLogin && !isFlaggedProvider) {
         await logAuthEvent('signin_denied', { email })
         return false
       }
-      if (!email.endsWith('@gmail.com')) {
+      if (!isFlaggedProvider && !email.endsWith('@gmail.com')) {
         console.log(`Sign-in rejected (non-gmail): ${email}`)
         await logAuthEvent('signin_denied', { email })
         return false

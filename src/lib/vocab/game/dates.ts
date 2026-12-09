@@ -1,3 +1,4 @@
+import { userDayString } from '@/lib/time/user-time';
 /**
  * Word Hunt — Dhaka (UTC+6) calendar-day helpers.
  *
@@ -25,10 +26,15 @@ export function compareDates(a: string, b: string): number {
   return 0;
 }
 
-export function isFutureDate(date: string): boolean {
-  return compareDates(date, todayDhaka()) > 0;
+/** Today's date in the user's zone (NULL / flag off = Dhaka). Spec 6.1. */
+export function todayInZone(tz?: string | null): string {
+  return userDayString(new Date(), tz);
 }
 
-export function isPastDate(date: string): boolean {
-  return compareDates(date, todayDhaka()) < 0;
+export function isFutureDate(date: string, today: string = todayDhaka()): boolean {
+  return compareDates(date, today) > 0;
+}
+
+export function isPastDate(date: string, today: string = todayDhaka()): boolean {
+  return compareDates(date, today) < 0;
 }
