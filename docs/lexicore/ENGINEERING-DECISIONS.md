@@ -96,3 +96,9 @@ Then `node scripts/seed-vocab-exams.mjs --dry-run` and `--apply`. Until then eve
 - SSLCommerz: signature check only; the optional order-validation API call is NOT done (add before launch). Razorpay relies on payment-link notes propagating to the payment entity: verify in sandbox. All four request shapes are written from public docs and untested against live sandboxes.
 - RevenueCat is a stub: grants on purchase/renewal with the store expiry; no product-to-SKU map, refunds or expiry revocation yet; app must set app_user_id to our user id.
 - Verified on the scratch file DB: grant, duplicate replay, amount mismatch.
+
+## §5.1 offline
+
+- Flag `LEXICORE_OFFLINE=1`. Bundle `GET /api/vocab/exams/:id/bundle?version=` is gzipped JSON of published words (version = content hash, `{upToDate:true}` when current). Offline is gated to the paid plan (`isUnlimited`) so offline use cannot bypass the free daily caps: client to confirm.
+- `POST /api/vocab/sync` (<=200 events, 30 req/min): the event UUID is claimed in `vocab_sync_events` first (unique key => replay-safe). Only flashcard/review ratings replay, oldest first, updating SRS schedule, attempt stats and mastery, with NO points/badges/daily-login (server-authoritative anti-farming). quiz_answer and last_word_chain are rejected `kind_requires_online`. Events older than 7 days, >5 min in the future, locked words, or older than the word's latest online interaction (`superseded`) are rejected; rejections are final and leave the client outbox.
+- Client store is Dexie (`dexie` added as a dependency; IndexedDB also works in Capacitor webviews): `src/lib/vocab/offline/client-store.ts`. No UI wiring (download button, offline-aware flashcard screen, service worker) yet. Verified server replay on the scratch file DB: apply, duplicate, kind rejection.
