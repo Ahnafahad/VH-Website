@@ -57,6 +57,10 @@ section.sys { max-width:1400px; margin:20px auto; padding:22px 40px 26px; backgr
 .s4 .b-start, .s4 .b-flow { background:var(--prim); color:var(--base); }
 .s4 .b-play { background:var(--crimson); color:#fff; }
 .s4 .b-play.peer { background:var(--elevated); color:var(--prim); border:1px solid var(--border); }
+.s5 .b-start, .s5 .b-flow { background:var(--prim); color:var(--base); }
+.s5 .b-play { background:var(--crimson); color:#fff; }
+.s5 .b-play.peer { background:transparent; color:var(--prim); border:1px solid var(--border); }
+.s5 .b-secondary { background:transparent; border:1px solid var(--border); color:var(--prim); }
 .opt { min-height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:16px; }
 .opt.right { border-color:var(--success); } .opt.right b { color:var(--success); font-size:12px; }
 .game { display:flex; gap:12px; align-items:center; }
@@ -111,8 +115,9 @@ section.sys { max-width:1400px; margin:20px auto; padding:22px 40px 26px; backgr
 <script>
 const systems = [
   { id:'Btn-1 Crimson go', cls:'s1', idea:'Crimson for the one primary button on every screen, including in-flow study.', why:['Brand: crimson = action and energy','Isolation: one red button per screen','⚠ Red stays in view during recall (Elliot caution)'] },
-  { id:'Btn-2 Context-aware', cls:'s2', star:true, idea:'Crimson only to start or commit. In-flow study buttons are ivory, so recall stays calm. Gold only for claiming a reward.', why:['Arousal matches the moment','Isolation: red means “begin”','Gold = earned, never bought','Destructive is never a red fill'] },
+  { id:'Btn-2 Context-aware', cls:'s2', idea:'Crimson only to start or commit. In-flow study buttons are ivory, so recall stays calm. Gold only for claiming a reward.', why:['Arousal matches the moment','Isolation: red means “begin”','Gold = earned, never bought','Destructive is never a red fill'] },
   { id:'Btn-3 Oxblood', cls:'s3', idea:'Same roles as Btn-2, but the start button is brand oxblood (#9A1B20): enamel-like, the most premium and the calmest.', why:['Brand ramp: oxblood enamel','Label 8.2:1','⚠ Fill vs card edge 2.2:1; a top highlight carries the edge'] },
+  { id:'Btn-5 Calm study, crimson play', cls:'s5', star:true, idea:'Study is routine, so it gets a calm ivory button. Crimson only where energy is the point: Play and competing. Secondary buttons become outlines, so ivory clearly leads.', why:['Review = safe habit, not a threat (PRODUCT.md: emotionally safe, no fake urgency)','Red keeps one meaning in study: “wrong”','Crimson = brand energy, kept for play','Gold = earned'] },
   { id:'Btn-4 Ivory first', cls:'s4', idea:'Ivory is the primary button everywhere. Crimson only for the daily game, the most energetic moment.', why:['Calmest overall','Crimson = play energy','⚠ Weaker brand presence; ivory and secondary buttons are close in weight'] },
 ];
 const tpl = document.getElementById('screens').innerHTML;

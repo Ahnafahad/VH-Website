@@ -39,7 +39,7 @@ Goal: red becomes a rare accent (primary CTA and errors only). The app leans on 
 
 | ✅ 8 (client asked, 2026-12-09; this is a **3rd sheet round**, over the kit's max of 2, at the client's request) | `color-system` (button role mapping) | Brand kit (asset brief, palette ramp, DESIGN.md §Buttons) | `B0/r3.html`: Btn-1…Btn-4 on 4 screens plus the full button set | Every label ≥ 4.5:1, screenshots in chat → **STOP for picks** |
 
-**Step 8 result:** 4 button systems. Recommended: Btn-2 (context-aware).
+**Step 8 result:** 4 button systems. Recommended: Btn-2 (context-aware). After the client noted that a red "Start review" feels intimidating, Btn-5 was added (calm ivory for study, crimson only for play). Recommendation is now ⭐ Btn-5.
 
 ## Why this order
 
