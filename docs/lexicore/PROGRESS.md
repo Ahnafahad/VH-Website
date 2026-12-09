@@ -13,10 +13,15 @@ Tool quirk: in this sandbox, big heredocs in Bash were sometimes refused; use th
 
 - WS3 §3.3: exam question types (pure build/grade module, answer-route grading, ExamQuestionBody renderer). Not yet selected by live generator; waits on WS5 bank.
 - WS4 §3.4: SRS steps (engine+quiz route), Last Word link, Exam Mode by exam, exam badges, promptContext.
+- WS5 §4.1: model registry (all LLM call sites), question bank + assembly, generator script (dry-run default).
+- WS6 §4.2: async DB rate limiter, chunked cron, SRS event rollup + prune cron.
+- WS7 §6.1: per-user time zones, profile prefs, leaderboard segments, screenshot purge, email OTP, Apple provider.
+- WS8 §6.3: cohorts (invite/redeem/dashboard), /admin/content-review.
 
 ## Next
 - WS4 leftovers: wire `nextSrsStateWithSteps` into flashcard/[themeId]/rate and practice/rate routes; call `maxIntervalForExam` (per-exam deadline) in the three SRS routes.
-- WS5 §4.1 ... WS11 §7.
+- WS7 leftovers: migrate Word Hunt guess/finish, home-data, wrap, check-streaks to per-user zones; OTP sign-in UI; leaderboard UI to segment endpoint; enrichment UI renderer.
+- WS9 §6.2 entitlements/checkout/webhooks; WS10 §5.1 offline bundle/sync; WS11 §7 E2E + telemetry.
 
 ## Blockers
 - None.

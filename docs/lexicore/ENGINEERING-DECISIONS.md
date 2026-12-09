@@ -81,3 +81,9 @@ Then `node scripts/seed-vocab-exams.mjs --dry-run` and `--apply`. Until then eve
 - Email OTP (flag `LEXICORE_EMAIL_OTP`): Credentials provider `email-otp`; codes are SHA-256(code:email:NEXTAUTH_SECRET), 10 min, 5 attempts then burnt, one live code per address, rate limits per email (5/h) and IP (20/h), response never reveals whether an account exists. No sign-in page UI yet; client calls `signIn('email-otp', {email, code})`.
 - Apple (flag `LEXICORE_APPLE_SIGNIN` + `APPLE_ID` + `APPLE_CLIENT_SECRET`): secret is a pre-generated ES256 JWT (`scripts/generate-apple-client-secret.mjs`, max 6 months, must be rotated). Apple's form_post callback needs `SameSite=None` cookies in production; verify on a real device before store submission.
 - The `@gmail.com` rule is unchanged for Google/dev-login (ENG-07); only the two new flagged providers bypass it, otherwise email codes could not serve non-Gmail users.
+
+## §6.3 cohorts and content review
+
+- Flag `LEXICORE_COHORTS`. Invite codes are XXXX-XXXX from an unambiguous alphabet; only the SHA-256 hash is stored, the plain code is returned once at creation. Redemption is rate limited (10/h/user) and runs in one transaction (seat check, expiry, membership, primary exam lock, `cohort` entitlement with idempotent externalRef).
+- Cohort creation is ADMIN-only (`isAdminRole`), not staff, because it grants paid seats. Dashboard (`/org/cohorts/[id]`) is visible to cohort teachers and any staff role; others get 404. `/org` is outside the middleware matcher so the page checks auth itself.
+- `/admin/content-review` (staff gate) unifies words, senses, translations, contrasts and question-bank rows behind a draft -> approved -> published (or rejected) machine. Contrasts only have draft/approved columns, so published maps to approved and rejection is refused for them. Word Hunt rounds and Last Word sets are file/script based with no status column, so they are not in the queue.
