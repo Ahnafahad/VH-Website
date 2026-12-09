@@ -97,12 +97,12 @@ From `PRODUCT-BRIEF.md` §3.
 
 | # | Fix | Status |
 |---|---|---|
-| F1 | Word Hunt runs out of puzzles on **1 Jan 2027**. Write rounds for 2 Jan – 31 Mar 2027 (89). 7 samples first for client review, then the remaining 82. | 🔨 samples being written (`scripts/data/vocab-game-rounds/rounds-d.json`) |
+| F1 | Word Hunt runs out of puzzles on **1 Jan 2027**. Write rounds for 2 Jan – 31 Mar 2027 (89). 7 samples first for client review, then the remaining 82. | ❓ 7 samples ready for client review (branch `claude/lexicore-wordhunt`, `wordhunt/SAMPLE-REVIEW.md`) |
 | F2 | Paid access ended and upgrades are closed | ❓ Q8 |
-| F3 | Sunday summary email: rank missing and points ~0 (the weekly table is never written; the email runs after the reset) | 🔨 branch `claude/lexicore-fixes` |
+| F3 | Sunday summary email: rank missing and points ~0 (the weekly table is never written; the email runs after the reset) | ✅ PR #5 (open, not merged) |
 | F4 | Unreviewed "don't confuse" notes shown to learners | ❓ Q7 |
-| F5 | Word Charge round time not checked on the server | 🔨 branch `claude/lexicore-fixes` |
-| F6 | "800 words" copy and old word-pool numbers | 🔨 branch `claude/lexicore-fixes` |
+| F5 | Word Charge round time not checked on the server | ✅ PR #5 (open, not merged) |
+| F6 | "800 words" copy and old word-pool numbers | ✅ PR #5 (open, not merged) |
 | F7 | Gmail-only sign-in | ❓ Q6 |
 | F8 | "L" persona IP risk | ❓ Q9 |
 
