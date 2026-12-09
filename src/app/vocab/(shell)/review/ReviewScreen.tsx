@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import Celebration from '@/components/vocab/Celebration';
 import UpgradeModal from '@/components/vocab/UpgradeModal';
@@ -11,6 +11,9 @@ import { limitKindOf } from '@/lib/vocab/limit';
 import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
+import type { ReviewWord as ReviewDataWord } from '@/lib/vocab/review-data';
+import { LearnHeader, LearnSegments } from '@/components/vocab/LearnSegments';
+import { CtaRow, ReviewWordRow } from '../study/ReviewTab';
 import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -28,8 +31,10 @@ interface ReviewWord {
 }
 
 interface Props {
-  words:     ReviewWord[];
-  dueCount:  number;
+  words:      ReviewWord[];   // the session queue (capped)
+  dueCount:   number;         // total due, may exceed the queue
+  weakWords:  ReviewDataWord[];
+  autoStart?: boolean;
 }
 
 // ─── CSS tokens ───────────────────────────────────────────────────────────────
@@ -164,47 +169,119 @@ function ReviewComplete({
   );
 }
 
-// ─── Empty state ──────────────────────────────────────────────────────────────
+// ─── Hub: due count, one button, weak words tucked away ───────────────────────
 
-function NoReviews({ onBack }: { onBack: () => void }) {
+function ReviewHub({
+  dueCount, weakWords, canStart, onStart,
+}: {
+  dueCount: number;
+  weakWords: ReviewDataWord[];
+  canStart: boolean;
+  onStart: () => void;
+}) {
   const reduced = useLxReducedMotion();
+  const fb = useVocabFeedback();
+  const [weakOpen, setWeakOpen] = useState(false);
+  const minutes = Math.max(1, Math.round((Math.min(dueCount, 30) * 18) / 60));
+
   return (
-    <motion.div
-      {...riseIn(reduced)}
-      style={{
-        minHeight: 'calc(100dvh - 72px)',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        padding: '2rem 1.5rem', gap: '1.25rem', textAlign: 'center',
-      }}
+    <div
+      className="flex flex-col gap-5 px-5 pb-8 md:px-8 md:pt-14 md:max-w-2xl md:w-full md:mx-auto"
+      style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}
     >
-      {/* 3D-12: all caught up */}
-      <LexiRender name="empty/all-caught-up" size={160} width={128} height={128} />
-      <div>
-        <h2 style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim }}>
-          All caught up
-        </h2>
-        <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textSec, marginTop: '0.4rem' }}>
-          No words due for review right now.
-        </p>
-      </div>
-      <button
-        onClick={onBack}
-        className="lx-press"
+      <LearnHeader />
+      <LearnSegments active="review" dueCount={dueCount} />
+
+      <motion.section
+        {...riseIn(reduced)}
         style={{
-          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: 'var(--color-lx-text-primary)',
-          background: 'none', border: 'none', cursor: 'pointer',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
+          gap: '0.5rem', padding: '2rem 1.5rem 1.5rem',
+          background: C.surface, border: `1px solid ${C.border}`, borderRadius: 24,
         }}
       >
-        ← Go back
-      </button>
-    </motion.div>
+        {canStart ? (
+          <>
+            <span
+              style={{
+                fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-figure)'), fontWeight: 700, lineHeight: 1,
+                color: C.textPrim, fontVariantNumeric: 'lining-nums tabular-nums', fontFeatureSettings: '"lnum" 1',
+              }}
+            >
+              {dueCount}
+            </span>
+            <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textPrim, margin: 0, fontWeight: 600 }}>
+              {dueCount === 1 ? 'word due for review' : 'words due for review'}
+            </p>
+            <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), color: C.textSec, margin: 0 }}>
+              About {minutes} min
+            </p>
+            <button
+              type="button"
+              onClick={() => { fb.play('tap'); onStart(); }}
+              className="lx-action lx-action-primary"
+              style={{ width: '100%', minHeight: 52, marginTop: '1.25rem', fontWeight: 650, fontSize: lxFs('var(--lx-fs-body)') }}
+            >
+              Review now
+            </button>
+          </>
+        ) : (
+          <>
+            <LexiRender name="empty/all-caught-up" size={160} width={112} height={112} />
+            <h2 style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, margin: '0.5rem 0 0' }}>
+              All caught up
+            </h2>
+            <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), color: C.textSec, margin: 0 }}>
+              Nothing is due right now. Your next words come up tomorrow.
+            </p>
+          </>
+        )}
+      </motion.section>
+
+      {weakWords.length > 0 && (
+        <section>
+          <button
+            type="button"
+            onClick={() => { fb.play('select'); setWeakOpen(o => !o); }}
+            aria-expanded={weakOpen}
+            aria-controls="weak-words-panel"
+            className="lx-press lx-press-lg"
+            style={{
+              width: '100%', minHeight: 64, display: 'flex', alignItems: 'center', gap: 12,
+              padding: '0.75rem 1rem', textAlign: 'left', cursor: 'pointer',
+              background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16,
+              color: C.textPrim,
+            }}
+          >
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600 }}>Weak words</span>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: C.textSec }}>
+                {weakWords.length} {weakWords.length === 1 ? 'word' : 'words'} you keep missing
+              </span>
+            </span>
+            <motion.span aria-hidden animate={{ rotate: weakOpen ? 180 : 0 }} transition={T.quick} style={{ display: 'flex', color: C.textMuted }}>
+              <ChevronDown size={18} />
+            </motion.span>
+          </button>
+          {weakOpen && (
+            <motion.div
+              id="weak-words-panel"
+              {...riseIn(reduced)}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}
+            >
+              <CtaRow wordIds={weakWords.map(w => w.wordId)} count={weakWords.length} />
+              {weakWords.map(w => <ReviewWordRow key={w.wordId} w={w} variant="weak" />)}
+            </motion.div>
+          )}
+        </section>
+      )}
+    </div>
   );
 }
 
 // ─── Main ReviewScreen ────────────────────────────────────────────────────────
 
-export default function ReviewScreen({ words, dueCount }: Props) {
+function ReviewSession({ words, onExit }: { words: ReviewWord[]; onExit: () => void }) {
   const router          = useRouter();
   const fb              = useVocabFeedback();
   const reduced         = useLxReducedMotion();
@@ -263,8 +340,6 @@ export default function ReviewScreen({ words, dueCount }: Props) {
     }
   }, [current, idx, words.length, submitting]);
 
-  if (words.length === 0) return <NoReviews onBack={() => router.back()} />;
-
   if (done) {
     return (
       <ReviewComplete
@@ -291,7 +366,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
       {/* ── Header ──────────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.875rem' }}>
         <button
-          onClick={() => router.back()}
+          onClick={onExit}
           className="lx-press"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', alignItems: 'center', gap: 4 }}
         >
@@ -467,5 +542,29 @@ export default function ReviewScreen({ words, dueCount }: Props) {
         </p>
       )}
     </div>
+  );
+}
+
+// ─── Entry ────────────────────────────────────────────────────────────────────
+
+export default function ReviewScreen({ words, dueCount, weakWords, autoStart = false }: Props) {
+  const router = useRouter();
+  const [started, setStarted] = useState(autoStart && words.length > 0);
+
+  if (started) {
+    return (
+      <ReviewSession
+        words={words}
+        onExit={() => { setStarted(false); router.refresh(); }}
+      />
+    );
+  }
+  return (
+    <ReviewHub
+      dueCount={dueCount}
+      weakWords={weakWords}
+      canStart={words.length > 0}
+      onStart={() => setStarted(true)}
+    />
   );
 }

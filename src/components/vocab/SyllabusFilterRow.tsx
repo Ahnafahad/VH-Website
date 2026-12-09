@@ -62,10 +62,11 @@ export default function SyllabusFilterRow({ syllabuses, selectedIds }: {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 8, opacity: isPending ? 0.6 : 1 }}
+        role="group"
         aria-label="Filter by syllabus"
+        style={{ display: 'flex', flexDirection: 'column', gap: 8, opacity: isPending ? 0.6 : 1 }}
       >
         {syllabuses.map(s => {
           const on = selected.has(s.id);
@@ -78,17 +79,15 @@ export default function SyllabusFilterRow({ syllabuses, selectedIds }: {
               disabled={isPending}
               className="lx-press"
               style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                minHeight: 32,
-                padding: '6px 12px 6px 8px',
-                borderRadius: 999,
+                display: 'flex', alignItems: 'center', gap: 12,
+                minHeight: 48, padding: '0.5rem 1rem', width: '100%', textAlign: 'left',
+                borderRadius: 14,
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                fontSize: lxFs('0.72rem'),
+                fontSize: lxFs('var(--lx-fs-body)'),
                 fontWeight: 600,
-                background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+                background: 'var(--color-lx-elevated)',
                 border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
-                boxShadow: 'none',
-                color: on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
+                color: on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
                 cursor: isPending ? 'default' : 'pointer',
               }}
             >
@@ -96,13 +95,13 @@ export default function SyllabusFilterRow({ syllabuses, selectedIds }: {
                 aria-hidden
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  width: 14, height: 14, borderRadius: 4,
-                  background: on ? 'var(--color-lx-text-primary)' : 'transparent',
-                  border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)'}`,
+                  width: 22, height: 22, borderRadius: 7,
+                  background: on ? 'var(--color-lx-action)' : 'transparent',
+                  border: `1.5px solid ${on ? 'var(--color-lx-action)' : 'var(--color-lx-text-muted)'}`,
                   flexShrink: 0,
                 }}
               >
-                {on && <Check size={10} strokeWidth={3} color="#fff" />}
+                {on && <Check size={14} strokeWidth={3} color="var(--color-lx-on-action)" />}
               </span>
               {s.name}
             </button>

@@ -8,7 +8,8 @@ import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { trackFeature } from '@/lib/analytics/tracker';
 import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
 import { MasteryBar } from '@/components/vocab/MasteryBar';
-import SyllabusFilterRow from '@/components/vocab/SyllabusFilterRow';
+import { LearnHeader, LearnSegments, LearnSheet, LearnRow, LearnFilterButton } from '@/components/vocab/LearnSegments';
+import { BriefingSection } from '@/components/vocab/BriefingCards';
 import { lxFs } from '@/lib/vocab/ui';
 import { SPRING, T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
@@ -497,93 +498,39 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
   );
 }
 
-// ─── Exam Mode entry card (IBA-style, unlocked at Advanced) ──────────────────
+// ─── Quick practice target ────────────────────────────────────────────────────
 
-function ExamModeCard({ unlocked, onStart }: { unlocked: boolean; onStart: () => void }) {
-  // Locked: one muted line, no card (nothing to tap, so nothing that looks tappable).
-  if (!unlocked) {
-    return (
-      <p style={{
-        display: 'flex', alignItems: 'center', gap: 8, margin: 0, minHeight: 28,
-        fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-caption)'),
-        color: 'var(--color-lx-text-muted)',
-      }}>
-        <LexiArtwork path="practice/exam-mode-locked.svg" width={16} height={16} style={{ filter: 'grayscale(1)', opacity: 0.6 }} />
-        Exam mode (IBA style) unlocks at Advanced: finish 70% of all themes.
-      </p>
-    );
+/** The curated top pick if there is one, else a few studied-but-unfinished themes. */
+function quickPracticeTarget(data: PracticePageData): { href: string; note: string } | null {
+  const top = data.briefingCards[0];
+  if (top) {
+    return {
+      href: top.href,
+      note: `${top.title} · ${top.wordCount} words · about ${top.durationMinutes} min`,
+    };
   }
-  return (
-    <button
-      aria-disabled={!unlocked || undefined}
-      onClick={() => unlocked && onStart()}
-      className="lx-press lx-press-lg"
-      style={{
-        width: '100%', textAlign: 'left',
-        display: 'flex', alignItems: 'center', gap: '0.875rem',
-        padding: '1rem 1.125rem',
-        background: unlocked
-          ? 'linear-gradient(135deg, rgba(244,168,40,0.10) 0%, var(--color-lx-surface) 60%)'
-          : 'var(--color-lx-surface)',
-        border: unlocked ? '1px solid rgba(244,168,40,0.4)' : '1px solid var(--color-lx-border)',
-        borderRadius: 16,
-        cursor: unlocked ? 'pointer' : 'default',
-        opacity: unlocked ? 1 : 0.65,
-      }}
-    >
-      <div style={{
-        width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-        background: unlocked ? 'rgba(244,168,40,0.14)' : 'var(--color-lx-elevated)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        {unlocked ? (
-          <LexiIcon path="practice/exam-mode-unlocked.svg" size={22} color="var(--color-lx-accent-gold)" label="Exam mode unlocked" />
-        ) : (
-          <LexiArtwork path="practice/exam-mode-locked.svg" width={22} height={22} alt="Exam mode locked" style={{ filter: 'grayscale(1)', opacity: 0.6 }} />
-        )}
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize: lxFs('var(--lx-fs-title)'), fontWeight: 700, fontStyle: 'italic',
-            color: unlocked ? 'var(--color-lx-accent-gold)' : 'var(--color-lx-text-primary)',
-          }}>
-            Exam Mode
-          </span>
-          <span style={{
-            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 700,
-            letterSpacing: '0.1em', textTransform: 'uppercase',
-            padding: '0.15rem 0.45rem', borderRadius: 6,
-            background: unlocked ? 'rgba(244,168,40,0.15)' : 'var(--color-lx-elevated)',
-            color: unlocked ? 'var(--color-lx-accent-gold)' : 'var(--color-lx-text-muted)',
-          }}>
-            IBA Style
-          </span>
-        </div>
-        <p style={{
-          fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-caption)'),
-          color: 'var(--color-lx-text-secondary)', marginTop: 2, lineHeight: 1.45,
-        }}>
-          {unlocked
-            ? 'Synonyms, antonyms, analogies & sentence completion — real test format'
-            : 'Unlocks at Advanced level — complete 70% of all themes to qualify'}
-        </p>
-      </div>
-      {unlocked && (
-        <svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-          <path d="M4 11h14M13 6l5 5-5 5" stroke="var(--color-lx-accent-gold)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </button>
-  );
+  const themes = data.units.flatMap(u => u.themes).filter(t => t.wordCount > 0);
+  const inProgress = themes
+    .filter(t => t.familiarPlusCount > 0 && t.familiarPlusCount < t.wordCount)
+    .sort((a, b) => a.familiarPlusCount / a.wordCount - b.familiarPlusCount / b.wordCount)
+    .slice(0, 3);
+  const pick = inProgress.length > 0 ? inProgress : themes.slice(0, 2);
+  if (pick.length === 0) return null;
+  return {
+    href: `/vocab/practice/quiz?themes=${pick.map(t => t.id).join(',')}`,
+    note: 'A mix of words you are still learning',
+  };
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function PracticeScreen({ data }: { data: PracticePageData }) {
+type OpenSheet = null | 'build' | 'picks' | 'exam';
+
+export default function PracticeScreen({ data, dueCount = 0 }: { data: PracticePageData; dueCount?: number }) {
   const { navigate } = useSafeNavigate();
+  const fb = useVocabFeedback();
   const reduced = useLxReducedMotion();
+  const [sheet, setSheet]                 = useState<OpenSheet>(null);
   const [activeTab, setActiveTab]         = useState<PracticeTab>('unit');
   const [selected, setSelected]           = useState<Set<number>>(new Set());
   const [selectedLetters, setSelectedLetters] = useState<Set<string>>(new Set());
@@ -598,6 +545,7 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
     () => allThemes.map(t => t.id),
     [allThemes],
   );
+  const quick = useMemo(() => quickPracticeTarget(data), [data]);
 
   const toggleTheme = (id: number) => {
     setSelected(prev => {
@@ -664,6 +612,13 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
     }
   };
 
+  const startQuick = () => {
+    if (!quick) return;
+    fb.play('tap');
+    trackFeature('practice_start', 'vocab');
+    navigate(quick.href);
+  };
+
   /* ── Empty state ── */
   if (data.units.length === 0) {
     return (
@@ -686,60 +641,130 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
   }
 
   const showCta = (activeTab === 'unit' && selected.size > 0) || (activeTab === 'letter' && selectedLetters.size > 0);
+  const examUnlocked = data.studentLevel === 'advanced';
+  const closeSheet = () => setSheet(null);
 
   return (
     <div
-      className="flex flex-col md:max-w-2xl md:mx-auto md:w-full"
-      style={{ minHeight: 'calc(100dvh - 72px)', paddingBottom: showCta ? 112 : 32 }}
+      className="flex flex-col gap-5 px-5 pb-8 md:px-8 md:pt-14 md:max-w-2xl md:w-full md:mx-auto"
+      style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}
     >
-      {/* ── Header ── */}
-      <div className="px-5 pb-5 md:px-8 md:pt-12" style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}>
-        <motion.div {...riseIn(reduced)}>
-          <h1
-            style={{
-              fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic',
-              lineHeight: 1.05, color: 'var(--color-lx-text-primary)',
-            }}
-          >
-            {activeTab === 'unit' ? 'Select Units' : 'Select Letters'}
-          </h1>
-        </motion.div>
-      </div>
+      <LearnHeader
+        right={
+          <LearnFilterButton
+            syllabuses={data.syllabuses}
+            selectedIds={data.selectedSyllabusIds}
+            syllabusLocked={data.syllabusLocked}
+          />
+        }
+      />
+      <LearnSegments active="practice" dueCount={dueCount} />
 
-      {/* ── Syllabus filter — narrows which words show up everywhere below ── */}
-      <div className="px-5 md:px-8 mb-4">
-        {!data.syllabusLocked && data.syllabuses.length > 1 && (
-          <SyllabusFilterRow syllabuses={data.syllabuses} selectedIds={data.selectedSyllabusIds} />
+      {/* ── The one main action ── */}
+      <motion.section
+        {...riseIn(reduced)}
+        style={{
+          display: 'flex', flexDirection: 'column', gap: '0.5rem',
+          padding: '1.5rem 1.25rem 1.25rem',
+          background: 'var(--color-lx-surface)', border: '1px solid var(--color-lx-border)', borderRadius: 24,
+        }}
+      >
+        <p style={{
+          margin: 0, fontFamily: "var(--font-lexi-word), Georgia, serif",
+          fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, fontStyle: 'italic', lineHeight: 1.15,
+          color: 'var(--color-lx-text-primary)',
+        }}>
+          A quick round
+        </p>
+        <p style={{
+          margin: 0, fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
+          fontSize: lxFs('var(--lx-fs-small)'), lineHeight: 1.5, color: 'var(--color-lx-text-secondary)',
+        }}>
+          {quick ? quick.note : 'Unlock a theme in Path to start practising.'}
+        </p>
+        <button
+          type="button"
+          onClick={startQuick}
+          disabled={!quick}
+          className="lx-action lx-action-primary"
+          style={{ width: '100%', minHeight: 52, marginTop: '0.75rem', fontWeight: 650, fontSize: lxFs('var(--lx-fs-body)'), opacity: quick ? 1 : 0.5 }}
+        >
+          Quick practice
+        </button>
+      </motion.section>
+
+      {/* ── Everything else is one tap away ── */}
+      <div className="flex flex-col gap-2.5">
+        {data.briefingCards.length > 1 && (
+          <LearnRow
+            title="Today's picks"
+            meta={`${data.briefingCards.length} curated sessions`}
+            onClick={() => setSheet('picks')}
+          />
         )}
-      </div>
-
-      {/* ── Exam Mode (IBA-style) entry ── */}
-      <div className="px-5 md:px-8 mb-4">
-        <ExamModeCard
-          unlocked={data.studentLevel === 'advanced'}
-          onStart={() => navigate('/vocab/practice/quiz?mode=exam')}
+        <LearnRow
+          title="Build your own"
+          meta="Choose units or letters"
+          onClick={() => setSheet('build')}
+        />
+        <LearnRow
+          title="Exam Mode"
+          meta={examUnlocked ? 'IBA style, real test format' : 'Unlocks at Advanced'}
+          icon={
+            examUnlocked
+              ? <LexiIcon path="practice/exam-mode-unlocked.svg" size={20} color="var(--color-lx-accent-gold)" />
+              : <LexiArtwork path="practice/exam-mode-locked.svg" width={20} height={20} style={{ filter: 'grayscale(1)', opacity: 0.6 }} />
+          }
+          onClick={() => setSheet('exam')}
         />
       </div>
 
-      {/* ── Tab switcher ── */}
-      <div className="px-5 md:px-8">
+      {/* ── Sheets ── */}
+      <LearnSheet open={sheet === 'picks'} title="Today's picks" onClose={closeSheet}>
+        <BriefingSection label="" cards={data.briefingCards} />
+      </LearnSheet>
+
+      <LearnSheet open={sheet === 'exam'} title="Exam Mode" onClose={closeSheet}>
+        <div className="flex flex-col gap-4">
+          <p style={{
+            margin: 0, fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
+            fontSize: lxFs('var(--lx-fs-body)'), lineHeight: 1.55, color: 'var(--color-lx-text-secondary)',
+          }}>
+            {examUnlocked
+              ? 'Synonyms, antonyms, analogies and sentence completion, in the real IBA test format.'
+              : 'Exam Mode unlocks at Advanced level. Complete 70% of all themes to qualify.'}
+          </p>
+          {examUnlocked ? (
+            <button
+              type="button"
+              onClick={() => { closeSheet(); navigate('/vocab/practice/quiz?mode=exam'); }}
+              className="lx-action lx-action-primary"
+              style={{ width: '100%', minHeight: 52, fontWeight: 650, fontSize: lxFs('var(--lx-fs-body)') }}
+            >
+              Start Exam Mode
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => { closeSheet(); navigate('/vocab/study'); }}
+              className="lx-action lx-action-secondary"
+              style={{ width: '100%', minHeight: 52, fontWeight: 650, fontSize: lxFs('var(--lx-fs-body)') }}
+            >
+              Back to the path
+            </button>
+          )}
+        </div>
+      </LearnSheet>
+
+      <LearnSheet open={sheet === 'build'} title="Build your own" onClose={closeSheet}>
         <TabSwitcher
           active={activeTab}
           onChange={(t) => { setActiveTab(t); setSelected(new Set()); setSelectedLetters(new Set()); }}
         />
-      </div>
 
-      {/* Enter-only tab swap: no exit, no mode="wait" */}
         {activeTab === 'unit' ? (
-          <motion.div
-            key="unit-tab"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={T.quick}
-          >
-            {/* ── Global select all / deselect all ── */}
-            <div className="px-5 mb-3 flex items-center justify-between md:px-8">
+          <div>
+            <div className="mb-3 flex items-center justify-between">
               <span
                 className="text-xs uppercase tracking-widest font-medium"
                 style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
@@ -747,19 +772,18 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
                 {data.units.length} units · {allThemes.length} themes
               </span>
               <button
+                type="button"
                 onClick={() => {
                   if (selected.size === allThemeIds.length) setSelected(new Set());
                   else setSelected(new Set(allThemeIds));
                 }}
                 className="lx-press text-xs font-semibold"
-                style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+                style={{ minHeight: 44, padding: '0 0.25rem', color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
               >
                 {selected.size === allThemeIds.length ? 'Deselect all' : 'Select all'}
               </button>
             </div>
-
-            {/* ── Unit accordion list ── */}
-            <div className="flex flex-col gap-2.5 px-5 md:px-8 pb-4">
+            <div className="flex flex-col gap-2.5">
               {data.units.map(unit => (
                 <UnitAccordionCard
                   key={unit.id}
@@ -772,63 +796,53 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
                 />
               ))}
             </div>
-          </motion.div>
+          </div>
+        ) : data.letters.length === 0 ? (
+          <p className="text-sm" style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
+            No words in the library yet.
+          </p>
         ) : (
-          <motion.div
-            key="letter-tab"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={T.quick}
-            className="px-5 md:px-8 pb-8"
-          >
-            {data.letters.length === 0 ? (
-              <p className="text-sm" style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
-                No words in the library yet.
-              </p>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 10 }}>
-                {data.letters.map(summary => (
-                  <div key={summary.letter}>
-                    <LetterCard
-                      summary={summary}
-                      selected={selectedLetters.has(summary.letter)}
-                      onToggle={() => toggleLetter(summary.letter)}
-                    />
-                  </div>
-                ))}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 10 }}>
+            {data.letters.map(summary => (
+              <div key={summary.letter}>
+                <LetterCard
+                  summary={summary}
+                  selected={selectedLetters.has(summary.letter)}
+                  onToggle={() => toggleLetter(summary.letter)}
+                />
               </div>
-            )}
-          </motion.div>
+            ))}
+          </div>
         )}
 
-      {/* ── Floating Start Practice button ── */}
-      <div
-        className="lx-practice-cta"
-        inert={!showCta}
-        style={{ opacity: showCta ? 1 : 0, pointerEvents: showCta ? 'auto' : 'none', transition: 'opacity 0.22s ease' }}
-      >
-        <button
-          onClick={handleStart}
-          className="lx-press w-full md:max-w-2xl md:mx-auto rounded-2xl py-4 flex items-center justify-between px-6"
-          style={{ background: 'var(--color-lx-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", position: 'relative', overflow: 'hidden' }}
+        {/* Start sits at the foot of the sheet, always in reach */}
+        <div
+          style={{
+            position: 'sticky', bottom: 'calc(4.25rem + env(safe-area-inset-bottom, 0px))', marginTop: '1rem', paddingTop: '0.75rem',
+            background: 'var(--color-lx-surface)',
+          }}
         >
-          {/* start-accent.svg: decorative energy mark on the CTA */}
-          <span aria-hidden style={{ position: 'absolute', right: 56, top: 0, bottom: 0, width: 32, pointerEvents: 'none', display: 'flex', alignItems: 'center' }}>
-            <LexiArtwork path="practice/start-accent.svg" width={28} height={28} />
-          </span>
-          <div className="flex flex-col items-start" style={{ position: 'relative' }}>
-            <span className="text-base font-bold leading-tight" style={{ color: 'var(--color-lx-on-action)' }}>Start Practice</span>
-            <span className="text-xs mt-0.5" style={{ color: 'var(--color-lx-base)', opacity: 0.7 }}>
-              {activeTab === 'unit'
-                ? `${selected.size} theme${selected.size !== 1 ? 's' : ''} selected · up to ${Math.min(totalSelectedWords, 20)} questions`
-                : `${selectedLetters.size} letter${selectedLetters.size !== 1 ? 's' : ''} · up to ${Math.min(totalLetterWords, 20)} questions`}
+          <button
+            type="button"
+            onClick={handleStart}
+            disabled={!showCta}
+            className="lx-action lx-action-primary"
+            style={{
+              width: '100%', minHeight: 56, flexDirection: 'column', gap: 2, opacity: showCta ? 1 : 0.5,
+              fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
+            }}
+          >
+            <span style={{ fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 700 }}>Start Practice</span>
+            <span style={{ fontSize: lxFs('var(--lx-fs-caption)'), fontWeight: 500, opacity: 0.75 }}>
+              {!showCta
+                ? (activeTab === 'unit' ? 'Select at least one theme' : 'Select at least one letter')
+                : activeTab === 'unit'
+                  ? `${selected.size} theme${selected.size !== 1 ? 's' : ''} · up to ${Math.min(totalSelectedWords, 20)} questions`
+                  : `${selectedLetters.size} letter${selectedLetters.size !== 1 ? 's' : ''} · up to ${Math.min(totalLetterWords, 20)} questions`}
             </span>
-          </div>
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ position: 'relative', flexShrink: 0 }}>
-            <path d="M4 11h14M13 6l5 5-5 5" stroke="var(--color-lx-base)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </div>
+          </button>
+        </div>
+      </LearnSheet>
     </div>
   );
 }
