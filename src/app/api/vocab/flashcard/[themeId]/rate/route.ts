@@ -6,11 +6,11 @@ import { authOptions }                 from '@/lib/auth';
 import { VocabCacheTag }               from '@/lib/vocab/cache-keys';
 import {
   db, users, vocabFlashcardSessions, vocabUserWordRecords,
-  vocabUserProgress, vocabWords, vocabSrsEvents,
+  vocabWords, vocabSrsEvents,
 } from '@/lib/db';
 import { eq, and }                     from 'drizzle-orm';
-import { nextSrsState, initialSrsState, isLongGap } from '@/lib/vocab/srs/engine';
-import { maxIntervalForDeadline }     from '@/lib/vocab/srs/deadline-cap';
+import { isLongGap } from '@/lib/vocab/srs/engine';
+import { intervalCapFor, advanceSrs } from '@/lib/vocab/srs/advance';
 import { flashcardDelta } from '@/lib/vocab/mastery-score';
 import { awardPoints } from '@/lib/vocab/points';
 import { nextAttemptStats } from '@/lib/vocab/attempt-stats';
@@ -123,26 +123,12 @@ export async function POST(
     // No client-supplied numeric value (points/score) is accepted or used here.
     let pointsEarned = 0;
 
-    // Fetch user's deadline once for SRS interval cap
-    const [progress] = await tx
-      .select({ deadline: vocabUserProgress.deadline })
-      .from(vocabUserProgress)
-      .where(eq(vocabUserProgress.userId, user.id))
-      .limit(1);
-    const intervalCap = maxIntervalForDeadline(progress?.deadline ?? null, now);
+    // Per-exam deadline cap (primary exam date, else legacy global deadline)
+    const intervalCap = await intervalCapFor(tx, user.id, now);
 
     if (existing) {
       // Update SRS state (capped by deadline)
-      const srsState = nextSrsState(
-        {
-          intervalDays:   existing.srsIntervalDays   ?? 1,
-          easeFactor:     existing.srsEaseFactor     ?? 2.5,
-          repetitions:    existing.srsRepetitions    ?? 0,
-          nextReviewDate: existing.srsNextReviewDate ?? now,
-        },
-        rating,
-        intervalCap,
-      );
+      const srsState = advanceSrs(existing, rating, intervalCap, now);
 
       // "unsure" is neutral — does not count as an attempt and does not touch streaks.
       const wasCorrect  = rating === 'got_it';
@@ -173,6 +159,7 @@ export async function POST(
           srsEaseFactor:     srsState.easeFactor,
           srsRepetitions:    srsState.repetitions,
           srsNextReviewDate: srsState.nextReviewDate,
+          ...(srsState.stepped ? { srsLearningStep: srsState.learningStep } : {}),
           inSrsPool:         true,
           totalAttempts:     newTotal,
           correctAttempts:   newCorrect,
@@ -196,7 +183,7 @@ export async function POST(
         ));
     } else {
       // Create new record
-      const srsState   = initialSrsState();
+      const srsState   = advanceSrs(null, rating, intervalCap, now);
       const wasCorrect = rating === 'got_it';
       const wasWrong   = rating === 'missed_it';
       const isUnsure   = rating === 'unsure';
@@ -213,6 +200,7 @@ export async function POST(
         srsEaseFactor:      srsState.easeFactor,
         srsRepetitions:     srsState.repetitions,
         srsNextReviewDate:  srsState.nextReviewDate,
+        ...(srsState.stepped ? { srsLearningStep: srsState.learningStep } : {}),
         inSrsPool:          true,
         totalAttempts:      isUnsure ? 0 : 1,
         correctAttempts:    wasCorrect ? 1 : 0,
@@ -238,13 +226,7 @@ export async function POST(
     {
       const intervalBefore   = existing ? (existing.srsIntervalDays ?? 1) : 0;
       const repsBefore       = existing ? (existing.srsRepetitions ?? 0)  : 0;
-      const srsState = existing
-        ? nextSrsState(
-            { intervalDays: existing.srsIntervalDays ?? 1, easeFactor: existing.srsEaseFactor ?? 2.5,
-              repetitions: existing.srsRepetitions ?? 0, nextReviewDate: existing.srsNextReviewDate ?? now },
-            rating, intervalCap,
-          )
-        : initialSrsState();
+      const srsState = advanceSrs(existing ?? null, rating, intervalCap, now);
       await tx.insert(vocabSrsEvents).values({
         userId:            user.id,
         wordId,

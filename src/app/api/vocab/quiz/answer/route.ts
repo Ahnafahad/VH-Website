@@ -22,14 +22,13 @@ import {
   vocabQuizAnswers,
   vocabUserWordRecords,
   vocabConfusionPairs,
-  vocabUserProgress,
   vocabWords,
   vocabSrsEvents,
 } from '@/lib/db/schema';
 import { safeApiHandler, validateAuth, ApiException } from '@/lib/api-utils';
 import { VocabCacheTag } from '@/lib/vocab/cache-keys';
 import { nextSrsState, nextSrsStateWithSteps, learningStepsEnabled, isLongGap } from '@/lib/vocab/srs/engine';
-import { maxIntervalForDeadline }   from '@/lib/vocab/srs/deadline-cap';
+import { intervalCapFor }         from '@/lib/vocab/srs/advance';
 import { quizDelta, masteryLevel }  from '@/lib/vocab/mastery-score';
 import { isTypedAnswerCorrect }     from '@/lib/vocab/typed-answer';
 import type { GeneratedQuestion }   from '@/lib/vocab/quiz-generator';
@@ -215,13 +214,8 @@ export async function POST(req: NextRequest) {
           currentScore,
         );
 
-    // Deadline-capped SRS interval
-    const [progress] = await tx
-      .select({ deadline: vocabUserProgress.deadline })
-      .from(vocabUserProgress)
-      .where(eq(vocabUserProgress.userId, user.id))
-      .limit(1);
-    const intervalCap = maxIntervalForDeadline(progress?.deadline ?? null, now);
+    // Per-exam deadline cap (primary exam date, else legacy global deadline)
+    const intervalCap = await intervalCapFor(tx, user.id, now);
 
     // Sub-day learning steps (spec §3.4), behind LEXICORE_SRS_STEPS.
     const useSteps = learningStepsEnabled();

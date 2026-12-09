@@ -5,11 +5,11 @@ import { revalidateTag }               from 'next/cache';
 import { authOptions }                 from '@/lib/auth';
 import { VocabCacheTag }               from '@/lib/vocab/cache-keys';
 import {
-  db, users, vocabUserWordRecords, vocabUserProgress,
+  db, users, vocabUserWordRecords,
 } from '@/lib/db';
 import { eq, and }                     from 'drizzle-orm';
-import { nextSrsState, initialSrsState, isLongGap } from '@/lib/vocab/srs/engine';
-import { maxIntervalForDeadline }     from '@/lib/vocab/srs/deadline-cap';
+import { initialSrsState, isLongGap } from '@/lib/vocab/srs/engine';
+import { intervalCapFor, advanceSrs } from '@/lib/vocab/srs/advance';
 import type { SrsRating }              from '@/lib/vocab/srs/engine';
 import { flashcardDelta }              from '@/lib/vocab/mastery-score';
 import { rateLimit }                   from '@/lib/rate-limit';
@@ -124,24 +124,10 @@ export async function POST(req: NextRequest) {
   const wasWrong   = rating === 'missed_it';
   const longGap    = isLongGap(existing.lastCorrectAt ?? null);
 
-  // Deadline-capped SRS interval
-  const [progress] = await db
-    .select({ deadline: vocabUserProgress.deadline })
-    .from(vocabUserProgress)
-    .where(eq(vocabUserProgress.userId, user.id))
-    .limit(1);
-  const intervalCap = maxIntervalForDeadline(progress?.deadline ?? null, now);
+  // Per-exam deadline cap (primary exam date, else legacy global deadline)
+  const intervalCap = await intervalCapFor(db, user.id, now);
 
-  const srsState = nextSrsState(
-    {
-      intervalDays:   existing.srsIntervalDays   ?? 1,
-      easeFactor:     existing.srsEaseFactor     ?? 2.5,
-      repetitions:    existing.srsRepetitions    ?? 0,
-      nextReviewDate: existing.srsNextReviewDate ?? now,
-    },
-    rating as SrsRating,
-    intervalCap,
-  );
+  const srsState = advanceSrs(existing, rating as SrsRating, intervalCap, now);
 
   // "unsure" is neutral — does not count as an attempt and does not touch streaks.
   const stats = nextAttemptStats(existing, rating);
@@ -165,6 +151,7 @@ export async function POST(req: NextRequest) {
       srsEaseFactor:      srsState.easeFactor,
       srsRepetitions:     srsState.repetitions,
       srsNextReviewDate:  srsState.nextReviewDate,
+      ...(srsState.stepped ? { srsLearningStep: srsState.learningStep } : {}),
       totalAttempts:      newTotal,
       correctAttempts:    newCorrect,
       accuracyRate:       newAccuracy,
