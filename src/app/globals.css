@@ -1400,3 +1400,56 @@ html[data-lx-motion="reduced"] .lx-root *, html[data-lx-motion="reduced"] .lx-ro
 .lx-update-prompt .lx-action { width: 100%; }
 .lx-update-close { position: absolute; top: 0.75rem; right: 0.75rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; color: var(--color-lx-text-secondary); background: transparent; border: 0; border-radius: 50%; }
 .lx-update-later { min-height: 2.75rem; margin-top: 0.5rem; padding: 0.5rem 1rem; color: var(--color-lx-text-secondary); background: transparent; border: 0; font-weight: 600; }
+
+/* ── LexiCore motion system (Stage C; see design-lab/lexicore/C/MOTION-TOKENS.md) ──
+   One direction, "rise and settle". Tiers: press < answer < points < streak/combo < celebrate.
+   Transform + opacity only. Reduced motion keeps every state change, drops the movement. */
+:root {
+  --lx-dur-press: 100ms; --lx-dur-quick: 160ms; --lx-dur-base: 240ms;
+  --lx-dur-sheet: 320ms; --lx-dur-reward: 480ms; --lx-dur-celebrate: 900ms;
+  --lx-ease-out: cubic-bezier(.23, 1, .32, 1);
+  --lx-ease-sheet: cubic-bezier(.32, .72, 0, 1);
+  --lx-ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --lx-ease-release: cubic-bezier(.3, 1.45, .5, 1);
+}
+
+/* C1b, physical press: sinks 1px, scales to .97 and shades under the finger, springs back on release. */
+.lx-press { transition: transform 260ms var(--lx-ease-release), filter var(--lx-dur-press) var(--lx-ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.lx-press:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(.97); filter: brightness(.9); transition-duration: var(--lx-dur-press); transition-timing-function: var(--lx-ease-out); }
+.lx-press-lg:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(.98); }
+
+@keyframes lx-stamp     { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.02); } }
+@keyframes lx-shake     { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@keyframes lx-pop       { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.12); } }
+@keyframes lx-pop-in    { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes lx-rise-in   { from { opacity: 0; transform: translateY(var(--lx-rise, 8px)); } to { opacity: 1; transform: none; } }
+@keyframes lx-roll-up   { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes lx-float-up  { 0% { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; transform: translate(-50%, -10px); } 100% { opacity: 0; transform: translate(-50%, -24px); } }
+@keyframes lx-ring-ping { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes lx-burst     { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1); } 6% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4); } }
+
+.lx-anim-stamp   { animation: lx-stamp var(--lx-dur-base) var(--lx-ease-out); }
+.lx-anim-shake   { animation: lx-shake var(--lx-dur-quick) var(--lx-ease-out); }
+.lx-anim-pop     { animation: lx-pop 220ms var(--lx-ease-out); }
+.lx-anim-pop-in  { animation: lx-pop-in var(--lx-dur-quick) var(--lx-ease-pop) both; }
+.lx-anim-rise-in { animation: lx-rise-in var(--lx-dur-quick) var(--lx-ease-out) both; }
+
+/* Rolling digits (C4b) and points float (C4b/S5). */
+.lx-roll-cell { display: inline-block; overflow: hidden; height: 1.15em; line-height: 1.15em; vertical-align: bottom; }
+.lx-roll-col  { display: flex; flex-direction: column; animation: lx-roll-up 200ms var(--lx-ease-out) both; }
+.lx-roll-col > span { height: 1.15em; line-height: 1.15em; }
+.lx-float { position: absolute; left: 50%; top: -6px; pointer-events: none; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; animation: lx-float-up var(--lx-dur-reward) var(--lx-ease-out) both; }
+.lx-float-static { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -22px); pointer-events: none; white-space: nowrap; font-weight: 700; }
+.lx-ring { position: absolute; inset: 0; border-radius: inherit; border: 2px solid currentColor; pointer-events: none; opacity: 0; animation: lx-ring-ping var(--lx-dur-reward) var(--lx-ease-out); }
+.lx-burst { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.lx-burst > i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 2px; opacity: 0; animation: lx-burst var(--lx-dur-reward) var(--lx-ease-out) both; }
+
+/* Reduced motion: OS setting, or LexiCore's own toggle (which wins when set explicitly). */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-lx-motion="full"]) .lx-press:active:not(:disabled) { transform: none; filter: none; opacity: .85; }
+  html:not([data-lx-motion="full"]) :is(.lx-anim-stamp, .lx-anim-shake, .lx-anim-pop, .lx-ring, .lx-burst > i) { animation: none; }
+  html:not([data-lx-motion="full"]) :is(.lx-anim-pop-in, .lx-anim-rise-in) { animation: lx-fade-in 120ms ease-out both; }
+}
+html[data-lx-motion="reduced"] .lx-press:active:not(:disabled) { transform: none; filter: none; opacity: .85; }
+html[data-lx-motion="reduced"] :is(.lx-anim-stamp, .lx-anim-shake, .lx-anim-pop, .lx-ring, .lx-burst > i) { animation: none !important; }
+@keyframes lx-fade-in { from { opacity: 0; } to { opacity: 1; } }

@@ -13,3 +13,8 @@
 - Client: animate most things (press, answers, points, combos, streaks, badges, achievements, quiz complete), in one direction: premium, sleek, noticeable, not overwhelming.
 - Chosen direction "rise and settle", with tiers press < answer < points < streak/combo < celebrate (≤900ms). Loops are still cut.
 - Combos exist only in Word Charge (every 5 in a row). A quiz "in a row" chip will be a separate tile for approval (new UI, no scoring change).
+
+## C picks (2026-12-09)
+- Client picked **C1b** (physical press), **C4b** (digit roll, over my C4a), **C11a** (full badge), and "Yes", read as yes to **Game C2** (quiz in-a-row chip).
+- Everything else built as starred: C2, C3, C5–C10, C12 (applied to existing toast-like surfaces; there is no small-win trigger to hang new ones on), Game C1, Game C3.
+- §9 cut list and PERF.md build risks applied in the same build.
