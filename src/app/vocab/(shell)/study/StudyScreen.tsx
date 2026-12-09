@@ -1,18 +1,17 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
-import { ChevronDown, Circle } from 'lucide-react';
-import type { UnitWithThemes, ThemeWithStatus, ThemeStatus, StudyBriefingCard } from '@/lib/vocab/study-data';
+import type { UnitWithThemes, ThemeWithStatus, StudyBriefingCard } from '@/lib/vocab/study-data';
 import type { LetterSummary } from '@/lib/vocab/letter-data';
 import AllWordsReviewedScreen from '@/components/vocab/AllWordsReviewedScreen';
-import LockedUnitOverlay from '@/components/vocab/LockedUnitOverlay';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
-import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
-import SyllabusFilterRow from '@/components/vocab/SyllabusFilterRow';
+import { LexiIcon } from '@/components/vocab/LexiAsset';
+import { LearnHeader, LearnSegments, LearnFilterButton } from '@/components/vocab/LearnSegments';
 import { lxFs } from '@/lib/vocab/ui';
-import { SPRING, T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
+import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Props {
   data: {
@@ -28,136 +27,34 @@ interface Props {
     syllabusLocked:      boolean;
   };
   letterIndex: LetterSummary[];
+  dueCount?:   number;
 }
 
-// ─── Letter grid card ─────────────────────────────────────────────────────────
+const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 
-function LetterCard({ summary }: { summary: LetterSummary }) {
-  const { navigate } = useSafeNavigate();
-  const fb         = useVocabFeedback();
-  const masteryPct = summary.wordCount > 0
-    ? summary.familiarPlusCount / summary.wordCount
-    : 0;
+const NODE = 28;      // done / next node diameter
+const NODE_CUR = 36;  // current node diameter
+const RAIL = 48;      // rail column width
 
-  const masteryColor =
-    masteryPct >= 0.8
-      ? 'var(--color-lx-accent-gold)'
-      : masteryPct >= 0.4
-        ? 'var(--color-lx-warning)'
-        : 'var(--color-lx-text-muted)';
+const STATUS_NOTE: Partial<Record<ThemeWithStatus['status'], string>> = {
+  flashcards_done: 'Cards done',
+  quiz_pending:    'Quiz pending',
+};
 
-  return (
-    <button
-      className="lx-press"
-      onClick={() => { fb.play('tap'); navigate(`/vocab/study/letter/${summary.letter}`); }}
-      style={{
-        background: 'var(--color-lx-surface)',
-        border: '1px solid var(--color-lx-border)',
-        borderRadius: 16,
-        padding: '0.625rem 0.5rem',
-        cursor: 'pointer',
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        gap: '0.4rem',
-        position: 'relative',
-        width: '100%',
-      }}
-    >
-      <LexiArtwork
-        path="study/letter-tile-frame.svg"
-        width="calc(100% - 8px)"
-        height="calc(100% - 8px)"
-        style={{ position: 'absolute', inset: 4, opacity: 0.2, zIndex: 0 }}
-      />
-      <span style={{
-        fontFamily: "var(--font-lexi-word), Georgia, serif",
-        fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700,
-        color: 'var(--color-lx-text-primary)',
-        lineHeight: 1, position: 'relative', zIndex: 1,
-      }}>
-        {summary.letter}
-      </span>
+// ─── Screen ───────────────────────────────────────────────────────────────────
 
-      <span style={{
-        fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-caption)'),
-        color: 'var(--color-lx-text-muted)', fontVariantNumeric: 'tabular-nums', position: 'relative', zIndex: 1,
-      }}>
-        <span style={{ color: summary.familiarPlusCount > 0 ? masteryColor : 'var(--color-lx-text-muted)', fontWeight: 700 }}>
-          {summary.familiarPlusCount}
-        </span>{' / '}{summary.wordCount}
-      </span>
-    </button>
-  );
-}
+export default function StudyScreen({ data, letterIndex, dueCount = 0 }: Props) {
+  // The section the learner is "in": the one holding the resume theme, else the
+  // first with unfinished unlocked themes, else the first.
+  const currentUnitId = useMemo(() => {
+    const withResume = data.units.find(u => u.themes.some(t => t.id === data.resumeThemeId));
+    if (withResume) return withResume.id;
+    const unfinished = data.units.find(u => u.themes.some(t => !t.locked && t.status !== 'complete'));
+    return (unfinished ?? data.units[0])?.id ?? null;
+  }, [data.units, data.resumeThemeId]);
 
-// ─── Tab switcher ─────────────────────────────────────────────────────────────
-
-type StudyTab = 'theme' | 'letter';
-
-function TabSwitcher({
-  active, onChange,
-}: {
-  active: StudyTab;
-  onChange: (t: StudyTab) => void;
-}) {
-  const tabs: { id: StudyTab; label: string }[] = [
-    { id: 'theme',  label: 'By Theme' },
-    { id: 'letter', label: 'By Letter' },
-  ];
-
-  return (
-    <div
-      role="tablist"
-      style={{
-        display: 'flex',
-        gap: 0,
-        borderBottom: '1px solid var(--color-lx-border)',
-        marginBottom: '1rem',
-        position: 'relative',
-      }}
-    >
-      {tabs.map(({ id, label }) => (
-        <button
-          key={id}
-          role="tab"
-          aria-selected={active === id}
-          onClick={() => onChange(id)}
-          className="lx-press"
-          style={{
-            padding: '0.5rem 1.25rem',
-            minHeight: 44,
-            background: 'none', border: 'none', cursor: 'pointer',
-            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 600,
-            color: active === id ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
-            position: 'relative',
-            display: 'flex', alignItems: 'center', gap: '0.35rem',
-          }}
-        >
-          {label}
-          {active === id && (
-            <motion.div
-              layoutId="study-tab-indicator"
-              transition={SPRING.press}
-              style={{
-                position: 'absolute', bottom: -1, left: 0, right: 0,
-                height: 2, background: 'var(--color-lx-indicator)',
-                borderRadius: 1,
-              }}
-            />
-          )}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export default function StudyScreen({ data, letterIndex }: Props) {
-  const [openUnitId, setOpenUnitId] = useState<number | null>(
-    data.units[0]?.id ?? null,
-  );
-  const [activeTab, setActiveTab] = useState<StudyTab>('theme');
+  const [openUnitId, setOpenUnitId] = useState<number | null>(currentUnitId);
   const [browseDecks, setBrowseDecks] = useState(false);
-
 
   // Check if all unlocked themes across all units are complete. A syllabus
   // filter (e.g. WordSmart only) can narrow "unlocked" to a subset of the
@@ -183,112 +80,46 @@ export default function StudyScreen({ data, letterIndex }: Props) {
   }
 
   return (
-    <div className="relative flex flex-col gap-4 px-5 pb-6 md:px-8 md:pt-14"
-      style={{ paddingTop: 'max(3rem, env(safe-area-inset-top))' }}>
-      {/* Ambient header gradient */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-40"
-        style={{
-          background: 'transparent',
-        }}
+    <div
+      className="flex flex-col gap-5 px-5 pb-8 md:px-8 md:pt-14 md:max-w-2xl md:w-full md:mx-auto"
+      style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}
+    >
+      <LearnHeader
+        right={
+          <LearnFilterButton
+            syllabuses={data.syllabuses}
+            selectedIds={data.selectedSyllabusIds}
+            syllabusLocked={data.syllabusLocked}
+            letters={letterIndex}
+          />
+        }
       />
+      <LearnSegments active="path" dueCount={dueCount} />
 
-      <h1
-        style={{
-          fontFamily: "var(--font-lexi-word), Georgia, serif",
-          fontSize:   lxFs('var(--lx-fs-display)'),
-          fontWeight: 700,
-          fontStyle:  'italic',
-          color:      'var(--color-lx-text-primary)',
-          position:   'relative',
-        }}
-      >
-        Study
-      </h1>
-
-      {/* Syllabus filter — narrows which words show up everywhere below */}
-      <div className="md:max-w-2xl md:w-full md:mx-auto">
-        {!data.syllabusLocked && data.syllabuses.length > 1 && (
-          <SyllabusFilterRow syllabuses={data.syllabuses} selectedIds={data.selectedSyllabusIds} />
-        )}
-      </div>
-
-      {/* Tab switcher */}
-      <div className="md:max-w-2xl md:w-full md:mx-auto">
-        <TabSwitcher active={activeTab} onChange={setActiveTab} />
-      </div>
-
-      {/* Enter-only tab swap: no exit, no mode="wait" */}
-        {activeTab === 'theme' ? (
-          <motion.div
-            key="theme-tab"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={T.quick}
-          >
-            {data.units.length === 0 && (
-              <p className="text-sm" style={{ color: 'var(--color-lx-text-secondary)' }}>
-                No units available yet. Check back soon.
-              </p>
-            )}
-
-            {/* On desktop: constrain accordion list to a readable max-width, centered */}
-            <div className="md:max-w-2xl md:w-full md:mx-auto">
-              {data.units.map(unit => (
-                <div key={unit.id} className="mb-4">
-                  <UnitAccordion
-                    unit={unit}
-                    isOpen={openUnitId === unit.id}
-                    onToggle={() => setOpenUnitId(openUnitId === unit.id ? null : unit.id)}
-                    resumeThemeId={data.resumeThemeId}
-                  />
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="letter-tab"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={T.quick}
-            className="md:max-w-2xl md:w-full md:mx-auto"
-          >
-            {letterIndex.length === 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.875rem', padding: '3rem 1rem', textAlign: 'center' }}>
-                <LexiArtwork path="study/empty-library.webp" width={120} height={120} />
-                <p style={{
-                  fontFamily: "var(--font-lexi-word), Georgia, serif",
-                  fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, fontStyle: 'italic',
-                  color: 'var(--color-lx-text-primary)',
-                }}>
-                  Library empty
-                </p>
-                <p className="text-sm" style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
-                  No words in the library yet.
-                </p>
-              </div>
-            ) : (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))',
-                gap: 10,
-              }}>
-                {letterIndex.map(summary => (
-                  <div key={summary.letter}>
-                    <LetterCard summary={summary} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
+      {data.units.length === 0 ? (
+        <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-secondary)' }}>
+          No units available yet. Check back soon.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {data.units.map(unit => (
+            <UnitSection
+              key={unit.id}
+              unit={unit}
+              isOpen={openUnitId === unit.id}
+              onToggle={() => setOpenUnitId(openUnitId === unit.id ? null : unit.id)}
+              resumeThemeId={data.resumeThemeId}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-function UnitAccordion({
+// ─── Unit section: collapsed row, or header + path ────────────────────────────
+
+function UnitSection({
   unit, isOpen, onToggle, resumeThemeId,
 }: {
   unit:          UnitWithThemes;
@@ -297,189 +128,210 @@ function UnitAccordion({
   resumeThemeId: number | null;
 }) {
   const { navigate } = useSafeNavigate();
+  const fb = useVocabFeedback();
   const reduced = useLxReducedMotion();
 
-  function handleThemeTap(theme: ThemeWithStatus) {
-    if (theme.locked) return;
-    navigate(`/vocab/study/${theme.id}`);
-  }
+  const total = unit.themes.length;
+  const done  = unit.themes.filter(t => t.status === 'complete').length;
+  const fullyLocked = total > 0 && unit.themes.every(t => t.locked);
 
-  // Entire unit locked (phase-2 gate) — nothing inside a user can open, so
-  // render the locked-unit card in place of the accordion entirely rather
-  // than layering it over a (much shorter) collapsed header.
-  if (unit.themes.length > 0 && unit.themes.every(t => t.locked)) {
-    return <LockedUnitOverlay unitName={unit.name} />;
-  }
+  // Current node: the resume theme if it lives here, else the first unfinished unlocked theme.
+  const currentThemeId = useMemo(() => {
+    const resume = unit.themes.find(t => t.id === resumeThemeId && !t.locked);
+    if (resume) return resume.id;
+    return unit.themes.find(t => !t.locked && t.status !== 'complete')?.id ?? null;
+  }, [unit.themes, resumeThemeId]);
+
+  const panelId = `unit-path-${unit.id}`;
 
   return (
-    <div
-      className="overflow-hidden rounded-2xl"
+    <section
       style={{
         background: 'var(--color-lx-surface)',
-        border:     '1px solid var(--color-lx-border)',
+        border: '1px solid var(--color-lx-border)',
+        borderRadius: 18,
+        overflow: 'hidden',
       }}
     >
-      {/* Header row */}
       <button
-        onClick={onToggle}
-        className="lx-press lx-press-lg flex w-full flex-col p-4"
-        style={{ color: 'var(--color-lx-text-primary)', cursor: 'pointer' }}
+        type="button"
+        onClick={() => {
+          if (fullyLocked) { fb.play('tap'); navigate('/lexicore/upgrade'); return; }
+          fb.play('select');
+          onToggle();
+        }}
+        aria-expanded={fullyLocked ? undefined : isOpen}
+        aria-controls={fullyLocked ? undefined : panelId}
+        className="lx-press lx-press-lg"
+        style={{
+          width: '100%', minHeight: 64, display: 'flex', flexDirection: 'column', gap: 10,
+          padding: '1rem 1rem 0.875rem', textAlign: 'left', cursor: 'pointer',
+          color: 'var(--color-lx-text-primary)',
+          opacity: fullyLocked ? 0.6 : 1,
+        }}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <LexiArtwork path="study/unit-marker.svg" width={38} height={38} />
-            <div className="flex flex-col items-start gap-0.5">
-            <span
-              className="text-lg font-semibold"
-              style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-            >
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%' }}>
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600, lineHeight: 1.25 }}>
               {unit.name}
             </span>
-            <span className="text-xs" style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
-              {unit.completePct}% complete · {unit.themes.length} themes
+            <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: 'var(--color-lx-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+              {fullyLocked ? 'Locked' : `${done}/${total} themes`}
             </span>
-            </div>
-          </div>
-          <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={T.quick}>
-            <ChevronDown size={18} style={{ color: 'var(--color-lx-text-muted)' }} />
-          </motion.div>
-        </div>
-
-        {/* Progress bar */}
-        <div
-          className="mt-3 h-1 w-full overflow-hidden rounded-full"
-          style={{ background: 'rgba(255,255,255,0.06)' }}
+          </span>
+          {fullyLocked ? (
+            <LexiIcon path="study/theme-locked.svg" size={16} color="var(--color-lx-text-muted)" label="Locked" />
+          ) : (
+            <motion.span
+              aria-hidden
+              animate={{ rotate: isOpen ? 180 : 0 }}
+              transition={T.quick}
+              style={{ display: 'flex', color: 'var(--color-lx-text-muted)' }}
+            >
+              <ChevronDown size={18} />
+            </motion.span>
+          )}
+        </span>
+        <span
+          aria-hidden
+          style={{ display: 'block', height: 3, width: '100%', borderRadius: 2, overflow: 'hidden', background: 'var(--color-lx-border)' }}
         >
-          <motion.div
-            className="h-full rounded-full"
-            style={{
-              background: 'var(--color-lx-indicator)',
-              originX: 0,
-            }}
+          <motion.span
+            style={{ display: 'block', height: '100%', borderRadius: 2, originX: 0, background: 'var(--color-lx-indicator)' }}
+            initial={false}
             animate={{ scaleX: unit.completePct / 100 }}
             transition={T.base}
           />
-        </div>
+        </span>
       </button>
 
-      {/* Theme cards */}
-      {/* Instant height; the content fades in */}
-      {isOpen && (
-          <motion.div
-            key="themes"
-            {...riseIn(reduced)}
-            className="overflow-hidden"
-          >
-            <div className="flex flex-col gap-2 px-3 pb-3">
-              {unit.themes.map(theme => (
-                <ThemeCard
-                  key={theme.id}
-                  theme={theme}
-                  isResume={theme.id === resumeThemeId}
-                  onTap={() => handleThemeTap(theme)}
-                />
-              ))}
-            </div>
-          </motion.div>
+      {isOpen && !fullyLocked && (
+        <motion.div id={panelId} {...riseIn(reduced)} style={{ padding: '0.25rem 0.75rem 1rem 0.625rem' }}>
+          <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {unit.themes.map((theme, i) => (
+              <PathNode
+                key={theme.id}
+                theme={theme}
+                isCurrent={theme.id === currentThemeId}
+                hasPrev={i > 0}
+                hasNext={i < unit.themes.length - 1}
+                prevDone={i > 0 && unit.themes[i - 1].status === 'complete'}
+                onOpen={() => navigate(`/vocab/study/${theme.id}`)}
+              />
+            ))}
+          </ol>
+        </motion.div>
       )}
-    </div>
+    </section>
   );
 }
 
-const STATUS_CONFIG: Record<ThemeStatus, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
-  not_started:     { label: 'Not Started',     color: 'var(--color-lx-text-muted)',  bg: 'rgba(255,255,255,0.04)',       icon: <Circle size={11} /> },
-  flashcards_done: { label: 'Cards Done',      color: 'var(--color-lx-warning)',     bg: 'rgba(243,156,18,0.12)',        icon: <LexiArtwork path="study/review-due.svg" width={11} height={11} /> },
-  quiz_pending:    { label: 'Quiz Pending',    color: 'var(--color-lx-warning)',     bg: 'rgba(243,156,18,0.12)',        icon: <LexiArtwork path="study/review-due.svg" width={11} height={11} /> },
-  complete:        { label: 'Complete',        color: 'var(--color-lx-success)',     bg: 'rgba(46,204,113,0.12)',        icon: <LexiIcon path="study/theme-completed.svg" size={11} color="var(--color-lx-success)" /> },
-};
+// ─── One node on the path ─────────────────────────────────────────────────────
 
-function ThemeCard({
-  theme, isResume, onTap,
+function PathNode({
+  theme, isCurrent, hasPrev, hasNext, prevDone, onOpen,
 }: {
-  theme:    ThemeWithStatus;
-  isResume: boolean;
-  onTap:    () => void;
+  theme:     ThemeWithStatus;
+  isCurrent: boolean;
+  hasPrev:   boolean;
+  hasNext:   boolean;
+  prevDone:  boolean;
+  onOpen:    () => void;
 }) {
-  const cfg           = STATUS_CONFIG[theme.status];
-  const fb            = useVocabFeedback();
-  const celebratedRef = useRef(false);
-  const isComplete    = theme.status === 'complete';
+  const fb = useVocabFeedback();
+  const done = theme.status === 'complete';
+  const size = isCurrent ? NODE_CUR : NODE;
+  const lineDone = 'color-mix(in srgb, var(--color-lx-success) 55%, var(--color-lx-border))';
 
-  // Fire a once-per-mount celebration when a theme first renders as complete.
-  // Guard via ref so it only plays once even in StrictMode double-invoke.
-  useEffect(() => {
-    if (isComplete && !celebratedRef.current) {
-      celebratedRef.current = true;
-      fb.play('gotIt');
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const note = STATUS_NOTE[theme.status];
+  const meta = [`${theme.wordCount} words`, note].filter(Boolean).join(' · ');
+  const cta = theme.status === 'not_started' ? 'Start' : done ? 'Review' : 'Continue';
 
   return (
-    <button
-      aria-disabled={theme.locked || undefined}
-      onClick={() => { if (!theme.locked) { fb.play('tap'); onTap(); } }}
-      className="lx-press lx-press-lg relative flex items-center justify-between overflow-hidden rounded-xl p-3 text-left"
-      style={{
-        background: isResume
-          ? 'var(--color-lx-elevated)'
-          : 'var(--color-lx-elevated)',
-        borderLeft:   isResume ? '3px solid var(--color-lx-text-primary)' : '3px solid transparent',
-        borderTop:    '1px solid var(--color-lx-border)',
-        borderRight:  '1px solid var(--color-lx-border)',
-        borderBottom: '1px solid var(--color-lx-border)',
-        opacity:  theme.locked ? 0.3 : 1,
-        cursor:   theme.locked ? 'default' : 'pointer',
-      }}
-    >
-      {/* theme-corner.svg: subtle card-corner mark — decorative only */}
-      <LexiArtwork
-        path="study/theme-corner.svg"
-        style={{
-          position: 'absolute', bottom: 0, right: 0,
-          width: 28, height: 28,
-          opacity: 0.1,
-          pointerEvents: 'none',
-        }}
-      />
-      <div className="flex flex-col gap-0.5">
-        <span
-          className="text-sm font-semibold"
-          style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-        >
-          {theme.name}
-        </span>
-        <span className="text-xs" style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
-          {theme.wordCount} words
-        </span>
-        {isResume && (
-          <span
-            className="text-xs font-medium"
-            style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-          >
-            Resume →
-          </span>
+    <li style={{ display: 'grid', gridTemplateColumns: `${RAIL}px 1fr`, alignItems: 'stretch' }}>
+      {/* Rail: connector above, node, connector below */}
+      <div aria-hidden style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {hasPrev && (
+          <span style={{ position: 'absolute', left: '50%', marginLeft: -1, top: 0, height: `calc(50% - ${size / 2}px)`, width: 2, background: prevDone ? lineDone : 'var(--color-lx-border)' }} />
         )}
-      </div>
-
-      <div className="flex items-center gap-2">
-        {/* Status chip — brief pop on first complete render */}
+        {hasNext && (
+          <span style={{ position: 'absolute', left: '50%', marginLeft: -1, bottom: 0, height: `calc(50% - ${size / 2}px)`, width: 2, background: done ? lineDone : 'var(--color-lx-border)' }} />
+        )}
         <span
-          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium${isComplete ? ' lx-anim-pop' : ''}`}
           style={{
-            color:      cfg.color,
-            background: cfg.bg,
-            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
+            width: size, height: size, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            ...(isCurrent
+              ? {
+                  background: 'var(--color-lx-action)',
+                  boxShadow: '0 0 0 6px color-mix(in srgb, var(--color-lx-action) 16%, transparent)',
+                }
+              : done
+                ? {
+                    background: 'color-mix(in srgb, var(--color-lx-success) 16%, var(--color-lx-surface))',
+                    border: '1.5px solid var(--color-lx-success)',
+                  }
+                : {
+                    background: 'var(--color-lx-surface)',
+                    border: '1.5px solid var(--color-lx-border)',
+                  }),
           }}
         >
-          {cfg.icon}
-          {cfg.label}
+          {isCurrent && (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M4.5 2.5v9l7-4.5z" fill="var(--color-lx-on-action)" />
+            </svg>
+          )}
+          {!isCurrent && done && <LexiIcon path="study/theme-completed.svg" size={14} color="var(--color-lx-success)" />}
+          {!isCurrent && !done && theme.locked && <LexiIcon path="study/theme-locked.svg" size={12} color="var(--color-lx-text-muted)" />}
         </span>
-
-        {theme.locked && (
-          <LexiIcon path="study/theme-locked.svg" size={13} color="var(--color-lx-text-muted)" label="Locked" />
-        )}
       </div>
-    </button>
+
+      {/* Content */}
+      <div style={{ padding: isCurrent ? '0.5rem 0' : 0 }}>
+        <button
+          type="button"
+          aria-disabled={theme.locked || undefined}
+          onClick={() => { if (!theme.locked) { fb.play('tap'); onOpen(); } }}
+          className="lx-press lx-press-lg"
+          style={{
+            width: '100%', minHeight: isCurrent ? 64 : 60, display: 'flex', alignItems: 'center', gap: 12,
+            padding: isCurrent ? '0.75rem 0.75rem 0.75rem 1rem' : '0.5rem 0.5rem 0.5rem 1rem',
+            textAlign: 'left', cursor: theme.locked ? 'default' : 'pointer',
+            borderRadius: 14,
+            background: isCurrent ? 'var(--color-lx-elevated)' : 'transparent',
+            border: isCurrent ? '1px solid var(--color-lx-border)' : '1px solid transparent',
+            color: 'var(--color-lx-text-primary)',
+            opacity: theme.locked ? 0.45 : 1,
+          }}
+        >
+          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span
+              style={{
+                fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), lineHeight: 1.3,
+                fontWeight: isCurrent ? 700 : 600,
+                color: done || isCurrent ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
+              }}
+            >
+              {theme.name}
+            </span>
+            <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: 'var(--color-lx-text-secondary)' }}>
+              {meta}
+            </span>
+          </span>
+          {isCurrent && (
+            <span
+              className="lx-action-primary"
+              style={{
+                flexShrink: 0, minHeight: 44, minWidth: 44, padding: '0 1.1rem', borderRadius: 12,
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 650,
+              }}
+            >
+              {cta}
+            </span>
+          )}
+        </button>
+      </div>
+    </li>
   );
 }

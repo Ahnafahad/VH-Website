@@ -6,6 +6,7 @@ import { getLetterIndex }   from '@/lib/vocab/letter-data';
 import { db, users }        from '@/lib/db';
 import { eq }               from 'drizzle-orm';
 import StudyScreen          from './StudyScreen';
+import { getDueCount }      from '../review/due-count';
 
 export default async function StudyPage() {
   const session = await getServerSession(authOptions);
@@ -24,7 +25,10 @@ export default async function StudyPage() {
     .limit(1);
   const t2 = performance.now();
 
-  const letterIndex = user ? await getLetterIndex(user.id) : [];
+  const [letterIndex, dueCount] = await Promise.all([
+    user ? getLetterIndex(user.id) : Promise.resolve([]),
+    user ? getDueCount(user.id)    : Promise.resolve(0),
+  ]);
   const t3 = performance.now();
 
   console.log(
@@ -34,5 +38,5 @@ export default async function StudyPage() {
     ` total=${(t3 - t0).toFixed(0)}ms`
   );
 
-  return <StudyScreen data={data} letterIndex={letterIndex} />;
+  return <StudyScreen data={data} letterIndex={letterIndex} dueCount={dueCount} />;
 }

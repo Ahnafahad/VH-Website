@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, BookOpen, Zap } from 'lucide-react';
-import type { ReviewData, ReviewWord } from '@/lib/vocab/review-data';
-import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
+import type { ReviewWord } from '@/lib/vocab/review-data';
+import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
@@ -43,7 +43,7 @@ const LEVEL_TEXT: Record<string, string> = {
 
 type RowVariant = 'due' | 'weak';
 
-function ReviewWordRow({
+export function ReviewWordRow({
   w, variant,
 }: {
   w: ReviewWord;
@@ -172,34 +172,9 @@ function ReviewWordRow({
   );
 }
 
-// ─── Section divider ──────────────────────────────────────────────────────────
-
-function SectionDivider({
-  label, count, accent,
-}: {
-  label: string; count: number; accent: string;
-}) {
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: '0.75rem',
-      margin: '0.25rem 0 0.75rem',
-    }}>
-      <div style={{ flex: 1, height: 1, background: C.border }} />
-      <span style={{
-        fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 700,
-        letterSpacing: '0.12em', textTransform: 'uppercase',
-        color: accent, whiteSpace: 'nowrap',
-      }}>
-        {label} · {count}
-      </span>
-      <div style={{ flex: 1, height: 1, background: C.border }} />
-    </div>
-  );
-}
-
 // ─── CTA row ──────────────────────────────────────────────────────────────────
 
-function CtaRow({
+export function CtaRow({
   wordIds, count,
 }: {
   wordIds: number[]; count: number;
@@ -214,7 +189,7 @@ function CtaRow({
         className="lx-press"
         onClick={() => router.push(`/vocab/study/review?wordIds=${ids}`)}
         style={{
-          flex: 1, padding: '0.75rem 0.5rem',
+          flex: 1, minHeight: 48, padding: '0.75rem 0.5rem',
           background: 'transparent',
           border: `1px solid ${C.border}`,
           borderRadius: 13, cursor: 'pointer',
@@ -232,7 +207,7 @@ function CtaRow({
         className="lx-press"
         onClick={() => router.push(`/vocab/practice/quiz?wordIds=${ids}`)}
         style={{
-          flex: 1, padding: '0.75rem 0.5rem',
+          flex: 1, minHeight: 48, padding: '0.75rem 0.5rem',
           background: 'var(--color-lx-action)',
           border: 'none',
           borderRadius: 13, cursor: 'pointer',
@@ -248,151 +223,3 @@ function CtaRow({
   );
 }
 
-// ─── ReviewSection ────────────────────────────────────────────────────────────
-
-function ReviewSection({
-  label, words, variant, accent, emptyMessage,
-}: {
-  label:        string;
-  words:        ReviewWord[];
-  variant:      RowVariant;
-  accent:       string;
-  emptyMessage: string;
-}) {
-  if (words.length === 0) {
-    return (
-      <>
-        <SectionDivider label={label} count={0} accent={accent} />
-        <p style={{
-          fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-body)'), fontStyle: 'italic',
-          color: C.textMuted, textAlign: 'center', padding: '0.5rem 0 1rem',
-        }}>
-          {emptyMessage}
-        </p>
-      </>
-    );
-  }
-
-  const wordIds = words.map(w => w.wordId);
-
-  return (
-    <>
-      <SectionDivider label={label} count={words.length} accent={accent} />
-      <CtaRow wordIds={wordIds} count={words.length} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-        {words.map(w => (
-          <ReviewWordRow key={w.wordId} w={w} variant={variant} />
-        ))}
-      </div>
-    </>
-  );
-}
-
-// ─── ReviewTab ────────────────────────────────────────────────────────────────
-
-interface Props {
-  reviewData: ReviewData;
-}
-
-export default function ReviewTab({ reviewData }: Props) {
-  const { dueWords, weakWords } = reviewData;
-  const bothEmpty = dueWords.length === 0 && weakWords.length === 0;
-  const reduced = useLxReducedMotion();
-
-  // Both empty — full editorial empty state
-  if (bothEmpty) {
-    return (
-      <motion.div
-        {...riseIn(reduced)}
-        style={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center',
-          padding: '3rem 1rem',
-          gap: '0.75rem',
-        }}
-      >
-        {/* 3D-12: nothing due */}
-        <LexiRender name="empty/nothing-due" size={160} width={96} height={96} />
-        <h3 style={{
-          fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, fontStyle: 'italic',
-          color: C.textPrim, textAlign: 'center', lineHeight: 1.2,
-        }}>
-          All words reviewed
-        </h3>
-        <p style={{
-          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: C.textMuted,
-          textAlign: 'center', lineHeight: 1.6, maxWidth: 260,
-        }}>
-          Come back tomorrow — your spaced repetition queue will be ready.
-        </p>
-      </motion.div>
-    );
-  }
-
-  const totalCount = dueWords.length + weakWords.length;
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-      {/* Summary bar */}
-      <motion.div
-        {...riseIn(reduced)}
-        style={{
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          padding: '0.5rem 0.875rem',
-          background: 'rgba(244,168,40,0.06)',
-          border: '1px solid rgba(244,168,40,0.15)',
-          borderRadius: 12,
-          marginBottom: '0.5rem',
-        }}
-      >
-        <div style={{
-          width: 6, height: 6, borderRadius: '50%',
-          background: C.gold, flexShrink: 0,
-          boxShadow: `0 0 6px ${C.gold}`,
-        }} />
-        <span style={{
-          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), fontWeight: 500,
-          color: C.textSec,
-        }}>
-          {dueWords.length > 0 && (
-            <span>
-              <span style={{ color: C.gold, fontWeight: 700 }}>{dueWords.length}</span>
-              {' '}due today
-            </span>
-          )}
-          {dueWords.length > 0 && weakWords.length > 0 && (
-            <span style={{ color: C.textMuted }}> · </span>
-          )}
-          {weakWords.length > 0 && (
-            <span>
-              <span style={{ color: 'var(--color-lx-danger)', fontWeight: 700 }}>{weakWords.length}</span>
-              {' '}struggling
-            </span>
-          )}
-        </span>
-      </motion.div>
-
-      {/* Due for Review section */}
-      <ReviewSection
-        label="Due for Review"
-        words={dueWords}
-        variant="due"
-        accent={C.gold}
-        emptyMessage="No words due for review right now."
-      />
-
-      {/* Spacer between sections */}
-      {dueWords.length > 0 && weakWords.length > 0 && (
-        <div style={{ height: '0.75rem' }} />
-      )}
-
-      {/* Struggling section */}
-      <ReviewSection
-        label="Struggling"
-        words={weakWords}
-        variant="weak"
-        accent="var(--color-lx-danger)"
-        emptyMessage="No struggling words detected yet."
-      />
-    </div>
-  );
-}
