@@ -67,8 +67,8 @@ const LEVEL_COLORS: Record<string, string> = {
 const CATEGORY_ACCENT: Record<string, string> = {
   short_term: 'var(--color-lx-text-secondary)',
   mid_term:   'var(--color-lx-text-secondary)',
-  long_term:  '#F4A828',
-  ultimate:   '#F4A828',
+  long_term:  'var(--color-lx-accent-gold)',
+  ultimate:   'var(--color-lx-accent-gold)',
 };
 
 function badgeAccent(category: BadgeRow['category']): string {
@@ -159,7 +159,7 @@ function HexAvatar({ initials: init }: { initials: string }) {
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
           fontSize:   lxFs('var(--lx-fs-heading)'),
           fontWeight: 700,
-          color:      '#ffffff',
+          color:      'var(--color-lx-on-accent)',
           letterSpacing: '-0.02em',
         }}>
           {init}
@@ -374,6 +374,9 @@ export default function ProfileScreen({
 
   // ── Badge sheet state ────────────────────────────────────────────────────────
   const [selectedBadge, setSelectedBadge] = useState<BadgeRow | null>(null);
+  // Badge shelf: earned first, then the 4 closest locked ones. "Show all" opens the full wall.
+  const [showAllBadges, setShowAllBadges] = useState(false);
+  const [showLexicon, setShowLexicon] = useState(false);
 
   // ── Word list state ──────────────────────────────────────────────────────────
   const [search,      setSearch]      = useState('');
@@ -395,6 +398,13 @@ export default function ProfileScreen({
     estimateSize:     () => 56,
     overscan:         6,
   });
+
+  const shelfBadges = useMemo(() => {
+    if (showAllBadges) return data.badges;
+    const earned = data.badges.filter(b => b.earned);
+    const next = data.badges.filter(b => !b.earned).sort((a, b) => b.progress - a.progress).slice(0, 4);
+    return [...earned, ...next];
+  }, [data.badges, showAllBadges]);
 
   const masteredPct = data.levelStats.total > 0
     ? (data.levelStats.mastered / data.levelStats.total) * 100
@@ -670,10 +680,10 @@ export default function ProfileScreen({
                         />
                       </div>
                       <button className="lx-press" onClick={saveEdit} disabled={editSaving} aria-label="Save name"
-                        style={{ ...iconBtn, color: '#22c55e' }}>
+                        style={{ ...iconBtn, color: 'var(--color-lx-success)' }}>
                         <Check size={15} />
                       </button>
-                      <button className="lx-press" onClick={cancelEdit} aria-label="Cancel" style={{ ...iconBtn, color: '#64748b' }}>
+                      <button className="lx-press" onClick={cancelEdit} aria-label="Cancel" style={{ ...iconBtn, color: 'var(--color-lx-text-muted)' }}>
                         <XIcon size={15} />
                       </button>
                     </div>
@@ -820,18 +830,6 @@ export default function ProfileScreen({
                   />
                 </div>
 
-                {/* Word progress artwork — decorative, lazy-loaded */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginBottom: 10 }}>
-                  <LexiArtwork
-                    path="profile/word-progress.webp"
-                    width={64}
-                    height={64}
-                    loading="lazy"
-                    alt=""
-                    style={{ opacity: 0.55, flexShrink: 0 }}
-                  />
-                </div>
-
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {(Object.entries({
                     new:      data.levelStats.new,
@@ -909,7 +907,7 @@ export default function ProfileScreen({
                   gap:                 1,
                   background:          'rgba(255,255,255,0.05)',
                 }}>
-                  {data.badges.map(badge => {
+                  {shelfBadges.map(badge => {
                     const accent = badgeAccent(badge.category);
                     return (
                       <button
@@ -990,11 +988,28 @@ export default function ProfileScreen({
                   })}
                 </div>
                 )}
+                {data.badges.length > shelfBadges.length || showAllBadges ? (
+                  <button
+                    type="button"
+                    className="lx-press"
+                    onClick={() => setShowAllBadges(v => !v)}
+                    style={{ ...disclosureBtn }}
+                  >
+                    {showAllBadges ? 'Show fewer' : `Show all ${data.badges.length}`}
+                  </button>
+                ) : null}
               </motion.div>
 
               {/* ══ 5. LEXICON — Virtualized Word List ══════════════════════ */}
               <motion.div variants={sectionFade} custom={4} style={{ marginBottom: 32 }}>
                 <SectionLabel icon="profile/lexicon.svg">The Lexicon</SectionLabel>
+
+                {!showLexicon && (
+                  <button type="button" className="lx-press" onClick={() => setShowLexicon(true)} style={{ ...disclosureBtn, marginTop: 0 }}>
+                    Browse all {data.levelStats.total.toLocaleString()} words
+                  </button>
+                )}
+                {showLexicon && (<>
 
                 <div style={{
                   display:       'flex',
@@ -1054,7 +1069,7 @@ export default function ProfileScreen({
                       }}
                     >
                       {f !== 'all' && (
-                        <div style={{ width: 6, height: 6, background: LEVEL_COLORS[f] ?? '#fff', flexShrink: 0 }} />
+                        <div style={{ width: 6, height: 6, background: LEVEL_COLORS[f] ?? 'var(--color-lx-text-primary)', flexShrink: 0 }} />
                       )}
                       <span style={{
                         fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
@@ -1152,6 +1167,7 @@ export default function ProfileScreen({
                     </div>
                   </div>
                 )}
+                </>)}
               </motion.div>
 
             </motion.div>
@@ -1370,12 +1386,8 @@ export default function ProfileScreen({
                       width:        52,
                       height:       28,
                       borderRadius: 14,
-                      background:   isDark
-                        ? 'linear-gradient(135deg, #1a1a2e, #0f0f23)'
-                        : 'linear-gradient(135deg, #f4a828, #e8cb7a)',
-                      border:       isDark
-                        ? '1.5px solid rgba(200,160,255,0.2)'
-                        : '1.5px solid rgba(244,168,40,0.5)',
+                      background:   'var(--color-lx-elevated)',
+                      border:       '1.5px solid var(--color-lx-border)',
                       cursor:       'pointer',
                       flexShrink:   0,
                       outline:      'none',
@@ -1383,38 +1395,6 @@ export default function ProfileScreen({
                       overflow:     'hidden',
                     }}
                   >
-                    {/* Stars for dark mode */}
-                    <AnimatePresence>
-                      {isDark && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          style={{
-                            position: 'absolute', inset: 0,
-                            display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-start',
-                            padding: '4px 6px',
-                          }}
-                        >
-                          {[
-                            { w: 2, h: 2, top: 4, left: 6 },
-                            { w: 1.5, h: 1.5, top: 9, left: 14 },
-                            { w: 2, h: 2, top: 6, left: 20 },
-                          ].map((s, i) => (
-                            <div key={i} style={{
-                              position:  'absolute',
-                              width:     s.w,
-                              height:    s.h,
-                              borderRadius: '50%',
-                              background:'rgba(255,255,255,0.7)',
-                              top:       s.top,
-                              left:      s.left,
-                            }} />
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
                     {/* Knob: moon or sun icon */}
                     <div
                       style={{
@@ -1426,10 +1406,7 @@ export default function ProfileScreen({
                         width:        18,
                         height:       18,
                         borderRadius: '50%',
-                        background:   isDark ? '#e8e0ff' : '#fff8e8',
-                        boxShadow:    isDark
-                          ? '0 0 6px rgba(200,160,255,0.5)'
-                          : '0 0 8px rgba(244,168,40,0.6)',
+                        background:   'var(--color-lx-text-primary)',
                         display:       'flex',
                         alignItems:    'center',
                         justifyContent:'center',
@@ -1444,7 +1421,7 @@ export default function ProfileScreen({
                             exit={{ opacity: 0, rotate: 30, scale: 0.7 }}
                             transition={T.quick}
                           >
-                            <Moon size={10} color="#5b4d8f" strokeWidth={2} />
+                            <Moon size={10} color="var(--color-lx-base)" strokeWidth={2} />
                           </motion.div>
                         ) : (
                           <motion.div key="sun"
@@ -1453,7 +1430,7 @@ export default function ProfileScreen({
                             exit={{ opacity: 0, rotate: -30, scale: 0.7 }}
                             transition={T.quick}
                           >
-                            <Sun size={10} color="#f4a828" strokeWidth={2} />
+                            <Sun size={10} color="var(--color-lx-base)" strokeWidth={2} />
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -1570,7 +1547,7 @@ export default function ProfileScreen({
                   <LuxToggle
                     on={emailSummaryEnabled}
                     onChange={toggleEmail}
-                    accent="#C9A84C"
+                    accent="var(--color-lx-accent-gold)"
                   />
                 </SettingRow>
               </div>
@@ -2026,6 +2003,13 @@ export default function ProfileScreen({
 }
 
 // ─── Shared inline style objects ──────────────────────────────────────────────
+
+const disclosureBtn: React.CSSProperties = {
+  display: 'block', width: '100%', minHeight: 44, marginTop: 12, background: 'transparent',
+  border: '1px solid var(--color-lx-border)', borderRadius: 10, cursor: 'pointer',
+  fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: 'calc(var(--lx-fs-small) * var(--lx-text-scale, 1))',
+  fontWeight: 600, color: 'var(--color-lx-text-secondary)',
+};
 
 const iconBtn: React.CSSProperties = {
   background:     'transparent',

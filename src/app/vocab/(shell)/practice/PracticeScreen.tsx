@@ -7,7 +7,6 @@ import type { PracticePageData, PracticeUnitItem } from '@/lib/vocab/practice-da
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { trackFeature } from '@/lib/analytics/tracker';
 import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
-import { BriefingSection } from '@/components/vocab/BriefingCards';
 import { MasteryBar } from '@/components/vocab/MasteryBar';
 import SyllabusFilterRow from '@/components/vocab/SyllabusFilterRow';
 import { lxFs } from '@/lib/vocab/ui';
@@ -80,7 +79,7 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
     masteryPct >= 0.8
       ? 'var(--color-lx-accent-gold)'
       : masteryPct >= 0.4
-        ? '#f97316'
+        ? 'var(--color-lx-warning)'
         : 'var(--color-lx-text-muted)';
 
   const Chip = ({
@@ -501,6 +500,19 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
 // ─── Exam Mode entry card (IBA-style, unlocked at Advanced) ──────────────────
 
 function ExamModeCard({ unlocked, onStart }: { unlocked: boolean; onStart: () => void }) {
+  // Locked: one muted line, no card (nothing to tap, so nothing that looks tappable).
+  if (!unlocked) {
+    return (
+      <p style={{
+        display: 'flex', alignItems: 'center', gap: 8, margin: 0, minHeight: 28,
+        fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-caption)'),
+        color: 'var(--color-lx-text-muted)',
+      }}>
+        <LexiArtwork path="practice/exam-mode-locked.svg" width={16} height={16} style={{ filter: 'grayscale(1)', opacity: 0.6 }} />
+        Exam mode (IBA style) unlocks at Advanced: finish 70% of all themes.
+      </p>
+    );
+  }
   return (
     <button
       aria-disabled={!unlocked || undefined}
@@ -681,50 +693,25 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
       style={{ minHeight: 'calc(100dvh - 72px)', paddingBottom: showCta ? 112 : 32 }}
     >
       {/* ── Header ── */}
-      <div className="relative overflow-hidden px-5 pt-10 pb-6 pr-28 md:px-8 md:pt-12 md:pr-36">
-        <LexiArtwork
-          path="practice/builder-hero.webp"
-          width={104}
-          height={104}
-          style={{ position: 'absolute', right: 12, top: 30, opacity: 0.82 }}
-        />
+      <div className="px-5 pb-5 md:px-8 md:pt-12" style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}>
         <motion.div {...riseIn(reduced)}>
-        <p
-          className="text-xs font-medium tracking-widest uppercase mb-1"
-          style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-        >
-          Practice Mode
-        </p>
-        <h1
-          style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic',
-            lineHeight: 1.05, color: 'var(--color-lx-text-primary)',
-          }}
-        >
-          {activeTab === 'unit' ? 'Select Units' : 'Select Letters'}
-        </h1>
-        <p
-          className="mt-2 text-sm"
-          style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-        >
-          {activeTab === 'unit'
-            ? 'Select a whole unit or pick individual themes to include'
-            : 'Tap letters to include in your practice quiz'}
-        </p>
+          <h1
+            style={{
+              fontFamily: "var(--font-lexi-word), Georgia, serif",
+              fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic',
+              lineHeight: 1.05, color: 'var(--color-lx-text-primary)',
+            }}
+          >
+            {activeTab === 'unit' ? 'Select Units' : 'Select Letters'}
+          </h1>
         </motion.div>
       </div>
 
       {/* ── Syllabus filter — narrows which words show up everywhere below ── */}
       <div className="px-5 md:px-8 mb-4">
-        {!data.syllabusLocked && (
+        {!data.syllabusLocked && data.syllabuses.length > 1 && (
           <SyllabusFilterRow syllabuses={data.syllabuses} selectedIds={data.selectedSyllabusIds} />
         )}
-      </div>
-
-      {/* ── Today's Briefing — curated quiz cases, above the manual picker ── */}
-      <div className="px-5 md:px-8">
-        <BriefingSection label="Today's Briefing" cards={data.briefingCards} />
       </div>
 
       {/* ── Exam Mode (IBA-style) entry ── */}
