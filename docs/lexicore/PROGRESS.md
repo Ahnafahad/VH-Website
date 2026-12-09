@@ -29,10 +29,12 @@ Tool quirk: in this sandbox, big heredocs in Bash were sometimes refused; use th
 - Per-user zones: Word Hunt guess/revise, home weekly count, wrap activity buckets (offset), check-streaks cron.
 - UI (all flagged): email-OTP form on sign-in (`NEXT_PUBLIC_LEXICORE_EMAIL_OTP`), leaderboard segment switcher + nickname (multi-exam flag), enrichment block on the card back, offline hub `/vocab/offline` (download, offline study, sync) with `NEXT_PUBLIC_LEXICORE_OFFLINE`, shell-level outbox flush, SW background-sync message and offline shell cache rule.
 
+- Exam-scoped quota (flag on): `hasQuota(userId, kind, examIds)` counts only entitlements covering the action's exam (unscoped always; no exam context = unscoped only). Cards routes use `getExamIdsForWord`; quiz route uses body `examId` else primary exam. Flag off = legacy global check. Tests: `plan-quota.test.ts`.
+
 ## Next
 - Upgrade page UI for payments; run E2E on a live server; ai_tokens_used for other LLM call sites.
 - Verify on real devices: offline shell caching (`/vocab/offline` must be visited once online), Background Sync (not on iOS), Apple form_post cookies.
-- Exam context for `isUnlimited` in quota routes (scoped entitlements count globally there); remaining security Lows L2, L3, L5.
+- Remaining security Lows L2, L3, L5.
 - Client flags to set with the server flags: NEXT_PUBLIC_LEXICORE_EMAIL_OTP, NEXT_PUBLIC_LEXICORE_OFFLINE. Not exercised in a browser here (tsc/eslint/unit tests only).
 
 ## Blockers

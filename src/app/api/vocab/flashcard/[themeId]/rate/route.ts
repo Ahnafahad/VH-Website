@@ -17,6 +17,7 @@ import { nextAttemptStats } from '@/lib/vocab/attempt-stats';
 import { checkBadges }                 from '@/lib/vocab/badges/checker';
 import { rateLimit }                   from '@/lib/rate-limit';
 import { hasQuota, recordUse, limitBody } from '@/lib/vocab/plan';
+import { multiExamEnabled, getExamIdsForWord } from '@/lib/vocab/exams';
 import { canAccessTheme, canAccessWord } from '@/lib/vocab/access-check';
 import { ApiException, createErrorResponse } from '@/lib/api-utils';
 import { ensureDailyLoginAwarded }     from '@/lib/vocab/daily-login';
@@ -62,7 +63,7 @@ export async function POST(
   }
 
   // Free plan: FREE_CARDS_PER_DAY flashcard ratings a day.
-  if (!(await hasQuota(user.id, 'cards'))) {
+  if (!(await hasQuota(user.id, 'cards', multiExamEnabled() ? await getExamIdsForWord(wordId) : []))) {
     return NextResponse.json(limitBody('cards'), { status: 402 });
   }
 

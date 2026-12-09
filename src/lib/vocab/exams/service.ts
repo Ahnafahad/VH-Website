@@ -210,3 +210,14 @@ export async function getPromptContextForUser(userId: number): Promise<string | 
   if (!multiExamEnabled()) return undefined;
   return (await getPrimaryExam(userId))?.promptContext;
 }
+
+/** Exams whose course tree contains this word (quota scoping, spec §6.2). Empty if none / schema not pushed. */
+export function getExamIdsForWord(wordId: number): Promise<number[]> {
+  return safe([], async () => {
+    const rows = await db.selectDistinct({ examId: vocabExamUnits.examId }).from(vocabExamThemeWords)
+      .innerJoin(vocabExamThemes, eq(vocabExamThemes.id, vocabExamThemeWords.themeId))
+      .innerJoin(vocabExamUnits, eq(vocabExamUnits.id, vocabExamThemes.unitId))
+      .where(eq(vocabExamThemeWords.wordId, wordId));
+    return rows.map((r) => r.examId);
+  });
+}

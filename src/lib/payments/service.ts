@@ -14,15 +14,18 @@ import { expiryFor, type NormalizedPayment } from './parse';
 /**
  * Additive read used by plan.ts isUnlimited: any non-revoked, STARTED, unexpired entitlement.
  * With an `examId`, exam-scoped entitlements only count for that exam (unscoped ones always count).
+ * `null` means "no exam context": only unscoped entitlements count. `undefined` applies no exam filter.
  */
-export async function hasLiveEntitlement(userId: number, now: Date = new Date(), examId?: number): Promise<boolean> {
+export async function hasLiveEntitlement(userId: number, now: Date = new Date(), examId?: number | null): Promise<boolean> {
   try {
     const [row] = await db.select({ id: entitlements.id }).from(entitlements)
       .where(and(
         eq(entitlements.userId, userId),
         isNull(entitlements.revokedAt),
         lte(entitlements.startsAt, now),
-        examId === undefined ? undefined : or(isNull(entitlements.examId), eq(entitlements.examId, examId)),
+        examId === undefined ? undefined
+          : examId === null ? isNull(entitlements.examId)
+          : or(isNull(entitlements.examId), eq(entitlements.examId, examId)),
         or(isNull(entitlements.expiresAt), gt(entitlements.expiresAt, now)),
       )).limit(1);
     return !!row;

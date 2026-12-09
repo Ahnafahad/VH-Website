@@ -14,6 +14,7 @@ import type { SrsRating }              from '@/lib/vocab/srs/engine';
 import { flashcardDelta }              from '@/lib/vocab/mastery-score';
 import { rateLimit }                   from '@/lib/rate-limit';
 import { hasQuota, recordUse, limitBody } from '@/lib/vocab/plan';
+import { multiExamEnabled, getExamIdsForWord } from '@/lib/vocab/exams';
 import { canAccessWord }               from '@/lib/vocab/access-check';
 import { ensureDailyLoginAwarded }     from '@/lib/vocab/daily-login';
 import { awardPoints }                 from '@/lib/vocab/points';
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Free plan: FREE_CARDS_PER_DAY flashcard ratings a day.
-  if (!(await hasQuota(user.id, 'cards'))) {
+  if (!(await hasQuota(user.id, 'cards', multiExamEnabled() ? await getExamIdsForWord(wordId) : []))) {
     return NextResponse.json(limitBody('cards'), { status: 402 });
   }
 

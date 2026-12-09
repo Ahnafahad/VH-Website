@@ -149,7 +149,10 @@ export async function POST(req: NextRequest) {
     const { type } = body as Record<string, unknown>;
 
     // Free plan: FREE_QUIZZES_PER_DAY quizzes a day. Counted in buildSession/buildExamSession after insert.
-    if (!(await hasQuota(user.id, 'quizzes'))) {
+    const quotaExamId = multiExamEnabled()
+      ? (typeof (body as Record<string, unknown>).examId === 'number' ? (body as Record<string, unknown>).examId as number : (await getPrimaryExam(user.id))?.id)
+      : undefined;
+    if (!(await hasQuota(user.id, 'quizzes', quotaExamId === undefined ? [] : [quotaExamId]))) {
       throw new ApiException(limitBody('quizzes').error, 402, 'LEXICORE_LIMIT');
     }
 

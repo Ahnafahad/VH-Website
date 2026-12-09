@@ -13,6 +13,7 @@ import { db, users, userAccess, vocabUserProgress, lexicoreClaims, lexicoreDaily
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import { isStaffRole } from '@/lib/auth/roles';
 import { hasLiveEntitlement } from '@/lib/payments/service';
+import { multiExamEnabled } from '@/lib/vocab/exams/flag';
 
 export const FREE_CARDS_PER_DAY   = 20;
 export const FREE_QUIZZES_PER_DAY = 2;
@@ -74,8 +75,11 @@ export function quizCaps(isIba: boolean, isPaid: boolean, now: Date = new Date()
   return { hourly: base.hourly * x, daily: base.daily * x, weekly: base.weekly * x };
 }
 
-/** `examId`: when known, exam-scoped entitlements only count for that exam (unscoped ones always count). */
-export async function isUnlimited(userId: number, examId?: number): Promise<boolean> {
+/**
+ * `examId`: when a number, exam-scoped entitlements only count for that exam (unscoped ones always count);
+ * `null` counts unscoped entitlements only; omitted counts any live entitlement.
+ */
+export async function isUnlimited(userId: number, examId?: number | null): Promise<boolean> {
   const [u, prog, course, claim, entitled] = await Promise.all([
     db.select({ role: users.role }).from(users).where(eq(users.id, userId)).get(),
     db.select({ phase: vocabUserProgress.phase }).from(vocabUserProgress).where(eq(vocabUserProgress.userId, userId)).get(),
@@ -94,9 +98,17 @@ export async function usageToday(userId: number): Promise<{ cards: number; quizz
   return { cards: row?.cards ?? 0, quizzes: row?.quizzes ?? 0 };
 }
 
-/** True when the user may do one more `kind` today. */
-export async function hasQuota(userId: number, kind: QuotaKind): Promise<boolean> {
-  if (await isUnlimited(userId)) return true;
+/**
+ * True when the user may do one more `kind` today.
+ * `examIds` = the exams the action belongs to. With LEXICORE_MULTI_EXAM on, unlimited needs an entitlement
+ * covering one of them (none known: unscoped entitlements only). Flag off: legacy global check.
+ */
+export async function hasQuota(userId: number, kind: QuotaKind, examIds: number[] = []): Promise<boolean> {
+  if (multiExamEnabled()) {
+    for (const examId of examIds.length ? examIds : [null]) {
+      if (await isUnlimited(userId, examId)) return true;
+    }
+  } else if (await isUnlimited(userId)) return true;
   return (await usageToday(userId))[kind] < limitFor(kind);
 }
 
