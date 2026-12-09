@@ -107,15 +107,21 @@ function medallion() {
   const field = new THREE.Mesh(new THREE.CircleGeometry(1.19, 160), D.field()); field.position.z = 0.161; grp.add(field);
   const glyph = VARIANT || '7';
   grp.add(reliefLayer(1.19, (g, s) => {
-    laurel(g, s, s * 0.36);
-    g.font = `600 ${s * (glyph.length > 2 ? 0.24 : 0.44)}px Cormorant`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(glyph, s / 2, s * 0.5);
+    laurel(g, s, s * 0.385);
+    g.font = `600 ${s * (glyph.length > 2 ? 0.3 : 0.6)}px Cormorant`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(glyph, s / 2, s * 0.53);
     g.lineWidth = s * 0.006; g.beginPath(); g.arc(s / 2, s / 2, s * 0.455, 0, Math.PI * 2); g.stroke();
   }, D.relief(), 0.163));
   if (D.glow) { const l = new THREE.PointLight(D.glow, 1.2, 3); l.position.set(0, 0, 0.6); grp.add(l); }
   grp.rotation.set(-0.12, 0.38, 0.02);
   camera.position.set(0, 0.15, 8.4); camera.lookAt(0, 0, 0);
   return grp;
+}
+function weaveTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 128; i += 2) { g.fillStyle = i % 4 ? '#a0a0a0' : '#606060'; g.fillRect(i, 0, 1, 128); g.fillStyle = i % 4 ? '#707070' : '#909090'; g.fillRect(0, i, 128, 1); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
 }
 function seal() {
   const grp = new THREE.Group();
@@ -139,7 +145,7 @@ function seal() {
     g.lineWidth = s * 0.05; g.lineCap = 'round'; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(s * 0.37, s * 0.52); g.lineTo(s * 0.46, s * 0.61); g.lineTo(s * 0.64, s * 0.4); g.stroke();
   }, D.relief(), 0.174));
-  const ribMat = new THREE.MeshPhysicalMaterial({ color: DIR === 'AD2' ? 0xe9e1d3 : DIR === 'AD3' ? 0x2a1610 : 0x221d19, roughness: 0.72, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color(DIR === 'AD3' ? 0xff8a3a : 0xd9c39a) });
+  const ribMat = new THREE.MeshPhysicalMaterial({ color: DIR === 'AD2' ? 0xe9e1d3 : DIR === 'AD3' ? 0x2a1610 : 0x2a1f18, roughness: 0.9, metalness: 0, envMapIntensity: 0.35, bumpMap: weaveTex(), bumpScale: 0.6, sheen: 0.7, sheenRoughness: 0.5, sheenColor: new THREE.Color(DIR === 'AD3' ? 0xff8a3a : 0xb89a63) });
   for (const side of [-1, 1]) {
     const rs = new THREE.Shape(); rs.moveTo(-0.22, 0); rs.lineTo(0.22, 0); rs.lineTo(0.22, -1.1); rs.lineTo(0, -0.92); rs.lineTo(-0.22, -1.1); rs.closePath();
     const rg = new THREE.ExtrudeGeometry(rs, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 });
@@ -164,17 +170,18 @@ function book() {
   const edgeTex = new THREE.CanvasTexture(ec); edgeTex.colorSpace = THREE.SRGBColorSpace;
   const edgeMat = new THREE.MeshPhysicalMaterial({ map: edgeTex, metalness: D.edge === 'gilt' ? 0.9 : 0.2, roughness: 0.35, emissive: new THREE.Color(D.glow || 0), emissiveIntensity: D.glow ? 0.08 : 0 });
   const paperMat = new THREE.MeshPhysicalMaterial({ color: D.paper, roughness: 0.9 });
-  const pages = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, H - 0.08, T - c * 2), [edgeMat, paperMat, edgeMat, edgeMat, paperMat, paperMat]);
-  pages.position.x = 0.03; grp.add(pages);
+  const pages = new THREE.Mesh(new THREE.BoxGeometry(W - 0.07, H - 0.08, T - c * 2), [edgeMat, paperMat, edgeMat, edgeMat, paperMat, paperMat]);
+  pages.position.x = 0.02; grp.add(pages);
   const plate = reliefLayer(1.0, (g, s) => {
     g.font = `500 ${s * 0.62}px Cormorant`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L', s / 2, s * 0.5);
     g.lineWidth = s * 0.008; g.strokeRect(s * 0.16, s * 0.1, s * 0.68, s * 0.8); g.strokeRect(s * 0.19, s * 0.13, s * 0.62, s * 0.74);
   }, D.relief(), T / 2 + 0.002);
   plate.scale.set(0.8, 1.12, 1); grp.add(plate);
-  const rib = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.01), new THREE.MeshPhysicalMaterial({ color: DIR === 'AD2' ? 0xb0893f : 0x8c2a22, roughness: 0.6, sheen: 1, sheenColor: new THREE.Color(0xffc9a0) }));
-  rib.position.set(-0.35, -H / 2 - 0.12, 0.05); grp.add(rib);
-  grp.rotation.set(0.14, -0.62, 0.05);
-  camera.position.set(0, 0.3, 7.6); camera.lookAt(0, -0.05, 0);
+  const bs = new THREE.Shape(); bs.moveTo(-0.05, 0); bs.lineTo(0.05, 0); bs.lineTo(0.05, -0.2); bs.lineTo(0, -0.14); bs.lineTo(-0.05, -0.2); bs.closePath();
+  const rib = new THREE.Mesh(new THREE.ExtrudeGeometry(bs, { depth: 0.012, bevelEnabled: false }), new THREE.MeshPhysicalMaterial({ color: DIR === 'AD2' ? 0xb0893f : 0x8c2a22, roughness: 0.85, bumpMap: weaveTex(), bumpScale: 0.5, sheen: 1, sheenColor: new THREE.Color(0xffc9a0) }));
+  rib.position.set(0.12, -H / 2 + 0.06, 0.02); grp.add(rib);
+  grp.rotation.set(0.16, -0.7, 0.03);
+  camera.position.set(0.1, 0.3, 6.5); camera.lookAt(0, -0.1, 0);
   return grp;
 }
 function shadowBlob(y, w, o) {
@@ -185,8 +192,20 @@ function shadowBlob(y, w, o) {
   m.rotation.x = -Math.PI / 2 + 0.02; m.position.y = y; return m;
 }
 
+function fit(obj, margin = 0.9) {
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj); const ctr = box.getCenter(new THREE.Vector3());
+  const dir = new THREE.Vector3(0, 0.02, 1).normalize();
+  const pts = []; for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
+  let d = 4;
+  for (let it = 0; it < 30; it++) {
+    camera.position.copy(ctr).addScaledVector(dir, d); camera.lookAt(ctr); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    let m = 0; for (const p of pts) { const n = p.clone().project(camera); m = Math.max(m, Math.abs(n.x), Math.abs(n.y)); }
+    d *= m / margin; if (Math.abs(m - margin) < 0.004) break;
+  }
+}
 await loadFonts();
-scene.add({ medallion, seal, book }[OBJ]());
+const root = { medallion, seal, book }[OBJ](); fit(root); scene.add(root);
 if (OBJ === 'book') scene.add(shadowBlob(-1.18, 3.2, 0.55));
 renderer.render(scene, camera);
 window.done = true;

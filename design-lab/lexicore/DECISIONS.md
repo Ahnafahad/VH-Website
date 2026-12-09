@@ -25,3 +25,9 @@
 ## 3D direction (2026-12-09)
 - Client: "Use 3D extensively, but high quality, great assets." This lifts the kit's Three.js limit for LexiCore, under these conditions: assets ship as pre-rendered images by default; runtime 3D only in 2–3 moments, behind a lazy wrapper with a still fallback and a device check; every asset is designed individually.
 - Plan: `3D/PLAN.md` (waiting for approval).
+
+## 3D round 1 (2026-12-09, auto-picked, client away)
+- Sheet: `3D/index.html` shows 3D-AD1 Brass & ink, 3D-AD2 Porcelain & gold leaf, 3D-AD3 Obsidian & ember on the same medallion, seal and book, at 390px phone scale on the dark base, plus a light-theme check.
+- **Auto-picked, client away: 3D-AD1 Brass & ink.** Reason: at 48-96px on the dark UI it has the best contrast (bright rim and relief against an ink field), it matches the scholarly, warm brand in `PRODUCT.md`, and it needs no glow or white to read. AD2's white discs glare on the dark base; AD3's black bodies disappear at small sizes. AD3's obsidian is kept for the 4 ultimate badges only.
+- Rejected for the set: 3D-AD2, 3D-AD3 (except obsidian ultimates). Fixes applied before the sheet: book turned to show the gilt fore-edge and framed larger, bookmark is a short tab, seal ribbons are cloth, medallion numeral bigger, every render auto-framed.
+- Tiers: bronze (short-term), silver (mid), gold (long), obsidian (4 ultimate). Locked = matte graphite.
