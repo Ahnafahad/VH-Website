@@ -28,8 +28,8 @@ The same 20 `--color-lx-*` tokens, with new values only. Nothing is added or rem
 | `accent-silver` | #A8A8A8 | **#A9A6A0** | Rank 2 |
 | `accent-bronze` | #CD7F32 | **#B98352** | Rank 3 |
 | `success` | #2ECC71 | **#62B97F** | Correct, mastered |
-| `warning` | #F39C12 | **#D9924A** | Offline, caution |
-| `mastery-learning` | #F97316 | **#D08A55** | Mastery 1 |
+| `warning` | #F39C12 | **#DD9653** | Offline, caution |
+| `mastery-learning` | #F97316 | **#D1815F** | Mastery 1 |
 | `mastery-familiar` | #5BA3F5 | **#86A8D2** | Mastery 2 |
 | `mastery-strong` | #2DD4BF | **#5FB9B9** | Mastery 3 |
 | `study` | #5BA3F5 | **#86A8D2** | Same value as familiar, as now |
@@ -45,18 +45,18 @@ The same 20 `--color-lx-*` tokens, with new values only. Nothing is added or rem
 | `text-primary` | #111111 | **#161514** |
 | `text-secondary` | #555555 | **#55534E** |
 | `text-muted` | #666666 | **#64625D** |
-| `text-placeholder` | #7A7A7A | **#6E6C66** |
+| `text-placeholder` | #7A7A7A | **#6C6A64** |
 | `text-disabled` | #767676 | **#8F8C86** |
 | `accent-red` | #D62B38 | **#B82A36** (white label 6.14:1) |
 | `danger` | #D62B38 | **#B02A35** |
-| `accent-gold` | #D4920A | **#8F6608** |
-| `accent-silver` | #7A7A7A | **#6F6D68** |
+| `accent-gold` | #D4920A | **#8C6302** |
+| `accent-silver` | #7A7A7A | **#6C6A65** |
 | `accent-bronze` | #A0622A | **#8F5B2B** |
-| `success` | #1EA85A | **#1C7A49** |
-| `warning` | #D4840A | **#97600B** |
-| `mastery-learning` | #EA6A0A | **#A85B22** |
+| `success` | #1EA85A | **#1C7948** |
+| `warning` | #D4840A | **#985B1A** |
+| `mastery-learning` | #EA6A0A | **#A04E28** |
 | `mastery-familiar` | #2563EB | **#3A65A0** |
-| `mastery-strong` | #0D9488 | **#26776D** |
+| `mastery-strong` | #0D9488 | **#24766D** |
 | `study` | #2563EB | **#3A65A0** |
 
 ## Where demoted red goes (from RED-AUDIT.md)
@@ -84,3 +84,7 @@ The same 20 `--color-lx-*` tokens, with new values only. Nothing is added or rem
 - **Teal and green are pulled apart:** strong moves from hue 181° to 195° (bluer), and success from 158° to 153°. They're now 42° apart (was 23°), and the chroma difference adds to the separation.
 - **Warning moves off gold:** hue 72° → 64°, so offline and caution read amber-orange rather than points-gold.
 - Text stays off-white (#EDEBE6, L≈93); white is never used as text on near-black.
+
+## Step 4 changes (`better-colors`)
+
+Five light-theme values were darkened by lightness only (placeholder, gold, silver, warning, plus strong and success for margin), so they pass 4.5:1 on `elevated`. Learning and warning moved hue to 44° and 62° in both themes, so that warning sits ≥ 15° from both learning and gold. See CONTRAST.md.
