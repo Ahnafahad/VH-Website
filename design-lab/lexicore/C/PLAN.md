@@ -34,6 +34,22 @@ Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens)
 
 **Step 7 result:** the Level C sweep passed with 0 errors, 0 overflow and 6/6 images loaded. I fixed 2 lab warnings: focus ring, and OS reduced motion now stops auto-replay. The frame strips (`C/shots/strips-1..3.png`, 5 timed frames plus 2 reduced frames per tile) were all inspected. They caught 2 defects, both fixed and re-shot: the Game C1 combo label hit the Streak label, and the Game C3 result text overlapped the dimmed board. **STOP: waiting for picks.**
 
+**Picks (client):** C1b, C4b, C11a, Game C2 = yes, with the remaining stars. See DECISIONS.md.
+
+**Build result:**
+- **Foundation:** tokens, `.lx-press`, `lx-anim-*` classes, `motion.ts`, plus RollingNumber, PointsFloat, StreakChip and Burst. Component logic was tested in Chromium.
+- **Screens:** 4 Sonnet agents covered study, shell, sheets/onboarding and games. I reviewed every report and fixed these myself:
+  - GamesHub crimson creep: 2 Play buttons reverted to outline.
+  - Quiz double celebration.
+  - Animation fill blocking the press effect.
+  - DailyBrief exit.
+  - Word Charge header width.
+  - Off-palette hex values in the badge and Celebration.
+  - The redundant Word Charge surge banner, which also showed a stale "+10".
+- **Checks:** tsc clean. ESLint 0 errors. Last Word 78/78. 17 DB-integration test failures in lms, mocks and super are unrelated: a schema `tag` column.
+- **Motion gate:** 0 `whileTap` scale, 0 width/height or pathLength tweens, 0 bouncy springs. Remaining loops are loaders only. `lx-press` is on 190 elements.
+- The real BadgeCelebration was frame-checked: done by about 520ms, then still (`shots/build-badge-strip.png`).
+
 **Step 2 result:** 17 cut or reduce verdicts, each with the gate branch that decided it and the hazard to handle. 5 animations kept, with reasons. Nothing edited.
 
 ## Why this order
