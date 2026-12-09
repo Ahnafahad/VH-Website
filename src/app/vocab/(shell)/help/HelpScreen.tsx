@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import DemoModal from './DemoModal';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { SubHeader } from '../profile/me-ui';
 import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Section data ─────────────────────────────────────────────────────────────
@@ -202,7 +202,7 @@ function Section({ title, content, diagram, diagramAlt }: {
                   marginBottom:   '1rem',
                   padding:        '0.75rem 0',
                   borderRadius:   12,
-                  background:     'rgba(255,255,255,0.025)',
+                  background:     'var(--color-lx-surface)',
                 }}>
                   <LexiArtwork
                     path={diagram}
@@ -213,7 +213,7 @@ function Section({ title, content, diagram, diagramAlt }: {
                     style={{
                       maxWidth:  280,
                       width:     '100%',
-                      opacity:   0.85,
+                      
                     }}
                   />
                 </div>
@@ -244,70 +244,24 @@ function Section({ title, content, diagram, diagramAlt }: {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export default function HelpScreen() {
-  const router = useRouter();
   const [tourOpen, setTourOpen] = useState(false);
   const reduced = useLxReducedMotion();
 
   return (
-    <div className="px-5 pt-10 pb-16 md:px-8 md:pt-12 md:max-w-2xl md:mx-auto md:w-full">
-      {/* Header */}
-      <div style={{ marginBottom: '2rem' }}>
-        <button
-          className="lx-press"
-          onClick={() => router.back()}
-          style={{
-            display:        'flex',
-            alignItems:     'center',
-            gap:            6,
-            background:     'none',
-            border:         'none',
-            cursor:         'pointer',
-            fontFamily:     "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:       lxFs('var(--lx-fs-micro)'),
-            fontWeight:     500,
-            letterSpacing:  '0.1em',
-            textTransform:  'uppercase',
-            color:          'var(--color-lx-text-muted)',
-            marginBottom:   '1rem',
-            padding:        0,
-            minHeight:      44,
-          }}
-        >
-          <ChevronLeft size={14} />
-          Back
-        </button>
-
-        <motion.div {...riseIn(reduced)}>
-          <h1 style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('var(--lx-fs-display)'),
-            fontWeight: 700,
-            fontStyle:  'italic',
-            color:      'var(--color-lx-text-primary)',
-            lineHeight: 1,
-            margin:     '0 0 8px',
-          }}>
-            How LexiCore works
-          </h1>
-          <p style={{
-            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:   lxFs('var(--lx-fs-caption)'),
-            color:      'var(--color-lx-text-muted)',
-            margin:     0,
-            lineHeight: 1.6,
-          }}>
-            Everything you need to know about flashcards, quizzes, SRS, and badges.
-          </p>
-        </motion.div>
-      </div>
-
-      {/* Divider */}
-      <motion.div
-        initial={{ scaleX: 0, originX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ ...T.base, delay: 0.08 }}
-        style={{ height: 1, background: 'var(--color-lx-border)', marginBottom: '0.5rem' }}
-      />
+    <div className="px-5 pt-6 pb-16 md:px-8 md:pt-10 md:max-w-2xl md:mx-auto md:w-full">
+      <SubHeader title="Help" />
+      <motion.p
+        {...riseIn(reduced)}
+        style={{
+          fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
+          fontSize:   lxFs('var(--lx-fs-small)'),
+          color:      'var(--color-lx-text-muted)',
+          margin:     '0 0 12px',
+          lineHeight: 1.6,
+        }}
+      >
+        How flashcards, quizzes, reviews and badges work.
+      </motion.p>
 
       {/* Tour: one quiet row */}
       <div className="mb-4 flex items-center justify-between gap-3" style={{ minHeight: 44 }}>

@@ -7,35 +7,15 @@ import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import PublicProfileSheet from '@/components/vocab/PublicProfileSheet';
 import { LexiArtwork, LexiIcon, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { SubHeader } from '../profile/me-ui';
 import { T, SPRING, staggerDelay, riseIn, cardEnter, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Medal colours ────────────────────────────────────────────────────────────
 
 const MEDAL = {
-  1: {
-    ring:      'rgba(244,168,40,0.9)',
-    glow:      '0 0 20px rgba(244,168,40,0.45), 0 0 48px rgba(244,168,40,0.15)',
-    border:    '1px solid rgba(244,168,40,0.4)',
-    bg:        'linear-gradient(145deg, rgba(244,168,40,0.13) 0%, rgba(244,168,40,0.04) 100%)',
-    numeral:   'I',
-    label:     'GOLD',
-  },
-  2: {
-    ring:      'rgba(192,192,192,0.9)',
-    glow:      '0 0 20px rgba(192,192,192,0.35), 0 0 48px rgba(192,192,192,0.10)',
-    border:    '1px solid rgba(192,192,192,0.3)',
-    bg:        'linear-gradient(145deg, rgba(192,192,192,0.10) 0%, rgba(192,192,192,0.03) 100%)',
-    numeral:   'II',
-    label:     'SILVER',
-  },
-  3: {
-    ring:      'rgba(205,127,50,0.9)',
-    glow:      '0 0 18px rgba(205,127,50,0.35), 0 0 40px rgba(205,127,50,0.10)',
-    border:    '1px solid rgba(205,127,50,0.3)',
-    bg:        'linear-gradient(145deg, rgba(205,127,50,0.10) 0%, rgba(205,127,50,0.03) 100%)',
-    numeral:   'III',
-    label:     'BRONZE',
-  },
+  1: { ring: 'var(--color-lx-accent-gold)',   label: 'GOLD'   },
+  2: { ring: 'var(--color-lx-accent-silver)', label: 'SILVER' },
+  3: { ring: 'var(--color-lx-accent-bronze)', label: 'BRONZE' },
 } as const;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -73,11 +53,8 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
       transition={{ ...T.quick, delay }}
       className="lx-press lx-press-lg relative flex flex-col items-center gap-3 rounded-2xl px-4 py-5 overflow-hidden"
       style={{
-        background: isMe
-          ? 'var(--color-lx-elevated)'
-          : m.bg,
-        border:     isMe ? '1px solid var(--color-lx-text-primary)' : m.border,
-        boxShadow:  isMe ? 'none' : m.glow,
+        background: isMe ? 'var(--color-lx-elevated)' : 'var(--color-lx-surface)',
+        border:     isMe ? '1px solid var(--color-lx-text-primary)' : '1px solid var(--color-lx-border)',
         flex:       1,
         minWidth:   0,
         width:      '100%',
@@ -101,7 +78,7 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
       <span
         className="relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-widest"
         style={{
-          background: isMe ? 'var(--color-lx-elevated)' : `${m.ring.replace('0.9)', '0.15)')}`,
+          background: isMe ? 'var(--color-lx-surface)' : `color-mix(in srgb, ${m.ring} 14%, transparent)`,
           color:      isMe ? 'var(--color-lx-text-primary)' : m.ring,
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         }}
@@ -249,7 +226,7 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
       <span
         className="shrink-0 tabular-nums text-sm font-semibold"
         style={{
-          color:      'var(--color-lx-accent-gold)',
+          color:      'var(--color-lx-text-secondary)',
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         }}
       >
@@ -482,7 +459,7 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize:   lxFs('var(--lx-fs-body)'),
             fontWeight: 700,
-            color:      'var(--color-lx-accent-gold)',
+            color:      'var(--color-lx-text-primary)',
           }}
         >
           {points.toLocaleString()}
@@ -528,32 +505,11 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
   const activeLabel  = tab === 'weekly' ? 'This Week' : 'All-Time';
 
   return (
-    <div className="relative flex flex-col pb-8 pt-10 md:pt-12 md:max-w-2xl md:mx-auto md:w-full">
+    <div className="relative flex flex-col pb-16 pt-6 md:pt-10 md:max-w-2xl md:mx-auto md:w-full">
 
-      {/* Header */}
-      <motion.div
-        {...riseIn(reduced)}
-        className="relative px-5 mb-6 md:px-8"
-      >
-        <p
-          className="mb-1 text-xs font-medium uppercase tracking-widest"
-          style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-        >
-          Rankings
-        </p>
-        <h1
-          style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('var(--lx-fs-display)'),
-            fontWeight: 700,
-            fontStyle:  'italic',
-            lineHeight: 1.05,
-            color:      'var(--color-lx-text-primary)',
-          }}
-        >
-          Leaderboard
-        </h1>
-      </motion.div>
+      <div className="px-5 md:px-8">
+        <SubHeader title="Leaderboard" />
+      </div>
 
       {/* Tabs */}
       <div className="relative px-5 mb-4 md:px-8">
