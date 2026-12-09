@@ -17,7 +17,7 @@ Legend: **CUT** removed from the screen. **MERGE** folded into another element. 
 8. **DEMOTE** Total points: kept, smaller, in the header (one number, no "TOTAL PTS" eyebrow plus "pts" unit twice).
 9. **DEMOTE** the Weekly challenge into a single quiet line under the mastery bar (title and count only; no icon tile).
 10. **DEMOTE** the free-plan Upgrade row to the foot of the page, one line (gold today; stays a quiet text row; crimson only if it becomes a button).
-11. **MOVE** the help "?" circle to Profile (Help is not a daily action; its 44px target currently sits in the header beside points).
+11. **CUT** the help "?" circle (Help stays in Profile > Settings) (Help is not a daily action; its 44px target currently sits in the header beside points).
 12. **KEEP** Recommended card (the one primary action), the greeting name button (opens Profile), the goal ring.
 
 ### Study (`study/StudyScreen.tsx`)
@@ -32,7 +32,7 @@ Legend: **CUT** removed from the screen. **MERGE** folded into another element. 
 1. **CUT** the "SRS Review" caption in the header (jargon; the counter "1 / 12" says it).
 2. **CUT** the ambient radial glow on the card.
 3. **MERGE** level pill + due-state icon + part of speech into one line: part of speech only (the level is shown on the back, after the answer, if at all).
-4. **CUT** the "Tap to reveal definition" hint under the word on the card, keeping the `aria-label`; the card is already the only thing to tap. (Kept once, as the single hint below the card.)
+4. **KEEP** the one "Tap to reveal definition" hint on the card (it is the only hint left).
 5. **CUT** the gold glow on the progress bar.
 6. **KEEP** card, three ratings (they are the one decision after reveal), counter.
 
@@ -42,14 +42,14 @@ Legend: **CUT** removed from the screen. **MERGE** folded into another element. 
 3. **DEMOTE** the "Exam Mode (IBA style)" locked card to one muted line ("Exam mode unlocks at Advanced") with no card chrome.
 4. **MERGE** the subtitle ("Select a whole unit or pick individual themes to include") into the section label "3 units, 6 themes".
 5. **KEEP** By Unit / By Letter, the unit list, the sticky "Start Practice" bar (the one primary action).
-6. **FIX** sticky Start bar sits on top of the bottom nav edge; give it its own surface and a gap above the nav.
+6. **KEEP** the sticky Start bar: it already sits 80px above the bottom, clear of the nav (checked at build).
 
 ### Profile (`profile/ProfileScreen.tsx`, 2127 lines, 1970px tall)
 1. **CUT** the second avatar medallion floating right of "Word progress" (decor, no meaning).
 2. **DEMOTE** the badge wall: show earned badges and the next 4 locked, with "Show all 27". Today 22 grey locked tiles are 55% of the screen.
 3. **DEMOTE** "The Lexicon" word list: first 12 rows then "Show all words" (36 rows today, 1000+ in production).
 4. **MERGE** Statistics (3 cells) and Word progress into one block: points, streak, best streak, then the single progress bar.
-5. **MOVE IN** Help link (from Home) into Settings tab as a plain row.
+5. **KEEP** the Help row that Settings already has (Home's help icon is cut, so Help now lives only there).
 6. **KEEP** Profile / Settings tabs, name, avatar.
 
 ### Leaderboard (`leaderboard/LeaderboardScreen.tsx`)
@@ -111,8 +111,8 @@ Ranked list across §1 to §3 plus accessibility, layout, writing and polish. Ra
 9. Hex literals in TSX replaced by tokens in every touched file.
 10. Nav bar solid; shell noise overlay removed.
 11. Review: one hint, no level pill, no glow.
-12. Practice: Start bar clears the nav; exam-mode line.
-13. Help: tour row; Help link moves to Settings.
+12. Practice: exam-mode line (Start bar already clears the nav).
+13. Help: tour row; Help link lives in Profile > Settings (already there).
 14. Writing: sentence case eyebrows ("Today's goal" not "TODAY'S GOAL"), no jargon in headers ("SRS Review" gone).
 15. Not done: merge the two flashcard help topics (content, Stage A); desktop sidebar restyle (mobile first, no change).
 

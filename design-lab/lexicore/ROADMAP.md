@@ -3,7 +3,7 @@
 **This is the one place for every LexiCore plan.** It is kept up to date in place: done items get ticked, stale lines get replaced.
 Detail lives in the linked files. This page says what exists, where it stands, and what comes next.
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-09 (stage B built)
 
 Status key:
 - ✅ done
@@ -19,7 +19,7 @@ Status key:
 
 | # | Decision | Where | Status |
 |---|---|---|---|
-| Q1 | Approve the stage B plan (calmer app screens) | `B/PLAN.md` | ❓ |
+| Q1 | Stage B built on auto-picks: confirm or change them on the phone | `B/index.html`, DECISIONS.md | ❓ |
 | Q2 | Phone checklist results for stage C motion (PR #4) | PR #4 | ❓ |
 | Q3 | 3D: allow Three.js beyond Last Word? | DECISIONS.md | ✅ Yes: "extensively, high quality". Approve `3D/PLAN.md`. |
 | Q4 | 3D: pre-rendered stills or objects you can turn? Who makes the models (artist, bought assets)? | `3D-OPPORTUNITIES.md` §E | ❓ |
@@ -40,7 +40,7 @@ Rules for every stage are in `.claude/skills/LEXICORE-KIT.md`: plan first, then 
 |---|---|---|---|---|
 | B0 | Colour tokens: red becomes a rare accent; ivory study buttons, crimson only for play (Btn-5) | ✅ built | `claude/lexicore-B0`, PR #3 (open) | `B0/` |
 | C | Motion: "rise and settle", press, answers, points roll, streak and combo chips, badge celebration, game feedback | ✅ built | `claude/lexicore-C`, PR #4 (open, stacked on #3) | `C/` |
-| B | App screens calmer and simpler: home, study, review, practice, profile, leaderboard, help, nav; plus the 114 old-red icons redesigned one by one | 📝 plan waiting (Q1) | `claude/lexicore-B` | `B/PLAN.md` |
+| B | App screens calmer and simpler: home, study, review, practice, profile, leaderboard, help, nav (cut, one primary action, 8-token type scale, native-feel fixes). Icons done by 3D-10; locked badge twins fixed. | ✅ built, picks auto-chosen (client away) | `claude/lexicore-B` (no PR yet) | `B/` |
 | D | Audit after B and C: motion, slop, accessibility, visual QA, break-the-UI | ⬜ | — | — |
 | A | Funnel: `/lexicore` welcome flow and upgrade. Tap count, unhappy paths, copy. Depends on Q8 (pricing). | ⬜ | — | — |
 
