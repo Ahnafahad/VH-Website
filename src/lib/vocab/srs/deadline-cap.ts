@@ -24,3 +24,15 @@ export function maxIntervalForDeadline(
   // At least 1 day so we never cap to 0 (would force same-day review forever).
   return Math.max(1, daysLeft);
 }
+
+/**
+ * Per-exam cap (spec §3.4): the exam's own date wins; users without a
+ * `vocab_user_exams.exam_date` fall back to the legacy global deadline.
+ */
+export function maxIntervalForExam(
+  examDate: Date | null | undefined,
+  legacyDeadline: Date | null | undefined,
+  now: Date = new Date(),
+): number {
+  return maxIntervalForDeadline(examDate ?? legacyDeadline, now);
+}
