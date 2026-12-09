@@ -3,40 +3,37 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { Lock, Clock3, ArrowRight } from 'lucide-react';
-import type { HomeData, HomeRecommendation, MasteryBreakdown } from '@/lib/vocab/home-data';
+import { Clock3, ArrowRight, ChevronRight } from 'lucide-react';
+import type { HomeData, HomeRecommendation } from '@/lib/vocab/home-data';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
-import ProgressRing from '@/components/vocab/ProgressRing';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
 import RollingNumber from '@/components/vocab/motion/RollingNumber';
 import DeadlineBanner from '@/components/vocab/DeadlineBanner';
 import NewSyllabusesModal from '@/components/vocab/NewSyllabusesModal';
 import ReducedOnboardingModal from '@/components/vocab/ReducedOnboardingModal';
 import FullAccessDeadlineModal from '@/components/vocab/FullAccessDeadlineModal';
-import { FREE_WORD_POOL, PAID_WORD_POOL } from '@/lib/vocab/constants';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import type { BriefingKind } from '@/lib/vocab/briefing';
 import { RETENTION_EVENTS, trackRetention } from '@/lib/vocab/retention-events';
 import { Capacitor } from '@capacitor/core';
 import { scheduleReminders, readReminderEnabled } from '@/lib/vocab/local-reminders';
-import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
+import { dhakaHour } from '@/lib/vocab/dhaka-time';
+import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { LMark } from '@/components/vocab/onboarding/L';
 import { lxFs } from '@/lib/vocab/ui';
-import { T, staggerDelay, riseIn, modalMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
+import { staggerDelay, riseIn, modalMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const STREAK_SEEN_KEY = 'lx-streak-seen';
+const UI_FONT = "var(--font-lexi-ui), system-ui, sans-serif";
+const WORD_FONT = "var(--font-lexi-word), Georgia, serif";
 
-// ─── Stat column ──────────────────────────────────────────────────────────────
-
-interface StatColProps {
-  label:     string;
-  value:     number;
-  unit?:     string;
-  color?:    string;
-  pulse?:    boolean;
-  streak?:   boolean; // C9: celebrate an increase since the last value seen on this device
-  iconPath?: string; // LexiIcon path shown beside the value
-  onClick?:  () => void;
+// Dhaka-local hour, so the greeting is identical during SSR (UTC) and hydration.
+function greeting(): string {
+  const h = dhakaHour();
+  if (h < 5)  return 'Night owl';
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
 }
 
 /**
@@ -45,13 +42,13 @@ interface StatColProps {
  * the value. Reduced motion: value only. Frame 0 always renders the real value (SSR-safe); the old value
  * is swapped in before paint only when the animation is going to play.
  */
-function useStreakCelebration(value: number, enabled: boolean) {
+function useStreakCelebration(value: number) {
   const reduced = useLxReducedMotion();
   const handled = useRef<number | null>(null);
   const [anim, setAnim] = useState<{ shown: number } | null>(null);
 
   useLayoutEffect(() => {
-    if (!enabled || handled.current === value) return;
+    if (handled.current === value) return;
     handled.current = value;
     let seen: number | null = null;
     try {
@@ -63,186 +60,50 @@ function useStreakCelebration(value: number, enabled: boolean) {
     if (reduced || seen === null || value <= seen) return;
     setAnim({ shown: seen });
     window.setTimeout(() => setAnim({ shown: value }), 60);
-  }, [value, enabled, reduced]);
+  }, [value, reduced]);
 
   return anim;
 }
 
-function StatCol({ label, value, unit, color, pulse, streak, iconPath, onClick }: StatColProps) {
-  const celebrate = useStreakCelebration(value, !!streak);
+/** The one place Home shows numbers: streak and points in a single small chip. Opens Me. */
+function StatusChip({ streak, points, onOpen }: { streak: number; points: number; onOpen: () => void }) {
+  const celebrate = useStreakCelebration(streak);
   return (
-    <div
-      className={onClick ? 'lx-press lx-press-lg' : undefined}
-      onClick={onClick}
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={onClick ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onClick(); } } : undefined}
+    <button
+      type="button"
+      className="lx-press"
+      onClick={onOpen}
+      aria-label={`${streak > 0 ? `${streak} day streak, ` : ''}${points} points. Open profile`}
       style={{
-        display:        'flex',
-        flexDirection:  'column',
-        alignItems:     'center',
-        gap:            4,
-        minWidth:       0,
-        cursor:         onClick ? 'pointer' : 'default',
+        display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 14px', flexShrink: 0,
+        background: 'var(--color-lx-surface)', border: '1px solid var(--color-lx-border)', borderRadius: 999,
+        cursor: 'pointer', fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), fontVariantNumeric: 'tabular-nums',
+        color: 'var(--color-lx-text-secondary)',
       }}
     >
-      <span style={{
-        fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-        fontSize:      lxFs('var(--lx-fs-micro)'),
-        fontWeight:    600,
-        letterSpacing: '0.14em',
-        textTransform: 'uppercase',
-        color:         'var(--color-lx-text-muted)',
-      }}>
-        {label}
-      </span>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-        {iconPath && (
+      {streak > 0 && (
+        <>
           <span
             className={celebrate ? 'lx-anim-pop-in' : undefined}
-            style={{ position: 'relative', display: 'flex', flexShrink: 0, marginBottom: 2, borderRadius: '50%' }}
+            style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999 }}
           >
-            <LexiArtwork
-              path={iconPath}
-              width={18}
-              height={18}
-              style={{ flexShrink: 0 }}
-            />
+            <LexiArtwork path="home/streak-ember.svg" width={16} height={16} style={{ flexShrink: 0 }} />
+            <span style={{ color: 'var(--color-lx-text-primary)', fontWeight: 600 }}>
+              {celebrate ? <RollingNumber value={celebrate.shown} /> : streak}
+            </span>
             {celebrate && <span aria-hidden className="lx-ring" style={{ color: 'var(--color-lx-accent-gold)' }} />}
           </span>
-        )}
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-          {pulse && value > 0 ? (
-            <span
-              style={{
-                fontFamily: "var(--font-lexi-word), Georgia, serif",
-                fontSize:   lxFs('var(--lx-fs-display)'),
-                lineHeight: 1,
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-                color:      color ?? 'var(--color-lx-text-primary)',
-              }}
-            >
-              {value}
-            </span>
-          ) : (
-            <span style={{
-              fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize:   lxFs('var(--lx-fs-display)'),
-              lineHeight: 1,
-              fontWeight: 700,
-              color:      (color && value > 0)
-                ? color
-                : value === 0 && color
-                  ? 'var(--color-lx-success)'
-                  : color ?? 'var(--color-lx-text-primary)',
-            }}>
-              {celebrate ? <RollingNumber value={celebrate.shown} /> : <AnimatedNumber value={value} />}
-            </span>
-          )}
-          {unit && (
-            <span style={{
-              fontFamily:  "var(--font-lexi-ui), system-ui, sans-serif",
-              fontSize:    lxFs('var(--lx-fs-micro)'),
-              color:       'var(--color-lx-text-muted)',
-              paddingBottom: 4,
-            }}>
-              {unit}
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
+          <span aria-hidden style={{ width: 3, height: 3, borderRadius: '50%', background: 'var(--color-lx-text-muted)' }} />
+        </>
+      )}
+      <span>
+        <span style={{ color: 'var(--color-lx-text-primary)', fontWeight: 600 }}><AnimatedNumber value={points} /></span> pts
+      </span>
+    </button>
   );
 }
 
-// ─── Progress section ────────────────────────────────────────────────────────
-
-const PROGRESS_SEGMENTS = [
-  { key: 'mastered', label: 'Mastered', color: 'var(--color-lx-success)' },
-  { key: 'strong',   label: 'Strong',   color: 'var(--color-lx-mastery-strong)' },
-  { key: 'familiar', label: 'Familiar', color: 'var(--color-lx-mastery-familiar)' },
-  { key: 'learning', label: 'Learning', color: 'var(--color-lx-mastery-learning)' },
-  { key: 'new',      label: 'New',      color: 'var(--color-lx-text-muted)' },
-] as const;
-
-const UI_FONT = "var(--font-lexi-ui), system-ui, sans-serif";
-
-/** The one mastery view on Home: a single segmented bar and its legend. */
-function MasteryBar({ breakdown, hasPaidAccess }: { breakdown: MasteryBreakdown; hasPaidAccess: boolean }) {
-  const pool = hasPaidAccess ? PAID_WORD_POOL : FREE_WORD_POOL;
-  const total = Object.values(breakdown).reduce((s, n) => s + n, 0);
-  const reduced = useLxReducedMotion();
-  return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 8 }}>
-        <p style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-secondary)', margin: 0 }}>
-          Word mastery
-        </p>
-        <p style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-muted)', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
-          <span style={{ color: 'var(--color-lx-text-primary)', fontWeight: 600 }}>{total}</span> / {pool}
-        </p>
-      </div>
-      <div
-        role="img"
-        aria-label={`${total} of ${pool} words started`}
-        style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', background: 'var(--color-lx-elevated)', gap: 1 }}
-      >
-        {PROGRESS_SEGMENTS.map((seg, i) => {
-          const value = breakdown[seg.key];
-          if (value === 0) return null;
-          return (
-            <motion.div
-              key={seg.key}
-              initial={reduced ? false : { transform: 'scaleX(0)' }}
-              animate={{ transform: 'scaleX(1)' }}
-              transition={{ ...T.base, delay: staggerDelay(i) }}
-              style={{ width: `${(value / pool) * 100}%`, background: seg.color, minWidth: 3, transformOrigin: 'left' }}
-            />
-          );
-        })}
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', marginTop: 10 }}>
-        {PROGRESS_SEGMENTS.map(seg => {
-          const value = breakdown[seg.key];
-          if (value === 0) return null;
-          return (
-            <div key={seg.key} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <div style={{ width: 6, height: 6, borderRadius: '50%', background: seg.color, flexShrink: 0 }} />
-              <span style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-micro)'), color: 'var(--color-lx-text-muted)' }}>
-                {seg.label} · {value}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/** Weekly recall challenge, demoted to one quiet line with a hairline bar. */
-function WeeklyLine({ count, target }: { count: number; target: number }) {
-  const done = count >= target;
-  const pct = Math.min(100, Math.round((count / target) * 100));
-  return (
-    <section aria-label="Weekly challenge">
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
-        <p style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-secondary)', margin: 0 }}>
-          This week: recall {target} words
-        </p>
-        <p style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: done ? 'var(--color-lx-success)' : 'var(--color-lx-text-muted)', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
-          {done ? 'Done' : `${count} / ${target}`}
-        </p>
-      </div>
-      <div style={{ height: 3, borderRadius: 2, overflow: 'hidden', background: 'var(--color-lx-elevated)' }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: done ? 'var(--color-lx-success)' : 'var(--color-lx-accent-gold)' }} />
-      </div>
-    </section>
-  );
-}
-
-// ─── Main HomeScreen ──────────────────────────────────────────────────────────
+// ─── Today hero ───────────────────────────────────────────────────────────────
 
 const RECOMMENDATION_ART: Record<BriefingKind, string> = {
   resume:           'home/recommendation-resume-quiz.webp',
@@ -251,15 +112,20 @@ const RECOMMENDATION_ART: Record<BriefingKind, string> = {
   fresh:            'home/recommendation-learn-new.webp',
 };
 
-function NextAction({ recommendation, onStart }: { recommendation: HomeRecommendation; onStart: () => void }) {
+function TodayCard({ recommendation, dailyTarget, goalProgress, onStart }: {
+  recommendation: HomeRecommendation; dailyTarget: number; goalProgress: number; onStart: () => void;
+}) {
   const reduced = useLxReducedMotion();
+  const done = goalProgress >= 100;
+  const pct = Math.max(0, Math.min(100, goalProgress));
+  const reviewed = Math.min(dailyTarget, Math.round((pct / 100) * dailyTarget));
   return (
     <motion.section className="lx-next-action" aria-labelledby="lx-next-action-title" {...riseIn(reduced, staggerDelay(1))}>
-      <div className="lx-next-action-topline"><span>Recommended next</span><span><Clock3 size={14} aria-hidden /> About {recommendation.durationMinutes} min</span></div>
+      <div className="lx-next-action-topline"><span>Today</span><span><Clock3 size={14} aria-hidden /> About {recommendation.durationMinutes} min</span></div>
       <div className="lx-next-action-heading">
         <LexiArtwork
           path={RECOMMENDATION_ART[recommendation.kind]}
-          alt={`${recommendation.title} illustration`}
+          alt=""
           width={64}
           height={64}
           loading="eager"
@@ -268,12 +134,77 @@ function NextAction({ recommendation, onStart }: { recommendation: HomeRecommend
         <h2 id="lx-next-action-title">{recommendation.title}</h2>
       </div>
       <p>{recommendation.reason}</p>
+      <div style={{ gridColumn: 1 }}>
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={dailyTarget}
+          aria-valuenow={reviewed}
+          aria-label="Today's words"
+          style={{ height: 4, borderRadius: 2, overflow: 'hidden', background: 'var(--color-lx-elevated)' }}
+        >
+          <div style={{ width: `${pct}%`, height: '100%', background: done ? 'var(--color-lx-success)' : 'var(--color-lx-accent-gold)' }} />
+        </div>
+        <p style={{ margin: '8px 0 0', fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: done ? 'var(--color-lx-success)' : 'var(--color-lx-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+          {done ? `Goal complete · ${dailyTarget} words` : `${reviewed} of ${dailyTarget} words today`}
+        </p>
+      </div>
       <button type="button" className="lx-press lx-press-lg" onClick={onStart}>
         {recommendation.action}<ArrowRight size={18} aria-hidden />
       </button>
     </motion.section>
   );
 }
+
+// ─── Secondary rows (at most two, plain list rows) ────────────────────────────
+
+interface RowSpec { key: string; title: string; hint?: string; href: string }
+
+function buildRows(data: HomeData): RowSpec[] {
+  const rows: RowSpec[] = [];
+  if (data.dueWordsCount > 0 && data.recommendation.href !== '/vocab/review') {
+    rows.push({
+      key: 'review',
+      title: `${data.dueWordsCount} word${data.dueWordsCount !== 1 ? 's' : ''} to review`,
+      href: '/vocab/review',
+    });
+  }
+  rows.push({ key: 'hunt', title: 'Daily Word Hunt', hint: 'Play', href: '/vocab/games/word-hunt' });
+  return rows.slice(0, 2);
+}
+
+function SecondaryRows({ rows, onOpen }: { rows: RowSpec[]; onOpen: (row: RowSpec) => void }) {
+  const reduced = useLxReducedMotion();
+  return (
+    <motion.ul
+      {...riseIn(reduced, staggerDelay(2))}
+      style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: '1px solid var(--color-lx-border)' }}
+    >
+      {rows.map(row => (
+        <li key={row.key} style={{ borderBottom: '1px solid var(--color-lx-border)' }}>
+          <button
+            type="button"
+            className="lx-press"
+            onClick={() => onOpen(row)}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', minHeight: 56,
+              padding: 0, background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left',
+              fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-body)'), color: 'var(--color-lx-text-primary)',
+            }}
+          >
+            <span>{row.title}</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--color-lx-text-muted)', fontSize: lxFs('var(--lx-fs-small)') }}>
+              {row.hint}
+              <ChevronRight size={18} aria-hidden />
+            </span>
+          </button>
+        </li>
+      ))}
+    </motion.ul>
+  );
+}
+
+// ─── Main HomeScreen ──────────────────────────────────────────────────────────
 
 export default function HomeScreen({ data, justActivated = false }: { data: HomeData; justActivated?: boolean }) {
   const router                 = useRouter();
@@ -286,6 +217,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
   const [showWelcome, setShowWelcome] = useState(justActivated);
   const reduced                = useLxReducedMotion();
   const fb                     = useVocabFeedback();
+  const rows                   = buildRows(data);
 
   const dismissWelcome = () => {
     setShowWelcome(false);
@@ -309,60 +241,50 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
         padding:      'max(2rem, env(safe-area-inset-top)) 1.25rem 2rem',
         display:      'flex',
         flexDirection:'column',
-        gap:          '1.5rem',
+        gap:          '1.75rem',
       }}
       className="max-w-[660px] md:max-w-none lg:max-w-[720px] md:px-8 md:pt-10"
     >
-      {/* ── Header: name (opens Profile) and total points ──── */}
+      {/* Header: greeting and one compact streak/points chip */}
       <motion.div
         {...riseIn(reduced)}
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
       >
-        <button
-          type="button"
-          className="lx-press"
-          onClick={() => { fb.play('tap'); navigate('/vocab/profile'); }}
-          aria-label="Open profile"
-          style={{
-            display: 'flex', alignItems: 'center', gap: 10, minHeight: 44,
-            background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left', minWidth: 0,
-          }}
-        >
+        <div style={{ minWidth: 0 }}>
+          <p style={{ margin: '0 0 4px', fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-muted)' }}>
+            {greeting()}
+          </p>
           <h1 style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize: lxFs('var(--lx-fs-display)'), lineHeight: 1, fontWeight: 700, fontStyle: 'italic',
+            fontFamily: WORD_FONT, fontSize: lxFs('var(--lx-fs-display)'), lineHeight: 1, fontWeight: 700, fontStyle: 'italic',
             color: 'var(--color-lx-text-primary)', letterSpacing: '-0.01em', margin: 0,
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
             {firstName}
           </h1>
-          <span style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%',
-            background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)',
-            color: 'var(--color-lx-text-muted)', flexShrink: 0,
-          }}>
-            <LexiIcon path="navigation/profile.svg" size={20} />
-          </span>
-        </button>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, flexShrink: 0 }} aria-label={`${data.totalPoints} total points`}>
-          <span style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('var(--lx-fs-heading)'),
-            lineHeight: 1, fontWeight: 700, color: 'var(--color-lx-accent-gold)',
-          }}>
-            <AnimatedNumber value={data.totalPoints} />
-          </span>
-          <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-micro)'), color: 'var(--color-lx-text-muted)' }}>
-            pts
-          </span>
         </div>
+        <StatusChip
+          streak={data.streakDays}
+          points={data.totalPoints}
+          onOpen={() => { fb.play('tap'); navigate('/vocab/profile'); }}
+        />
       </motion.div>
 
-      {/* ── The one primary action ─────────────────────────── */}
-      <NextAction recommendation={data.recommendation} onStart={() => {
-        fb.play('tap');
-        trackRetention(RETENTION_EVENTS.recommendationStarted, { kind: data.recommendation.kind, href: data.recommendation.href });
-        navigate(data.recommendation.href);
-      }} />
+      {/* One critical banner at a time */}
+      {deadlinePassed && <DeadlineBanner />}
+
+      {/* Today: the one primary action */}
+      <TodayCard
+        recommendation={data.recommendation}
+        dailyTarget={data.dailyTarget}
+        goalProgress={data.goalProgress}
+        onStart={() => {
+          fb.play('tap');
+          trackRetention(RETENTION_EVENTS.recommendationStarted, { kind: data.recommendation.kind, href: data.recommendation.href });
+          navigate(data.recommendation.href);
+        }}
+      />
+
+      <SecondaryRows rows={rows} onOpen={row => { fb.play('tap'); navigate(row.href); }} />
 
       {showDeadlinePrompt && (
         <FullAccessDeadlineModal
@@ -387,91 +309,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
         />
       )}
 
-      {deadlinePassed && <DeadlineBanner />}
-
-      {/* ── Streak and due words ───────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
-        <StatCol
-          label="Streak"
-          value={data.streakDays}
-          unit="days"
-          color={data.streakDays > 0 ? 'var(--color-lx-accent-gold)' : undefined}
-          iconPath={data.streakDays > 0 ? 'home/streak-ember.svg' : undefined}
-          streak
-        />
-        <div style={{ width: 1, height: 40, background: 'var(--color-lx-border)', margin: '0 0.75rem', flexShrink: 0 }} />
-        <StatCol
-          label="Due"
-          value={data.dueWordsCount}
-          unit="words"
-          color={data.dueWordsCount > 0 ? 'var(--color-lx-accent-gold)' : 'var(--color-lx-success)'}
-          iconPath={data.dueWordsCount > 0 ? 'home/due-review-mark.svg' : undefined}
-          pulse={data.dueWordsCount > 0}
-          onClick={data.dueWordsCount > 0 ? () => router.push('/vocab/review') : undefined}
-        />
-      </div>
-
-      {/* ── Goal and mastery: one card ─────────────────────── */}
-      <motion.div
-        {...riseIn(reduced, staggerDelay(2))}
-        style={{
-          padding: '1.25rem', background: 'var(--color-lx-surface)',
-          border: '1px solid var(--color-lx-border)', borderRadius: 14,
-          display: 'flex', flexDirection: 'column', gap: '1.25rem',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-          <div style={{ flexShrink: 0 }}>
-            <ProgressRing percentage={data.goalProgress} size={96} strokeWidth={7} />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-secondary)', margin: 0 }}>
-              Today&rsquo;s goal
-            </p>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}>
-              <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('var(--lx-fs-figure)'), fontWeight: 700, lineHeight: 1, color: 'var(--color-lx-text-primary)' }}>
-                {data.dailyTarget}
-              </span>
-              <span style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-secondary)' }}>words</span>
-            </div>
-            <p style={{ fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-caption)'), color: data.goalProgress >= 100 ? 'var(--color-lx-success)' : 'var(--color-lx-text-muted)', margin: '6px 0 0' }}>
-              {data.goalProgress === 0
-                ? 'Nothing reviewed yet today'
-                : data.goalProgress >= 100
-                  ? 'Goal complete'
-                  : `${data.goalProgress}% complete`}
-            </p>
-          </div>
-        </div>
-        <div style={{ height: 1, background: 'var(--color-lx-border)' }} />
-        <MasteryBar breakdown={data.masteryBreakdown} hasPaidAccess={data.hasPaidAccess} />
-      </motion.div>
-
-      <WeeklyLine count={data.weeklyRecallCount} target={data.weeklyRecallTarget} />
-
-      {/* ── Free plan: one quiet line at the foot ─────────── */}
-      {!data.hasPaidAccess && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 }}>
-          <p style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-caption)'), color: 'var(--color-lx-text-muted)' }}>
-            <Lock size={13} aria-hidden style={{ flexShrink: 0 }} />
-            Free plan: 20 cards + 2 quizzes a day
-          </p>
-          <button
-            type="button"
-            className="lx-press"
-            onClick={() => { fb.play('tap'); navigate('/lexicore/upgrade'); }}
-            style={{
-              minHeight: 44, padding: '0 4px', background: 'transparent', border: 'none', cursor: 'pointer',
-              fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 600,
-              color: 'var(--color-lx-accent-gold)', flexShrink: 0, whiteSpace: 'nowrap',
-            }}
-          >
-            Unlock
-          </button>
-        </div>
-      )}
-
-      {/* ── First-entry welcome, right after onboarding finishes ── */}
+      {/* First-entry welcome, right after onboarding finishes */}
       <AnimatePresence>
         {showWelcome && (
           <ActivationWelcome
