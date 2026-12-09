@@ -16,7 +16,7 @@
  *   - Full-page wrapper: opacity only (no transform/filter) — see PageTransition header comment.
  *   - Drag tint overlays: only mounted while dragging (see ChargeCard).
  *   - Decorative CSS animations: visible frozen state at end.
- *   - useReducedMotion: countdown instant, animations faded.
+ *   - reduced motion: countdown instant, animations faded.
  *   - Touch targets ≥44px.
  *   - Keyboard: ← negative, → positive, H help, Space/P pause.
  *   - Auto-pause on visibilitychange hidden.
@@ -30,11 +30,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Pause, HelpCircle, Heart } from 'lucide-react';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
+import StreakChip from '@/components/vocab/motion/StreakChip';
+import PointsFloat from '@/components/vocab/motion/PointsFloat';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 
 import ChargeCard    from './ChargeCard';
@@ -49,6 +51,7 @@ import type {
   ChargeFinishResponse,
 } from '@/lib/vocab/word-charge/types';
 import { lxFs } from '@/lib/vocab/ui';
+import { DUR, EASE, T, cardEnter, riseIn, scrimMotion, modalMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -324,54 +327,39 @@ function useGameTimer(phase: Phase, activeMs: number, timerStartAt: number) {
 // ─── Countdown component ──────────────────────────────────────────────────────
 
 function Countdown({ onDone, reduce }: { onDone: () => void; reduce: boolean }) {
-  const [count, setCount] = useState(3);
-
+  // S16: a single title beat capped at 600ms: rise (160ms) + hold, then the overlay fades out (160ms)
+  // while play starts. Play (and the timer) begins at 440ms, as the overlay is already fading.
   useEffect(() => {
-    if (reduce) {
-      // Instant: skip animation entirely
-      const t = setTimeout(() => onDone(), 50);
-      return () => clearTimeout(t);
-    }
-    const interval = setInterval(() => {
-      setCount(c => {
-        if (c <= 1) {
-          clearInterval(interval);
-          setTimeout(onDone, 450);
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 450);
-    return () => clearInterval(interval);
+    const t = setTimeout(onDone, reduce ? 50 : 440);
+    return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (reduce) return null;
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 55,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'var(--color-lx-base)',
-      pointerEvents: 'none',
-    }}>
-      <AnimatePresence mode="wait">
-        <motion.p
-          key={count}
-          initial={{ opacity: 0, scale: 0.7 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.3 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          style={{
-            fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700,
-            fontSize: lxFs('clamp(4rem, 20vw, 8rem)'),
-            color: count === 0 ? 'var(--color-lx-accent-gold)' : 'var(--color-lx-text-primary)',
-          }}
-        >
-          {count === 0 ? 'Go!' : count}
-        </motion.p>
-      </AnimatePresence>
-    </div>
+    <motion.div
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: T.quick }}
+      style={{
+        position: 'fixed', inset: 0, zIndex: 55,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'var(--color-lx-base)',
+        pointerEvents: 'none',
+      }}
+    >
+      <motion.p
+        {...riseIn(false)}
+        style={{
+          fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700,
+          fontSize: lxFs('clamp(4rem, 20vw, 8rem)'),
+          color: 'var(--color-lx-accent-gold)',
+        }}
+      >
+        Go!
+      </motion.p>
+    </motion.div>
   );
 }
 
@@ -391,7 +379,7 @@ function TimeUpBeat({ onDone, reduce }: { onDone: () => void; reduce: boolean })
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={T.quick}
       style={{
         position: 'fixed', inset: 0, zIndex: 55,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -399,10 +387,8 @@ function TimeUpBeat({ onDone, reduce }: { onDone: () => void; reduce: boolean })
       }}
     >
       <motion.p
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 1.2, opacity: 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
+        {...riseIn(false)}
+        exit={{ opacity: 0, transition: T.quick }}
         style={{
           fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700,
           fontSize: lxFs('clamp(2.5rem, 12vw, 5rem)'),
@@ -427,20 +413,15 @@ function PauseOverlay({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduce ? 0 : 0.2 }}
+      {...scrimMotion}
       style={{
         position: 'fixed', inset: 0, zIndex: 58,
         background: 'rgba(0,0,0,0.65)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: '1.5rem',
       }}
     >
-      <div style={{
+      <motion.div {...modalMotion(reduce)} style={{
         width: '100%', maxWidth: 340,
         background: 'var(--color-lx-surface)',
         border: '1px solid var(--color-lx-border)',
@@ -452,8 +433,8 @@ function PauseOverlay({
         <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, fontSize: lxFs('2rem'), color: 'var(--color-lx-text-primary)' }}>
           Paused
         </p>
-        <motion.button
-          whileTap={reduce ? {} : { scale: 0.975 }}
+        <button
+          className="lx-press lx-press-lg"
           onClick={onResume}
           style={{
             width: '100%', minHeight: 52,
@@ -465,8 +446,9 @@ function PauseOverlay({
           }}
         >
           Resume
-        </motion.button>
+        </button>
         <button
+          className="lx-press lx-press-lg"
           onClick={onHelp}
           style={{
             width: '100%', minHeight: 48,
@@ -480,6 +462,7 @@ function PauseOverlay({
           <HelpCircle size={15} /> How to play
         </button>
         <button
+          className="lx-press"
           onClick={onExit}
           style={{
             background: 'none', border: 'none',
@@ -490,7 +473,7 @@ function PauseOverlay({
         >
           Exit
         </button>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }
@@ -510,17 +493,16 @@ function chargeAssetFor(streak: number): string {
 
 function SurgeBanner({ streak, onDone, reduce }: { streak: number; onDone: () => void; reduce: boolean }) {
   useEffect(() => {
-    const t = setTimeout(onDone, reduce ? 300 : 1100);
+    const t = setTimeout(onDone, reduce ? 300 : 900);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: reduce ? 1 : 0.7 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: reduce ? 1 : 1.15 }}
-      transition={{ duration: reduce ? 0.1 : 0.28, ease: 'easeOut' }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, transform: 'translateY(8px) scale(0.9)' }}
+      animate={reduce ? { opacity: 1, transition: T.reduced } : { opacity: 1, transform: 'translateY(0px) scale(1)', transition: { duration: DUR.base, ease: EASE.pop } }}
+      exit={{ opacity: 0, transition: T.quick }}
       style={{
         position: 'absolute', left: 0, right: 0, top: '8%',
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
@@ -540,43 +522,12 @@ function SurgeBanner({ streak, onDone, reduce }: { streak: number; onDone: () =>
   );
 }
 
-// ─── Floating points chip ─────────────────────────────────────────────────────
-
-interface FloatingChipProps { label: string; onDone: () => void; reduce: boolean }
-function FloatingChip({ label, onDone, reduce }: FloatingChipProps) {
-  useEffect(() => {
-    const t = setTimeout(onDone, reduce ? 100 : 900);
-    return () => clearTimeout(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return (
-    <motion.div
-      initial={{ opacity: 1, y: 0 }}
-      animate={{ opacity: 0, y: reduce ? 0 : -48 }}
-      transition={{ duration: reduce ? 0.1 : 0.85, ease: 'easeOut' }}
-      style={{
-        position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)',
-        zIndex: 20, pointerEvents: 'none',
-        fontFamily: SANS, fontSize: lxFs('0.85rem'), fontWeight: 700,
-        color: 'var(--color-lx-success)',
-        background: 'rgba(46,204,113,0.12)',
-        border: '1px solid rgba(46,204,113,0.4)',
-        borderRadius: 20, padding: '0.2rem 0.65rem',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {label}
-    </motion.div>
-  );
-}
-
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function WordChargeScreen() {
   const { navigate } = useSafeNavigate();
   const fb           = useVocabFeedback();
-  const reduce       = useReducedMotion() ?? false;
+  const reduce       = useLxReducedMotion();
 
   // loadKey increments on play-again to re-trigger the start fetch
   const [loadKey, setLoadKey] = useState(0);
@@ -599,9 +550,22 @@ export default function WordChargeScreen() {
     if (containerRef.current) setContainerW(containerRef.current.offsetWidth);
   }, []);
 
-  // Floating chip state
-  const [floatingChip, setFloatingChip] = useState<{ id: number; label: string } | null>(null);
+  // Latest +pts gain (PointsFloat fires whenever id changes)
+  const [floatingChip, setFloatingChip] = useState<{ id: number; pts: number; gold: boolean } | null>(null);
   const chipId = useRef(0);
+
+  // Board dims to 30% (quick) before the results rise (S16 end)
+  const [dimming, setDimming] = useState(false);
+  const [prevPhase, setPrevPhase] = useState<Phase>(phase);
+  if (phase !== prevPhase) {
+    setPrevPhase(phase);
+    if (phase === 'finishing' && !reduce && (prevPhase === 'playing' || prevPhase === 'explain' || prevPhase === 'help')) setDimming(true);
+  }
+  useEffect(() => {
+    if (!dimming) return;
+    const t = setTimeout(() => setDimming(false), DUR.quick * 1000 + 40);
+    return () => clearTimeout(t);
+  }, [dimming]);
 
   // Milestone surge banner + meter-discharge shake (both transient)
   const [surge, setSurge] = useState<{ id: number; streak: number } | null>(null);
@@ -714,7 +678,7 @@ export default function WordChargeScreen() {
       const pts = pointsFor(true, state.helpUsedForCurrent, state.streak);
       const isStreak5 = (state.streak + 1) % 5 === 0;
       chipId.current += 1;
-      setFloatingChip({ id: chipId.current, label: `+${pts}` });
+      setFloatingChip({ id: chipId.current, pts, gold: isStreak5 });
       if (isStreak5) {
         fb.play('levelUp');
         setSurge({ id: chipId.current, streak: state.streak + 1 });
@@ -815,7 +779,7 @@ export default function WordChargeScreen() {
 
   // ── Render: results / finishing ───────────────────────────────────────────
 
-  if (phase === 'results' || phase === 'finishing') {
+  if ((phase === 'results' || phase === 'finishing') && !dimming) {
     return (
       <ChargeResults
         result={result}
@@ -849,6 +813,9 @@ export default function WordChargeScreen() {
         maxWidth: 560,
         margin: '0 auto',
         width: '100%',
+        opacity: dimming ? 0.3 : 1,
+        pointerEvents: dimming ? 'none' : undefined,
+        transition: 'opacity var(--lx-dur-quick) var(--lx-ease-out)',
       }}
     >
       {/* ── Countdown overlay ──────────────────────────────────────────────── */}
@@ -868,7 +835,7 @@ export default function WordChargeScreen() {
 
       {/* ── Time-up beat ───────────────────────────────────────────────────── */}
       <AnimatePresence>
-        {timeUpVisible && (
+        {timeUpVisible && !dimming && (
           <TimeUpBeat
             key="timeup"
             reduce={reduce}
@@ -951,8 +918,8 @@ export default function WordChargeScreen() {
         gap: 12, marginBottom: '0.75rem', flexShrink: 0,
       }}>
         {/* Pause button */}
-        <motion.button
-          whileTap={{ scale: 0.9 }}
+        <button
+          className="lx-press"
           onClick={() => dispatch({ type: 'PAUSE', now: performance.now() })}
           style={{
             width: 40, height: 40, borderRadius: '50%',
@@ -965,7 +932,7 @@ export default function WordChargeScreen() {
           aria-label="Pause game"
         >
           <Pause size={16} />
-        </motion.button>
+        </button>
 
         {/* Timer ring (manual SVG ring, proportional to timerPct) */}
         <div style={{ position: 'relative', flexShrink: 0 }}>
@@ -997,37 +964,27 @@ export default function WordChargeScreen() {
         {/* Points + charge meter (streak) */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{
+            position: 'relative',
             fontFamily: SANS, fontSize: lxFs('0.82rem'), fontWeight: 700,
             color: 'var(--color-lx-accent-gold)',
           }}>
             <AnimatedNumber value={roundPoints} />
+            <PointsFloat amount={floatingChip?.pts ?? 0} trigger={floatingChip?.id ?? 0} gold={floatingChip?.gold ?? false} />
           </span>
           <span
             key={meterShake}
-            className={meterShake > 0 && !reduce ? 'wc-shake' : undefined}
+            className={meterShake > 0 && !reduce ? 'lx-anim-shake' : undefined}
             style={{ display: 'flex', alignItems: 'center', gap: 4 }}
             aria-label={`Charge streak: ${streak}`}
           >
             <LexiArtwork path={`games/word-charge/${chargeAssetFor(streak)}.svg`} width={26} height={26} loading="eager" />
-            {streak >= 2 && (
-              <motion.span
-                key={streak}
-                initial={{ scale: reduce ? 1 : 0.7, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                style={{
-                  fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 700,
-                  color: streak >= 5 ? 'var(--color-lx-accent-gold)' : 'var(--color-lx-text-secondary)',
-                }}
-              >
-                {streak}
-              </motion.span>
-            )}
+            <StreakChip count={streak} every={5} gold bonusLabel="Combo +3" />
           </span>
         </div>
 
         {/* Help icon */}
-        <motion.button
-          whileTap={{ scale: 0.9 }}
+        <button
+          className="lx-press"
           onClick={() => {
             dispatch({ type: 'PAUSE', now: performance.now() });
             setShowIntroOverlay(true);
@@ -1043,7 +1000,7 @@ export default function WordChargeScreen() {
           aria-label="How to play"
         >
           <HelpCircle size={16} />
-        </motion.button>
+        </button>
       </div>
 
       {/* ── Progress dots + lives ─────────────────────────────────────────── */}
@@ -1060,15 +1017,16 @@ export default function WordChargeScreen() {
           const isCurrent   = i === state.cardIndex;
           return (
             <div key={i} style={{
-              width: isCurrent ? 10 : 6,
+              width: 6,
               height: 6,
+              transform: isCurrent ? 'scaleX(1.667)' : 'none',
               borderRadius: 3,
               background: isAttempted
                 ? 'var(--color-lx-text-muted)'
                 : isCurrent
                 ? 'var(--color-lx-accent-gold)'
                 : 'var(--color-lx-elevated)',
-              transition: 'all 0.2s ease',
+              transition: 'transform var(--lx-dur-quick) var(--lx-ease-out), background-color var(--lx-dur-quick) var(--lx-ease-out)',
               flexShrink: 0,
             }} />
           );
@@ -1111,7 +1069,7 @@ export default function WordChargeScreen() {
           position: 'absolute', inset: '-8%', pointerEvents: 'none', zIndex: 0,
           background: 'radial-gradient(circle at 50% 46%, rgba(244,168,40,0.20) 0%, transparent 65%)',
           opacity: Math.min(streak, 8) / 8,
-          transition: 'opacity 0.6s ease',
+          transition: 'opacity var(--lx-dur-reward) var(--lx-ease-out)',
         }} />
 
         {/* Milestone surge banner */}
@@ -1152,43 +1110,20 @@ export default function WordChargeScreen() {
           ref={containerRef}
           style={{ flex: 1, position: 'relative', margin: '0 28px' }}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            {currentWord && (
-              <motion.div
-                key={cardKey}
-                initial={{
-                  opacity: 0,
-                  y: reduce ? 0 : 22,
-                  // Vary the entrance angle so consecutive words don't feel identical
-                  rotate: reduce ? 0 : [0, -4, 4][state.cardIndex % 3],
-                }}
-                animate={{ opacity: 1, y: 0, rotate: 0 }}
-                exit={{ opacity: 0, y: reduce ? 0 : -10 }}
-                transition={{ duration: reduce ? 0.05 : 0.22, ease: 'easeOut' }}
-                style={{ position: 'relative', zIndex: 1 }}
-              >
-                {/* Floating chip */}
-                <AnimatePresence>
-                  {floatingChip && (
-                    <FloatingChip
-                      key={floatingChip.id}
-                      label={floatingChip.label}
-                      reduce={reduce}
-                      onDone={() => setFloatingChip(null)}
-                    />
-                  )}
-                </AnimatePresence>
-
-                <ChargeCard
-                  word={currentWord}
-                  containerWidth={containerW}
-                  onCommit={handleCommit}
-                  disabled={phase !== 'playing'}
-                  reduce={reduce}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {currentWord && phase !== 'countdown' && (
+            <motion.div
+              key={cardKey}
+              {...cardEnter(reduce)}
+              style={{ position: 'relative', zIndex: 1 }}
+            >
+              <ChargeCard
+                word={currentWord}
+                containerWidth={containerW}
+                onCommit={handleCommit}
+                disabled={phase !== 'playing'}
+              />
+            </motion.div>
+          )}
         </div>
 
         {/* Right rail — Positive — gold */}
@@ -1219,8 +1154,8 @@ export default function WordChargeScreen() {
       }}>
         {/* Negative / Positive buttons */}
         <div style={{ display: 'flex', gap: 10 }}>
-          <motion.button
-            whileTap={reduce ? {} : { scale: 0.97 }}
+          <button
+            className="lx-press lx-press-lg"
             onClick={() => handleCommit('negative')}
             disabled={phase !== 'playing'}
             style={{
@@ -1237,9 +1172,9 @@ export default function WordChargeScreen() {
             aria-label="Negative (left arrow)"
           >
             − Negative
-          </motion.button>
-          <motion.button
-            whileTap={reduce ? {} : { scale: 0.97 }}
+          </button>
+          <button
+            className="lx-press lx-press-lg"
             onClick={() => handleCommit('positive')}
             disabled={phase !== 'playing'}
             style={{
@@ -1256,11 +1191,12 @@ export default function WordChargeScreen() {
             aria-label="Positive (right arrow)"
           >
             + Positive
-          </motion.button>
+          </button>
         </div>
 
         {/* Help button */}
         <button
+          className="lx-press"
           onClick={() => { if (phase === 'playing') dispatch({ type: 'OPEN_HELP', now: performance.now() }); }}
           disabled={phase !== 'playing'}
           style={{
@@ -1283,7 +1219,7 @@ export default function WordChargeScreen() {
         }} />
       )}
 
-      {/* ── CSS keyframes for timer pulse, meter shake and shimmer ─────────── */}
+      {/* ── CSS keyframes for timer pulse and shimmer ─────────── */}
       <style>{`
         @keyframes lx-timer-pulse {
           0%, 100% { opacity: 1; }
@@ -1291,16 +1227,6 @@ export default function WordChargeScreen() {
         }
         .lx-timer-pulse {
           animation: lx-timer-pulse 0.9s ease-in-out infinite;
-        }
-        @keyframes wc-shake {
-          0%, 100% { transform: translateX(0); }
-          20%       { transform: translateX(-3px); }
-          40%       { transform: translateX(3px); }
-          60%       { transform: translateX(-2px); }
-          80%       { transform: translateX(2px); }
-        }
-        .wc-shake {
-          animation: wc-shake 0.4s ease-in-out 1;
         }
         @keyframes shimmer {
           0%   { background-position: -200% 0; }

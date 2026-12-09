@@ -13,9 +13,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useReducedMotionConfig, type Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { EarnedBadge } from '@/lib/vocab/badges/checker';
-import Celebration from '@/components/vocab/Celebration';
+import Burst from '@/components/vocab/motion/Burst';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import {
   Star,
@@ -42,6 +42,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { DUR, EASE, T, riseIn, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Badge → icon mapping ─────────────────────────────────────────────────────
 
@@ -81,63 +82,15 @@ function accentFor(category: EarnedBadge['category']): string {
     : 'var(--color-lx-text-secondary)';
 }
 
-// ─── Animation variants ───────────────────────────────────────────────────────
-
-const overlayV: Variants = {
-  hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { duration: 0.22, ease: 'easeOut' } },
-  exit:   { opacity: 0, transition: { duration: 0.28, ease: 'easeIn' } },
-};
-
-const bloomV: Variants = {
-  hidden: { scale: 0.3, opacity: 0 },
-  show:   { scale: 1,   opacity: 1, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
-  exit:   { scale: 1.3, opacity: 0, transition: { duration: 0.25 } },
-};
-
-const raysV: Variants = {
-  hidden: { opacity: 0, scale: 0.5, rotate: -15 },
-  show: {
-    opacity: 1, scale: 1, rotate: 0,
-    transition: { duration: 0.7, delay: 0.08, ease: [0.16, 1, 0.3, 1] },
-  },
-  exit: { opacity: 0, scale: 0.8, transition: { duration: 0.2 } },
-};
-
-const medallionV: Variants = {
-  hidden: { scale: 0, rotate: -25, opacity: 0 },
-  show: {
-    scale: 1, rotate: 0, opacity: 1,
-    transition: { type: 'spring' as const, stiffness: 280, damping: 20, delay: 0.18 },
-  },
-  exit: { scale: 0.6, opacity: 0, transition: { duration: 0.18 } },
-};
-
-const labelV: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.4,  delay: 0.42, ease: 'easeOut' } },
-  exit:   { opacity: 0,        transition: { duration: 0.12 } },
-};
-
-const nameV: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.48, delay: 0.54, ease: [0.16, 1, 0.3, 1] } },
-  exit:   { opacity: 0,        transition: { duration: 0.12 } },
-};
-
-const descV: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.4,  delay: 0.65, ease: 'easeOut' } },
-  exit:   { opacity: 0,        transition: { duration: 0.12 } },
-};
-
-const ctaV: Variants = {
-  hidden: { opacity: 0, y: 8 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.35, delay: 0.80, ease: 'easeOut' } },
-  exit:   { opacity: 0,        transition: { duration: 0.12 } },
-};
-
 // ─── Component ────────────────────────────────────────────────────────────────
+//
+// Timeline (S9 / C11a "full", all done by 900ms, then still):
+//   0ms    scrim fades in (quick)
+//   60ms   medallion rises 12px with one settle overshoot (~420ms)
+//   300ms  one gold sheen sweeps across the medallion (300ms)
+//   360ms  label, name, description, button riseIn at 40ms stagger
+//   420ms  12-particle burst (ends by 900ms) and the badge haptic
+// Reduced motion: everything fades in over 120ms, no sheen, no burst.
 
 interface Props {
   badge:     EarnedBadge;
@@ -146,9 +99,8 @@ interface Props {
 
 export default function BadgeCelebration({ badge, onDismiss }: Props) {
   const [mounted, setMounted]   = useState(false);
-  const medallionRef            = useRef<HTMLDivElement>(null);
   const feedbackFiredRef        = useRef(false);
-  const reducedMotion           = useReducedMotionConfig();
+  const reduced                 = useLxReducedMotion();
   const fb                      = useVocabFeedback();
 
   const ultimate   = badge.category === 'ultimate';
@@ -173,13 +125,13 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
   useEffect(() => {
     if (!mounted) return;
 
-    // Fire feedback cue after medallion pop (~580ms); fires once via ref guard.
+    // Fire the badge cue as the burst goes off (~420ms); fires once via ref guard.
     const feedbackTimer = setTimeout(() => {
       if (!feedbackFiredRef.current) {
         feedbackFiredRef.current = true;
         fb.play('badge');
       }
-    }, 580);
+    }, reduced ? 120 : 420);
 
     const dismissTimer = setTimeout(onDismiss, dismissMs);
 
@@ -189,29 +141,15 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
     };
   }, [mounted, dismissMs, onDismiss]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Anchor Celebration to medallion center ─────────────────────────────────
-  const [anchor, setAnchor] = useState<{ x: number; y: number } | undefined>(undefined);
-  useEffect(() => {
-    if (!mounted) return;
-    const el   = medallionRef.current;
-    const rect = el?.getBoundingClientRect();
-    if (rect) {
-      setAnchor({
-        x: (rect.left + rect.width  / 2) / window.innerWidth,
-        y: (rect.top  + rect.height / 2) / window.innerHeight,
-      });
-    }
-  }, [mounted]);
-
   if (!mounted) return null;
+
+  // Text beats: 360ms + 40ms per item (reduced: all fade in together at 120ms)
+  const beat = (i: number) => riseIn(reduced, reduced ? 0 : 0.36 + i * 0.04);
 
   const content = (
     <motion.div
       key="badge-overlay"
-      variants={overlayV}
-      initial="hidden"
-      animate="show"
-      exit="exit"
+      {...scrimMotion}
       onClick={onDismiss}
       aria-modal="true"
       role="dialog"
@@ -223,43 +161,13 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
         display:         'flex',
         alignItems:      'center',
         justifyContent:  'center',
-        background:      'rgba(7, 7, 9, 0.97)',
-        backdropFilter:  'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        background:      'rgba(7, 7, 9, 0.94)',
         padding:         '24px',
         cursor:          'pointer',
       }}
     >
-      {/* ── Premium celebration overlay ─────────────────────────────── */}
-      {mounted && <Celebration active intensity="full" anchor={anchor} />}
-
-      {/* ── Radial glow bloom ───────────────────────────────────────── */}
-      <motion.div
-        variants={bloomV}
-        initial="hidden"
-        animate="show"
-        exit="exit"
-        aria-hidden
-        style={{
-          position:     'absolute',
-          width:        '620px',
-          height:       '620px',
-          borderRadius: '50%',
-          background:   `radial-gradient(circle at center,
-            color-mix(in srgb, ${accent} 10%, transparent) 0%,
-            color-mix(in srgb, ${accent} 5%, transparent) 38%,
-            transparent 68%
-          )`,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* ── Decorative seal rays ─────────────────────────────────────── */}
-      <motion.div
-        variants={raysV}
-        initial="hidden"
-        animate="show"
-        exit="exit"
+      {/* ── Static seal rays (subtle, no motion) ───────────────────── */}
+      <div
         aria-hidden
         style={{
           position:     'absolute',
@@ -283,34 +191,10 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             }}
           />
         ))}
-      </motion.div>
-
-      {/* ── Corner ornaments ──────────────────────────────────────────── */}
-      {(['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const).map(pos => (
-        <motion.div
-          key={pos}
-          variants={raysV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
-          aria-hidden
-          style={{
-            position:  'fixed',
-            ...(pos.includes('top')    ? { top:    24 } : { bottom: 24 }),
-            ...(pos.includes('left')   ? { left:   24 } : { right:  24 }),
-            width:     28,
-            height:    28,
-            borderTop:    pos.includes('top')    ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
-            borderBottom: pos.includes('bottom') ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
-            borderLeft:   pos.includes('left')   ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
-            borderRight:  pos.includes('right')  ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
-            pointerEvents:'none',
-          }}
-        />
-      ))}
+      </div>
 
       {/* ── Card (stops click-through) ──────────────────────────────── */}
-      <motion.div
+      <div
         onClick={e => e.stopPropagation()}
         style={{
           position:      'relative',
@@ -324,11 +208,17 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
       >
         {/* ── Medallion ──────────────────────────────────────────────── */}
         <motion.div
-          ref={medallionRef}
-          variants={medallionV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, transform: 'translateY(12px) scale(0.9)' }}
+          animate={reduced
+            ? { opacity: 1, transition: T.reduced }
+            : {
+                opacity: 1,
+                transform: ['translateY(12px) scale(0.9)', 'translateY(0px) scale(1.04)', 'translateY(0px) scale(1)'],
+                transition: {
+                  opacity:   { duration: DUR.quick, delay: 0.06, ease: EASE.out },
+                  transform: { duration: 0.42, delay: 0.06, ease: EASE.out, times: [0, 0.6, 1] },
+                },
+              }}
           style={{
             position:     'relative',
             width:        128,
@@ -336,22 +226,16 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             marginBottom: 30,
           }}
         >
-          {/* Rotating conic-gradient ring */}
-          <motion.div
-            animate={reducedMotion ? {} : { rotate: 360 }}
-            transition={reducedMotion ? {} : {
-              duration: ultimate ? 3.5 : 5.5,
-              repeat:   Infinity,
-              ease:     'linear',
-            }}
+          {/* Conic-gradient ring (static) */}
+          <div
             aria-hidden
             style={{
               position:     'absolute',
               inset:        0,
               borderRadius: '50%',
               background:   ultimate
-                ? `conic-gradient(from 0deg, #F4A828, #FFD700 40%, transparent 55%, transparent 65%, #F4A82880, #F4A828)`
-                : `conic-gradient(from 0deg, ${accent}, #FF6B6B, transparent 42%, transparent 58%, color-mix(in srgb, ${accent} 50%, transparent), ${accent})`,
+                ? `conic-gradient(from 0deg, var(--color-lx-accent-gold), color-mix(in srgb, var(--color-lx-accent-gold) 70%, white) 40%, transparent 55%, transparent 65%, color-mix(in srgb, var(--color-lx-accent-gold) 50%, transparent), var(--color-lx-accent-gold))`
+                : `conic-gradient(from 0deg, ${accent}, color-mix(in srgb, ${accent} 70%, white), transparent 42%, transparent 58%, color-mix(in srgb, ${accent} 50%, transparent), ${accent})`,
             }}
           />
 
@@ -373,7 +257,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               position:       'absolute',
               inset:          '5px',
               borderRadius:   '50%',
-              background:     'radial-gradient(circle at 36% 34%, #1c1018, #08070b)',
+              background:     'radial-gradient(circle at 36% 34%, var(--color-lx-elevated), var(--color-lx-base))',
               display:        'flex',
               alignItems:     'center',
               justifyContent: 'center',
@@ -388,29 +272,34 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             />
           </div>
 
-          {/* Ultimate pulse ring */}
-          {ultimate && !reducedMotion && (
-            <motion.div
-              animate={{ scale: [1, 1.18, 1], opacity: [0.6, 0, 0.6] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          {/* One gold sheen across the medallion at 300ms (clipped to the circle) */}
+          {!reduced && (
+            <div
               aria-hidden
               style={{
-                position:     'absolute',
-                inset:        '-8px',
-                borderRadius: '50%',
-                border:       `1px solid color-mix(in srgb, ${accent} 31%, transparent)`,
-                pointerEvents:'none',
+                position: 'absolute', inset: 0, borderRadius: '50%',
+                overflow: 'hidden', pointerEvents: 'none',
               }}
-            />
+            >
+              <motion.i
+                initial={{ transform: 'translateX(-160%) skewX(-12deg)' }}
+                animate={{ transform: 'translateX(320%) skewX(-12deg)' }}
+                transition={{ duration: 0.3, delay: 0.3, ease: EASE.out }}
+                style={{
+                  position: 'absolute', top: 0, left: 0, width: '40%', height: '100%',
+                  background: 'linear-gradient(105deg, transparent 0%, rgba(244,168,40,0.45) 50%, transparent 100%)',
+                }}
+              />
+            </div>
           )}
+
+          {/* 12-particle burst at 420ms (ends by 900ms) */}
+          <Burst trigger={`badge-${badge.id}`} count={12} radius={64} delay={420} />
         </motion.div>
 
         {/* ── "Achievement Unlocked" label ────────────────────────────── */}
         <motion.span
-          variants={labelV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          {...beat(0)}
           style={{
             fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize:      lxFs(9.5),
@@ -427,10 +316,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
 
         {/* ── Badge name ──────────────────────────────────────────────── */}
         <motion.h2
-          variants={nameV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          {...beat(1)}
           style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
             fontSize:   lxFs(ultimate ? 38 : 34),
@@ -447,10 +333,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
 
         {/* Thin separator */}
         <motion.div
-          variants={descV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          {...beat(2)}
           aria-hidden
           style={{
             width:        '52px',
@@ -462,10 +345,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
 
         {/* ── Description ─────────────────────────────────────────────── */}
         <motion.p
-          variants={descV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          {...beat(2)}
           style={{
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize:   lxFs('13px'),
@@ -503,49 +383,42 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
           />
         </div>
 
-        {/* ── Collect button ───────────────────────────────────────────── */}
-        <motion.button
-          variants={ctaV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
-          onClick={onDismiss}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{  scale: 0.96 }}
-          style={{
-            fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:      lxFs('11px'),
-            fontWeight:    600,
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            color:         accent,
-            background:    `color-mix(in srgb, ${accent} 7%, transparent)`,
-            border:        `1px solid color-mix(in srgb, ${accent} 22%, transparent)`,
-            borderRadius:  '2px',
-            padding:       '11px 36px',
-            cursor:        'pointer',
-            marginBottom:  '16px',
-          }}
-          onMouseEnter={e => {
-            const btn = e.currentTarget;
-            btn.style.background   = `color-mix(in srgb, ${accent} 13%, transparent)`;
-            btn.style.borderColor  = `color-mix(in srgb, ${accent} 44%, transparent)`;
-          }}
-          onMouseLeave={e => {
-            const btn = e.currentTarget;
-            btn.style.background  = `color-mix(in srgb, ${accent} 7%, transparent)`;
-            btn.style.borderColor = `color-mix(in srgb, ${accent} 22%, transparent)`;
-          }}
-        >
-          Collect
-        </motion.button>
+        {/* ── Collect button (framer rises the wrapper; the button itself presses via CSS) ── */}
+        <motion.div {...beat(3)} style={{ marginBottom: 16 }}>
+          <button
+            className="lx-press"
+            onClick={onDismiss}
+            style={{
+              fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
+              fontSize:      lxFs('11px'),
+              fontWeight:    600,
+              letterSpacing: '0.22em',
+              textTransform: 'uppercase',
+              color:         accent,
+              background:    `color-mix(in srgb, ${accent} 7%, transparent)`,
+              border:        `1px solid color-mix(in srgb, ${accent} 22%, transparent)`,
+              borderRadius:  '2px',
+              padding:       '11px 36px',
+              cursor:        'pointer',
+            }}
+            onMouseEnter={e => {
+              const btn = e.currentTarget;
+              btn.style.background   = `color-mix(in srgb, ${accent} 13%, transparent)`;
+              btn.style.borderColor  = `color-mix(in srgb, ${accent} 44%, transparent)`;
+            }}
+            onMouseLeave={e => {
+              const btn = e.currentTarget;
+              btn.style.background  = `color-mix(in srgb, ${accent} 7%, transparent)`;
+              btn.style.borderColor = `color-mix(in srgb, ${accent} 22%, transparent)`;
+            }}
+          >
+            Collect
+          </button>
+        </motion.div>
 
         {/* ── Category label ───────────────────────────────────────────── */}
         <motion.span
-          variants={ctaV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          {...beat(4)}
           style={{
             fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize:      lxFs(9.5),
@@ -557,7 +430,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
         >
           {badge.category.replace(/_/g, ' ')}
         </motion.span>
-      </motion.div>
+      </div>
     </motion.div>
   );
 

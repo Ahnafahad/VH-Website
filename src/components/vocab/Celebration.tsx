@@ -1,20 +1,21 @@
 'use client';
 
 /**
- * Celebration — premium, restrained in-session celebration effect.
+ * Celebration — restrained in-session celebration effect (pass, badge and 5-streak moments only).
  *
- * Three layered sub-effects: radial glow bloom, diagonal light sweep, and
- * gold-foil flecks drifting from the anchor point. Respects
- * prefers-reduced-motion (skips flecks + sweep; shows only a brief glow).
+ * Two parts: a quick gold opacity flash and a <Burst> of up to 12 gold flecks from the anchor point.
+ * Everything is transform/opacity only and finishes by 900ms. Reduced motion: a brief flash, no flecks.
  *
  * This component does NOT play sound or haptics — callers should fire
  * `play('complete' | 'badge' | 'levelUp')` alongside activating this component.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotionConfig } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { LX_Z } from '@/lib/vocab/ui';
+import { DUR, EASE, useLxReducedMotion } from '@/lib/vocab/motion';
+import Burst from '@/components/vocab/motion/Burst';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -26,49 +27,16 @@ export interface CelebrationProps {
   onDone?:     () => void;
 }
 
-interface Fleck {
-  id:       number;
-  size:     number;
-  color:    string;
-  dx:       number;   // translateX destination (px)
-  dy:       number;   // translateY destination (px)
-  rot:      number;   // final rotation (deg)
-  delay:    number;   // s
-  duration: number;   // s
-}
-
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const GOLD   = '#F4A828';
-const CREAM  = '#F5E9C8';
-const ANTIQUE = '#C9A84C';
+const GOLD   = 'var(--color-lx-accent-gold)';
+const CREAM  = 'var(--color-lx-text-primary)';
+const ANTIQUE = 'color-mix(in srgb, var(--color-lx-accent-gold) 75%, var(--color-lx-text-secondary))';
 
 const FLECK_COLORS = [GOLD, CREAM, ANTIQUE, GOLD, GOLD];
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
-
-// Longest animation: flecks up to 2.0s + max delay 0.5s → 2.5s; add buffer.
-const DONE_DELAY_SUBTLE = 2200;
-const DONE_DELAY_FULL   = 2800;
-
-// ─── Particle seed (memoized to avoid regeneration on re-render) ──────────────
-
-function seedFlecks(count: number, anchorPx: { x: number; y: number }): Fleck[] {
-  return Array.from({ length: count }, (_, i) => {
-    const angle    = (Math.random() * 2 * Math.PI);
-    const spread   = 80 + Math.random() * 160;   // px radius
-    return {
-      id:       i,
-      size:     4 + Math.random() * 5,            // 4–9 px
-      color:    FLECK_COLORS[Math.floor(Math.random() * FLECK_COLORS.length)],
-      dx:       Math.cos(angle) * spread,
-      dy:       Math.sin(angle) * spread + 40,    // bias downward
-      rot:      -30 + Math.random() * 60,
-      delay:    Math.random() * 0.5,
-      duration: 1.4 + Math.random() * 0.6,
-    };
-  });
-}
+// Celebrate tier cap: everything is over by 900ms.
+const DONE_DELAY = DUR.celebrate * 1000;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -79,144 +47,74 @@ export default function Celebration({
   onDone,
 }: CelebrationProps) {
   const [mounted, setMounted] = useState(false);
-  const reduceMotion          = useReducedMotionConfig();
+  const [burstId, setBurstId] = useState(0);
+  const reduceMotion          = useLxReducedMotion();
   const doneTimer             = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // SSR guard — match the portal pattern from BadgeCelebration
   useEffect(() => { setMounted(true); }, []);
 
-  const fleckCount = intensity === 'full' ? 28 : 14;
-
-  // Stable anchor in pixels — recomputed only when anchor coords or window size
-  // changes. We derive it lazily: compute once on first render in browser.
-  // useMemo is the right tool to avoid recreating the array every render.
-  const flecks = useMemo<Fleck[]>(() => {
-    if (typeof window === 'undefined') return [];
-    const px = {
-      x: anchor.x * window.innerWidth,
-      y: anchor.y * window.innerHeight,
-    };
-    return seedFlecks(fleckCount, px);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchor.x, anchor.y, fleckCount]);
-
-  // Fire onDone after the longest animation completes
   const fireDone = useCallback(() => {
     if (onDone) onDone();
   }, [onDone]);
 
   useEffect(() => {
     if (!active) return;
-    const delay = intensity === 'full' ? DONE_DELAY_FULL : DONE_DELAY_SUBTLE;
-    doneTimer.current = setTimeout(fireDone, delay);
+    setBurstId(n => n + 1);
+    doneTimer.current = setTimeout(fireDone, DONE_DELAY);
     return () => {
       if (doneTimer.current) clearTimeout(doneTimer.current);
     };
-  }, [active, intensity, fireDone]);
+  }, [active, fireDone]);
 
   if (!mounted) return null;
 
-  // Anchor position as CSS (fixed, from viewport top-left)
+  // Anchor point (fixed, from viewport top-left); the translate is static (never animated by framer)
   const anchorStyle: React.CSSProperties = {
     position: 'fixed',
     left:     `${anchor.x * 100}%`,
     top:      `${anchor.y * 100}%`,
-    transform: 'translate(-50%, -50%)',
     pointerEvents: 'none',
     zIndex: LX_Z.celebration,
   };
+  const glow = intensity === 'full' ? 560 : 360;
 
   const content = (
     <AnimatePresence>
       {active && (
         <>
-          {/* ── 1. Radial glow bloom ─────────────────────────────────── */}
+          {/* ── 1. Quick gold flash (opacity only) ───────────────────── */}
           <motion.div
-            key="glow-bloom"
+            key="glow-flash"
             aria-hidden
-            initial={{ scale: 0.3, opacity: 0 }}
-            animate={{ scale: 1,   opacity: intensity === 'full' ? 0.82 : 0.55 }}
-            exit={{    scale: 1.2, opacity: 0, transition: { duration: 0.4, ease: 'easeIn' } }}
-            transition={{
-              duration: 0.6,
-              ease: EASE_OUT_EXPO,
-            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: reduceMotion ? 0.5 : [0, intensity === 'full' ? 0.8 : 0.55, 0] }}
+            exit={{ opacity: 0, transition: { duration: DUR.quick } }}
+            transition={{ duration: reduceMotion ? 0.12 : 0.6, ease: EASE.out }}
             style={{
               ...anchorStyle,
-              width:        intensity === 'full' ? '560px' : '360px',
-              height:       intensity === 'full' ? '560px' : '360px',
+              width:        glow,
+              height:       glow,
+              marginLeft:   -glow / 2,
+              marginTop:    -glow / 2,
               borderRadius: '50%',
               background:   `radial-gradient(circle at center,
-                ${GOLD}22 0%,
-                ${GOLD}12 35%,
+                color-mix(in srgb, ${GOLD} 13%, transparent) 0%,
+                color-mix(in srgb, ${GOLD} 7%, transparent) 35%,
                 transparent 72%
               )`,
             }}
           />
 
-          {/* ── 2. Light sweep (skip when reduced-motion) ─────────────── */}
-          {!reduceMotion && (
-            <motion.div
-              key="light-sweep"
-              aria-hidden
-              initial={{ opacity: 0, x: '-120%' }}
-              animate={{ opacity: [0, 0.18, 0], x: '120%' }}
-              exit={{    opacity: 0 }}
-              transition={{ duration: 0.7, ease: 'easeInOut', delay: 0.1 }}
-              style={{
-                position: 'fixed',
-                top:      0,
-                left:     0,
-                width:    '100vw',
-                height:   '100vh',
-                pointerEvents: 'none',
-                zIndex: LX_Z.celebration,
-                background: `linear-gradient(
-                  105deg,
-                  transparent 30%,
-                  rgba(244, 168, 40, 0.14) 48%,
-                  rgba(255, 255, 255, 0.10) 50%,
-                  rgba(244, 168, 40, 0.14) 52%,
-                  transparent 70%
-                )`,
-              }}
+          {/* ── 2. Gold-foil flecks (<=12, <=530ms, none when reduced) ── */}
+          <div aria-hidden style={{ ...anchorStyle, width: 0, height: 0 }}>
+            <Burst
+              trigger={burstId || null}
+              count={intensity === 'full' ? 12 : 8}
+              radius={intensity === 'full' ? 110 : 80}
+              colors={FLECK_COLORS}
             />
-          )}
-
-          {/* ── 3. Gold-foil flecks (skip when reduced-motion) ─────────── */}
-          {!reduceMotion && flecks.map(f => (
-            <motion.div
-              key={`fleck-${f.id}`}
-              aria-hidden
-              initial={{
-                opacity:  0,
-                x:        0,
-                y:        0,
-                rotate:   0,
-                scale:    1,
-              }}
-              animate={{
-                opacity:  [0, 0.9, 0],
-                x:        f.dx,
-                y:        f.dy,
-                rotate:   f.rot,
-                scale:    [1, 1, 0.4],
-              }}
-              exit={{ opacity: 0 }}
-              transition={{
-                duration: f.duration,
-                delay:    f.delay,
-                ease:     'easeOut',
-              }}
-              style={{
-                ...anchorStyle,
-                width:        f.size,
-                height:       f.size,
-                background:   f.color,
-                borderRadius: '1px',
-              }}
-            />
-          ))}
+          </div>
         </>
       )}
     </AnimatePresence>

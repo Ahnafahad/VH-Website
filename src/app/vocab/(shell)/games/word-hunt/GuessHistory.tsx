@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import type { PublicGuess, GuessRelation, SentenceStatus } from '@/lib/vocab/game/types';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 const SERIF = "var(--font-lexi-word), Georgia, serif";
@@ -27,12 +28,11 @@ const RELATION_LABEL: Record<GuessRelation, { label: string; color: string }> = 
 function GuessCard({ guess, index }: { guess: PublicGuess; index: number }) {
   const sentenceTag = SENTENCE_TAG[guess.sentenceStatus];
   const relation     = guess.relation ? RELATION_LABEL[guess.relation] : null;
+  const reduced      = useLxReducedMotion();
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 340, damping: 30, delay: Math.min(index * 0.04, 0.2) }}
+      {...riseIn(reduced, staggerDelay(index))}
       style={{
         background: 'var(--color-lx-surface)',
         border: '1px solid var(--color-lx-border)',

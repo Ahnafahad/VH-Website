@@ -10,6 +10,7 @@
 import { useState, useRef } from 'react';
 import { motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { lxFs } from '@/lib/vocab/ui';
+import { modalMotion, riseIn, scrimMotion } from '@/lib/vocab/motion';
 
 const SERIF = "var(--font-lexi-word), Georgia, serif";
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
@@ -106,13 +107,13 @@ function DemoCard({ onSwipedRight, reduce }: { onSwipedRight: () => void; reduce
           minHeight: 130,
           position: 'relative',
           overflow: 'hidden',
-          transition: 'border-color 0.25s',
+          transition: 'border-color var(--lx-dur-base) var(--lx-ease-out)',
         }}>
           <p style={{
             fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700,
             fontSize: lxFs('clamp(1.8rem, 7vw, 2.5rem)'),
             color: committed ? 'var(--color-lx-accent-gold)' : 'var(--color-lx-text-primary)',
-            transition: 'color 0.25s',
+            transition: 'color var(--lx-dur-base) var(--lx-ease-out)',
           }}>
             Confident
           </p>
@@ -174,6 +175,7 @@ function DemoCard({ onSwipedRight, reduce }: { onSwipedRight: () => void; reduce
       {/* Button alternative */}
       {!committed && (
         <button
+          className="lx-press lx-press-lg"
           onClick={handleButtonClick}
           style={{
             marginTop: '0.75rem',
@@ -204,7 +206,7 @@ function DemoCard({ onSwipedRight, reduce }: { onSwipedRight: () => void; reduce
           100% { transform: translateX(0); opacity: 0; }
         }
         .lx-charge-ghost-hand {
-          animation: lx-ghost-hand-slide 1.4s ease-in-out infinite;
+          animation: lx-ghost-hand-slide 1.4s var(--lx-ease-out) 2;
         }
       `}</style>
     </div>
@@ -222,24 +224,19 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduce ? 0 : 0.22 }}
+      {...scrimMotion}
       style={{
         position: asOverlay ? 'fixed' : 'relative',
         inset: asOverlay ? 0 : undefined,
         zIndex: asOverlay ? 60 : undefined,
         background: asOverlay ? 'rgba(0,0,0,0.72)' : 'var(--color-lx-base)',
-        backdropFilter: asOverlay ? 'blur(6px)' : undefined,
-        WebkitBackdropFilter: asOverlay ? 'blur(6px)' : undefined,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '1.5rem 1.25rem',
       }}
     >
-      <div style={{
+      <motion.div {...modalMotion(reduce)} style={{
         width: '100%',
         maxWidth: 420,
         background: 'var(--color-lx-surface)',
@@ -253,6 +250,7 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
         {/* Skip button */}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button
+            className="lx-press"
             onClick={onSkip}
             style={{
               background: 'none', border: 'none',
@@ -269,10 +267,7 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
         {step === 'info' && (
           <motion.div
             key="info"
-            initial={{ opacity: 0, y: reduce ? 0 : 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduce ? 0 : -6 }}
-            transition={{ duration: reduce ? 0 : 0.22 }}
+            {...riseIn(reduce)}
             style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
           >
             {/* Beat 1 */}
@@ -318,8 +313,8 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
               <span style={{ color: 'var(--color-lx-text-muted)', fontSize: lxFs('0.76rem') }}>Wrong answers pause the timer and teach you the word — but cost a life. Three wrong ends the round.</span>
             </p>
 
-            <motion.button
-              whileTap={{ scale: 0.975 }}
+            <button
+              className="lx-press lx-press-lg"
               onClick={() => setStep('demo')}
               style={{
                 width: '100%', padding: '0.9rem',
@@ -330,16 +325,14 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
               }}
             >
               Try it →
-            </motion.button>
+            </button>
           </motion.div>
         )}
 
         {step === 'demo' && (
           <motion.div
             key="demo"
-            initial={{ opacity: 0, y: reduce ? 0 : 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.22 }}
+            {...riseIn(reduce)}
             style={{ display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}
           >
             <p style={{ fontFamily: SANS, fontSize: lxFs('0.82rem'), fontWeight: 600, color: 'var(--color-lx-text-secondary)', textAlign: 'center' }}>
@@ -350,8 +343,7 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
 
             {demoComplete && (
               <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                {...riseIn(reduce)}
                 style={{ fontFamily: SANS, fontSize: lxFs('0.8rem'), fontWeight: 600, color: 'var(--color-lx-success)', textAlign: 'center' }}
               >
                 ✓ Correct! Starting…
@@ -359,7 +351,7 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
             )}
           </motion.div>
         )}
-      </div>
+      </motion.div>
     </motion.div>
   );
 }

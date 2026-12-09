@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Sparkles, Flame, Scale } from 'lucide-react';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -11,6 +11,7 @@ import type { GameStateResponse } from '@/lib/vocab/game/types';
 import type { ChargeSummaryResponse } from '@/lib/vocab/word-charge/types';
 import type { LastWordSummaryResponse } from '@/app/api/vocab/games/last-word/summary/route';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 const SERIF = "var(--font-lexi-word), Georgia, serif";
@@ -56,7 +57,7 @@ function HeroSkeleton() {
 }
 
 function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () => void }) {
-  const reduceMotion = useReducedMotion();
+  const reduced = useLxReducedMotion();
   const fb = useVocabFeedback();
 
   const status = state.session?.status ?? null;
@@ -82,9 +83,7 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 260, damping: 24 }}
+      {...riseIn(reduced, staggerDelay(1))}
       style={{
         padding: '1.375rem 1.5rem 1.5rem',
         background: 'var(--color-lx-surface)',
@@ -93,20 +92,6 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
         position: 'relative', overflow: 'hidden',
       }}
     >
-      {/* One-time diagonal sheen sweep on mount */}
-      {!reduceMotion && (
-        <motion.div
-          aria-hidden
-          initial={{ x: '-110%', skewX: -12 }}
-          animate={{ x: '210%' }}
-          transition={{ duration: 1.1, delay: 0.35, ease: [0.25, 0, 0.15, 1] }}
-          style={{
-            position: 'absolute', top: 0, left: 0, width: '45%', height: '100%',
-            background: 'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.05) 45%, transparent 100%)',
-            pointerEvents: 'none', zIndex: 2,
-          }}
-        />
-      )}
 
       <LexiArtwork
         path="games/word-hunt.webp"
@@ -174,8 +159,8 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
           </div>
         )}
 
-        <motion.button
-          whileTap={{ scale: 0.975 }}
+        <button
+          className="lx-press lx-press-lg"
           onClick={() => { fb.play('tap'); onPlay(); }}
           style={{
             marginTop: '1.125rem', width: '100%', minHeight: '3.25rem',
@@ -190,7 +175,7 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
           <svg width="15" height="15" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </motion.button>
+        </button>
       </div>
     </motion.div>
   );
@@ -199,14 +184,13 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
 // ─── Last Word card (first game in the hub) ───────────────────────────────────
 
 function LastWordCard({ summary, onPlay }: { summary: LastWordSummaryResponse | null; onPlay: () => void }) {
+  const reduced = useLxReducedMotion();
   const fb = useVocabFeedback();
   const started = !!summary && summary.sessions > 0;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 260, damping: 24 }}
+      {...riseIn(reduced, staggerDelay(0))}
       style={{
         padding: '1.375rem 1.5rem 1.5rem',
         background: 'var(--color-lx-surface)',
@@ -283,8 +267,8 @@ function LastWordCard({ summary, onPlay }: { summary: LastWordSummaryResponse | 
           </div>
         )}
 
-        <motion.button
-          whileTap={{ scale: 0.975 }}
+        <button
+          className="lx-press lx-press-lg"
           onClick={() => { fb.play('tap'); onPlay(); }}
           style={{
             marginTop: '1.125rem', width: '100%', minHeight: '3.25rem',
@@ -299,7 +283,7 @@ function LastWordCard({ summary, onPlay }: { summary: LastWordSummaryResponse | 
           <svg width="15" height="15" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </motion.button>
+        </button>
       </div>
     </motion.div>
   );
@@ -314,14 +298,12 @@ function WordChargeCard({
   summary: ChargeSummaryResponse | null;
   onPlay: () => void;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduced = useLxReducedMotion();
   const fb = useVocabFeedback();
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 260, damping: 24 }}
+      {...riseIn(reduced, staggerDelay(2))}
       style={{
         padding: '1.25rem 1.5rem 1.5rem',
         background: 'var(--color-lx-surface)',
@@ -343,20 +325,6 @@ function WordChargeCard({
         style={{ position: 'absolute', right: 12, top: 52, opacity: 0.8, zIndex: 0 }}
       />
 
-      {/* One-time sheen on mount */}
-      {!reduceMotion && (
-        <motion.div
-          aria-hidden
-          initial={{ x: '-110%', skewX: -12 }}
-          animate={{ x: '210%' }}
-          transition={{ duration: 1.1, delay: 0.35, ease: [0.25, 0, 0.15, 1] }}
-          style={{
-            position: 'absolute', top: 0, left: 0, width: '45%', height: '100%',
-            background: 'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.05) 45%, rgba(244,168,40,0.05) 55%, transparent 100%)',
-            pointerEvents: 'none', zIndex: 2,
-          }}
-        />
-      )}
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         {/* Icon + eyebrow */}
@@ -424,8 +392,8 @@ function WordChargeCard({
         )}
 
         {/* CTA */}
-        <motion.button
-          whileTap={{ scale: 0.975 }}
+        <button
+          className="lx-press lx-press-lg"
           onClick={() => { fb.play('tap'); onPlay(); }}
           style={{
             marginTop: '1.125rem', width: '100%', minHeight: '3.25rem',
@@ -440,7 +408,7 @@ function WordChargeCard({
           <svg width="15" height="15" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </motion.button>
+        </button>
       </div>
     </motion.div>
   );
@@ -448,7 +416,7 @@ function WordChargeCard({
 
 // ─── Archive row ──────────────────────────────────────────────────────────────
 
-function ArchiveRow({ entry, index, onOpen }: { entry: ArchiveEntry; index: number; onOpen: () => void }) {
+function ArchiveRow({ entry, onOpen }: { entry: ArchiveEntry; onOpen: () => void }) {
   const fb = useVocabFeedback();
   const { day, weekday } = formatRowDate(entry.date);
   const [hovered, setHovered] = useState(false);
@@ -457,10 +425,8 @@ function ArchiveRow({ entry, index, onOpen }: { entry: ArchiveEntry; index: numb
   const lost = entry.status === 'lost';
 
   return (
-    <motion.button
-      initial={{ opacity: 0, x: -12 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 340, damping: 30, delay: Math.min(index * 0.03, 0.3) }}
+    <button
+      className="lx-press lx-press-lg"
       onClick={() => { fb.play('tap'); onOpen(); }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -470,7 +436,6 @@ function ArchiveRow({ entry, index, onOpen }: { entry: ArchiveEntry; index: numb
         background: hovered ? 'var(--color-lx-elevated)' : 'transparent',
         border: '1px solid var(--color-lx-border)',
         borderRadius: 10, cursor: 'pointer',
-        transition: 'background 0.16s ease',
       }}
     >
       {/* Archive thumbnail pip + date */}
@@ -516,13 +481,14 @@ function ArchiveRow({ entry, index, onOpen }: { entry: ArchiveEntry; index: numb
       <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ flexShrink: 0, color: 'var(--color-lx-text-muted)' }}>
         <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    </motion.button>
+    </button>
   );
 }
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function GamesHubScreen() {
+  const reduced = useLxReducedMotion();
   const { navigate } = useSafeNavigate();
   const [todayState, setTodayState] = useState<GameStateResponse | null>(null);
   const [archive, setArchive] = useState<ArchiveEntry[] | null>(null);
@@ -567,9 +533,7 @@ export default function GamesHubScreen() {
       className="max-w-[660px] md:max-w-none lg:max-w-[720px] md:px-8 md:pt-10"
     >
       <motion.p
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
+        {...riseIn(reduced)}
         style={{
           fontFamily: SANS, fontSize: lxFs('0.6rem'), fontWeight: 600,
           letterSpacing: '0.16em', textTransform: 'uppercase',
@@ -579,9 +543,7 @@ export default function GamesHubScreen() {
         Games
       </motion.p>
       <motion.h1
-        initial={{ opacity: 0, y: -4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.05 }}
+        {...riseIn(reduced, staggerDelay(1))}
         style={{
           fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700,
           fontSize: lxFs('clamp(1.9rem, 7vw, 2.4rem)'), lineHeight: 1.05,
@@ -607,17 +569,15 @@ export default function GamesHubScreen() {
       </div>
 
       {!loadError && (
-        <AnimatePresence mode="wait">
-          {todayState ? (
-            <WordHuntHero
-              key="hero"
-              state={todayState}
-              onPlay={() => navigate('/vocab/games/word-hunt')}
-            />
-          ) : (
-            <HeroSkeleton key="skeleton" />
-          )}
-        </AnimatePresence>
+        todayState ? (
+          <WordHuntHero
+            key="hero"
+            state={todayState}
+            onPlay={() => navigate('/vocab/games/word-hunt')}
+          />
+        ) : (
+          <HeroSkeleton key="skeleton" />
+        )
       )}
 
       {/* ── Quick play section ─────────────────────────────────────────── */}
@@ -665,11 +625,10 @@ export default function GamesHubScreen() {
 
         {pastRounds.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {(showAllRounds ? pastRounds : pastRounds.slice(0, 7)).map((entry, i) => (
+            {(showAllRounds ? pastRounds : pastRounds.slice(0, 7)).map(entry => (
               <ArchiveRow
                 key={entry.date}
                 entry={entry}
-                index={i}
                 onOpen={() => navigate(`/vocab/games/word-hunt?date=${entry.date}`)}
               />
             ))}
