@@ -118,7 +118,7 @@ export default function SlideThemes({ onNext, stepLabel }: Props) {
                     >
                       <div
                         className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: 'var(--color-lx-text-primary)' }}
+                        style={{ background: 'var(--color-lx-indicator)' }}
                       />
                       <span
                         className="lx-word"

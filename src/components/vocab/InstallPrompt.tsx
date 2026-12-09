@@ -173,7 +173,7 @@ export default function InstallPrompt() {
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 fontSize:   lxFs('0.68rem'),
                 fontWeight: 700,
-                color:      '#fff',
+                color:      'var(--color-lx-on-accent)',
                 flexShrink: 0,
               }}
             >

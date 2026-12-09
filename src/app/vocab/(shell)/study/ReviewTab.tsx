@@ -250,11 +250,11 @@ function CtaRow({
         onClick={() => router.push(`/vocab/practice/quiz?wordIds=${ids}`)}
         style={{
           flex: 1, padding: '0.75rem 0.5rem',
-          background: 'var(--color-lx-text-primary)',
+          background: 'var(--color-lx-action)',
           border: 'none',
           borderRadius: 13, cursor: 'pointer',
           fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 600,
-          color: 'var(--color-lx-base)',
+          color: 'var(--color-lx-on-action)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
         }}
       >

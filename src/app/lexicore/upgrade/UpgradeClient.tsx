@@ -34,7 +34,7 @@ const inputStyle: React.CSSProperties = {
 const labelStyle: React.CSSProperties = { fontFamily: SANS, fontSize: '0.7rem', fontWeight: 600, color: C.textSec, display: 'block', marginBottom: 6 };
 const btnStyle: React.CSSProperties = {
   display: 'block', width: '100%', padding: 14, borderRadius: 12, border: 'none', textAlign: 'center',
-  background: 'var(--color-lx-accent-red)', color: '#fff', fontFamily: SANS, fontSize: '0.875rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'none',
+  background: 'var(--color-lx-accent-red)', color: 'var(--color-lx-on-accent)', fontFamily: SANS, fontSize: '0.875rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'none',
   boxSizing: 'border-box',
 };
 

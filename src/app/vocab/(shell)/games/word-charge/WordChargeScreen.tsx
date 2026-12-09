@@ -461,7 +461,7 @@ function PauseOverlay({
             background: 'var(--color-lx-accent-red)',
             border: 'none', borderRadius: 14,
             fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 700,
-            color: '#fff', cursor: 'pointer',
+            color: 'var(--color-lx-on-accent)', cursor: 'pointer',
           }}
         >
           Resume

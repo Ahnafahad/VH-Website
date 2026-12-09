@@ -180,7 +180,7 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
           style={{
             marginTop: '1.125rem', width: '100%', minHeight: '3.25rem',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            background: 'var(--color-lx-accent-red)', color: '#fff',
+            background: 'var(--color-lx-accent-red)', color: 'var(--color-lx-on-accent)',
             border: 'none', borderRadius: '0.875rem',
             fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 650,
             cursor: 'pointer',

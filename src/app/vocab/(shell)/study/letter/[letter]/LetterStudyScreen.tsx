@@ -325,7 +325,7 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
                   height: '100%',
                   borderRadius: 99,
                   originX: 0,
-                  background: 'var(--color-lx-text-primary)',
+                  background: 'var(--color-lx-indicator)',
                 }}
               />
             </div>
@@ -344,7 +344,7 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
             onClick={() => { fb.play('tap'); setPhase('flashcard'); }}
             style={{
               width: '100%', padding: '0.875rem',
-              background: 'var(--color-lx-text-primary)', color: 'var(--color-lx-base)',
+              background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)',
               border: 'none', borderRadius: 14, cursor: 'pointer',
               fontFamily: SANS, fontSize: lxFs('0.875rem'), fontWeight: 600,
             }}

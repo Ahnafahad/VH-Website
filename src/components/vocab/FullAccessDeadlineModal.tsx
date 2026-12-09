@@ -177,8 +177,8 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
               disabled={saving}
               className="w-full rounded-[10px] py-3.5 text-base font-semibold"
               style={{
-                background: 'var(--color-lx-text-primary)',
-                color: 'var(--color-lx-base)',
+                background: 'var(--color-lx-action)',
+                color: 'var(--color-lx-on-action)',
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 opacity: saving ? 0.7 : 1,
               }}

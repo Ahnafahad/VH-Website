@@ -381,11 +381,11 @@ export default function HelpScreen() {
           onClick={() => setTourOpen(true)}
           className="flex-shrink-0 rounded-lg px-4 py-2"
           style={{
-            background: 'var(--color-lx-text-primary)',
+            background: 'var(--color-lx-action)',
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize: lxFs('0.72rem'),
             fontWeight: 600,
-            color: 'var(--color-lx-base)',
+            color: 'var(--color-lx-on-action)',
             border: 'none',
             cursor: 'pointer',
           }}

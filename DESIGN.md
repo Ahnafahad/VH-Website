@@ -65,17 +65,17 @@ Use semantic variables throughout. Do not hard-code near-duplicate colors into n
 | Elevated | `--color-lx-elevated` | `#242321` | Inputs, segmented controls, icon wells |
 | Border | `--color-lx-border` | `#33322F` | Hairlines and card outlines |
 | Primary text | `--color-lx-text-primary` | `#EDEBE6` | Headings and important values |
-| Secondary text | `--color-lx-text-secondary` | `#ABA8A1` | Body and supporting copy |
-| Muted text | `--color-lx-text-muted` | `#94918B` | Eyebrows, metadata, inactive nav |
-| Placeholder | `--color-lx-text-placeholder` | `#8F8C86` | Form placeholders |
+| Secondary text | `--color-lx-text-secondary` | `#B9B5AE` | Body and supporting copy |
+| Muted text | `--color-lx-text-muted` | `#9E9C96` | Eyebrows, metadata, inactive nav |
+| Placeholder | `--color-lx-text-placeholder` | `#939089` | Form placeholders |
 | Disabled | `--color-lx-text-disabled` | `#6B6863` | Unavailable UI |
 | Crimson | `--color-lx-accent-red` | `#C4303E` | Play / compete / conversion CTA fill only (Btn-5) |
 | Gold | `--color-lx-accent-gold` | `#D9A441` | Points, value, milestones |
 | Silver | `--color-lx-accent-silver` | `#A9A6A0` | Rank/achievement accent |
 | Bronze | `--color-lx-accent-bronze` | `#B98352` | Third-place accent |
-| Success | `--color-lx-success` | `#62B97F` | Correct/mastered |
+| Success | `--color-lx-success` | `#67BE84` | Correct/mastered |
 | Warning | `--color-lx-warning` | `#DD9653` | Caution/offline |
-| Danger | `--color-lx-danger` | `#E5666F` | Wrong, error, destructive (text/outline) |
+| Danger | `--color-lx-danger` | `#F2787F` | Wrong, error, destructive (text/outline) |
 | Learning | `--color-lx-mastery-learning` | `#D1815F` | Early mastery |
 | Familiar | `--color-lx-mastery-familiar` | `#86A8D2` | Mid mastery/study |
 | Strong | `--color-lx-mastery-strong` | `#5FB9B9` | High mastery |
@@ -206,6 +206,8 @@ Roles (B0 "Btn-5": calm study, crimson play):
 - **Destructive:** transparent, `--color-lx-danger` text and outline, always confirmed. Never a red fill.
 - **Text:** transparent, secondary text; still a 44 px target.
 - **Disabled:** elevated fill, disabled text, no motion, no pointer behaviour.
+
+Role tokens: `--color-lx-action` / `--color-lx-on-action` (study CTA fill and label), `--color-lx-on-accent` (label on crimson), `--color-lx-indicator` (selected tabs, progress fills, active nav bar), `--color-lx-focus` (focus ring). Never use a text token as a fill.
 
 48–52 px minimum height, 10–16 px radius, no coloured shadows. Tap feedback is `scale(.97)` plus slight darkening. Keyboard focus uses a 2 px `--color-lx-text-primary` outline with 2 px offset. Do not remove focus indicators.
 

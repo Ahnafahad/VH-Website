@@ -100,7 +100,7 @@ export default function SlideHome({ onNext, stepLabel }: Props) {
           >
             <div
               className="h-8 w-1 rounded-full"
-              style={{ background: 'var(--color-lx-text-primary)' }}
+              style={{ background: 'var(--color-lx-indicator)' }}
             />
             <div className="flex flex-col">
               <span

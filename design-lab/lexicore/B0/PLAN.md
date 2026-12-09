@@ -54,3 +54,7 @@ Audit first, so the palette is built for real usage. Next the system, then dark-
 ## Build (after picks)
 
 ✅ Tokens in `globals.css` (both themes), `.lx-*` rules neutralised, `DESIGN.md` §4 and §Buttons rewritten. ✅ About 60 components moved to neutral, danger, warning or Btn-5 roles (two Sonnet subagents on separate files, then checked here). ✅ Zero hard-coded LexiCore reds left (`#E63946`, `#D62B38`, `#c42d39`, and their rgba forms). ESLint: 0 errors. tsc: clean apart from one missing generated file that existed before. Last Word vitest: 78/78.
+
+## Recheck (client asked: "were the frameworks and skills actually followed?")
+
+I checked the build against the rules of the skills I'd loaded. Three were not met, and are fixed now: (1) `better-colors` says to use a token only in its role, but 36 places used the text token as a fill, so I added the role tokens action, on-action, indicator, on-accent and focus. (2) `better-colors` says to measure text on tinted backgrounds, which I hadn't done; it's measured now. (3) No hex literals where a token exists: BadgeCelebration's 23 hex-alpha accents became color-mix, and the WebGL literals now match the new tokens. Running APCA (the newer contrast model, better on dark screens) found dark-mode secondary, muted and danger text too dim, so their lightness was raised. Still not verified: the rendered app behind sign-in. The client accepted this; it's covered in a later stage.

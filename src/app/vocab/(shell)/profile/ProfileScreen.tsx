@@ -668,7 +668,7 @@ export default function ProfileScreen({
                     left:      '20%',
                     right:     '20%',
                     height:    2,
-                    background:'var(--color-lx-text-primary)',
+                    background:'var(--color-lx-indicator)',
                     boxShadow: 'none',
                   }}
                 />
@@ -737,7 +737,7 @@ export default function ProfileScreen({
                             left:            0,
                             width:           '100%',
                             height:          1.5,
-                            background:      'var(--color-lx-text-primary)',
+                            background:      'var(--color-lx-indicator)',
                             transformOrigin: 'left center',
                             pointerEvents:   'none',
                           }}
@@ -882,7 +882,7 @@ export default function ProfileScreen({
                     transition={{ type: 'spring' as const, stiffness: 90, damping: 22, delay: 0.3 }}
                     style={{
                       height:          '100%',
-                      background:      'var(--color-lx-text-primary)',
+                      background:      'var(--color-lx-indicator)',
                       transformOrigin: 'left center',
                     }}
                   />
@@ -1067,7 +1067,7 @@ export default function ProfileScreen({
                               <div style={{
                                 height:     '100%',
                                 width:      `${Math.min(100, badge.progress)}%`,
-                                background: 'var(--color-lx-text-primary)',
+                                background: 'var(--color-lx-indicator)',
                               }} />
                             )}
                           </div>
@@ -1873,7 +1873,7 @@ export default function ProfileScreen({
                         <div style={{ height: 2, background: 'rgba(255,255,255,0.07)', borderRadius: 1 }}>
                           <div style={{
                             height: '100%', width: `${Math.min(100, b.progress)}%`,
-                            background: 'var(--color-lx-text-primary)', borderRadius: 1,
+                            background: 'var(--color-lx-indicator)', borderRadius: 1,
                             minWidth: b.progress > 0 ? 4 : 0,
                           }} />
                         </div>

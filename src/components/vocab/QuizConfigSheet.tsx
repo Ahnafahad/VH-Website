@@ -129,7 +129,7 @@ function PillSelector<T extends number>({
                   position: 'absolute',
                   inset: 0,
                   borderRadius: 10,
-                  background: 'var(--color-lx-text-primary)',
+                  background: 'var(--color-lx-indicator)',
                 }}
               />
             )}
@@ -351,14 +351,14 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
             marginTop: 32,
             width: '100%',
             padding: '0.9375rem',
-            background: 'var(--color-lx-text-primary)',
+            background: 'var(--color-lx-action)',
             border: 'none',
             borderRadius: 16,
             cursor: 'pointer',
             fontFamily: SANS,
             fontSize: lxFs('0.9375rem'),
             fontWeight: 700,
-            color: 'var(--color-lx-base)',
+            color: 'var(--color-lx-on-action)',
             letterSpacing: '0.02em',
           }}
         >

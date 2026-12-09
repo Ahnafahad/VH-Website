@@ -238,10 +238,10 @@ function WrongFooter({ onContinue, reduce }: { onContinue: () => void; reduce: b
       style={{
         width: '100%', minHeight: 48,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: 'var(--color-lx-text-primary)',
+        background: 'var(--color-lx-action)',
         border: 'none', borderRadius: 14,
         fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 700,
-        color: 'var(--color-lx-base)', cursor: 'pointer',
+        color: 'var(--color-lx-on-action)', cursor: 'pointer',
       }}
     >
       Continue →

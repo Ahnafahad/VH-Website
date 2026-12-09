@@ -81,7 +81,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
           href="/lexicore/upgrade"
           style={{
             display: 'block', textAlign: 'center', padding: 14, borderRadius: 12,
-            background: C.red, color: '#fff', fontFamily: SANS, fontSize: '0.875rem', fontWeight: 700,
+            background: C.red, color: 'var(--color-lx-on-accent)', fontFamily: SANS, fontSize: '0.875rem', fontWeight: 700,
             textDecoration: 'none',
           }}
         >

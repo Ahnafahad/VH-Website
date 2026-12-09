@@ -148,7 +148,7 @@ function SessionComplete({
           <button
             onClick={() => onNext()}
             className="flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-semibold"
-            style={{ background: 'var(--color-lx-text-primary)', color: 'var(--color-lx-base)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+            style={{ background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
             Take the Quiz →
           </button>
@@ -452,7 +452,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
       <div className="overflow-hidden rounded-full" style={{ height: 3, background: 'var(--color-lx-elevated)' }}>
         <motion.div
           className="h-full rounded-full"
-          style={{ background: 'var(--color-lx-text-primary)', originX: 0 }}
+          style={{ background: 'var(--color-lx-indicator)', originX: 0 }}
           animate={{ scaleX: progress / 100 }}
           transition={{ duration: 0.4, ease: 'easeOut' }}
         />

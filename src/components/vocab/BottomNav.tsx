@@ -83,7 +83,7 @@ export default function BottomNav() {
                 <motion.span
                   layoutId="limelight-border"
                   className="absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-8 rounded-b-full"
-                  style={{ background: 'var(--color-lx-text-primary)' }}
+                  style={{ background: 'var(--color-lx-indicator)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                 />
               )}

@@ -1472,7 +1472,7 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
           type="button"
           onClick={onDone}
           className="w-full rounded-2xl py-3.5 text-sm font-semibold"
-          style={{ background: 'var(--color-lx-text-primary)', color: 'var(--color-lx-base)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+          style={{ background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
           Let&rsquo;s go
         </button>

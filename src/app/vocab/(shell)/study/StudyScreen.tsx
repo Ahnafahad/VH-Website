@@ -187,8 +187,8 @@ function TabSwitcher({
             <span style={{
               fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
               fontSize: lxFs('0.55rem'), fontWeight: 700,
-              background: 'var(--color-lx-text-primary)',
-              color: 'var(--color-lx-base)',
+              background: 'var(--color-lx-action)',
+              color: 'var(--color-lx-on-action)',
               padding: '0.1rem 0.35rem',
               borderRadius: 99,
               lineHeight: 1.6,
@@ -204,7 +204,7 @@ function TabSwitcher({
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               style={{
                 position: 'absolute', bottom: -1, left: 0, right: 0,
-                height: 2, background: 'var(--color-lx-text-primary)',
+                height: 2, background: 'var(--color-lx-indicator)',
                 borderRadius: 1,
               }}
             />
@@ -446,7 +446,7 @@ function UnitAccordion({
           <motion.div
             className="h-full rounded-full"
             style={{
-              background: 'var(--color-lx-text-primary)',
+              background: 'var(--color-lx-indicator)',
               originX: 0,
             }}
             initial={{ scaleX: 0 }}

@@ -145,8 +145,8 @@ export default function StepWelcome({ userName, onNext }: Props) {
           onClick={onNext}
           className="relative w-full rounded-[10px] py-4 text-lg font-semibold"
           style={{
-            background: 'var(--color-lx-text-primary)',
-            color:      'var(--color-lx-base)',
+            background: 'var(--color-lx-action)',
+            color:      'var(--color-lx-on-action)',
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             minHeight:  56,
           }}

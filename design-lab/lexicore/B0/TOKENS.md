@@ -88,3 +88,17 @@ The same 20 `--color-lx-*` tokens, with new values only. Nothing is added or rem
 ## Step 4 changes (`better-colors`)
 
 Five light-theme values were darkened by lightness only (placeholder, gold, silver, warning, plus strong and success for margin), so they pass 4.5:1 on `elevated`. Learning and warning moved hue to 44° and 62° in both themes, so that warning sits ≥ 15° from both learning and gold. See CONTRAST.md.
+
+## Recheck (2026-12-09): APCA pass on the dark theme
+
+WCAG 2 passed everywhere, but APCA (the WCAG 3 draft contrast model) found the dark theme's supporting text too dim. WCAG 2 is known to overrate light-on-dark mid-greys. The fix raises lightness only:
+
+| Token | Was | Now | APCA Lc on elevated (was → now) | Target |
+|---|---|---|---|---|
+| text-secondary | #ABA8A1 | **#B9B5AE** | 52.6 → 60.0 | 60 (body / supporting copy) |
+| text-muted | #94918B | **#9E9C96** | 40.6 → 46.2 | 45 (labels, metadata) |
+| text-placeholder | #8F8C86 | **#939089** | 38.1 → 40.1 | 30–40 (placeholder) |
+| danger | #E5666F | **#F2787F** | 40.0 → 47.3 | 45 (short error text with a ✕ icon) |
+| success | #62B97F | **#67BE84** | 52.4 → 55.1 | 45 |
+
+The light theme already passes APCA (body Lc ≥ 76, metadata ≥ 66). The new role tokens are `--color-lx-action`, `on-action`, `indicator`, `on-accent` and `focus`. They mean components no longer use a text token as a fill (better-colors rule: "use a token only in its role").

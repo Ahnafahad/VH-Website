@@ -180,7 +180,7 @@ function ReviewComplete({
         onClick={onDone}
         style={{
           width: '100%', maxWidth: 340, padding: '1rem',
-          background: 'var(--color-lx-text-primary)', color: 'var(--color-lx-base)', border: 'none', borderRadius: 16,
+          background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', border: 'none', borderRadius: 16,
           fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600, cursor: 'pointer',
         }}
       >

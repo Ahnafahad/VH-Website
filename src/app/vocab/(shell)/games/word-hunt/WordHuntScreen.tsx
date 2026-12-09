@@ -367,7 +367,7 @@ export default function WordHuntScreen({ date }: { date?: string }) {
               style={{
                 width: '100%', minHeight: '3.25rem', border: 'none', borderRadius: '0.875rem',
                 background: canSubmit ? 'var(--color-lx-accent-red)' : 'var(--color-lx-elevated)',
-                color: canSubmit ? '#fff' : 'var(--color-lx-text-secondary)',
+                color: canSubmit ? 'var(--color-lx-on-accent)' : 'var(--color-lx-text-secondary)',
                 fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 650,
                 cursor: canSubmit ? 'pointer' : 'default',
               }}

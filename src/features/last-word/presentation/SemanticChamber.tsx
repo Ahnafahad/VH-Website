@@ -27,9 +27,11 @@ export type ChamberProps = {
   onUnavailable: () => void;
 };
 
-const SELECT = new Color('#F5F5F5');
-const GOLD = new Color('#F4A828');
-const IVORY = '#F5F5F5';
+// WebGL materials need literal colours: these mirror the B0 dark tokens
+// --color-lx-text-primary (#EDEBE6) and --color-lx-accent-gold (#D9A441).
+const SELECT = new Color('#EDEBE6');
+const GOLD = new Color('#D9A441');
+const IVORY = '#EDEBE6';
 
 /** A failed asset load falls back to its procedural placeholder instead of breaking the scene. */
 class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {

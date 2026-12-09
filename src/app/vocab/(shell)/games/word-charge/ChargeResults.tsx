@@ -225,7 +225,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
           <button
             onClick={onSaveRetry}
             style={{
-              background: 'var(--color-lx-text-primary)', color: 'var(--color-lx-base)', border: 'none',
+              background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', border: 'none',
               borderRadius: 8, padding: '0.4rem 0.75rem',
               fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 700, cursor: 'pointer', minHeight: 36, flexShrink: 0,
             }}
@@ -381,7 +381,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
                 background: 'var(--color-lx-accent-red)',
                 border: 'none', borderRadius: 14,
                 fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 700,
-                color: '#fff', cursor: 'pointer',
+                color: 'var(--color-lx-on-accent)', cursor: 'pointer',
               }}
             >
               Play again →

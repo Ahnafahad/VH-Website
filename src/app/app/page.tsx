@@ -94,7 +94,7 @@ export default function AppDownloadPage() {
               minHeight: '52px',
               padding: '0 24px',
               background: 'var(--color-lx-accent-red)',
-              color: '#FFFFFF',
+              color: 'var(--color-lx-on-accent)',
               fontFamily: "var(--font-lexi-ui, 'Sora', system-ui, sans-serif)",
               fontSize: '1rem',
               fontWeight: 600,

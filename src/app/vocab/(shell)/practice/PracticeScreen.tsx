@@ -50,7 +50,7 @@ function TabSwitcher({ active, onChange }: { active: PracticeTab; onChange: (t: 
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               style={{
                 position: 'absolute', bottom: -1, left: 0, right: 0,
-                height: 2, background: 'var(--color-lx-text-primary)', borderRadius: 1,
+                height: 2, background: 'var(--color-lx-indicator)', borderRadius: 1,
               }}
             />
           )}
@@ -156,7 +156,7 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
                 position: 'absolute', top: 5, right: 5,
                 width: 14, height: 14,
                 borderRadius: '50%',
-                background: 'var(--color-lx-text-primary)',
+                background: 'var(--color-lx-indicator)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 zIndex: 2,
               }}
@@ -313,7 +313,7 @@ function ThemeRow({ name, wordCount, familiarPlusCount, selected, onToggle }: Th
           transition={{ duration: 0.2 }}
           style={{
             width: 2, height: 28, borderRadius: 1, flexShrink: 0,
-            background: 'var(--color-lx-text-primary)',
+            background: 'var(--color-lx-indicator)',
             transformOrigin: 'center',
           }}
         />
@@ -869,14 +869,14 @@ export default function PracticeScreen({ data }: { data: PracticePageData }) {
           onClick={handleStart}
           whileTap={{ scale: 0.97 }}
           className="w-full md:max-w-2xl md:mx-auto rounded-2xl py-4 flex items-center justify-between px-6"
-          style={{ background: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", position: 'relative', overflow: 'hidden' }}
+          style={{ background: 'var(--color-lx-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", position: 'relative', overflow: 'hidden' }}
         >
           {/* start-accent.svg: decorative energy mark on the CTA */}
           <span aria-hidden style={{ position: 'absolute', right: 56, top: 0, bottom: 0, width: 32, pointerEvents: 'none', display: 'flex', alignItems: 'center' }}>
             <LexiArtwork path="practice/start-accent.svg" width={28} height={28} />
           </span>
           <div className="flex flex-col items-start" style={{ position: 'relative' }}>
-            <span className="text-base font-bold leading-tight" style={{ color: 'var(--color-lx-base)' }}>Start Practice</span>
+            <span className="text-base font-bold leading-tight" style={{ color: 'var(--color-lx-on-action)' }}>Start Practice</span>
             <span className="text-xs mt-0.5" style={{ color: 'var(--color-lx-base)', opacity: 0.7 }}>
               {activeTab === 'unit'
                 ? `${selected.size} theme${selected.size !== 1 ? 's' : ''} selected · up to ${Math.min(totalSelectedWords, 20)} questions`
