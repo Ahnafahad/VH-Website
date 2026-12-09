@@ -6,26 +6,15 @@
  * Timer pauses while sheet is open.
  */
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Volume2 } from 'lucide-react';
 import { speak } from '@/lib/vocab/speak';
 import type { ChargeWord, Connotation } from '@/lib/vocab/word-charge/types';
 import { lxFs } from '@/lib/vocab/ui';
+import { scrimMotion, sheetMotion } from '@/lib/vocab/motion';
 
 const SERIF = "var(--font-lexi-word), Georgia, serif";
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
-
-// Matches QuizConfigSheet animation pattern
-const backdropVariants = {
-  hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { duration: 0.22 } },
-  exit:   { opacity: 0, transition: { duration: 0.18 } },
-};
-const sheetVariants = {
-  hidden: { opacity: 0, y: 40 },
-  show:   { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 320, damping: 28, delay: 0.04 } },
-  exit:   { opacity: 0, y: 28, transition: { duration: 0.18 } },
-};
 
 function SideChip({ connotation }: { connotation: Connotation }) {
   const isPos = connotation === 'positive';
@@ -87,26 +76,18 @@ export default function ExplainSheet(props: Props) {
   const { word, reduce } = props;
 
   return (
-    <AnimatePresence>
+    <>
       <motion.div
-        variants={backdropVariants}
-        initial="hidden"
-        animate="show"
-        exit="exit"
+        {...scrimMotion}
         style={{
           position: 'fixed', inset: 0, zIndex: 50,
           background: 'rgba(0,0,0,0.55)',
-          backdropFilter: 'blur(6px)',
-          WebkitBackdropFilter: 'blur(6px)',
           display: 'flex', alignItems: 'flex-end',
           padding: '0 0 env(safe-area-inset-bottom)',
         }}
       >
         <motion.div
-          variants={sheetVariants}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          {...sheetMotion(reduce)}
           style={{
             width: '100%',
             maxWidth: 560,
@@ -159,8 +140,8 @@ export default function ExplainSheet(props: Props) {
               <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, fontSize: lxFs('1.75rem'), color: 'var(--color-lx-text-primary)', lineHeight: 1.05 }}>
                 {word.word}
               </p>
-              <motion.button
-                whileTap={{ scale: 0.88 }}
+              <button
+                className="lx-press"
                 onClick={() => speak(word.word)}
                 style={{
                   width: 40, height: 40, flexShrink: 0,
@@ -174,7 +155,7 @@ export default function ExplainSheet(props: Props) {
                 aria-label={`Hear ${word.word} pronounced`}
               >
                 <Volume2 size={16} />
-              </motion.button>
+              </button>
               {/* Help mode must not reveal the answer — the student can still classify for +2 */}
               {props.mode === 'wrong' && <SideChip connotation={word.connotation} />}
             </div>
@@ -219,21 +200,21 @@ export default function ExplainSheet(props: Props) {
           {/* Footer actions */}
           <div style={{ padding: '1rem 1.5rem', paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))', flexShrink: 0, borderTop: '1px solid var(--color-lx-border)' }}>
             {props.mode === 'wrong' ? (
-              <WrongFooter onContinue={props.onContinue} reduce={reduce} />
+              <WrongFooter onContinue={props.onContinue} />
             ) : (
-              <HelpFooter onChoose={props.onChoose} onSkip={props.onSkip} reduce={reduce} />
+              <HelpFooter onChoose={props.onChoose} onSkip={props.onSkip} />
             )}
           </div>
         </motion.div>
       </motion.div>
-    </AnimatePresence>
+    </>
   );
 }
 
-function WrongFooter({ onContinue, reduce }: { onContinue: () => void; reduce: boolean }) {
+function WrongFooter({ onContinue }: { onContinue: () => void }) {
   return (
-    <motion.button
-      whileTap={reduce ? {} : { scale: 0.975 }}
+    <button
+      className="lx-press lx-press-lg"
       onClick={onContinue}
       style={{
         width: '100%', minHeight: 48,
@@ -245,18 +226,16 @@ function WrongFooter({ onContinue, reduce }: { onContinue: () => void; reduce: b
       }}
     >
       Continue →
-    </motion.button>
+    </button>
   );
 }
 
 function HelpFooter({
   onChoose,
   onSkip,
-  reduce,
 }: {
   onChoose: (choice: Connotation) => void;
   onSkip: () => void;
-  reduce: boolean;
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -264,8 +243,8 @@ function HelpFooter({
         What&apos;s the charge? (+2 for correct)
       </p>
       <div style={{ display: 'flex', gap: 10 }}>
-        <motion.button
-          whileTap={reduce ? {} : { scale: 0.97 }}
+        <button
+          className="lx-press lx-press-lg"
           onClick={() => onChoose('negative')}
           style={{
             flex: 1, minHeight: 48,
@@ -279,9 +258,9 @@ function HelpFooter({
           }}
         >
           − Negative
-        </motion.button>
-        <motion.button
-          whileTap={reduce ? {} : { scale: 0.97 }}
+        </button>
+        <button
+          className="lx-press lx-press-lg"
           onClick={() => onChoose('positive')}
           style={{
             flex: 1, minHeight: 48,
@@ -295,9 +274,10 @@ function HelpFooter({
           }}
         >
           + Positive
-        </motion.button>
+        </button>
       </div>
       <button
+        className="lx-press"
         onClick={onSkip}
         style={{
           background: 'none', border: 'none',

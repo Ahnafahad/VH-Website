@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { AnimatePresence, motion, useReducedMotionConfig } from 'framer-motion';
+import { motion, useReducedMotionConfig } from 'framer-motion';
 import { usePathname } from 'next/navigation';
+import { EASE } from '@/lib/vocab/motion';
 
 // IMPORTANT: This wrapper intentionally uses ONLY opacity animations.
 // DO NOT add transform/x/y/scale OR filter (even blur(0px)) here. Both transform
@@ -28,30 +29,16 @@ export default function PageTransition({ children }: { children: React.ReactNode
     }
   }, [pathname]);
 
+  // S14: enter-only 120ms opacity fade. No exit and no mode="wait", so the new route never waits on the old one.
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={pathname}
-        ref={wrapperRef}
-        initial={
-          shouldReduceMotion
-            ? { opacity: 1 }
-            : { opacity: 0 }
-        }
-        animate={{ opacity: 1 }}
-        exit={
-          shouldReduceMotion
-            ? { opacity: 1 }
-            : { opacity: 0 }
-        }
-        transition={
-          shouldReduceMotion
-            ? { duration: 0 }
-            : { duration: 0.22, ease: 'easeOut' }
-        }
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      ref={wrapperRef}
+      initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
+      animate={{ opacity: 1 }}
+      transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.12, ease: EASE.out }}
+    >
+      {children}
+    </motion.div>
   );
 }

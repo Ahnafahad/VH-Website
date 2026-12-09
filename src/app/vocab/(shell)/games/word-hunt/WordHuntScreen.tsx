@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ChevronLeft, AlertTriangle, RotateCcw } from 'lucide-react';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -14,6 +14,7 @@ import ClueFeed from './ClueFeed';
 import GuessHistory from './GuessHistory';
 import RevealCard from './RevealCard';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 const SERIF = "var(--font-lexi-word), Georgia, serif";
@@ -67,6 +68,7 @@ function GameError({ message, onBack }: { message: string; onBack: () => void })
         </p>
       </div>
       <button
+        className="lx-press"
         onClick={onBack}
         style={{ fontFamily: SANS, fontSize: lxFs('0.85rem'), color: 'var(--color-lx-text-primary)', background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem' }}
       >
@@ -82,6 +84,8 @@ export default function WordHuntScreen({ date }: { date?: string }) {
   const { navigate } = useSafeNavigate();
   const fb    = useVocabFeedback();
   const { push } = useBadgeQueue();
+  const reduced = useLxReducedMotion();
+  const [shaking, setShaking] = useState(false);
 
   const [phase, setPhase]           = useState<Phase>('loading');
   const [errorMsg, setErrorMsg]     = useState('Something went wrong loading this round.');
@@ -195,6 +199,11 @@ export default function WordHuntScreen({ date }: { date?: string }) {
         setSentenceInput('');
         setRejectFeedback(null);
         fb.play(data.guessResult?.correct ? 'correct' : 'incorrect');
+        if (!data.guessResult?.correct) {
+          // O6: the input row shakes once per wrong guess (class is removed again so it can re-fire)
+          setShaking(true);
+          setTimeout(() => setShaking(false), 200);
+        }
         if (data.earnedBadges?.length) push(data.earnedBadges);
       }
       setSubmitting(false);
@@ -217,6 +226,7 @@ export default function WordHuntScreen({ date }: { date?: string }) {
         padding: '1rem 1.25rem 0.5rem',
       }}>
         <button
+          className="lx-press"
           onClick={() => { fb.play('tap'); navigate('/vocab/games'); }}
           aria-label="Back to games"
           style={{
@@ -305,12 +315,9 @@ export default function WordHuntScreen({ date }: { date?: string }) {
               </div>
             )}
 
-            <AnimatePresence>
-              {submitError && (
+            {submitError && (
                 <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
+                  {...riseIn(reduced)}
                   style={{ overflow: 'hidden' }}
                 >
                   <div style={{
@@ -323,9 +330,9 @@ export default function WordHuntScreen({ date }: { date?: string }) {
                     </p>
                   </div>
                 </motion.div>
-              )}
-            </AnimatePresence>
+            )}
 
+            <div className={shaking && !reduced ? 'lx-anim-shake' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <input
               type="text"
               value={revising ? lockedWord : wordInput}
@@ -359,9 +366,10 @@ export default function WordHuntScreen({ date }: { date?: string }) {
                 color: 'var(--color-lx-text-primary)',
               }}
             />
+            </div>
 
-            <motion.button
-              whileTap={canSubmit ? { scale: 0.98 } : {}}
+            <button
+              className="lx-press lx-press-lg"
               onClick={() => void handleSubmit()}
               disabled={!canSubmit}
               style={{
@@ -373,7 +381,7 @@ export default function WordHuntScreen({ date }: { date?: string }) {
               }}
             >
               {submitting ? 'Evaluating your sentence…' : revising ? 'Revise sentence' : 'Submit guess'}
-            </motion.button>
+            </button>
           </div>
         </div>
       )}

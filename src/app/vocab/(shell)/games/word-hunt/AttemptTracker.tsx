@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import type { PublicGuess } from '@/lib/vocab/game/types';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { T } from '@/lib/vocab/motion';
 
 const TOTAL_ATTEMPTS = 6;
 
@@ -47,9 +48,9 @@ export default function AttemptTracker({
           return (
             <motion.span
               key={i}
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring' as const, stiffness: 440, damping: 26, delay: i * 0.04 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={T.quick}
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <LexiArtwork path={pipAsset(guess.relation)} width={22} height={22} />
@@ -61,9 +62,9 @@ export default function AttemptTracker({
           return (
             <motion.span
               key={i}
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring' as const, stiffness: 440, damping: 26 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={T.quick}
               style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <LexiArtwork
@@ -81,7 +82,7 @@ export default function AttemptTracker({
             animate={{
               scale: isCurrent ? 1.2 : 1,
             }}
-            transition={{ type: 'spring' as const, stiffness: 420, damping: 26 }}
+            transition={T.quick}
             style={{
               display:    'inline-flex',
               alignItems: 'center',

@@ -13,6 +13,7 @@ import SlideCompletion from './slides/SlideCompletion';
 import SlideLetters   from './slides/SlideLetters';
 import SlideReview    from './slides/SlideReview';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, useLxReducedMotion } from '@/lib/vocab/motion';
 
 /**
  * Slide order (8 slides — SlidePointsStreaks removed; its key stat merged into SlideScoring copy):
@@ -27,8 +28,6 @@ import { lxFs } from '@/lib/vocab/ui';
  */
 const TOTAL_SLIDES = 8;
 
-const slideTransition = { duration: 0.3, ease: [0.16, 1, 0.3, 1] as const };
-
 const swipeConfidenceThreshold = 10000;
 const swipePower = (offset: number, velocity: number) =>
   Math.abs(offset) * velocity;
@@ -42,6 +41,7 @@ interface DemoSlidesProps {
 }
 
 export default function DemoSlides({ mode, onComplete, onSkip, onClose }: DemoSlidesProps) {
+  const reduced = useLxReducedMotion();
   const [activeSlide, setActiveSlide] = useState(0);
   const [direction,   setDirection]   = useState(1); // 1 = forward, -1 = back
 
@@ -99,13 +99,10 @@ export default function DemoSlides({ mode, onComplete, onSkip, onClose }: DemoSl
     <div className="relative flex w-full flex-col gap-5">
       {/* Close button (replay mode) — 44px hit area */}
       {mode === 'replay' && onClose && (
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          whileTap={{ scale: 0.9 }}
+        <button
           onClick={onClose}
           aria-label="Close tour"
-          className="absolute -top-2 right-0 z-20 flex items-center justify-center rounded-full"
+          className="lx-press absolute -top-2 right-0 z-20 flex items-center justify-center rounded-full"
           style={{
             /* 44×44 hit area */
             width:      44,
@@ -117,7 +114,7 @@ export default function DemoSlides({ mode, onComplete, onSkip, onClose }: DemoSl
           }}
         >
           <X size={14} />
-        </motion.button>
+        </button>
       )}
 
       {/* Progress dots + skip affordance row */}
@@ -126,13 +123,9 @@ export default function DemoSlides({ mode, onComplete, onSkip, onClose }: DemoSl
 
         {/* Skip tour button (onboarding mode only) */}
         {mode === 'onboarding' && (
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            whileTap={{ scale: 0.95 }}
+          <button
             onClick={handleSkip}
-            className="rounded-full px-3"
+            className="lx-press rounded-full px-3"
             style={{
               /* ≥44px hit area */
               minHeight:  44,
@@ -149,19 +142,18 @@ export default function DemoSlides({ mode, onComplete, onSkip, onClose }: DemoSl
             }}
           >
             Skip tour →
-          </motion.button>
+          </button>
         )}
       </div>
 
       {/* Slide content */}
-      <AnimatePresence mode="wait" custom={direction}>
+      <AnimatePresence initial={false} custom={direction}>
         <motion.div
           key={activeSlide}
           custom={direction}
-          initial={{ opacity: 0, x: direction > 0 ? 40 : -40 }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, x: 12 * direction }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{   opacity: 0, x: direction > 0 ? -40 : 40 }}
-          transition={slideTransition}
+          transition={T.quick}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.12}

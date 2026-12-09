@@ -7,16 +7,17 @@ import DemoSlideLayout from '../DemoSlideLayout';
 import PulseRing from '../PulseRing';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { LX_STATE_TRANSITION } from '@/components/vocab/onboarding/ui';
+import { T, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const WORDS = ['hegemony', 'belligerent', 'antagonist'];
-
-const spring = { type: 'spring' as const, stiffness: 360, damping: 28 };
 
 interface Props { onNext: () => void; stepLabel: string }
 
 export default function SlideThemes({ onNext, stepLabel }: Props) {
   const [expanded, setExpanded] = useState(false);
   const unlocked = expanded;
+  const reduced = useLxReducedMotion();
 
   return (
     <DemoSlideLayout
@@ -41,15 +42,14 @@ export default function SlideThemes({ onNext, stepLabel }: Props) {
         {/* Unit card */}
         <div className="relative w-full">
           <PulseRing active={!expanded} shape="0.75rem" />
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
             onClick={() => setExpanded(e => !e)}
-            className="w-full rounded-xl px-4 py-3 text-left"
+            className="lx-press w-full rounded-xl px-4 py-3 text-left"
             style={{
               background: expanded ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
               border: `1px solid ${expanded ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
               cursor: 'pointer',
-              transition: 'background 0.2s, border-color 0.2s',
+              transition: LX_STATE_TRANSITION,
             }}
           >
             <div className="flex items-center justify-between">
@@ -80,7 +80,7 @@ export default function SlideThemes({ onNext, stepLabel }: Props) {
               </div>
               <motion.div
                 animate={{ rotate: expanded ? 90 : 0 }}
-                transition={spring}
+                transition={T.quick}
                 style={{ color: 'var(--color-lx-text-muted)' }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -88,18 +88,16 @@ export default function SlideThemes({ onNext, stepLabel }: Props) {
                 </svg>
               </motion.div>
             </div>
-          </motion.button>
+          </button>
         </div>
 
         {/* Expanded content: theme → words */}
         <AnimatePresence>
           {expanded && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="flex w-full flex-col gap-2 overflow-hidden"
+              {...riseIn(reduced)}
+              exit={{ opacity: 0, transition: T.quick }}
+              className="flex w-full flex-col gap-2"
             >
               {/* Connecting line */}
               <div className="ml-5 flex items-stretch gap-3">
@@ -111,9 +109,7 @@ export default function SlideThemes({ onNext, stepLabel }: Props) {
                   {WORDS.map((word, i) => (
                     <motion.div
                       key={word}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.08, ...spring }}
+                      {...riseIn(reduced, staggerDelay(i))}
                       className="flex items-center gap-2"
                     >
                       <div

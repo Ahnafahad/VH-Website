@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { motion, AnimatePresence, useReducedMotion, type Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -11,6 +11,7 @@ import { limitKindOf } from '@/lib/vocab/limit';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
+import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -96,10 +97,7 @@ function ReviewComplete({
     }
   }, [celebrated, fb]);
 
-  const completedCard: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    show:   { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 320, damping: 28 } },
-  };
+  const reduced = useLxReducedMotion();
 
   return (
     <motion.div
@@ -116,10 +114,8 @@ function ReviewComplete({
       <Celebration active intensity="full" />
 
       {/* Zap icon */}
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 280, damping: 20, delay: 0.08 }}
+      <div
+        className="lx-anim-pop-in"
         style={{
           width: 104, height: 104, borderRadius: '50%',
           background: 'transparent',
@@ -128,17 +124,17 @@ function ReviewComplete({
         }}
       >
         <LexiArtwork path="review/review-complete.webp" width={96} height={96} />
-      </motion.div>
+      </div>
 
       <div>
         <motion.h2
-          variants={completedCard} initial="hidden" animate="show"
+          {...riseIn(reduced)}
           style={{ fontFamily: SERIF, fontSize: lxFs('2.4rem'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, lineHeight: 1 }}
         >
           Caught up!
         </motion.h2>
         <motion.p
-          variants={completedCard} initial="hidden" animate="show"
+          {...riseIn(reduced, staggerDelay(1))}
           style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec, marginTop: '0.5rem' }}
         >
           {total} word{total !== 1 ? 's' : ''} reviewed
@@ -147,9 +143,7 @@ function ReviewComplete({
 
       {/* Stats */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.22, type: 'spring', stiffness: 300, damping: 26 }}
+        {...riseIn(reduced, staggerDelay(2))}
         style={{
           display: 'flex', gap: 12, width: '100%', maxWidth: 340,
         }}
@@ -172,23 +166,23 @@ function ReviewComplete({
         </div>
       </motion.div>
 
-      <motion.button
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, type: 'spring', stiffness: 320, damping: 26 }}
-        whileTap={{ scale: 0.97 }}
+      <motion.div {...riseIn(reduced, staggerDelay(3))} style={{ width: '100%', maxWidth: 340 }}>
+      <button
         onClick={onDone}
+        className="lx-press"
         style={{
-          width: '100%', maxWidth: 340, padding: '1rem',
+          width: '100%', padding: '1rem',
           background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', border: 'none', borderRadius: 16,
           fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600, cursor: 'pointer',
         }}
       >
         Back to Home
-      </motion.button>
+      </button>
+      </motion.div>
 
       <button
         onClick={() => router.push('/vocab/study')}
+        className="lx-press"
         style={{
           background: 'none', border: 'none', cursor: 'pointer',
           fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec,
@@ -203,10 +197,10 @@ function ReviewComplete({
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 function NoReviews({ onBack }: { onBack: () => void }) {
+  const reduced = useLxReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
+      {...riseIn(reduced)}
       style={{
         minHeight: 'calc(100dvh - 72px)',
         display: 'flex', flexDirection: 'column',
@@ -232,6 +226,7 @@ function NoReviews({ onBack }: { onBack: () => void }) {
       </div>
       <button
         onClick={onBack}
+        className="lx-press"
         style={{
           fontFamily: SANS, fontSize: lxFs('0.875rem'), color: 'var(--color-lx-text-primary)',
           background: 'none', border: 'none', cursor: 'pointer',
@@ -248,11 +243,7 @@ function NoReviews({ onBack }: { onBack: () => void }) {
 export default function ReviewScreen({ words, dueCount }: Props) {
   const router          = useRouter();
   const fb              = useVocabFeedback();
-  // Gate animated transitions for users who prefer reduced motion.
-  // No repeat:Infinity loops exist here currently; the flag is used to
-  // shorten transition durations for card slide/flip animations.
-  const prefersReduced  = useReducedMotion() ?? false;
-  const motionDuration  = prefersReduced ? 0.01 : 0.22;
+  const reduced         = useLxReducedMotion();
   const [idx, setIdx]   = useState(0);
   const [flipped, setFlipped]   = useState(false);
   const [ratings, setRatings]   = useState<Record<number, Rating>>({});
@@ -337,6 +328,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.875rem' }}>
         <button
           onClick={() => router.back()}
+          className="lx-press"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', alignItems: 'center', gap: 4 }}
         >
           <ArrowLeft size={16} />
@@ -359,19 +351,16 @@ export default function ReviewScreen({ words, dueCount }: Props) {
       <div style={{ height: 3, background: C.elevated, borderRadius: 4, marginBottom: '1.25rem', overflow: 'hidden' }}>
         <motion.div
           animate={{ scaleX: progress / 100 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
+          transition={T.base}
           style={{ height: '100%', borderRadius: 4, originX: 0, background: C.gold, boxShadow: '0 0 6px rgba(244,168,40,0.5)' }}
         />
       </div>
 
       {/* ── Flashcard ───────────────────────────────────────────────── */}
-      <AnimatePresence mode="wait" initial={false}>
+      {/* Enter-only card swap (C5): no exit, no mode="wait" */}
         <motion.div
           key={current.wordId}
-          initial={{ opacity: 0, x: prefersReduced ? 0 : direction * 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: prefersReduced ? 0 : -direction * 22 }}
-          transition={{ duration: motionDuration, ease: 'easeOut' }}
+          {...cardEnter(reduced, direction >= 0 ? 1 : -1)}
           style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.875rem' }}
         >
           {/* Front: word + POS + level */}
@@ -381,6 +370,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
             tabIndex={0}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleFlip(); } }}
             aria-label={flipped ? 'Card revealed' : 'Tap to reveal definition'}
+            className="lx-press lx-press-lg"
             style={{
               background: C.surface, border: `1px solid ${C.border}`,
               borderRadius: 20, padding: '1.75rem 1.5rem',
@@ -436,14 +426,10 @@ export default function ReviewScreen({ words, dueCount }: Props) {
           </div>
 
           {/* Back: definition + example */}
-          <AnimatePresence>
-            {flipped && (
+          {flipped && (
               <motion.div
                 key="back"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                {...riseIn(reduced)}
                 style={{
                   background: C.surface, border: `1px solid ${C.border}`,
                   borderRadius: 16, padding: '1.25rem 1.5rem',
@@ -464,25 +450,19 @@ export default function ReviewScreen({ words, dueCount }: Props) {
                   </p>
                 )}
               </motion.div>
-            )}
-          </AnimatePresence>
+          )}
         </motion.div>
-      </AnimatePresence>
 
       {/* ── Rating buttons ──────────────────────────────────────────── */}
-      <AnimatePresence>
-        {flipped && (
+      {flipped && (
           <motion.div
             key="rating-btns"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            {...riseIn(reduced)}
             style={{ display: 'flex', gap: 10, marginTop: '1rem' }}
           >
             {/* Missed it */}
-            <motion.button
-              whileTap={{ scale: 0.94 }}
+            <button
+              className="lx-press lx-press-lg"
               onClick={() => handleRate('missed_it')}
               disabled={submitting}
               aria-label="Missed it"
@@ -498,11 +478,11 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: 'var(--color-lx-danger)', letterSpacing: '0.04em' }}>
                 Missed
               </span>
-            </motion.button>
+            </button>
 
             {/* Unsure */}
-            <motion.button
-              whileTap={{ scale: 0.94 }}
+            <button
+              className="lx-press lx-press-lg"
               onClick={() => handleRate('unsure')}
               disabled={submitting}
               aria-label="Unsure"
@@ -518,11 +498,11 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: C.gold, letterSpacing: '0.04em' }}>
                 Unsure
               </span>
-            </motion.button>
+            </button>
 
             {/* Got it */}
-            <motion.button
-              whileTap={{ scale: 0.94 }}
+            <button
+              className="lx-press lx-press-lg"
               onClick={() => handleRate('got_it')}
               disabled={submitting}
               aria-label="Got it"
@@ -538,10 +518,9 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: C.success, letterSpacing: '0.04em' }}>
                 Got it
               </span>
-            </motion.button>
+            </button>
           </motion.div>
-        )}
-      </AnimatePresence>
+      )}
       {saveFailed && (
         <p role="alert" style={{ marginTop: '0.75rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: 'var(--color-lx-danger)', textAlign: 'center' }}>
           Couldn&apos;t save — check your connection and tap a rating again.

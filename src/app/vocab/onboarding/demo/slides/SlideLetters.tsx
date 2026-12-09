@@ -7,6 +7,7 @@ import DemoSlideLayout from '../DemoSlideLayout';
 import PulseRing from '../PulseRing';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { cardEnter, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'M'];
 const SAMPLE_WORDS = [
@@ -15,13 +16,12 @@ const SAMPLE_WORDS = [
   { word: 'munificent', mastery: 'new',      color: 'var(--color-lx-text-muted)' },
 ];
 
-const spring = { type: 'spring' as const, stiffness: 360, damping: 28 };
-
 interface Props { onNext: () => void; stepLabel: string }
 
 export default function SlideLetters({ onNext, stepLabel }: Props) {
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const unlocked = selectedLetter !== null;
+  const reduced = useLxReducedMotion();
 
   return (
     <DemoSlideLayout
@@ -43,24 +43,18 @@ export default function SlideLetters({ onNext, stepLabel }: Props) {
           done={unlocked}
         />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           {!selectedLetter ? (
             <motion.div
               key="grid"
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
               className="grid grid-cols-3 gap-2"
             >
-              {LETTERS.map((letter, i) => (
+              {LETTERS.map(letter => (
                 <div key={letter} className="relative">
                   {letter === 'M' && <PulseRing active={!unlocked} shape="0.5rem" />}
-                  <motion.button
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: i * 0.03, ...spring }}
-                    whileTap={{ scale: 0.92 }}
+                  <button
                     onClick={() => setSelectedLetter(letter)}
-                    className="flex h-11 w-11 items-center justify-center rounded-lg"
+                    className="lx-press flex h-11 w-11 items-center justify-center rounded-lg"
                     style={{
                       background: letter === 'M'
                         ? 'var(--color-lx-elevated)'
@@ -76,24 +70,21 @@ export default function SlideLetters({ onNext, stepLabel }: Props) {
                     }}
                   >
                     {letter}
-                  </motion.button>
+                  </button>
                 </div>
               ))}
             </motion.div>
           ) : (
             <motion.div
               key="words"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              {...cardEnter(reduced)}
               className="flex w-full flex-col gap-2"
             >
               {/* Letter header */}
               <div className="flex items-center gap-2 mb-1">
-                <motion.button
-                  whileTap={{ scale: 0.93 }}
+                <button
                   onClick={() => setSelectedLetter(null)}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg"
+                  className="lx-press flex h-7 w-7 items-center justify-center rounded-lg"
                   style={{
                     background: 'var(--color-lx-elevated)',
                     border: '1px solid var(--color-lx-border)',
@@ -104,7 +95,7 @@ export default function SlideLetters({ onNext, stepLabel }: Props) {
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="15 18 9 12 15 6"/>
                   </svg>
-                </motion.button>
+                </button>
                 <span
                   style={{
                     fontFamily: "var(--font-lexi-word), Georgia, serif",
@@ -119,12 +110,9 @@ export default function SlideLetters({ onNext, stepLabel }: Props) {
               </div>
 
               {/* Word list */}
-              {SAMPLE_WORDS.map((w, i) => (
-                <motion.div
+              {SAMPLE_WORDS.map(w => (
+                <div
                   key={w.word}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.08, ...spring }}
                   className="flex items-center justify-between rounded-lg px-3 py-2"
                   style={{
                     background: 'var(--color-lx-elevated)',
@@ -157,7 +145,7 @@ export default function SlideLetters({ onNext, stepLabel }: Props) {
                   >
                     {w.mastery}
                   </span>
-                </motion.div>
+                </div>
               ))}
             </motion.div>
           )}

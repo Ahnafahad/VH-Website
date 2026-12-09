@@ -372,7 +372,7 @@ function Game({ sets }: { sets: LastWordSet[] }) {
         style={{ ['--lw-backdrop' as string]: backdrop ? `url(${backdrop})` : 'none', ['--lw-backdrop-portrait' as string]: backdropPortrait ? `url(${backdropPortrait})` : 'none', ['--lw-tile' as string]: liteTile ? `url(${liteTile})` : 'none' }}>
         {tier !== 'lite' && !mapOpen && <div className="lw-backdrop-canvas" aria-hidden="true"><ChamberBoundary onUnavailable={onUnavailable}><Backdrop tier={tier} assets={assets} /></ChamberBoundary></div>}
         <header className="lw-header">
-          <Link href="/vocab/games" className="lw-back" aria-label="Back to games"><ArrowLeft size={18} /></Link>
+          <Link href="/vocab/games" className="lw-back lx-press" aria-label="Back to games"><ArrowLeft size={18} /></Link>
           {playing && current ? (
             <span className="lw-progress">
               <span className="lw-logotype">{assetUrl(assets, 'icon.wordmark') ? <img src={assetUrl(assets, 'icon.wordmark')!} alt="Last Word" height={14} /> : <>LAST<span>WORD</span></>}</span>
@@ -397,7 +397,7 @@ function Game({ sets }: { sets: LastWordSet[] }) {
               <b>{sessionPoints}</b> pts
             </span>
           )}
-          <button className="lw-icon-button" aria-label="Game settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}><Settings2 size={19} /></button>
+          <button className="lw-icon-button lx-press" aria-label="Game settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}><Settings2 size={19} /></button>
         </header>
 
         {settingsOpen && (
@@ -412,9 +412,9 @@ function Game({ sets }: { sets: LastWordSet[] }) {
             <label><input type="checkbox" checked={settings.music} onChange={e => settings.update({ music: e.target.checked })} /> Ambient music</label>
             <label><input type="checkbox" checked={settings.haptics} onChange={e => settings.update({ haptics: e.target.checked })} /> Haptics</label>
             <p>Self-paced: no timers. You can change your mind until you lock.</p>
-            {reading && <button onClick={() => { setSettingsOpen(false); send({ type: 'PAUSE', now: Date.now() }); }}>Pause</button>}
-            {inGame && <button onClick={() => { setSettingsOpen(false); finish(); }}>Finish session</button>}
-            <button onClick={() => setSettingsOpen(false)}>Done</button>
+            {reading && <button className="lx-press" onClick={() => { setSettingsOpen(false); send({ type: 'PAUSE', now: Date.now() }); }}>Pause</button>}
+            {inGame && <button className="lx-press" onClick={() => { setSettingsOpen(false); finish(); }}>Finish session</button>}
+            <button className="lx-press" onClick={() => setSettingsOpen(false)}>Done</button>
           </section>
         )}
 
@@ -447,7 +447,7 @@ function Game({ sets }: { sets: LastWordSet[] }) {
                     </div>
                     <h2 className="lw-sr-only" tabIndex={-1} data-autofocus>Beat {context.beat + 1} of {current.chain.beats.length}</h2>
                     {context.beat > 0 && (
-                      <button type="button" className="lw-previous" data-open={earlierOpen} aria-expanded={earlierOpen} onClick={() => setEarlierOpen(open => !open)}>
+                      <button type="button" className="lw-previous lx-press" data-open={earlierOpen} aria-expanded={earlierOpen} onClick={() => setEarlierOpen(open => !open)}>
                         {current.chain.beats.slice(0, context.beat).map(b => b.text).join(' ')}
                       </button>
                     )}
@@ -490,10 +490,10 @@ function Game({ sets }: { sets: LastWordSet[] }) {
             )}
 
             <div className="lw-bar">
-              {state.matches('feedback') ? <button className="lw-text-button" onClick={finish}>Finish</button>
+              {state.matches('feedback') ? <button className="lw-text-button lx-press" onClick={finish}>Finish</button>
                 : (judged || state.matches('paused')) && <p role="status" className="lw-action-status" data-correctness={judged ? lastRecord?.correctness : undefined}>{statusText}</p>}
               {reading && current.round.hintsAllowed && context.hintLevel < 3 && (
-                <button className="lw-icon-button lw-hint-button" aria-label={context.hintLevel ? 'Another hint' : 'Hint'} onClick={() => { cue('hint'); send({ type: 'HINT' }); }}><Icon assets={assets} id="hint" fallback={Lightbulb} size={20} /></button>
+                <button className="lw-icon-button lw-hint-button lx-press" aria-label={context.hintLevel ? 'Another hint' : 'Hint'} onClick={() => { cue('hint'); send({ type: 'HINT' }); }}><Icon assets={assets} id="hint" fallback={Lightbulb} size={20} /></button>
               )}
               {state.matches('paused') ? <button className="lw-primary" onClick={() => send({ type: 'RESUME', now: Date.now() })}>Resume</button>
                 : reading ? <button className="lw-primary" disabled={!context.selected} onClick={lock}><Icon assets={assets} id="lock" fallback={Lock} size={16} />{context.beat === current.chain.beats.length - 1 ? 'Have the last word' : 'Lock this reading'}</button>

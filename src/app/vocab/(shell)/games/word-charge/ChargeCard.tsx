@@ -23,10 +23,10 @@ interface Props {
   containerWidth: number;
   onCommit:     (choice: 'positive' | 'negative') => void;
   disabled:     boolean;
-  reduce:       boolean;
+  reduce?:      boolean;
 }
 
-export default function ChargeCard({ word, containerWidth, onCommit, disabled, reduce }: Props) {
+export default function ChargeCard({ word, containerWidth, onCommit, disabled }: Props) {
   const dragX  = useMotionValue(0);
   const threshold = Math.max(containerWidth * COMMIT_RATIO, 80);
 
@@ -101,20 +101,6 @@ export default function ChargeCard({ word, containerWidth, onCommit, disabled, r
           userSelect: 'none', pointerEvents: 'none',
         }}
       />
-
-      {/* One-shot sheen across the plaque per new word — pure CSS, frozen state = invisible */}
-      {!reduce && (
-        <div
-          aria-hidden
-          key={word.id}
-          className="lx-card-sheen"
-          style={{
-            position: 'absolute', inset: '28% 27%', borderRadius: 12, pointerEvents: 'none',
-            background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.10) 47%, rgba(244,168,40,0.07) 50%, rgba(255,255,255,0.10) 53%, transparent 70%)',
-            zIndex: 3,
-          }}
-        />
-      )}
 
       {/* Word set into the central plaque */}
       <div style={{

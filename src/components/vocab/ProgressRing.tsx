@@ -1,10 +1,11 @@
 'use client';
 
-import { motion, useReducedMotionConfig } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useEffect, useId, useRef } from 'react';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { lxFs } from '@/lib/vocab/ui';
+import { DUR, EASE, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Props {
   percentage:  number;   // 0–100
@@ -19,7 +20,7 @@ export default function ProgressRing({ percentage, size, strokeWidth, label }: P
   const circumference = 2 * Math.PI * radius;
   const offset        = circumference - (percentage / 100) * circumference;
 
-  const shouldReduceMotion = useReducedMotionConfig();
+  const shouldReduceMotion = useLxReducedMotion();
   const fb                 = useVocabFeedback();
 
   // Guard: fire levelUp feedback only on first 0→100 transition, not every render.
@@ -55,7 +56,7 @@ export default function ProgressRing({ percentage, size, strokeWidth, label }: P
           }}
           initial={{ scale: 1, opacity: 0.6 }}
           animate={{ scale: 1.4, opacity: 0 }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
+          transition={{ duration: DUR.reward, ease: EASE.out }}
         />
       )}
 
@@ -87,8 +88,8 @@ export default function ProgressRing({ percentage, size, strokeWidth, label }: P
           stroke="var(--color-lx-elevated)"
         />
 
-        {/* Gradient arc with glow — Framer initial/animate handles mount animation cleanly */}
-        <motion.circle
+        {/* Gradient arc with glow (final value, no stroke tween) */}
+        <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -97,13 +98,7 @@ export default function ProgressRing({ percentage, size, strokeWidth, label }: P
           stroke={`url(#${gradId})`}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: offset }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.9, ease: 'easeOut' }
-          }
+          strokeDashoffset={offset}
           filter={!shouldReduceMotion ? `url(#${glowId})` : undefined}
         />
       </svg>
@@ -119,7 +114,7 @@ export default function ProgressRing({ percentage, size, strokeWidth, label }: P
             color:      'var(--color-lx-text-primary)',
           }}
         >
-          {/* AnimatedNumber spring-counts in sync with the ring */}
+          {/* AnimatedNumber shows the final value with rolling digits */}
           <AnimatedNumber value={percentage} />%
         </span>
         {label && (

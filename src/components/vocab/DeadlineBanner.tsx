@@ -6,31 +6,22 @@
  * Appears at the top of the home screen when the user's deadline has passed.
  * Warm crimson-amber tinted inline alert with a CTA to update the deadline.
  *
- * Framer Motion: y: -8 → 0, fade in, spring.
+ * Motion: riseIn (8px rise + fade).
  */
 
-import { motion, type Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CalendarX, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { lxFs } from '@/lib/vocab/ui';
-
-const bannerV: Variants = {
-  hidden: { opacity: 0, y: -8 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 380, damping: 30 },
-  },
-};
+import { riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 export default function DeadlineBanner() {
   const router = useRouter();
+  const reduced = useLxReducedMotion();
 
   return (
     <motion.div
-      variants={bannerV}
-      initial="hidden"
-      animate="show"
+      {...riseIn(reduced)}
       role="alert"
       aria-live="polite"
       style={{
@@ -94,8 +85,8 @@ export default function DeadlineBanner() {
       </div>
 
       {/* CTA */}
-      <motion.button
-        whileTap={{ scale: 0.93 }}
+      <button
+        className="lx-press"
         onClick={() => router.push('/vocab/profile?tab=settings')}
         aria-label="Update deadline"
         style={{
@@ -125,7 +116,7 @@ export default function DeadlineBanner() {
       >
         Update
         <ArrowRight size={12} strokeWidth={2.2} />
-      </motion.button>
+      </button>
     </motion.div>
   );
 }

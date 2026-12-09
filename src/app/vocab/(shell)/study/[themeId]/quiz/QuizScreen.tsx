@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { QuizConfig } from '@/components/vocab/QuizConfigSheet';
-import { motion, AnimatePresence, useReducedMotion, type Variants } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import {
   MoveRight,
@@ -15,6 +15,10 @@ import Celebration from '@/components/vocab/Celebration';
 import UpgradeModal from '@/components/vocab/UpgradeModal';
 import { limitKindOf, LimitError, quizGenError, quizErrorReason, type LimitKind } from '@/lib/vocab/limit';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
+import PointsFloat from '@/components/vocab/motion/PointsFloat';
+import StreakChip from '@/components/vocab/motion/StreakChip';
+import Burst from '@/components/vocab/motion/Burst';
+import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 import { trackFeature } from '@/lib/analytics/tracker';
 import { RETENTION_EVENTS, trackRetention } from '@/lib/vocab/retention-events';
 import { shareLexiCore } from '@/lib/vocab/native-share';
@@ -141,7 +145,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
   const hasWords     = words.length > 0;
   const [slow, setSlow] = useState(false);
   useEffect(() => { const t = setTimeout(() => setSlow(true), 15000); return () => clearTimeout(t); }, []);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useLxReducedMotion();
   const [hintIdx, setHintIdx]   = useState(0);
   const [showing, setShowing]   = useState(true);
 
@@ -205,7 +209,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.32, ease: 'easeOut' }}
+                    transition={T.base}
                     style={{
                       width: '100%',
                       display: 'flex', flexDirection: 'column', gap: '0.35rem',
@@ -260,7 +264,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
       {slow && (
         <p role="status" style={{ fontFamily: SANS, fontSize: lxFs('0.8125rem'), color: C.textSec, textAlign: 'center' }}>
           Taking longer than usual.{' '}
-          <button onClick={onCancel} style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
+          <button onClick={onCancel} className="lx-press" style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
             Cancel
           </button>
         </p>
@@ -272,6 +276,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
 // ─── Error state ──────────────────────────────────────────────────────────────
 
 function QuizError({ reason, onBack, onRetry }: { reason: string; onBack: () => void; onRetry: () => void }) {
+  const reduced = useLxReducedMotion();
   return (
     <div style={{
       minHeight: 'calc(100dvh - 72px)',
@@ -280,9 +285,7 @@ function QuizError({ reason, onBack, onRetry }: { reason: string; onBack: () => 
       padding: '2rem 1.5rem', gap: '1.25rem', textAlign: 'center',
     }}>
       <motion.div
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+        {...riseIn(reduced)}
         style={{
           background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
           border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
@@ -298,11 +301,12 @@ function QuizError({ reason, onBack, onRetry }: { reason: string; onBack: () => 
           {reason}
         </p>
       </motion.div>
-      <button onClick={onRetry} className="lx-action lx-action-primary">
+      <button onClick={onRetry} className="lx-action lx-action-primary lx-press">
         Try again
       </button>
       <button
         onClick={onBack}
+        className="lx-press"
         style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textPrim, background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem' }}
       >
         ← Go back
@@ -361,66 +365,65 @@ function OptionCard({ opt, phase, selectedLetter, result, index, onSelect }: Opt
   }
 
   return (
-    <motion.button
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: isDimmed ? 0.35 : 1, y: 0, scale: isRevealed && isCorrect ? [1, 1.025, 1] : 1 }}
-      transition={{
-        opacity: { delay: index * 0.055, type: 'spring', stiffness: 400, damping: 30 },
-        y:       { delay: index * 0.055, type: 'spring', stiffness: 400, damping: 30 },
-        scale:   isRevealed && isCorrect ? { duration: 0.4, times: [0, 0.5, 1] } : {},
-      }}
-      whileTap={phase !== 'revealed' ? { scale: 0.975 } : {}}
+    <button
+      className="lx-press lx-press-lg"
       onClick={() => phase !== 'revealed' && onSelect(opt)}
       aria-keyshortcuts={`${index + 1}`}
       aria-pressed={isSelected}
       disabled={phase === 'revealed'}
       style={{
+        display: 'block', width: '100%', textAlign: 'left',
+        padding: 0, background: 'none', border: 'none', borderRadius: 14,
+        cursor: phase === 'idle' ? 'pointer' : 'default',
+      }}
+    >
+      {/* Visual surface lives on an inner element so the press transform and the state transitions don't fight */}
+      <div style={{
         display: 'flex', alignItems: 'center', gap: '0.75rem',
         padding: '0.875rem 1rem',
         background: bg,
         border,
         borderRadius: 14,
         boxShadow: shadow,
-        cursor: phase === 'idle' ? 'pointer' : 'default',
-        width: '100%', textAlign: 'left',
-        transition: 'background 0.22s, border-color 0.22s, box-shadow 0.22s',
-      }}
-    >
-      {/* Letter badge */}
-      <div style={{
-        width: 30, height: 30, borderRadius: 9, flexShrink: 0,
-        background: lBg,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        transition: 'background 0.22s',
+        opacity: isDimmed ? 0.35 : 1,
+        transition: 'background var(--lx-dur-quick), border-color var(--lx-dur-quick), box-shadow var(--lx-dur-quick), opacity var(--lx-dur-quick)',
       }}>
-        <span style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 700, color: lColor }}>
-          {opt.letter}
+        {/* Letter badge */}
+        <div style={{
+          width: 30, height: 30, borderRadius: 9, flexShrink: 0,
+          background: lBg,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          transition: 'background var(--lx-dur-quick)',
+        }}>
+          <span style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 700, color: lColor }}>
+            {opt.letter}
+          </span>
+        </div>
+
+        {/* Word */}
+        <span style={{
+          fontFamily: SERIF,
+          fontSize: lxFs('clamp(1rem, 3.5vw, 1.1rem)'),
+          fontWeight: 600,
+          color: wColor,
+          lineHeight: 1.25,
+          flex: 1,
+          transition: 'color var(--lx-dur-quick)',
+          // Words get Title Case; full sentences (correct_usage options) must keep their own casing.
+          textTransform: /[.!?]$/.test(opt.word) ? 'none' : 'capitalize',
+        }}>
+          {opt.word}
         </span>
+
+        {/* Reveal icon — purpose-built quiz stamps */}
+        {isRevealed && isCorrect && (
+          <Mark ok size={20} color={C.success} label="Correct" className="lx-anim-pop-in" />
+        )}
+        {isRevealed && isWrong && (
+          <Mark size={20} color={C.danger} label="Incorrect" />
+        )}
       </div>
-
-      {/* Word */}
-      <span style={{
-        fontFamily: SERIF,
-        fontSize: lxFs('clamp(1rem, 3.5vw, 1.1rem)'),
-        fontWeight: 600,
-        color: wColor,
-        lineHeight: 1.25,
-        flex: 1,
-        transition: 'color 0.22s',
-        // Words get Title Case; full sentences (correct_usage options) must keep their own casing.
-        textTransform: /[.!?]$/.test(opt.word) ? 'none' : 'capitalize',
-      }}>
-        {opt.word}
-      </span>
-
-      {/* Reveal icon — purpose-built quiz stamps */}
-      {isRevealed && isCorrect && (
-        <Mark ok size={20} color={C.success} label="Correct" />
-      )}
-      {isRevealed && isWrong && (
-        <Mark size={20} color={C.danger} label="Incorrect" />
-      )}
-    </motion.button>
+    </button>
   );
 }
 
@@ -436,10 +439,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
   const ringColor = passed ? C.success : scorePct >= 40 ? C.warning : C.danger;
   const wrongOnly = questions.filter(q => q.userAnswer && !q.userAnswer.isCorrect);
 
-  const summaryCard: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    show:   { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 320, damping: 28 } },
-  };
+  const reduced = useLxReducedMotion();
 
   return (
     <motion.div
@@ -453,10 +453,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
       }}
     >
       {/* Score ring hero */}
-      <motion.div
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.05 }}
+      <div
         style={{
           display: 'flex', flexDirection: 'column', alignItems: 'center',
           gap: '0.75rem', paddingTop: '0.5rem',
@@ -486,15 +483,13 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
           )}
           <svg width={140} height={140} style={{ transform: 'rotate(-90deg)', position: 'relative', zIndex: 1 }}>
             <circle cx={70} cy={70} r={54} fill="none" strokeWidth={9} stroke={C.elevated} />
-            <motion.circle
+            <circle
               cx={70} cy={70} r={54}
               fill="none" strokeWidth={9}
               stroke={ringColor}
               strokeLinecap="round"
               strokeDasharray={CIRCUMFERENCE}
-              initial={{ strokeDashoffset: CIRCUMFERENCE }}
-              animate={{ strokeDashoffset: CIRCUMFERENCE * (1 - scorePct / 100) }}
-              transition={{ duration: 1.1, ease: 'easeOut', delay: 0.2 }}
+              strokeDashoffset={CIRCUMFERENCE * (1 - scorePct / 100)}
               style={{ filter: `drop-shadow(0 0 6px ${ringColor}60)` }}
             />
           </svg>
@@ -513,27 +508,28 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
               </span>
             </div>
           )}
+          {/* Results burst (S6): strong score only, ≤12 particles, centred on the ring */}
+          <Burst trigger={scorePct >= 80 ? 'results' : null} count={12} />
         </div>
 
         {/* Premium celebration — passed quizzes only */}
-        {passed && <Celebration active intensity="full" anchor={{ x: 0.5, y: 0.32 }} />}
+        {/* One celebration at a time: the ≥80% Burst replaces it. */}
+        {passed && scorePct < 80 && <Celebration active intensity="full" anchor={{ x: 0.5, y: 0.32 }} />}
 
         {/* Verdict */}
-        <div style={{ textAlign: 'center' }}>
+        <motion.div style={{ textAlign: 'center' }} {...riseIn(reduced)}>
           <h2 style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, fontStyle: 'italic', color: passed ? C.success : C.textPrim, lineHeight: 1.1 }}>
             {passed ? 'Passed!' : 'Keep going!'}
           </h2>
           <p style={{ fontFamily: SANS, fontSize: lxFs('0.8125rem'), color: C.textSec, marginTop: '0.3rem' }}>
             {correctAnswers} of {totalQuestions} correct · pass threshold {passThreshold}%
           </p>
-        </div>
+        </motion.div>
 
         {/* Bonus points pill */}
         {bonusPoints > 0 && (
           <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.5, type: 'spring', stiffness: 380, damping: 22 }}
+            {...riseIn(reduced, staggerDelay(1))}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               padding: '0.4rem 0.875rem',
@@ -548,17 +544,16 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             </span>
           </motion.div>
         )}
-      </motion.div>
+      </div>
 
       {/* CTA buttons */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.35 }}
+        {...riseIn(reduced, staggerDelay(2))}
         style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}
       >
         <button
           onClick={onContinue}
+          className="lx-press"
           style={{
             width: '100%', padding: '1rem',
             background: C.textPrim, color: C.base,
@@ -574,6 +569,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
         {wrongOnly.length > 0 && (
           <button
             onClick={() => navigate('/vocab/practice')}
+            className="lx-press"
             style={{
               width: '100%', padding: '0.875rem',
               background: 'transparent',
@@ -594,6 +590,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             text: `I recalled ${correctAnswers} of ${totalQuestions} words in LexiCore today.`,
             path: '/vocab',
           })}
+          className="lx-press"
           style={{
             width: '100%', minHeight: 44, padding: '0.75rem',
             background: 'transparent', border: 'none',
@@ -613,7 +610,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             Review <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>· tap any row to see breakdown</span>
           </p>
 
-          <motion.div variants={{ show: { transition: { staggerChildren: 0.045, delayChildren: 0.4 } } }} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <motion.div {...riseIn(reduced, staggerDelay(3))} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {questions.map((q) => {
               const ua         = q.userAnswer;
               const correct    = ua?.isCorrect ?? false;
@@ -626,9 +623,9 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                 : null;
 
               return (
-                <motion.div
+                <div
                   key={q.id}
-                  variants={summaryCard}
+                  className="lx-press lx-press-lg"
                   style={{
                     borderRadius: 14,
                     border: `1px solid ${C.border}`,
@@ -657,7 +654,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                     </p>
                     <motion.div
                       animate={{ rotate: isExpanded ? 180 : 0 }}
-                      transition={{ type: 'spring' as const, stiffness: 400, damping: 28 }}
+                      transition={T.quick}
                       style={{ flexShrink: 0, marginTop: 3 }}
                     >
                       <ChevronDown size={15} color={C.textMuted} />
@@ -665,14 +662,11 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                   </div>
 
                   {/* Expandable explanation panel */}
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
+                  {/* Instant height; the content fades in */}
+                  {isExpanded && (
                       <motion.div
                         key="panel"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ type: 'spring' as const, stiffness: 380, damping: 32 }}
+                        {...riseIn(reduced)}
                         style={{ overflow: 'hidden' }}
                       >
                         <div style={{
@@ -761,9 +755,8 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                           </div>
                         </div>
                       </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
+                  )}
+                </div>
               );
             })}
           </motion.div>
@@ -846,7 +839,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
   const exitHref     = sessionType === 'practice' || sessionType === 'exam' || sessionType === 'briefing' ? '/vocab/practice' : '/vocab/study';
   const { push }     = useBadgeQueue();
   const fb           = useVocabFeedback();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useLxReducedMotion();
   const recoveryKey = useMemo(() => {
     const scope = themeId ?? themeIds?.join('-') ?? letterWordIds?.join('-') ?? 'global';
     return `lx-quiz-recovery:${sessionType}:${scope}`;
@@ -876,6 +869,13 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
   const [summary,     setSummary]     = useState<SummaryData | null>(null);
   const [totalEarned, setTotalEarned] = useState(0);
   const [direction,   setDirection]   = useState(1);
+  // Game C2: consecutive correct answers (display only; scoring untouched)
+  const [inARow,      setInARow]      = useState(0);
+  const countedRef    = useRef<string | null>(null);
+  // Points feedback: latest gain (+N float) and the chip pop
+  const [gain,        setGain]        = useState({ n: 0, key: 0 });
+  const prevEarnedRef = useRef(0);
+  const pointsChipRef = useRef<HTMLDivElement>(null);
 
   // Timer state
   const timedMode  = quizConfig?.timed ?? false;
@@ -1000,6 +1000,28 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
   }, [phase, recoveryKey]);
 
   const current = questions[currentIdx];
+
+  // Count each graded question once: extend or reset the in-a-row run
+  useEffect(() => {
+    if (answerPhase !== 'revealed' || !result || !current) return;
+    if (countedRef.current === current.id) return;
+    countedRef.current = current.id;
+    setInARow(r => (result.isCorrect ? r + 1 : 0));
+  }, [answerPhase, result, current]);
+
+  // Points total changed: float "+N" and pop the chip (the total itself already shows the final value)
+  useEffect(() => {
+    const delta = totalEarned - prevEarnedRef.current;
+    prevEarnedRef.current = totalEarned;
+    if (delta <= 0) return;
+    setGain(g => ({ n: delta, key: g.key + 1 }));
+    const el = pointsChipRef.current;
+    if (el) {
+      el.classList.remove('lx-anim-pop');
+      void el.offsetWidth;
+      el.classList.add('lx-anim-pop');
+    }
+  }, [totalEarned]);
 
   // Timer countdown — reset on question change
   useEffect(() => {
@@ -1258,9 +1280,9 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
 
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-        <motion.button
-          whileTap={{ scale: 0.88 }}
+        <button
           onClick={() => navigate(exitHref)}
+          className="lx-press"
           style={{
             width: 44, height: 44, borderRadius: '50%',
             background: 'transparent', border: 'none',
@@ -1278,7 +1300,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           }}>
             <IconClose />
           </span>
-        </motion.button>
+        </button>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
           <p style={{ fontFamily: SANS, fontSize: lxFs('0.6875rem'), color: C.textMuted, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
@@ -1289,31 +1311,34 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           </p>
         </div>
 
-        {/* Live points earned */}
-        <motion.div
-          key={totalEarned}
-          initial={{ scale: totalEarned > 0 ? 1.25 : 1 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 22 }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 4,
-            background: C.elevated,
-            border: '1px solid rgba(244,168,40,0.2)',
-            borderRadius: 20, padding: '0.3rem 0.75rem',
-          }}
-        >
-          <Gem size={11} color={C.gold} />
-          <span style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 600, color: C.gold }}>
-            +<AnimatedNumber value={totalEarned} />
-          </span>
-        </motion.div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {/* Game C2: neutral "in a row" chip, from 3 correct in a row. No bonus, no scoring change. */}
+          <StreakChip count={inARow} format="inarow" minShow={3} every={5} />
+          {/* Live points earned: total at its final value, +N floats up, chip pops */}
+          <div
+            ref={pointsChipRef}
+            style={{
+              position: 'relative',
+              display: 'flex', alignItems: 'center', gap: 4,
+              background: C.elevated,
+              border: '1px solid rgba(244,168,40,0.2)',
+              borderRadius: 20, padding: '0.3rem 0.75rem',
+            }}
+          >
+            <Gem size={11} color={C.gold} />
+            <span style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 600, color: C.gold }}>
+              +<AnimatedNumber value={totalEarned} />
+            </span>
+            <PointsFloat amount={gain.n} trigger={gain.key} />
+          </div>
+        </div>
       </div>
 
       {/* ── Progress bar ────────────────────────────────────────────────── */}
       <div style={{ height: 3, background: C.elevated, borderRadius: 4, marginBottom: timedMode ? '0.5rem' : '1.125rem', overflow: 'hidden' }}>
         <motion.div
           animate={{ scaleX: progress / 100 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
+          transition={T.base}
           style={{
             height: '100%', borderRadius: 4, originX: 0,
             background: C.textPrim,
@@ -1326,24 +1351,17 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
         <TimerBar secondsLeft={timeLeft} totalSeconds={secsPerQ} />
       )}
 
-      {/* ── Per-correct-answer subtle bloom (screen-level, not per-option) ── */}
-      <Celebration
-        active={answerPhase === 'revealed' && result?.isCorrect === true}
-        intensity="subtle"
-      />
-
       {/* ── Question + Options ──────────────────────────────────────────── */}
-      <AnimatePresence mode="wait" initial={false}>
+      {/* Enter-only card swap (C5): no exit, no mode="wait" */}
         <motion.div
           key={current.id}
-          initial={{ opacity: 0, x: direction * 36 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -direction * 28 }}
-          transition={{ duration: 0.26, ease: 'easeOut' }}
+          {...cardEnter(reduceMotion, direction >= 0 ? 1 : -1)}
           style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.875rem' }}
         >
           {/* Question text */}
-          <div style={{
+          <div
+            className={answerPhase === 'revealed' && result ? (result.isCorrect ? 'lx-anim-stamp' : 'lx-anim-shake') : undefined}
+            style={{
             background: C.surface,
             border: `1px solid ${C.border}`,
             borderRadius: 16,
@@ -1354,11 +1372,9 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
             // hidden here only clips the decorative rotating gradient).
             flexShrink: 0,
           }}>
-            {/* Rotating radial gradient — premium depth effect */}
-            <motion.div
+            {/* Static radial gradient — depth only, no rotation loop */}
+            <div
               aria-hidden
-              animate={reduceMotion ? {} : { rotate: 360 }}
-              transition={reduceMotion ? {} : { repeat: Infinity, duration: 18, ease: 'linear' }}
               style={{
                 position: 'absolute', top: '-60%', left: '-20%',
                 width: '140%', height: '140%',
@@ -1419,8 +1435,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
               {/* Reveal: show the expected word when the typed answer was wrong */}
               {answerPhase === 'revealed' && result && !result.isCorrect && result.correctWord && (
                 <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  {...riseIn(reduceMotion)}
                   style={{
                     display: 'flex', alignItems: 'baseline', gap: '0.5rem',
                     padding: '0.75rem 1rem',
@@ -1463,13 +1478,9 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
             {answerPhase === 'revealed' && result ? (result.isCorrect ? 'Correct.' : 'Incorrect.') : ''}
           </p>
           {/* Explanation reveal */}
-          <AnimatePresence>
-            {answerPhase === 'revealed' && result && (
+          {answerPhase === 'revealed' && result && (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.28 }}
+                {...riseIn(reduceMotion)}
                 style={{
                   padding: '0.875rem 1rem',
                   background: result.isCorrect ? 'rgba(46,204,113,0.06)' : 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
@@ -1481,20 +1492,17 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
                   {result.explanation}
                 </p>
               </motion.div>
-            )}
-          </AnimatePresence>
+          )}
         </motion.div>
-      </AnimatePresence>
 
       {/* ── Typed-answer submit button ───────────────────────────────────── */}
       {isTypedQ && answerPhase !== 'revealed' && (
-        <motion.button
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: typedValue.trim().length > 0 ? 1 : 0.45, y: 0 }}
-          whileTap={typedValue.trim().length > 0 ? { scale: 0.975 } : {}}
+        <button
           onClick={() => void handleTypedSubmit()}
           disabled={submitting || typedValue.trim().length === 0}
+          className="lx-press"
           style={{
+            opacity: typedValue.trim().length > 0 ? 1 : 0.45,
             marginTop: '0.875rem',
             width: '100%', padding: '1rem',
             background: C.textPrim,
@@ -1508,20 +1516,19 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
         >
           {submitting ? 'Checking…' : 'Submit Answer'}
           {!submitting && <IconConfirm />}
-        </motion.button>
+        </button>
       )}
       {unsaved.length > 0 && (
         <p role="alert" style={{ marginTop: '0.5rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: C.danger, textAlign: 'center' }}>
           {unsaved.length === 1 ? "1 answer didn't save." : `${unsaved.length} answers didn't save.`}{' '}
-          <button onClick={() => void retryUnsaved()} disabled={savingRetry} style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
+          <button onClick={() => void retryUnsaved()} disabled={savingRetry} className="lx-press" style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
             {savingRetry ? 'Retrying…' : 'Retry'}
           </button>
         </p>
       )}
       {answerPhase !== 'revealed' && submitError && (
         <motion.p
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
+          {...riseIn(reduceMotion)}
           role="alert"
           style={{
             marginTop: '0.5rem',
@@ -1533,17 +1540,13 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
         </motion.p>
       )}
 
-      {/* ── Confirm button (springs up on selection) ─────────────────────── */}
-      <AnimatePresence>
-        {answerPhase === 'selected' && !isTypedQ && (
-          <motion.button
-            initial={{ y: 22, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 16, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-            whileTap={{ scale: 0.975 }}
+      {/* ── Confirm button (rises in on selection) ───────────────────────── */}
+      {answerPhase === 'selected' && !isTypedQ && (
+          <motion.div {...riseIn(reduceMotion)} style={{ flexShrink: 0 }}>
+          <button
             onClick={handleConfirm}
             disabled={submitting}
+            className="lx-press"
             style={{
               marginTop: '0.875rem',
               width: '100%', padding: '1rem',
@@ -1559,9 +1562,9 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           >
             {submitting ? 'Checking…' : 'Confirm'}
             {!submitting && <IconConfirm />}
-          </motion.button>
-        )}
-      </AnimatePresence>
+          </button>
+          </motion.div>
+      )}
 
     </div>
   );
@@ -1569,9 +1572,9 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
 
 // The quiz/correct + quiz/incorrect assets are multicolour (incorrect even has a green X),
 // so they can't be tinted as masks; a plain glyph in the semantic colour reads correctly.
-function Mark({ ok, size, color, label, style }: { ok?: boolean; size: number; color: string; label?: string; style?: React.CSSProperties }) {
+function Mark({ ok, size, color, label, style, className }: { ok?: boolean; size: number; color: string; label?: string; style?: React.CSSProperties; className?: string }) {
   return (
-    <span role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+    <span className={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
       style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, flexShrink: 0, color, fontSize: size * 0.85, fontWeight: 700, lineHeight: 1, ...style }}>
       {ok ? '\u2713' : '\u2715'}
     </span>

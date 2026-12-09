@@ -2,8 +2,9 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotionConfig } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 /**
  * L's mark — the LexiCore logo, cropped in tight. Deliberately not a
@@ -41,7 +42,7 @@ export function LMark({ size = 30 }: { size?: number }) {
  * observation any more — it's a lecture.
  */
 export default function LSays({ children, delay = 0 }: { children: string; delay?: number }) {
-  const reduce = useReducedMotionConfig() ?? false;
+  const reduce = useLxReducedMotion();
   const [typed, setTyped] = useState(reduce ? children : '');
   const [done, setDone] = useState(reduce);
 
@@ -76,9 +77,7 @@ export default function LSays({ children, delay = 0 }: { children: string; delay
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: reduce ? 0.15 : 0.22, delay, ease: [0.22, 1, 0.36, 1] }}
+      {...riseIn(reduce, delay)}
       className="flex items-start gap-3 rounded-2xl px-4 py-3.5"
       style={{
         background: 'var(--color-lx-surface)',

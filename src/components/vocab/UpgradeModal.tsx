@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import type { LimitKind } from '@/lib/vocab/limit';
 import { LX_Z } from '@/lib/vocab/ui';
 import { useLxDialog } from '@/hooks/useLxDialog';
+import { sheetMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Props {
   /** Which free daily limit was hit. Omit for a plain "get unlimited" prompt. */
@@ -33,23 +34,22 @@ export default function UpgradeModal({ kind, onClose }: Props) {
     : kind === 'quizzes'
       ? "You've used today's free quizzes (2/day)"
       : 'Get unlimited LexiCore';
+  const reduced = useLxReducedMotion();
   const dialogRef = useLxDialog<HTMLDivElement>(true, onClose);
 
   return (
     <AnimatePresence>
       <motion.div
         key="backdrop"
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        {...scrimMotion}
         onClick={onClose}
-        style={{ position: 'fixed', inset: 0, zIndex: LX_Z.modal, background: 'rgba(5,5,7,0.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}
+        style={{ position: 'fixed', inset: 0, zIndex: LX_Z.modal, background: 'rgb(8 8 7 / 0.6)' }}
       />
       <motion.div
         key="sheet"
         ref={dialogRef} tabIndex={-1}
         role="dialog" aria-modal="true" aria-label={title}
-        initial={{ y: '100%' }}
-        animate={{ y: 0, transition: { type: 'spring' as const, stiffness: 340, damping: 34 } }}
-        exit={{ y: '100%', transition: { duration: 0.22 } }}
+        {...sheetMotion(reduced)}
         style={{
           position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: LX_Z.modal + 1,
           maxWidth: 560, margin: '0 auto',
@@ -59,6 +59,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
         }}
       >
         <button
+          className="lx-press"
           onClick={onClose} aria-label="Close"
           style={{
             position: 'absolute', top: 16, right: 16, width: 32, height: 32, borderRadius: '50%',
@@ -78,6 +79,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
         </p>
 
         <Link
+          className="lx-press"
           href="/lexicore/upgrade"
           style={{
             display: 'block', textAlign: 'center', padding: 14, borderRadius: 12,
@@ -88,6 +90,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
           Upgrade for ৳200
         </Link>
         <Link
+          className="lx-press"
           href="/vocab/home"
           style={{
             display: 'block', textAlign: 'center', padding: 12, marginTop: 8, borderRadius: 12,

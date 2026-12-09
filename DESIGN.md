@@ -224,7 +224,7 @@ Use an elevated rounded track with 4 px inner padding and a surface active pill.
 - Thin task bars are 3 px high with rounded ends and a semantic glow.
 - The Home goal uses a 116 px circular progress ring with an 8 px stroke.
 - Small status rings may frame avatars or icons.
-- Progress animates to the new value but becomes instant when reduced motion is active.
+- Progress fills with `scaleX` (never width) at `base`, and jumps to the new value when reduced motion is active.
 
 ### Sheets and dialogs
 
@@ -265,7 +265,7 @@ The four active screens are:
 3. **Pace/deadline.** A date choice and derived words-per-day pace. Present the recommended choice prominently, allow a date input, summarize the calculated pace in a surface card, then continue with a full-width CTA.
 4. **Learning sprint and recall.** Teach three real words one at a time. The starter card first shows the word; tapping reveals its definition/example. A separate speaker control plays pronunciation. After word three, show a definition and three word options. Correct selection turns success green and leads to “You remembered [word].” Wrong selection turns red, explains briefly, and allows retry.
 
-Transitions slide/fade left between stages in roughly 220 ms. Onboarding must deliver a real successful recall before completion; a decorative feature tour is not part of this gate.
+Each stage enters 12 px from the travel direction with a fade (160 ms, enter-only). Onboarding must deliver a real successful recall before completion; a decorative feature tour is not part of this gate.
 
 ### 9.3 Home
 
@@ -409,21 +409,34 @@ Help is accessible from Home. It explains how points, streaks, sessions, themes,
 
 ## 10. Motion, sound, and haptics
 
-The motion language is springy but controlled:
+**Direction: "rise and settle".** Things arrive from slightly below and settle into place; rewards rise toward the user. Most interactions get a response, in tiers, so effort and reward are felt without the app getting noisy: **press < answer < points < streak/combo < celebrate**. Full rationale, specs and the approved tiles: `design-lab/lexicore/C/` (MOTION-TOKENS.md, SPECS.md, index.html).
 
-- Tap compression: `100–150 ms` or spring equivalent.
-- Content/state transition: `150–250 ms`.
-- Sheet/modal entrance: up to `350 ms`.
-- Common spring: stiffness around `320–440`, damping around `26–34`.
-- Route content typically fades and moves `8–16 px` vertically.
-- Tab pills and active navigation indicators use shared-layout spring motion.
-- Flashcards use flip/reveal plus one compositor-driven sheen lasting about `900 ms`.
+Tokens (CSS `--lx-dur-*` / `--lx-ease-*` in `globals.css`; framer equivalents in `src/lib/vocab/motion.ts`):
 
-Routine navigation never waits for animation. Confetti, richer glow, and stronger sound/haptics are limited to earned badges, successful session completion, meaningful streaks, or game results.
+| Token | Value | Used for |
+|---|---|---|
+| press | 100 ms | Button/option press |
+| quick | 160 ms | Card enter, answer feedback, chip pop, route fade, toast exit |
+| base | 240 ms | Flip, progress fill, toast enter, sheet close (220 ms) |
+| sheet | 320 ms | Sheet open (`cubic-bezier(.32,.72,0,1)`) |
+| reward | 480 ms | "+N" float, ring ping, combo burst, particles |
+| celebrate | 900 ms cap | Badge unlock, quiz complete, game results; then still |
 
-Respect system `prefers-reduced-motion` and the in-app Reduce Motion toggle. In reduced mode, replace translation/flip/sweep with near-instant fades, stop infinite float/rotate effects, and never remove information.
+Easings: `out` `cubic-bezier(.23,1,.32,1)` (default), `sheet`, `pop` `cubic-bezier(.34,1.56,.64,1)` (rewards only). Springs: press (600/32), pop (420/18, celebrate tier only).
 
-Sound/haptic vocabulary includes tap, flip, correct/got-it, unsure, missed/wrong, and completion. Feedback preferences persist. The app first unlocks browser audio after a user gesture and uses native haptics where available.
+Shared pieces:
+- **Press:** `.lx-press` on every tappable: sinks 1px, scales to .97 (`.lx-press-lg` .98 for big cards) and shades under the finger, springs back on release. CSS only; no `whileTap`.
+- **Answers:** correct = success state + ✓ pop-in + one card stamp (1 → 1.02 → 1); wrong = one short shake (0, −4, 4, −2, 0 px) and the right answer shown.
+- **Numbers:** `RollingNumber` / `AnimatedNumber` show the final value at once; only changed digits roll up. `PointsFloat` adds a "+N" that rises and fades (gold only when a bonus is included).
+- **Streaks and combos:** `StreakChip`: ×N ticks with a chip pop; every 5th in a row a ring pings and the bonus label rises (gold in games, neutral in study quizzes, where it appears from 3 in a row and changes no score).
+- **Celebrations:** `Burst` (≤12 particles), badge unlock (rise with one settle, one gold sheen, staggered text, particles), queued one at a time.
+- **Cards and routes:** card swaps are enter-only (12 px in the travel direction); routes fade in (opacity only, no exit); sheets slide up from the thumb.
+
+Rules: transform and opacity only; final values from frame 0 (a frozen WebView frame must read correctly); no infinite loops except loaders and the Word Charge low-time ring; stagger 40 ms, max 5 items; no `mode="wait"` on frequent swaps; no full-screen backdrop blur. Routine navigation never waits for animation.
+
+Respect system `prefers-reduced-motion` and the in-app Reduce Motion toggle (`html[data-lx-motion]`, `useLxReducedMotion()`): drop translation, scale, flip, shake, particles and floats; keep colour/state changes, icons, final values and short fades. Never remove information.
+
+Sound/haptic vocabulary includes tap, flip, correct/got-it, unsure, missed/wrong, completion, level-up (combo) and badge. Haptics and sound are extras; every interaction works without them. Feedback preferences persist. The app first unlocks browser audio after a user gesture and uses native haptics where available.
 
 ## 11. Responsive behavior
 

@@ -11,11 +11,12 @@
  */
 
 import { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotionConfig } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingFlashcard';
 import { CardStyleChips, PrimaryButton } from '@/components/vocab/onboarding/ui';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { cardEnter, modalMotion, riseIn, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Syllabus { id: number; name: string; description: string | null }
 
@@ -34,7 +35,7 @@ export default function ReducedOnboardingModal({
   sampleWord: LivingCardWord | null;
   onDone: () => void;
 }) {
-  const reduce = useReducedMotionConfig() ?? false;
+  const reduce = useLxReducedMotion();
   const [stage, setStage]     = useState<Stage>(sampleWord ? 'card' : 'syllabus');
   const [flipped, setFlipped] = useState(false);
   const [prefs, setPrefs]     = useState<CardPrefs>(initialPrefs);
@@ -76,20 +77,16 @@ export default function ReducedOnboardingModal({
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...scrimMotion}
         style={{
           position: 'fixed', inset: 0, zIndex: LX_Z.modal,
-          background: 'rgba(0,0,0,0.6)',
+          background: 'rgb(8 8 7 / 0.6)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: 20,
         }}
       >
         <motion.div
-          initial={{ opacity: 0, y: 16, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          {...modalMotion(reduce)}
           style={{
             background: 'var(--color-lx-surface)',
             border: '1px solid var(--color-lx-border)',
@@ -104,14 +101,11 @@ export default function ReducedOnboardingModal({
             gap: '1.25rem',
           }}
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false}>
             {stage === 'card' && sampleWord && (
               <motion.div
                 key="card"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: reduce ? 0.12 : 0.24, ease: [0.4, 0, 0.2, 1] }}
+                {...cardEnter(reduce)}
                 className="flex flex-col gap-4"
               >
                 <Header
@@ -133,10 +127,7 @@ export default function ReducedOnboardingModal({
                 <AnimatePresence>
                   {flipped && (
                     <motion.div
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: reduce ? 0.12 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      {...riseIn(reduce)}
                       className="flex flex-col gap-3"
                     >
                       <CardStyleChips prefs={prefs} setPrefs={setPrefs} />
@@ -150,10 +141,7 @@ export default function ReducedOnboardingModal({
             {stage === 'syllabus' && (
               <motion.div
                 key="syllabus"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: reduce ? 0.12 : 0.24, ease: [0.4, 0, 0.2, 1] }}
+                {...cardEnter(reduce)}
                 className="flex flex-col gap-4"
               >
                 <Header
@@ -165,13 +153,11 @@ export default function ReducedOnboardingModal({
                   {syllabuses.map(s => {
                     const on = chosen.has(s.id);
                     return (
-                      <motion.button
+                      <button
                         key={s.id}
                         onClick={() => toggle(s.id)}
-                        whileTap={{ scale: 0.96 }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 15 }}
                         aria-pressed={on}
-                        className="rounded-2xl px-4 py-3.5 text-left"
+                        className="lx-press lx-press-lg rounded-2xl px-4 py-3.5 text-left"
                         style={{
                           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                           background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
@@ -186,7 +172,7 @@ export default function ReducedOnboardingModal({
                             {s.description}
                           </span>
                         )}
-                      </motion.button>
+                      </button>
                     );
                   })}
                 </div>

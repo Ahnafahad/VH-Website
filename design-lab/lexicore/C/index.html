@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LexiCore C · motion contact sheet</title>
+<style>
+:root{
+  --base:#0E0E0D;--surface:#191817;--elev:#242321;--border:#33322F;
+  --tp:#EDEBE6;--ts:#B9B5AE;--tm:#9E9C96;--red:#C4303E;--danger:#F2787F;
+  --gold:#D9A441;--ok:#67BE84;--action:#EDEBE6;--onaction:#0E0E0D;
+  --out:cubic-bezier(.23,1,.32,1);--sheet:cubic-bezier(.32,.72,0,1);--pop:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#080807;color:var(--tp);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px}
+.top{max-width:1100px;margin:0 auto 24px}
+h1{font-size:22px;margin:0 0 6px}
+.top p{color:var(--ts);margin:4px 0;max-width:780px}
+.ctrl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ctrl button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--tp);font:600 14px system-ui;cursor:pointer}
+.tile{max-width:1100px;margin:0 auto 24px;border:1px solid var(--border);border-radius:16px;padding:16px;background:#0B0B0A}
+.tile h2{font-size:17px;margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.id{font:700 13px ui-monospace,Menlo,monospace;color:var(--gold);letter-spacing:.02em}
+.star{color:var(--gold)}
+.meta{color:var(--ts);font-size:13px;margin:6px 0 12px}
+.meta b{color:var(--tp);font-weight:600}
+.frames{display:flex;gap:16px;flex-wrap:wrap}
+.fw{width:390px;max-width:100%}
+.lab{font-size:11px;color:var(--tm);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em}
+.phone{position:relative;width:100%;height:320px;background:var(--base);border:1px solid var(--border);border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,.phone:focus-visible{outline:2px solid var(--tp);outline-offset:2px}
+/* lab page: OS reduced-motion turns off auto-replay and CSS press motion; the full-motion frames still demo on click */
+@media (prefers-reduced-motion: reduce){.v-a .btn,.v-b .btn,.v-b .btn::after,.opt{transition:none}}
+@media (max-width:520px){body{padding:12px}.tile{padding:12px}}
+
+/* shared bits */
+.hint{font-size:12px;color:var(--tm)}
+.row{display:flex;gap:10px;width:100%;justify-content:center}
+.btn{position:relative;overflow:hidden;min-height:48px;padding:0 22px;border-radius:12px;border:0;font:650 15px system-ui;background:var(--action);color:var(--onaction);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn.red{background:var(--red);color:#fff}
+.btn.out{background:transparent;border:1px solid var(--border);color:var(--tp)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+.card{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.q{font-size:12px;color:var(--ts);text-transform:uppercase;letter-spacing:.06em}
+.word{font:600 22px Georgia,"Times New Roman",serif}
+.opt{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--base);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--tp);font-size:15px;transition:border-color 160ms var(--out),background-color 160ms var(--out)}
+.dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--tm);display:grid;place-items:center;flex:none}
+.dot i{width:8px;height:8px;border-radius:50%;background:var(--tp);transform:scale(0);opacity:0}
+.opt .ic{margin-left:auto;font-weight:800;opacity:0}
+.opt.sel{border-color:var(--tp)}
+.opt.ok{border-color:var(--ok);background:color-mix(in oklab,var(--ok) 14%,var(--base))}
+.opt.ok .ic{color:var(--ok)}
+.opt.bad{border-color:var(--danger);background:color-mix(in oklab,var(--danger) 12%,var(--base))}
+.opt.bad .ic{color:var(--danger)}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--elev);border:1px solid var(--border);font:650 14px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.big{height:44px;padding:0 18px;font-size:20px}
+.float{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:700 15px system-ui;color:var(--tp);opacity:0;pointer-events:none;white-space:nowrap}
+.cell{display:inline-block;overflow:hidden;height:1.2em;line-height:1.2em;vertical-align:bottom}
+.col{display:flex;flex-direction:column}
+.col span{height:1.2em;line-height:1.2em}
+.pt{position:absolute;width:6px;height:6px;border-radius:2px;pointer-events:none;opacity:0}
+.ring{position:absolute;inset:0;border-radius:inherit;border:2px solid var(--gold);opacity:0;pointer-events:none}
+.bg-list{position:absolute;inset:20px;display:flex;flex-direction:column;gap:10px}
+.bg-list i{display:block;height:52px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.bar{width:100%;height:8px;border-radius:999px;background:var(--elev);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--tp);transform-origin:left center}
+
+/* C1 press variants */
+.v-a .btn{transition:transform 100ms var(--out)}
+.v-a .btn:active,.v-a .btn.pressed{transform:scale(.97)}
+.v-b .btn{transition:transform 260ms cubic-bezier(.3,1.45,.5,1)}
+.v-b .btn::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity 100ms var(--out)}
+.v-b .btn:active,.v-b .btn.pressed{transform:translateY(1px) scale(.97);transition-duration:100ms;transition-timing-function:var(--out)}
+.v-b .btn:active::after,.v-b .btn.pressed::after{opacity:.12}
+.rm .btn,.rm .btn::after{transition:opacity 0s!important}
+.rm .btn:active,.rm .btn.pressed{transform:none!important;opacity:.85}
+
+/* C5 / C6 */
+.fc{width:100%;height:150px;border-radius:16px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;text-align:center;font:600 26px Georgia,serif}
+.fc small{display:block;font:400 12px system-ui;color:var(--tm);margin-top:4px}
+.flip{width:100%;height:170px;perspective:900px;cursor:pointer}
+.fl-in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;text-align:center;padding:16px}
+.face.back{transform:rotateY(180deg);font:400 16px/1.4 system-ui;color:var(--ts)}
+.face.back b{display:block;color:var(--tp);font:600 17px Georgia,serif;margin-bottom:6px}
+.rm .fl-in{transform-style:flat}
+.rm .face.back{transform:none;opacity:0}
+
+/* C7 sheet */
+.scrim{position:absolute;inset:0;background:rgba(5,5,4,.6);opacity:0;pointer-events:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--elev);border-top-left-radius:20px;border-top-right-radius:20px;padding:10px 18px 18px;display:flex;flex-direction:column;gap:10px;transform:translateY(100%)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--border);align-self:center}
+.srow{padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px;color:var(--ts)}
+.rm .sheet{transform:none;opacity:0}
+
+/* C8 */
+.pw{width:100%;display:flex;flex-direction:column;gap:12px}
+.pl{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ts)}
+.pct{font:650 28px system-ui;font-variant-numeric:tabular-nums}
+
+/* C9 */
+.flame-wrap{position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border)}
+.flame-wrap img{width:40px;height:40px}
+.sn{font:700 30px system-ui;font-variant-numeric:tabular-nums}
+.sn small{font:500 15px system-ui;color:var(--ts)}
+
+/* C10 */
+.res{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.rh{position:relative;overflow:hidden;font:600 22px Georgia,serif;padding:0 6px}
+.glint{position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(217,164,65,.55),transparent);transform:translateX(-120%);pointer-events:none}
+.score{font:700 34px system-ui;font-variant-numeric:tabular-nums}
+.score small{font-size:18px;color:var(--tm)}
+.stats{display:flex;gap:8px;width:100%}
+.st{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;font-size:11px;color:var(--tm);text-align:center}
+.st b{display:block;font:650 16px system-ui;color:var(--tp)}
+
+/* C11 badge */
+.scrim2{position:absolute;inset:0;background:rgba(8,8,7,.78)}
+.bdg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px}
+.medal{position:relative;width:104px;height:104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#2E2A22,#191817);border:1.5px solid color-mix(in oklab,var(--gold) 70%,transparent)}
+.medal img{width:72px;height:72px}
+.sheen{position:absolute;top:-10%;bottom:-10%;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,240,210,.45),transparent);transform:translateX(-160%) skewX(-12deg)}
+.bn{font:600 20px Georgia,serif}
+.bd{font-size:13px;color:var(--ts)}
+
+/* C12 toast */
+.toast{position:absolute;left:16px;right:16px;bottom:18px;display:flex;gap:12px;align-items:center;background:var(--elev);border:1px solid var(--border);border-radius:14px;padding:12px 14px;opacity:0}
+.toast .ti{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--ok) 20%,var(--elev));color:var(--ok);font-weight:800;flex:none}
+.toast b{display:block;font-size:14px}
+.toast span.s{font-size:12px;color:var(--ts)}
+
+/* Game C1/C2 */
+.pips{display:flex;gap:8px}
+.pips i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--border);display:block}
+.pips i.on{background:var(--tp);border-color:var(--tp)}
+.combo{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font:700 15px system-ui;color:var(--gold);opacity:0;white-space:nowrap}
+.lbl{font-size:12px;color:var(--tm);text-transform:uppercase;letter-spacing:.08em}
+.answers{display:flex;gap:6px;font:700 16px system-ui;color:var(--ok);min-height:24px}
+.answers span{opacity:0}
+
+/* Game C3 */
+.layer{position:absolute;inset:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.gt{font:600 28px Georgia,serif}
+.gs{font-size:14px;color:var(--ts)}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>LexiCore C · motion contact sheet</h1>
+  <p>Each tile shows <b>full motion</b> on the left and <b>reduced motion</b> on the right, in 390px frames. Click a frame to replay; buttons and cards inside can be pressed for real. ⭐ = my pick.</p>
+  <p>Direction: <b>"rise and settle"</b>. Things arrive from slightly below and settle; rewards rise toward you. Tiers: press &lt; answer &lt; points &lt; streak/combo &lt; celebrate (≤900ms). Tokens: <code>MOTION-TOKENS.md</code>. Specs: <code>SPECS.md</code>.</p>
+  <div class="ctrl"><button id="all">Replay all visible</button><button id="loop">Auto-replay: on</button></div>
+</div>
+<main id="tiles"></main>
+
+<script>
+const E={out:'cubic-bezier(.23,1,.32,1)',sheet:'cubic-bezier(.32,.72,0,1)',pop:'cubic-bezier(.34,1.56,.64,1)'};
+const D={press:100,quick:160,base:240,sheet:320,reward:480,celebrate:900};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function A(el,kf,dur,ease='out',o={}){if(!el)return Promise.resolve();return el.animate(kf,{duration:dur,easing:E[ease]||ease,fill:'both',...o}).finished.catch(()=>{})}
+const fadeIn=(el,delay=0)=>A(el,[{opacity:0},{opacity:1}],120,'ease-out',{delay});
+const fadeOut=(el,delay=0)=>A(el,[{opacity:1},{opacity:0}],120,'ease-out',{delay,fill:'forwards'});
+const rise=(el,delay=0,y=8,dur=D.quick)=>A(el,[{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}],dur,'out',{delay});
+const pop=(el,delay=0,s=1.12)=>A(el,[{transform:'scale(1)'},{transform:`scale(${s})`,offset:.45},{transform:'scale(1)'}],D.quick+60,'out',{delay});
+const $=(r,s)=>r.querySelector(s), $$=(r,s)=>[...r.querySelectorAll(s)];
+function press(btn,ms=140){btn.classList.add('pressed');setTimeout(()=>btn.classList.remove('pressed'),ms)}
+function odo(cell,from,to,rm,delay=0){
+  if(rm){setTimeout(()=>cell.textContent=to,delay);return}
+  cell.innerHTML=`<span class="col"><span>${from}</span><span>${to}</span></span>`;
+  A(cell.firstChild,[{transform:'translateY(0)'},{transform:'translateY(-50%)'}],D.quick+40,'out',{delay});
+}
+function burst(host,target,n,colors,delay){
+  const hr=host.getBoundingClientRect(),tr=target.getBoundingClientRect();
+  const cx=tr.left-hr.left+tr.width/2, cy=tr.top-hr.top+tr.height/2;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i');p.className='pt';p.style.left=cx+'px';p.style.top=cy+'px';p.style.background=colors[i%colors.length];host.appendChild(p);
+    const a=(i/n)*Math.PI*2+(i%2?.18:-.12), d=tr.width/2+18+(i%3)*14;
+    A(p,[{transform:'translate(-50%,-50%) scale(1)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.06},
+         {transform:`translate(calc(-50% + ${(Math.cos(a)*d).toFixed(1)}px),calc(-50% + ${(Math.sin(a)*d).toFixed(1)}px)) scale(.4)`,opacity:0}],D.reward,'out',{delay});
+  }
+}
+const QUIZ=`<div class="card"><div class="q">Choose the meaning</div><div class="word">Ephemeral</div>
+<div class="opt"><span class="dot"><i></i></span>Lasting forever<span class="ic"></span></div>
+<div class="opt"><span class="dot"><i></i></span>Short-lived<span class="ic"></span></div>
+<div class="opt"><span class="dot"><i></i></span>Very bright<span class="ic"></span></div></div>`;
+function choose(opt,rm){
+  opt.classList.add('sel');
+  if(!rm) A(opt,[{transform:'scale(1)'},{transform:'scale(.98)'},{transform:'scale(1)'}],D.press*2);
+  const i=$(opt,'.dot i'); if(rm){i.style.transform='none';i.style.opacity=1} else A(i,[{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1}],D.quick,'pop');
+}
+function mark(opt,good,rm){
+  opt.classList.remove('sel');opt.classList.add(good?'ok':'bad');
+  const ic=$(opt,'.ic');ic.textContent=good?'✓':'✕';
+  if(rm){ic.style.opacity=1} else A(ic,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],D.quick,'pop');
+}
+const ASSET='../../../public/lexicore-assets/';
+
+const TILES=[
+{id:'Motion C1a',name:'Button press: plain',spec:'S1',skill:'transitions-dev + Emil',
+ time:'press: scale to 0.97 in 100ms, ease-out; release the same way',
+ idea:'Minimal press. It works, but feels more like a web link than a physical button.',
+ cls:'v-a',noReplayClick:true,
+ html:`<div class="row"><button class="btn">Start review</button><button class="btn red">Play</button></div><div class="hint">Press and hold the buttons</div>`,
+ play:async r=>{for(const b of $$(r,'.btn')){await wait(350);press(b)}}},
+{id:'Motion C1b',star:1,name:'Button press: physical',spec:'S1',skill:'transitions-dev + Emil',
+ time:'press: sink 1px, scale 0.97 and a 12% shade, 100ms ease-out; release: 260ms with a small overshoot',
+ idea:'"Feels like a button click": it sinks and darkens under the finger, then springs back slightly.',
+ cls:'v-b',noReplayClick:true,
+ html:`<div class="row"><button class="btn">Start review</button><button class="btn red">Play</button></div><div class="hint">Press and hold the buttons</div>`,
+ play:async r=>{for(const b of $$(r,'.btn')){await wait(350);press(b)}}},
+{id:'Motion C2',star:1,name:'Correct answer',spec:'S2 + S3',skill:'transitions-dev (success check)',
+ time:'select: dot pops in 160ms; correct: ✓ pops in 160ms, card stamps 1 → 1.02 → 1 in 240ms ease-out',
+ idea:'The pick registers instantly, then the card does one confident "stamp". Points follow (C4).',
+ html:QUIZ,
+ play:async(r,rm)=>{const o=$$(r,'.opt'),c=$(r,'.card');await wait(400);choose(o[1],rm);await wait(380);mark(o[1],true,rm);
+   if(!rm)A(c,[{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],D.base)}},
+{id:'Motion C3',star:1,name:'Wrong answer',spec:'S4',skill:'transitions-dev (error shake)',
+ time:'shake on X: 0, −4, 4, −2, 0 px in 160ms ease-out; correct option marked at the same moment',
+ idea:'A short head-shake, not a punishment. The right answer is shown straight away.',
+ html:QUIZ,
+ play:async(r,rm)=>{const o=$$(r,'.opt'),c=$(r,'.card');await wait(400);choose(o[0],rm);await wait(380);mark(o[0],false,rm);mark(o[1],true,rm);
+   if(!rm)A(c,[{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(-2px)'},{transform:'translateX(0)'}],D.quick)}},
+{id:'Motion C4a',star:1,name:'Points +N: chip pop + float',spec:'S5',skill:'transitions-dev (number pop-in)',
+ time:'total changes at once; chip pops 1 → 1.12 → 1 in ~220ms; "+10" rises 24px and fades in 480ms',
+ idea:'The final number is always right; the reward rises toward you. Works in a frozen frame.',
+ html:`<div class="chip big"><span style="color:var(--gold)">★</span><span class="num">240</span><span class="float">+10</span></div><div class="hint">Final value first; +10 rises</div>`,
+ play:async(r,rm)=>{const ch=$(r,'.chip'),f=$(r,'.float');await wait(450);$(r,'.num').textContent='250';
+   if(rm){f.style.opacity=1;f.style.transform='translate(-50%,-22px)';await wait(800);f.style.opacity=0;return}
+   pop(ch);A(f,[{opacity:0,transform:'translate(-50%,0)'},{opacity:1,transform:'translate(-50%,-10px)',offset:.25},{opacity:0,transform:'translate(-50%,-24px)'}],D.reward)}},
+{id:'Motion C4b',name:'Points +N: digit roll',spec:'S5 (alt)',skill:'transitions-dev (spinning counter)',
+ time:'only the changed digit rolls up in 200ms ease-out, plus the same "+10" float',
+ idea:'More "slot-machine". The digit is in motion for 200ms, which slightly bends the final-value-first rule.',
+ html:`<div class="chip big"><span style="color:var(--gold)">★</span><span>2<span class="cell">4</span>0</span><span class="float">+10</span></div><div class="hint">Changed digit rolls</div>`,
+ play:async(r,rm)=>{const f=$(r,'.float');await wait(450);odo($(r,'.cell'),4,5,rm);
+   if(rm){f.style.opacity=1;f.style.transform='translate(-50%,-22px)';await wait(800);f.style.opacity=0;return}
+   A(f,[{opacity:0,transform:'translate(-50%,0)'},{opacity:1,transform:'translate(-50%,-10px)',offset:.25},{opacity:0,transform:'translate(-50%,-24px)'}],D.reward)}},
+{id:'Motion C5',star:1,name:'Card forward / back',spec:'S11',skill:'transitions-dev (page side-by-side, enter-only)',
+ time:'new card enters from 12px in the travel direction with a fade, 160ms ease-out; the old card leaves instantly',
+ idea:'Direction you can feel, without the 500ms slide. Try Next / Back.',
+ html:`<div class="fc"><div>Ephemeral<small>1 / 3</small></div></div><div class="row"><button class="btn out sm b">Back</button><button class="btn sm n">Next</button></div>`,
+ play:async(r,rm)=>{const W=['Ephemeral','Lucid','Candor'];let i=0;const fc=$(r,'.fc');
+   const go=d=>{i=(i+d+3)%3;fc.innerHTML=`<div>${W[i]}<small>${i+1} / 3</small></div>`;
+     rm?A(fc.firstChild,[{opacity:0},{opacity:1}],80):A(fc.firstChild,[{opacity:0,transform:`translateX(${d*12}px)`},{opacity:1,transform:'none'}],D.quick)};
+   $(r,'.n').onclick=e=>{e.stopPropagation();go(1)};$(r,'.b').onclick=e=>{e.stopPropagation();go(-1)};
+   await wait(500);go(1);await wait(700);go(1);await wait(700);go(-1)}},
+{id:'Motion C6',star:1,name:'Flashcard flip',spec:'S12',skill:'transitions-dev + Jakub',
+ time:'rotateY 0 → 180° in 240ms ease-out (was 460ms); reduced: 120ms crossfade',
+ idea:'Half the old duration, so the flip feels instant but still physical. Tap the card.',
+ html:`<div class="flip"><div class="fl-in"><div class="face"><div><div class="word">Ephemeral</div><div class="hint">tap to flip</div></div></div><div class="face back"><div><b>Lasting a very short time</b>"Fame on social media is often ephemeral."</div></div></div></div>`,
+ play:async(r,rm)=>{const fi=$(r,'.fl-in'),[f,b]=$$(r,'.face');let up=false;
+   const t=()=>{up=!up;if(rm){A(f,[{opacity:up?1:0},{opacity:up?0:1}],120);A(b,[{opacity:up?0:1},{opacity:up?1:0}],120);return}
+     A(fi,[{transform:`rotateY(${up?0:180}deg)`},{transform:`rotateY(${up?180:0}deg)`}],D.base)};
+   $(r,'.flip').onclick=e=>{e.stopPropagation();t()};await wait(500);t();await wait(1300);t()}},
+{id:'Motion C7',star:1,name:'Sheet open / close',spec:'S13',skill:'transitions-dev (drawer) + apple-design',
+ time:'open: slides up in 320ms (iOS-style sheet curve); close: 220ms ease-out; scrim fades with it',
+ idea:'Quiz settings and the other sheets come up from the thumb and settle. Close is faster than open.',
+ html:`<div class="bg-list"><i></i><i></i><i></i><i></i></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><b>Quiz settings</b><div class="srow">10 questions</div><div class="srow">Mixed difficulty</div><button class="btn sm">Start quiz</button></div>`,
+ play:async(r,rm)=>{const s=$(r,'.sheet'),sc=$(r,'.scrim');await wait(350);
+   if(rm){fadeIn(sc);fadeIn(s);await wait(1300);fadeOut(sc);fadeOut(s);return}
+   A(sc,[{opacity:0},{opacity:1}],D.sheet);A(s,[{transform:'translateY(100%)'},{transform:'translateY(0)'}],D.sheet,'sheet');await wait(1300);
+   A(sc,[{opacity:1},{opacity:0}],220,'out',{fill:'forwards'});A(s,[{transform:'translateY(0)'},{transform:'translateY(100%)'}],220,'out',{fill:'forwards'})}},
+{id:'Motion C8',star:1,name:'Progress / mastery bar',spec:'S15',skill:'animation-performance (scaleX, not width)',
+ time:'bar grows with scaleX in 240ms ease-out; crossing a level pops the label (~220ms)',
+ idea:'The number is final at once; the bar catches up; a level change gets a small pop.',
+ html:`<div class="pw"><div class="pl"><span>Mastery</span><span class="chip lvl">Level 2</span></div><div class="bar"><i style="transform:scaleX(.4)"></i></div><div class="pct">40%</div></div>`,
+ play:async(r,rm)=>{const b=$(r,'.bar i'),l=$(r,'.lvl');await wait(450);$(r,'.pct').textContent='72%';
+   if(rm){b.style.transform='scaleX(.72)';l.textContent='Level 3';return}
+   await A(b,[{transform:'scaleX(.4)'},{transform:'scaleX(.72)'}],D.base);l.textContent='Level 3';pop(l)}},
+{id:'Motion C9',star:1,name:'Daily streak +1 (home)',spec:'S8',skill:'transitions-dev (spinning counter) + Jhey',
+ time:'ember rises 4px and settles (pop, 240ms); number rolls 6 → 7 in 200ms; one gold ring ping out 480ms',
+ idea:'Once a day, the first time you open home after studying. Small, warm and unmistakable.',
+ html:`<div class="flame-wrap"><img alt="" src="${ASSET}home/streak-ember.svg"><span class="ring"></span></div><div class="sn"><span class="cell">6</span> <small>day streak</small></div><div class="hint">First session today: 6 → 7</div>`,
+ play:async(r,rm)=>{await wait(450);odo($(r,'.cell'),6,7,rm);if(rm)return;
+   A($(r,'.flame-wrap img'),[{transform:'translateY(4px) scale(.9)'},{transform:'none'}],D.base,'pop');
+   A($(r,'.ring'),[{opacity:.7,transform:'scale(1)'},{opacity:0,transform:'scale(1.8)'}],D.reward,'out',{delay:80})}},
+{id:'Motion C10',star:1,name:'Quiz complete / results',spec:'S6',skill:'choreograph (stagger 40ms, ≤900ms)',
+ time:'heading rises 160ms; bar fills 240ms; 3 stats stagger 40ms; ≥80% adds a gold glint and 12 particles, all done by 900ms',
+ idea:'One short sequence, then stillness. The score is readable from frame 0.',
+ html:`<div class="res"><div class="rh">Quiz complete<i class="glint"></i></div><div class="score">9<small> / 10</small></div><div class="bar"><i style="transform:scaleX(.9)"></i></div>
+ <div class="stats"><div class="st">Accuracy<b>90%</b></div><div class="st">Points<b>+120</b></div><div class="st">Best run<b>7</b></div></div></div>`,
+ play:async(r,rm)=>{const st=$$(r,'.st');
+   if(rm){fadeIn($(r,'.res'));return}
+   rise($(r,'.rh'));A($(r,'.bar i'),[{transform:'scaleX(0)'},{transform:'scaleX(.9)'}],D.base,'out',{delay:60});
+   st.forEach((s,i)=>rise(s,160+i*40));
+   A($(r,'.glint'),[{transform:'translateX(-120%)'},{transform:'translateX(260%)'}],D.base+120,'out',{delay:360});
+   burst(r,$(r,'.score'),12,['#D9A441','#EDEBE6','#B9B5AE'],420)}},
+{id:'Motion C11a',star:1,name:'Badge unlock: full',spec:'S9',skill:'cast (one signature moment) + Jhey',
+ time:'scrim 160ms; badge rises 12px with one settle overshoot (~420ms); gold sheen 240ms; text staggers 40ms; 12 particles end at 900ms',
+ idea:'"Beautifully animated" badges: one rich moment, then stillness. Queued, one badge at a time.',
+ html:`<div class="bg-list"><i></i><i></i><i></i><i></i></div><div class="scrim2"></div><div class="bdg"><div class="medal"><img alt="" src="${ASSET}badges/streak-7.svg"><i class="sheen"></i></div><div class="bn">Week Warrior</div><div class="bd">7 days in a row</div><button class="btn sm">Continue</button></div>`,
+ play:async(r,rm)=>{const m=$(r,'.medal'),t=[$(r,'.bn'),$(r,'.bd'),$(r,'.bdg .btn')],d=300;
+   if(rm){fadeIn($(r,'.scrim2'),d);fadeIn($(r,'.bdg'),d);return}
+   A($(r,'.scrim2'),[{opacity:0},{opacity:1}],D.quick,'out',{delay:d});
+   A(m,[{opacity:0,transform:'translateY(12px) scale(.9)'},{opacity:1,transform:'translateY(0) scale(1.04)',offset:.6},{opacity:1,transform:'scale(1)'}],420,'out',{delay:d+60});
+   A($(r,'.sheen'),[{transform:'translateX(-160%) skewX(-12deg)'},{transform:'translateX(320%) skewX(-12deg)'}],D.base+60,'out',{delay:d+300});
+   t.forEach((e,i)=>rise(e,d+360+i*40));
+   await wait(d);burst(r,m,12,['#D9A441','#EDEBE6','#D9A441','#B9B5AE'],420)}},
+{id:'Motion C11b',name:'Badge unlock: quiet',spec:'S9 (alt)',skill:'Emil (restraint)',
+ time:'scrim 160ms; badge rises 12px, no overshoot (240ms); one sheen; text staggers 40ms; no particles; done by ~600ms',
+ idea:'The calmer option: premium, but less of a moment.',
+ html:`<div class="bg-list"><i></i><i></i><i></i><i></i></div><div class="scrim2"></div><div class="bdg"><div class="medal"><img alt="" src="${ASSET}badges/streak-7.svg"><i class="sheen"></i></div><div class="bn">Week Warrior</div><div class="bd">7 days in a row</div><button class="btn sm">Continue</button></div>`,
+ play:async(r,rm)=>{const m=$(r,'.medal'),t=[$(r,'.bn'),$(r,'.bd'),$(r,'.bdg .btn')],d=300;
+   if(rm){fadeIn($(r,'.scrim2'),d);fadeIn($(r,'.bdg'),d);return}
+   A($(r,'.scrim2'),[{opacity:0},{opacity:1}],D.quick,'out',{delay:d});rise(m,d+60,12,D.base);
+   A($(r,'.sheen'),[{transform:'translateX(-160%) skewX(-12deg)'},{transform:'translateX(320%) skewX(-12deg)'}],D.base+60,'out',{delay:d+220});
+   t.forEach((e,i)=>rise(e,d+200+i*40))}},
+{id:'Motion C12',star:1,name:'Achievement toast',spec:'S10',skill:'transitions-dev (toast)',
+ time:'rises 16px with a fade in 240ms; icon pops; holds; leaves 8px down with a fade in 160ms',
+ idea:'Small wins (word mastered, level up) that don\'t deserve the full badge moment.',
+ html:`<div class="bg-list"><i></i><i></i><i></i><i></i></div><div class="toast"><span class="ti">✓</span><div><b>First word mastered</b><span class="s">"Ephemeral" is now Strong</span></div></div>`,
+ play:async(r,rm)=>{const t=$(r,'.toast'),d=300;
+   if(rm){fadeIn(t,d);fadeOut(t,d+1900);return}
+   rise(t,d,16,D.base);pop($(r,'.ti'),d+120,1.2);
+   A(t,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(8px)'}],D.quick,'out',{delay:d+1900,fill:'forwards'})}},
+{id:'Game C1',star:1,name:'Word Charge: streak tick + combo burst',spec:'S7',skill:'Jhey (play) + transitions-dev',
+ time:'each correct: pip pops, number rolls up (200ms), chip pops; every 5th: ring pings out 480ms and a gold "Combo +3" rises; a miss resets quietly in 160ms',
+ idea:'The game\'s existing combo (bonus every 5 in a row) finally shows on screen.',
+ html:`<div class="chip big" style="gap:2px;margin-top:28px">×<span class="cell">0</span><span class="ring" style="border-radius:999px"></span><span class="combo">Combo +3</span></div><div class="pips"><i></i><i></i><i></i><i></i><i></i></div><div class="lbl">Streak · 5 in a row = +3</div>`,
+ play:async(r,rm)=>{const ch=$(r,'.chip'),c=$(r,'.cell'),p=$$(r,'.pips i'),cb=$(r,'.combo');
+   for(let n=1;n<=5;n++){await wait(420);p[n-1].classList.add('on');odo(c,n-1,n,rm);
+     if(!rm){A(p[n-1],[{transform:'scale(.6)'},{transform:'scale(1)'}],D.quick,'pop');pop(ch)}}
+   if(rm){cb.style.opacity=1;cb.style.transform='translate(-50%,-26px)';await wait(1100);cb.style.opacity=0}
+   else{A($(r,'.ring'),[{opacity:.8,transform:'scale(1)'},{opacity:0,transform:'scale(1.8)'}],D.reward);
+     A(cb,[{opacity:0,transform:'translate(-50%,0)'},{opacity:1,transform:'translate(-50%,-14px)',offset:.3},{opacity:0,transform:'translate(-50%,-30px)'}],D.reward+300);await wait(1100)}
+   p.forEach(x=>x.classList.remove('on'));odo(c,5,0,true);if(!rm)A($(r,'.pips'),[{opacity:.3},{opacity:1}],D.quick)}},
+{id:'Game C2',name:'Quiz "in a row" chip (new UI, optional)',spec:'S7b',skill:'Jhey (play), toned down',
+ time:'chip rises in at 3 correct (160ms); ticks like Game C1; at 5 a neutral ring pings (480ms); no gold, no points',
+ idea:'Needs your yes: it adds a combo display to study quizzes (no scoring change). Leave it off to keep quizzes calmer.',
+ html:`<div class="answers"><span>✓</span><span>✓</span><span>✓</span><span>✓</span><span>✓</span></div><div class="chip" style="opacity:0;gap:4px"><span class="cell">3</span> in a row<span class="ring" style="border-radius:999px;border-color:var(--tp)"></span></div><div class="hint">Shown from 3 correct answers in a row</div>`,
+ play:async(r,rm)=>{const a=$$(r,'.answers span'),ch=$(r,'.chip'),c=$(r,'.cell');
+   for(let n=1;n<=5;n++){await wait(400);fadeIn(a[n-1]);
+     if(n===3){ch.style.opacity='';rm?fadeIn(ch):rise(ch)}
+     if(n>3){odo(c,n-1,n,rm);if(!rm)pop(ch)}}
+   if(!rm)A($(r,'.ring'),[{opacity:.6,transform:'scale(1)'},{opacity:0,transform:'scale(1.6)'}],D.reward)}},
+{id:'Game C3',star:1,name:'Game start / end',spec:'S16',skill:'choreograph (≤600ms)',
+ time:'start: title rises 160ms, holds, fades out 120ms, first card enters 160ms (≈600ms total); end: board dims to 30% in 160ms, result card rises over it',
+ idea:'No 3-2-1 countdown. You are playing in about half a second.',
+ html:`<div class="layer l1"><div class="gt">Word Charge</div><div class="gs">Round 1 · 3 lives</div></div><div class="layer l2" style="opacity:0">${QUIZ}</div><div class="layer l3" style="opacity:0"><div class="card" style="align-items:center;padding:22px;background:var(--elev)"><div class="gt">Round over</div><div class="gs">14 correct · +86 points</div></div></div>`,
+ play:async(r,rm)=>{const[l1,l2,l3]=$$(r,'.layer');l2.style.opacity='';l3.style.opacity='';
+   if(rm){A(l2,[{opacity:0},{opacity:0}],1,'linear');A(l3,[{opacity:0},{opacity:0}],1,'linear');fadeIn(l1);fadeOut(l1,380);fadeIn(l2,440);await wait(2000);
+     A(l2,[{opacity:1},{opacity:.3}],120,'linear',{fill:'forwards'});fadeIn(l3,120);return}
+   A(l3,[{opacity:0},{opacity:0}],1,'linear');
+   rise(l1);A(l1,[{opacity:1},{opacity:0}],120,'out',{delay:380,fill:'forwards'});
+   A(l2,[{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'none'}],D.quick,'out',{delay:440});
+   await wait(2000);A(l2,[{opacity:1},{opacity:.3}],D.quick,'out',{fill:'forwards'});
+   A(l3,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],D.quick,'out',{delay:120})}},
+];
+
+const root=document.getElementById('tiles'),frames={};
+for(const t of TILES){
+  const s=document.createElement('section');s.className='tile';s.id=t.id.replace(/\s+/g,'-');
+  s.innerHTML=`<h2><span class="id">${t.id}</span>${t.star?'<span class="star">⭐</span>':''}${t.name}</h2>
+  <div class="meta">${t.idea}<br><b>Spec</b> ${t.spec} · <b>Skill</b> ${t.skill}<br><b>Timing</b> ${t.time}</div>
+  <div class="frames"><div class="fw"><div class="lab">Full motion</div><div class="phone"></div></div><div class="fw"><div class="lab">Reduced motion</div><div class="phone"></div></div></div>`;
+  root.appendChild(s);
+  const ph=$$(s,'.phone');frames[t.id]={t,ph,s};
+  ph.forEach((p,i)=>p.addEventListener('click',e=>{if(t.noReplayClick&&e.target.closest('button'))return;run(t.id)}));
+}
+function run(id){const {t,ph}=frames[id];ph.forEach((p,i)=>{p.className='phone '+(t.cls||'')+(i?' rm':'');p.innerHTML=t.html;t.play(p,!!i)})}
+window.LX={run,ids:TILES.map(t=>t.id)};
+const visible=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>{const id=TILES.find(t=>t.id.replace(/\s+/g,'-')===e.target.id).id;
+  if(e.isIntersecting){if(!visible.has(id))run(id);visible.add(id)}else visible.delete(id)}),{threshold:.4});
+Object.values(frames).forEach(f=>{f.ph.forEach(p=>{p.innerHTML=f.t.html;p.className='phone '+(f.t.cls||'')+(p===f.ph[1]?' rm':'')});io.observe(f.s)});
+let loop=!/noloop/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lb=document.getElementById('loop');lb.textContent='Auto-replay: '+(loop?'on':'off');
+lb.onclick=()=>{loop=!loop;lb.textContent='Auto-replay: '+(loop?'on':'off')};
+document.getElementById('all').onclick=()=>visible.forEach(run);
+setInterval(()=>{if(loop)visible.forEach(run)},5200);
+</script>
+</body>
+</html>

@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { lxFs } from '@/lib/vocab/ui';
 
 interface Props {
@@ -120,11 +119,10 @@ export default function DemoSlideLayout({
       )}
 
       {/* CTA */}
-      <motion.button
-        whileTap={{ scale: 0.97 }}
+      <button
         onClick={onCta}
         disabled={ctaDisabled}
-        className="w-full rounded-xl py-3.5 text-base font-semibold"
+        className="lx-press w-full rounded-xl py-3.5 text-base font-semibold"
         style={{
           background: ctaDisabled
             ? 'var(--color-lx-elevated)'
@@ -133,11 +131,11 @@ export default function DemoSlideLayout({
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
           opacity:    ctaDisabled ? 0.5 : 1,
           cursor:     ctaDisabled ? 'not-allowed' : 'pointer',
-          transition: 'opacity 0.25s, background 0.25s',
+          transition: 'opacity var(--lx-dur-base) var(--lx-ease-out), background var(--lx-dur-base) var(--lx-ease-out), transform 260ms var(--lx-ease-release), filter var(--lx-dur-press) var(--lx-ease-out)',
         }}
       >
         {ctaLabel}
-      </motion.button>
+      </button>
 
       {/* Step label */}
       <p

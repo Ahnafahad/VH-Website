@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { signIn } from 'next-auth/react';
 import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingFlashcard';
 import LSays from '@/components/vocab/onboarding/L';
@@ -12,6 +12,7 @@ import { getAnonId } from '@/lib/analytics/tracker';
 import type { DiagnosticWord } from '@/lib/vocab/onboarding/diagnostic';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { lxFs } from '@/lib/vocab/ui';
+import { DUR, EASE, T, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 import { lxStep } from '@/lib/vocab/retention-events';
 
 type Stage = 'thesis' | 'card' | 'diagnostic' | 'read' | 'auth';
@@ -26,7 +27,7 @@ const DIAGNOSTIC_MAX_SECONDS  = 60;
 const WRONG_CAP               = 5;
 
 export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: LivingCardWord | null; resume?: string; from?: string }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useLxReducedMotion();
   // Arrived from the Facebook app's "Open in browser" link: the game result came
   // with them, so skip straight to sign-in.
   const [resumed] = useState(() => draftFromParam(resume));
@@ -98,7 +99,7 @@ export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: Livi
       }}
     >
       <div className="flex w-full max-w-lg flex-col px-5 md:max-w-xl lg:max-w-2xl">
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           {stage === 'thesis' && (
             <Fade key="thesis" reduce={reduce} skipEntrance>
               <Thesis onNext={() => setStage('card')} />
@@ -215,10 +216,8 @@ function CardStage({
       <AnimatePresence>
         {flipped && (
           <motion.div
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0.12 : 0.22, delay: reduce ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+            {...riseIn(reduce)}
+            exit={{ opacity: 0, transition: T.quick }}
             className="flex flex-col gap-3"
           >
             <CardStyleChips prefs={prefs} setPrefs={setPrefs} />
@@ -328,9 +327,9 @@ function Diagnostic({
 
       <div className="h-[2px] w-full overflow-hidden rounded-full" style={{ background: 'var(--color-lx-elevated)' }}>
         <motion.div
-          animate={{ width: `${(Math.max(0, DIAGNOSTIC_MAX_SECONDS - elapsed) / DIAGNOSTIC_MAX_SECONDS) * 100}%` }}
+          animate={{ scaleX: Math.max(0, DIAGNOSTIC_MAX_SECONDS - elapsed) / DIAGNOSTIC_MAX_SECONDS }}
           transition={{ duration: 1, ease: 'linear' }}
-          style={{ height: '100%', background: 'var(--color-lx-accent-gold)' }}
+          style={{ width: '100%', height: '100%', transformOrigin: 'left', background: 'var(--color-lx-accent-gold)' }}
         />
       </div>
 
@@ -361,6 +360,7 @@ function Diagnostic({
 
 /** Same floating-confirmation language as Word Charge's own correct-answer chip. */
 function DiagnosticPop({ onDone }: { onDone: () => void }) {
+  const reduce = useLxReducedMotion();
   useEffect(() => {
     const t = setTimeout(onDone, 900);
     return () => clearTimeout(t);
@@ -369,11 +369,12 @@ function DiagnosticPop({ onDone }: { onDone: () => void }) {
 
   return (
     <motion.div
-      initial={{ opacity: 1, y: 0, scale: 1 }}
-      animate={{ opacity: 0, y: -48 }}
-      transition={{ duration: 0.85, ease: 'easeOut' }}
+      initial={{ opacity: 1, y: 0 }}
+      animate={reduce ? { opacity: 1 } : { opacity: 0, y: -24 }}
+      transition={{ duration: DUR.reward, ease: EASE.out }}
       style={{
-        position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)',
+        x: '-50%',
+        position: 'absolute', top: -10, left: '50%',
         zIndex: 20, pointerEvents: 'none',
         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.85rem'), fontWeight: 700,
         color: 'var(--color-lx-success)',
@@ -424,10 +425,9 @@ function DiagnosticCard({ word, containerWidth, onCommit }: {
       drag="x"
       dragSnapToOrigin
       dragElastic={0.6}
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.97 }}
-      transition={{ duration: 0.12 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={T.quick}
       onDragStart={() => setDragging(true)}
       onDragEnd={handleDragEnd}
       whileTap={{ cursor: 'grabbing' }}
@@ -524,11 +524,9 @@ function DiagnosticCard({ word, containerWidth, onCommit }: {
 function ChoiceButton({ label, tone, onClick }: { label: string; tone: 'good' | 'bad'; onClick: () => void }) {
   const good = tone === 'good';
   return (
-    <motion.button
+    <button
       onClick={onClick}
-      whileTap={{ scale: 0.92 }}
-      transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-      className="flex-1 rounded-2xl py-5 text-base font-semibold"
+      className="lx-press lx-press-lg flex-1 rounded-2xl py-5 text-base font-semibold"
       style={{
         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         background: good ? 'rgba(46,204,113,0.12)' : 'var(--color-lx-elevated)',
@@ -538,7 +536,7 @@ function ChoiceButton({ label, tone, onClick }: { label: string; tone: 'good' | 
       }}
     >
       {label}
-    </motion.button>
+    </button>
   );
 }
 
@@ -570,15 +568,10 @@ function LRead({ answers, weakCount, reduce, onNext }: {
         ? `You held up against ${tierPhrase(highestCleared)}, then ${weakCount === 1 ? 'one word' : `${weakCount} words`} stopped announcing ${weakCount === 1 ? 'itself' : 'themselves'}.`
         : `${weakCount === 1 ? 'One word' : `${weakCount} words`} slipped. That's the interesting part.`;
 
-  const metricDelay = reduce ? 0 : 0.12;
-  const lineDelay    = reduce ? 0 : metricDelay + 0.3 + 0.03;
-
   return (
     <div className="flex flex-1 flex-col justify-center gap-8 py-10">
       <motion.span
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: reduce ? 0.1 : 0.18 }}
+        {...riseIn(reduce)}
         className="text-xs font-semibold tracking-[0.16em]"
         style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", color: 'var(--color-lx-accent-gold)' }}
       >
@@ -587,9 +580,7 @@ function LRead({ answers, weakCount, reduce, onNext }: {
 
       {testedCount > 0 && (
         <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduce ? 0.12 : 0.32, delay: metricDelay, ease: [0.22, 1, 0.36, 1] }}
+          {...riseIn(reduce, staggerDelay(1))}
           className="grid grid-cols-3 gap-3"
         >
           <ReadMetric value={testedCount} label="tested" />
@@ -599,9 +590,7 @@ function LRead({ answers, weakCount, reduce, onNext }: {
       )}
 
       <motion.div
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0.12 : 0.22, delay: lineDelay, ease: [0.22, 1, 0.36, 1] }}
+        {...riseIn(reduce, staggerDelay(2))}
         className="flex flex-col gap-4"
       >
         <LSays>{line}</LSays>
@@ -656,7 +645,7 @@ function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: 
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
   const startOver = (
-    <button onClick={onRestart} className="text-center text-xs underline"
+    <button onClick={onRestart} className="lx-press text-center text-xs underline"
       style={{ fontFamily: 'var(--font-lexi-ui), system-ui, sans-serif', color: 'var(--color-lx-text-muted)' }}>
       Start over
     </button>
@@ -689,12 +678,12 @@ function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: 
         <p className="text-center text-sm" style={{ ...ui, color: 'var(--color-lx-text-secondary)' }}>
           Didn&rsquo;t open? Tap <b>&middot;&middot;&middot;</b> at the top right, then <b>Open in {inApp === 'android' ? 'browser' : 'external browser'}</b>.
         </p>
-        <button onClick={copy} className="text-center text-sm underline" style={{ ...ui, color: 'var(--color-lx-text-secondary)' }}>
+        <button onClick={copy} className="lx-press text-center text-sm underline" style={{ ...ui, color: 'var(--color-lx-text-secondary)' }}>
           {copied ? 'Link copied. Paste it in your browser.' : 'Or copy the link'}
         </button>
         <button
           onClick={() => { lxStep('google_click', { inApp: true }); signIn('google', { callbackUrl: '/vocab/onboarding' }); }}
-          className="text-center text-xs" style={{ ...ui, color: 'var(--color-lx-text-muted)' }}
+          className="lx-press text-center text-xs" style={{ ...ui, color: 'var(--color-lx-text-muted)' }}
         >
           Try Google here anyway
         </button>
@@ -711,11 +700,10 @@ function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: 
           : 'Sign in and we’ll start at the edge of what you know.'}
       </LSays>
 
-      <motion.button
+      <button
         onClick={() => { setBusy(true); lxStep('google_click'); signIn('google', { callbackUrl: '/vocab/onboarding' }); }}
         disabled={busy}
-        whileTap={busy ? {} : { scale: 0.97 }}
-        className="flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-base font-semibold"
+        className="lx-press flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-base font-semibold"
         style={{
           background: 'var(--color-lx-surface)',
           border: '1px solid var(--color-lx-border)',
@@ -726,7 +714,7 @@ function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: 
       >
         <GoogleMark />
         {busy ? 'Opening Google…' : 'Continue with Google'}
-      </motion.button>
+      </button>
 
       <p className="text-center text-xs" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", color: 'var(--color-lx-text-muted)' }}>
         Save your progress and card preferences.

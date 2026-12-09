@@ -3,22 +3,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
+import { cardEnter, T } from '@/lib/vocab/motion';
 
 /**
  * Stage transition used by every onboarding step, pre- and post-signin.
- * `initial`/`animate`/`exit` never branch on `reduce` — useReducedMotion()
- * resolves to a different value on the client's first render than on the
- * server, so branching the *initial* pose on it causes a hydration mismatch.
- * Only `transition.duration` (an animate-phase value, applied after
- * hydration) is safe to vary by `reduce`.
+ * Enter-only (cardEnter, 12px) with no exit and no mode="wait", so steps never overlap or stall.
+ * `reduce` comes from useLxReducedMotion(), which reads the server snapshot during hydration.
  */
 export function Fade({ children, reduce, skipEntrance }: { children: React.ReactNode; reduce: boolean; skipEntrance?: boolean }) {
   return (
     <motion.div
-      initial={skipEntrance ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduce ? 0.12 : 0.32, ease: [0.4, 0, 0.2, 1] }}
+      {...cardEnter(reduce)}
+      initial={skipEntrance ? false : cardEnter(reduce).initial}
       className="flex flex-1 flex-col"
     >
       {children}
@@ -26,17 +22,20 @@ export function Fade({ children, reduce, skipEntrance }: { children: React.React
   );
 }
 
+/** Inline `transition` for press-able elements that also fade their state: keeps lx-press's release spring working. */
+export const LX_STATE_TRANSITION =
+  'background var(--lx-dur-quick) var(--lx-ease-out), border-color var(--lx-dur-quick) var(--lx-ease-out), color var(--lx-dur-quick) var(--lx-ease-out), opacity var(--lx-dur-quick) var(--lx-ease-out), transform 260ms var(--lx-ease-release), filter var(--lx-dur-press) var(--lx-ease-out)';
+
 export function PrimaryButton({ children, onClick, disabled }: {
   children: React.ReactNode;
   onClick: () => void;
   disabled?: boolean;
 }) {
   return (
-    <motion.button
+    <button
       onClick={onClick}
       disabled={disabled}
-      whileTap={disabled ? {} : { scale: 0.97 }}
-      className="w-full rounded-2xl py-4 text-base font-semibold"
+      className="lx-press w-full rounded-2xl py-4 text-base font-semibold"
       style={{
         background: 'var(--color-lx-action)',
         color: 'var(--color-lx-on-action)',
@@ -45,7 +44,7 @@ export function PrimaryButton({ children, onClick, disabled }: {
       }}
     >
       {children}
-    </motion.button>
+    </button>
   );
 }
 
@@ -98,12 +97,10 @@ function Chip({ active, label, onClick }: { active: boolean; label: string; onCl
   }, [active]);
 
   return (
-    <motion.button
+    <button
       onClick={onClick}
-      whileTap={{ scale: 0.92 }}
-      transition={{ type: 'spring', stiffness: 500, damping: 15 }}
       aria-pressed={active}
-      className="relative min-h-11 rounded-full px-3.5 py-2 text-sm"
+      className="lx-press relative min-h-11 rounded-full px-3.5 py-2 text-sm"
       style={{
         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         background: active ? 'rgba(244,168,40,0.14)' : 'var(--color-lx-elevated)',
@@ -120,12 +117,12 @@ function Chip({ active, label, onClick }: { active: boolean; label: string; onCl
             initial={{ opacity: 0.55 }}
             animate={{ opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.38, ease: 'easeOut' }}
+            transition={T.base}
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{ boxShadow: '0 0 0 4px rgba(244,168,40,0.45)' }}
           />
         )}
       </AnimatePresence>
-    </motion.button>
+    </button>
   );
 }

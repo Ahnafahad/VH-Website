@@ -1,11 +1,13 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Trophy, BookOpen } from 'lucide-react';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
+import Burst from '@/components/vocab/motion/Burst';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import type { PublicReveal } from '@/lib/vocab/game/types';
 import { lxFs } from '@/lib/vocab/ui';
+import { EASE, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 const SERIF = "var(--font-lexi-word), Georgia, serif";
@@ -25,14 +27,12 @@ export default function RevealCard({
   isCatchUp:      boolean;
   totalPoints:    number;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useLxReducedMotion();
   const total = wordPoints + sentencePoints;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: 'spring' as const, stiffness: 240, damping: 24 }}
+      {...riseIn(reduceMotion)}
       style={{
         background: won
           ? 'linear-gradient(160deg, rgba(46,204,113,0.08) 0%, var(--color-lx-surface) 55%)'
@@ -48,7 +48,7 @@ export default function RevealCard({
           aria-hidden
           initial={{ x: '-110%', skewX: -12 }}
           animate={{ x: '210%' }}
-          transition={{ duration: 1.1, delay: 0.2, ease: [0.25, 0, 0.15, 1] }}
+          transition={{ duration: 0.6, delay: 0.2, ease: EASE.out }}
           style={{
             position: 'absolute', top: 0, left: 0, width: '45%', height: '100%',
             background: 'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.08) 45%, rgba(46,204,113,0.06) 55%, transparent 100%)',
@@ -58,7 +58,8 @@ export default function RevealCard({
       )}
 
       {/* Reveal artwork — win or fail */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', position: 'relative' }}>
+        <Burst trigger={won ? 'win' : null} delay={200} />
         <LexiArtwork
           path={won ? 'games/word-hunt/reveal-success.webp' : 'games/word-hunt/reveal-failed.webp'}
           alt={won ? 'Round solved' : 'Round over'}

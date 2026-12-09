@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Timer, X } from 'lucide-react';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
 import { useLxDialog } from '@/hooks/useLxDialog';
+import { T, SPRING, riseIn, sheetMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -62,26 +63,6 @@ const C = {
 const SERIF = "var(--font-lexi-word), Georgia, serif";
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 
-// ─── Animation variants ───────────────────────────────────────────────────────
-
-const backdrop: Variants = {
-  hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { duration: 0.22 } },
-  exit:   { opacity: 0, transition: { duration: 0.18 } },
-};
-
-const sheet: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  show:   { opacity: 1, y: 0,  transition: { type: 'spring' as const, stiffness: 320, damping: 28, delay: 0.04 } },
-  exit:   { opacity: 0, y: 28, transition: { duration: 0.18 } },
-};
-
-const timerSection: Variants = {
-  hidden: { opacity: 0, height: 0, marginTop: 0 },
-  show:   { opacity: 1, height: 'auto', marginTop: 24, transition: { type: 'spring' as const, stiffness: 360, damping: 32 } },
-  exit:   { opacity: 0, height: 0, marginTop: 0, transition: { duration: 0.2 } },
-};
-
 // ─── Pill selector ────────────────────────────────────────────────────────────
 
 function PillSelector<T extends number>({
@@ -109,6 +90,7 @@ function PillSelector<T extends number>({
         return (
           <button
             key={opt}
+            className="lx-press"
             onClick={() => onSelect(opt)}
             style={{
               position: 'relative',
@@ -124,7 +106,7 @@ function PillSelector<T extends number>({
             {active && (
               <motion.div
                 layoutId={layoutId}
-                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                transition={T.quick}
                 style={{
                   position: 'absolute',
                   inset: 0,
@@ -157,6 +139,7 @@ function AnimatedToggle({ on, onToggle }: { on: boolean; onToggle: () => void })
   return (
     <button
       role="switch"
+      className="lx-press"
       aria-checked={on}
       onClick={onToggle}
       style={{
@@ -172,7 +155,7 @@ function AnimatedToggle({ on, onToggle }: { on: boolean; onToggle: () => void })
     >
       <motion.div
         animate={{ x: on ? 22 : 2 }}
-        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        transition={SPRING.press}
         style={{
           position: 'absolute',
           top: 2, left: 0,
@@ -196,6 +179,7 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch { /* ignore */ }
   }, [config]);
 
+  const reduced = useLxReducedMotion();
   const dialogRef = useLxDialog<HTMLDivElement>(true, () => onCancel?.());
 
   const handleStart = () => {
@@ -205,24 +189,17 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
 
   return (
     <motion.div
-      variants={backdrop}
-      initial="hidden"
-      animate="show"
-      exit="exit"
+      {...scrimMotion}
       style={{
         position: 'fixed', inset: 0, zIndex: LX_Z.sheet,
-        background: 'rgba(0,0,0,0.55)',
-        backdropFilter: 'blur(6px)',
+        background: 'rgb(8 8 7 / 0.6)',
         display: 'flex', alignItems: 'flex-end',
         padding: '0 0 env(safe-area-inset-bottom)',
       }}
       onClick={e => { if (e.target === e.currentTarget) onCancel?.(); }}
     >
       <motion.div
-        variants={sheet}
-        initial="hidden"
-        animate="show"
-        exit="exit"
+        {...sheetMotion(reduced)}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -317,11 +294,9 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
             {config.timed && (
               <motion.div
                 key="timer-options"
-                variants={timerSection}
-                initial="hidden"
-                animate="show"
-                exit="exit"
-                style={{ overflow: 'hidden' }}
+                {...riseIn(reduced)}
+                exit={{ opacity: 0, transition: T.quick }}
+                style={{ marginTop: 24 }}
               >
                 <p style={{
                   fontFamily: SANS, fontSize: lxFs('0.75rem'), fontWeight: 600,
@@ -343,9 +318,8 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
         </div>
 
         {/* ── CTA ──────────────────────────────────────────────────── */}
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        <button
+          className="lx-press"
           onClick={handleStart}
           style={{
             marginTop: 32,
@@ -364,7 +338,7 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
         >
           Start Quiz · {config.questionCount} questions
           {config.timed ? ` · ${timerLabel(config.secondsPerQuestion)}/Q` : ''}
-        </motion.button>
+        </button>
       </motion.div>
     </motion.div>
   );

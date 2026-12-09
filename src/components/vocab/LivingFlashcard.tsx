@@ -8,6 +8,7 @@ import { speak } from '@/lib/vocab/speak';
 import { trackFeature } from '@/lib/analytics/tracker';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
 import { lxFs } from '@/lib/vocab/ui';
+import { DUR, EASE, T } from '@/lib/vocab/motion';
 
 export interface LivingCardWord {
   id:              number;
@@ -108,7 +109,7 @@ export default function LivingFlashcard({
     // below threshold — motion's dragSnapToOrigin snaps back automatically
   }
 
-  const flipDuration = reduce ? 0.12 : 0.46;
+  const flipDuration = reduce ? 0.12 : DUR.base;
 
   // Once a flip has finished, take the inactive face out of rendering entirely
   // (display:none) — visibility/backface-visibility alone still let it bleed
@@ -204,7 +205,7 @@ export default function LivingFlashcard({
             and crossfade opacity instead so the card never spins. */}
         <motion.div
           animate={{ rotateY: reduce ? 0 : (isFlipped ? 180 : 0) }}
-          transition={{ duration: flipDuration, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: flipDuration, ease: EASE.out }}
           style={{ transformStyle: 'preserve-3d', position: 'absolute', inset: 0 }}
         >
           {/* ── FRONT ─────────────────────────────────── */}
@@ -263,25 +264,6 @@ export default function LivingFlashcard({
               style={{ position: 'absolute', top: 5, right: 5, opacity: 0.55, pointerEvents: 'none', zIndex: 1 }}
             />
 
-            {/* Light-catch sheen — sweeps once on appear, gated by reduced-motion.
-                Plain CSS-animated div (compositor thread) so it can never freeze
-                mid-sweep at visible opacity the way a JS/WAAPI animation can. */}
-            {!reduce && (
-              <div
-                aria-hidden
-                key={word.id}
-                className="lx-card-sheen"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  borderRadius: 20,
-                  pointerEvents: 'none',
-                  background: 'linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.10) 47%, rgba(244,168,40,0.09) 50%, rgba(255,255,255,0.10) 53%, transparent 62%)',
-                  zIndex: 2,
-                }}
-              />
-            )}
-
             {/* Part of speech */}
             {word.partOfSpeech && (
               <span className="mb-4 rounded-full px-3 py-1 text-xs font-medium tracking-widest uppercase"
@@ -296,21 +278,10 @@ export default function LivingFlashcard({
               {word.word}
             </h2>
 
-            {/* Tap hint — infinite pulse, gated by reduced-motion */}
-            {reduce ? (
-              <p className="mt-8 text-xs" style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
-                tap to reveal
-              </p>
-            ) : (
-              <motion.p
-                animate={{ opacity: [0.85, 1, 0.85] }}
-                transition={{ repeat: Infinity, duration: 2.5 }}
-                className="mt-8 text-xs"
-                style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-              >
-                tap to reveal
-              </motion.p>
-            )}
+            {/* Tap hint (static) */}
+            <p className="mt-8 text-xs" style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
+              tap to reveal
+            </p>
           </motion.div>
 
           {/* ── BACK ──────────────────────────────────── */}
@@ -349,7 +320,7 @@ export default function LivingFlashcard({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: [0, 0.15, 0] }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  transition={T.quick}
                   style={{
                     position: 'absolute', inset: 0, borderRadius: 20,
                     pointerEvents: 'none', zIndex: 5,
@@ -368,9 +339,9 @@ export default function LivingFlashcard({
                 {word.partOfSpeech && (
                   <span className="text-xs" style={{ color: 'var(--color-lx-text-muted)' }}>{word.partOfSpeech}</span>
                 )}
-                <motion.button
+                <button
                   onClick={speakWord}
-                  whileTap={{ scale: 0.88 }}
+                  className="lx-press"
                   style={{
                     width: 44, height: 44, flexShrink: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -380,10 +351,10 @@ export default function LivingFlashcard({
                   aria-label={`Hear ${word.word} pronounced`}
                 >
                   <LexiIcon path="navigation/speaker.svg" size={18} color="var(--color-lx-accent-gold)" />
-                </motion.button>
-                <motion.button
+                </button>
+                <button
                   onClick={onFlipBack}
-                  whileTap={{ scale: 0.88 }}
+                  className="lx-press"
                   style={{
                     width: 44, height: 44, flexShrink: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -395,23 +366,20 @@ export default function LivingFlashcard({
                   aria-label="Flip back"
                 >
                   <RotateCcw size={12} />
-                </motion.button>
+                </button>
               </div>
             </div>
 
             {/* Definition */}
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={shownDefinition}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                transition={{ duration: reduce ? 0.1 : 0.2 }}
-                style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('1.3rem'), lineHeight: 1.55, color: 'var(--color-lx-text-primary)', fontWeight: 400 }}
-              >
-                {shownDefinition}
-              </motion.p>
-            </AnimatePresence>
+            <motion.p
+              key={shownDefinition}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={reduce ? T.reduced : T.quick}
+              style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('1.3rem'), lineHeight: 1.55, color: 'var(--color-lx-text-primary)', fontWeight: 400 }}
+            >
+              {shownDefinition}
+            </motion.p>
 
             {/* Example sentence */}
             <AnimatePresence>
@@ -421,7 +389,7 @@ export default function LivingFlashcard({
                   initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: reduce ? 0.1 : 0.2 }}
+                  transition={reduce ? T.reduced : T.quick}
                   className="rounded-xl px-3 py-2.5"
                   style={{ background: 'var(--color-lx-elevated)', borderLeft: '2px solid var(--color-lx-accent-gold)' }}
                 >
@@ -440,7 +408,7 @@ export default function LivingFlashcard({
                   initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: reduce ? 0.1 : 0.2 }}
+                  transition={reduce ? T.reduced : T.quick}
                   className="flex flex-wrap gap-1.5"
                 >
                   {word.synonyms.slice(0, 4).map(s => (
@@ -461,7 +429,7 @@ export default function LivingFlashcard({
                   initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: reduce ? 0.1 : 0.2 }}
+                  transition={reduce ? T.reduced : T.quick}
                   className="flex items-center gap-2 text-xs"
                   style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", color: 'var(--color-lx-text-muted)' }}
                 >
@@ -486,7 +454,7 @@ export default function LivingFlashcard({
                   initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: reduce ? 0.1 : 0.2 }}
+                  transition={reduce ? T.reduced : T.quick}
                   className="rounded-xl px-3 py-2.5"
                   style={{ background: 'var(--color-lx-elevated)', borderLeft: '2px solid var(--color-lx-text-muted)' }}
                 >

@@ -8,42 +8,34 @@
  *
  * Design: ceremonial, editorial. Gold-dominant. Premium Celebration on mount.
  * CTAs: Review Card Decks (back to theme/letter lists) | Practice Mode → /vocab/practice  |  View Profile → /vocab/profile
- * Framer Motion: staggered entrance, scale 0.9 → 1, spring.
+ * Motion: rise-and-settle entrance, 40ms stagger.
  */
 
 import { useEffect, useRef } from 'react';
-import { motion, useReducedMotionConfig, type Variants } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Zap, Star, ArrowRight } from 'lucide-react';
 import Celebration from '@/components/vocab/Celebration';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, DUR, EASE } from '@/lib/vocab/motion';
 
 // ─── Variants ─────────────────────────────────────────────────────────────────
 
 const containerV: Variants = {
   hidden: {},
-  show:   { transition: { staggerChildren: 0.1, delayChildren: 0.08 } },
+  show:   { transition: { staggerChildren: 0.04, delayChildren: 0.04 } },
 };
 
 const itemV: Variants = {
-  hidden: { opacity: 0, scale: 0.9, y: 14 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 320, damping: 28 },
-  },
+  hidden: { opacity: 0, transform: 'translateY(8px)' },
+  show: { opacity: 1, transform: 'translateY(0px)', transition: T.quick },
 };
 
 const glowV: Variants = {
-  hidden: { opacity: 0, scale: 0.5 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    transition: { type: 'spring' as const, stiffness: 200, damping: 24, delay: 0.05 },
-  },
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: DUR.base, ease: EASE.out } },
 };
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -60,7 +52,6 @@ interface Props {
 export default function AllWordsReviewedScreen({ totalWords, masteredWords, totalPoints, onReviewDecks }: Props) {
   const router          = useRouter();
   const firedRef        = useRef(false);
-  const reducedMotion   = useReducedMotionConfig();
   const fb              = useVocabFeedback();
 
   // ── Sound/haptic cue on mount (fires once) ─────────────────────────────────
@@ -165,29 +156,13 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
           }}
         >
           {/* Rotating outer ring */}
-          <motion.div
-            animate={reducedMotion ? {} : { rotate: 360 }}
-            transition={reducedMotion ? {} : { duration: 8, repeat: Infinity, ease: 'linear' }}
+          <div
             aria-hidden
             style={{
               position:     'absolute',
               inset:        '-3px',
               borderRadius: '50%',
               background:   'conic-gradient(from 0deg, var(--color-lx-accent-gold), var(--color-lx-accent-gold), rgba(201,168,76,0.15) 45%, transparent 55%, rgba(201,168,76,0.15) 65%, var(--color-lx-accent-gold))',
-            }}
-          />
-
-          {/* Pulse ring */}
-          <motion.div
-            animate={reducedMotion ? {} : { scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
-            transition={reducedMotion ? {} : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-            aria-hidden
-            style={{
-              position:     'absolute',
-              inset:        '-6px',
-              borderRadius: '50%',
-              border:       '1px solid rgba(201,168,76,0.4)',
-              pointerEvents: 'none',
             }}
           />
 
@@ -417,9 +392,9 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
         </motion.div>
 
         {/* ── Re-review card decks (by theme / letter) ────────────────── */}
-        <motion.button
-          variants={itemV}
-          whileTap={{ scale: 0.97 }}
+        <motion.div variants={itemV} style={{ width: '100%' }}>
+        <button
+          className="lx-press"
           onClick={onReviewDecks}
           style={{
             width:         '100%',
@@ -442,12 +417,13 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
         >
           Review Card Decks
           <ArrowRight size={15} strokeWidth={2} />
-        </motion.button>
+        </button>
+        </motion.div>
 
         {/* ── Primary CTA: Practice Mode ──────────────────────────────── */}
-        <motion.button
-          variants={itemV}
-          whileTap={{ scale: 0.97 }}
+        <motion.div variants={itemV} style={{ width: '100%' }}>
+        <button
+          className="lx-press"
           onClick={() => router.push('/vocab/practice')}
           style={{
             width:         '100%',
@@ -476,12 +452,13 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
         >
           Practice Mode
           <ArrowRight size={15} strokeWidth={2} />
-        </motion.button>
+        </button>
+        </motion.div>
 
         {/* ── Secondary CTA: View Profile ─────────────────────────────── */}
-        <motion.button
-          variants={itemV}
-          whileTap={{ scale: 0.97 }}
+        <motion.div variants={itemV} style={{ width: '100%' }}>
+        <button
+          className="lx-press"
           onClick={() => router.push('/vocab/profile')}
           style={{
             width:         '100%',
@@ -510,7 +487,8 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
           }}
         >
           View Profile
-        </motion.button>
+        </button>
+        </motion.div>
       </motion.div>
     </div>
   );

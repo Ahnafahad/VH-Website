@@ -1,41 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, CheckCircle2 } from 'lucide-react';
 import { trackFeature } from '@/lib/analytics/tracker';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
 import { useLxDialog } from '@/hooks/useLxDialog';
-
-const sheetBackdropV: Variants = {
-  hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { duration: 0.22 } },
-  exit:   { opacity: 0, transition: { duration: 0.2 } },
-};
-
-const sheetV: Variants = {
-  hidden: { y: '100%', opacity: 0.5 },
-  show: {
-    y: 0,
-    opacity: 1,
-    transition: { type: 'spring' as const, stiffness: 340, damping: 34 },
-  },
-  exit: {
-    y: '100%',
-    opacity: 0,
-    transition: { duration: 0.22, ease: [0.4, 0, 1, 1] },
-  },
-};
-
-const successV: Variants = {
-  hidden: { opacity: 0, scale: 0.88, y: 10 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 380, damping: 30, delay: 0.05 },
-  },
-};
+import { T, riseIn, sheetMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 type SheetState = 'form' | 'submitting' | 'success' | 'error';
 
@@ -46,6 +17,7 @@ interface Props {
 }
 
 export default function AccessRequestSheet({ title, subtitle, onClose }: Props) {
+  const reduced = useLxReducedMotion();
   const [state,      setState]    = useState<SheetState>('form');
   const dialogRef = useLxDialog<HTMLDivElement>(true, onClose);
   const [whatsapp,   setWhatsapp] = useState('');
@@ -102,10 +74,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
   return (
     <motion.div
       key="sheet-backdrop"
-      variants={sheetBackdropV}
-      initial="hidden"
-      animate="show"
-      exit="exit"
+      {...scrimMotion}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -114,9 +83,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
         position:       'fixed',
         inset:          0,
         zIndex:         LX_Z.modal,
-        background:     'rgba(0,0,0,0.6)',
-        backdropFilter: 'blur(6px)',
-        WebkitBackdropFilter: 'blur(6px)',
+        background:     'rgb(8 8 7 / 0.6)',
         display:        'flex',
         alignItems:     'flex-end',
         justifyContent: 'center',
@@ -124,12 +91,9 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
     >
       <motion.div
         key="sheet"
-        variants={sheetV}
+        {...sheetMotion(reduced)}
         ref={dialogRef}
         tabIndex={-1}
-        initial="hidden"
-        animate="show"
-        exit="exit"
         onClick={e => e.stopPropagation()}
         style={{
           outline:         'none',
@@ -160,9 +124,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
           {state === 'success' ? (
             <motion.div
               key="success"
-              variants={successV}
-              initial="hidden"
-              animate="show"
+              {...riseIn(reduced)}
               style={{
                 display:        'flex',
                 flexDirection:  'column',
@@ -172,6 +134,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
               }}
             >
               <div
+                className="lx-anim-pop-in"
                 style={{
                   width:          64,
                   height:         64,
@@ -219,6 +182,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
               </p>
 
               <button
+                className="lx-press"
                 onClick={onClose}
                 style={{
                   fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
@@ -242,7 +206,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
             <motion.div
               key="form"
               initial={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              exit={{ opacity: 0, transition: T.quick }}
               style={{ padding: '4px 24px 0' }}
             >
               <div
@@ -283,6 +247,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                 </div>
 
                 <button
+                  className="lx-press"
                   onClick={onClose}
                   aria-label="Close"
                   style={{
@@ -397,9 +362,8 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                 {(errorMsg) && (
                   <motion.p
                     key="err"
-                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                    animate={{ opacity: 1, height: 'auto', marginBottom: '12px' }}
-                    exit={{   opacity: 0, height: 0, marginBottom: 0 }}
+                    {...riseIn(reduced)}
+                    exit={{ opacity: 0, transition: T.quick }}
                     role="alert"
                     style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
@@ -407,7 +371,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                       fontWeight: 400,
                       color:      'var(--color-lx-danger)',
                       lineHeight: 1.5,
-                      overflow:   'hidden',
+                      marginBottom: '12px',
                     }}
                   >
                     {errorMsg}
@@ -415,8 +379,8 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                 )}
               </AnimatePresence>
 
-              <motion.button
-                whileTap={state === 'submitting' ? {} : { scale: 0.97 }}
+              <button
+                className="lx-press"
                 onClick={handleSubmit}
                 disabled={state === 'submitting'}
                 style={{
@@ -442,17 +406,21 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
               >
                 {state === 'submitting' ? (
                   <>
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
-                      style={{
-                        width:        14,
-                        height:       14,
-                        borderRadius: '50%',
-                        border:       '2px solid rgba(201,168,76,0.3)',
-                        borderTop:    '2px solid rgba(201,168,76,0.7)',
-                      }}
-                    />
+                    {reduced ? (
+                      <Send size={14} strokeWidth={2} aria-hidden />
+                    ) : (
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
+                        style={{
+                          width:        14,
+                          height:       14,
+                          borderRadius: '50%',
+                          border:       '2px solid rgba(201,168,76,0.3)',
+                          borderTop:    '2px solid rgba(201,168,76,0.7)',
+                        }}
+                      />
+                    )}
                     Sending&hellip;
                   </>
                 ) : (
@@ -461,7 +429,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                     Send Request
                   </>
                 )}
-              </motion.button>
+              </button>
             </motion.div>
           )}
         </AnimatePresence>

@@ -76,7 +76,7 @@ export function Home({ assets, ready, due, hasProgress, onStart, onMap, resume, 
         <div className="lw-resume" role="group" aria-label="Unfinished session">
           <p><strong>Pick up where you left off</strong><span>{resume.choices} choice{resume.choices === 1 ? '' : 's'} so far · {resume.points} pts</span></p>
           <button className="lw-primary" onClick={onResume}><Play size={18} aria-hidden="true" />Resume</button>
-          <button className="lw-text-button" onClick={onStopAndSave}>Save and stop</button>
+          <button className="lw-text-button lx-press" onClick={onStopAndSave}>Save and stop</button>
         </div>
       )}
       <button className={resume ? 'lw-secondary' : 'lw-primary'} disabled={!ready} onClick={() => onStart('journey')}>
@@ -195,7 +195,7 @@ export function Recap({ before, after, records, corrected, now, points, capped, 
         <li>{days === null ? 'No review scheduled yet.' : days === 0 ? 'Next review: later today.' : days === 1 ? 'Next review: tomorrow.' : `Next review: in ${days} days.`}</li>
       </ul>
       <p role="status" className="lw-small">{saveStatus}</p>
-      {onRetry && <button className="lw-text-button" onClick={onRetry}>Retry saving</button>}
+      {onRetry && <button className="lw-text-button lx-press" onClick={onRetry}>Retry saving</button>}
     </Summary>
   );
 }
@@ -215,7 +215,7 @@ export function MasteryMap({ sets, mastery, now, assets, onClose }: { sets: Last
   const shown = focus ? edges.filter(e => e.a === focus || e.b === focus) : edges;
   return (
     <section className="lw-map" aria-labelledby="lw-map-title">
-      <div className="lw-round-header"><h1 id="lw-map-title" tabIndex={-1} data-autofocus>Mastery Map</h1><button className="lw-text-button" onClick={onClose}>Close</button></div>
+      <div className="lw-round-header"><h1 id="lw-map-title" tabIndex={-1} data-autofocus>Mastery Map</h1><button className="lw-text-button lx-press" onClick={onClose}>Close</button></div>
       <p className="lw-small">Words are points; the lines between them are distinctions. Select a word to see its neighbours.</p>
       <svg viewBox="0 0 100 100" className="lw-map-graph" aria-hidden="true">
         {edges.map(e => {
@@ -230,7 +230,7 @@ export function MasteryMap({ sets, mastery, now, assets, onClose }: { sets: Last
         })}
       </svg>
       <div className="lw-map-words" role="group" aria-label="Words">
-        {words.map(w => <button key={w} aria-pressed={focus === w} onClick={() => setFocus(focus === w ? null : w)}>{w}<small>{mastery.nodes[w]?.status ?? 'Unknown'}</small></button>)}
+        {words.map(w => <button key={w} className="lx-press" aria-pressed={focus === w} onClick={() => setFocus(focus === w ? null : w)}>{w}<small>{mastery.nodes[w]?.status ?? 'Unknown'}</small></button>)}
       </div>
       <ul className="lw-mastery-list" aria-label="Distinctions">
         {shown.map(e => (

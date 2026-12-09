@@ -9,7 +9,6 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { lxFs } from '@/lib/vocab/ui';
 
@@ -71,14 +70,13 @@ export default function SyllabusFilterRow({ syllabuses, selectedIds }: {
         {syllabuses.map(s => {
           const on = selected.has(s.id);
           return (
-            <motion.button
+            <button
               key={s.id}
               type="button"
               onClick={() => toggle(s.id)}
               aria-pressed={on}
               disabled={isPending}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+              className="lx-press"
               style={{
                 display: 'flex', alignItems: 'center', gap: 6,
                 minHeight: 32,
@@ -107,7 +105,7 @@ export default function SyllabusFilterRow({ syllabuses, selectedIds }: {
                 {on && <Check size={10} strokeWidth={3} color="#fff" />}
               </span>
               {s.name}
-            </motion.button>
+            </button>
           );
         })}
       </div>

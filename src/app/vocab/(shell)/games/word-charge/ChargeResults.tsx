@@ -6,15 +6,17 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Volume2, Flame, ChevronDown, ChevronUp } from 'lucide-react';
 import { speak } from '@/lib/vocab/speak';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
+import Burst from '@/components/vocab/motion/Burst';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import MiniLeaderboard from '@/components/vocab/MiniLeaderboard';
 import type { ChargeWord, ChargeAnswer, ChargeFinishResponse, Connotation } from '@/lib/vocab/word-charge/types';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, staggerDelay } from '@/lib/vocab/motion';
 
 const SERIF = "var(--font-lexi-word), Georgia, serif";
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
@@ -47,7 +49,7 @@ function SideChip({ connotation }: { connotation: Connotation }) {
 }
 
 /** Expandable review row for a single word */
-function ReviewRow({ word, answer }: { word: ChargeWord; answer: ChargeAnswer }) {
+function ReviewRow({ word, answer, reduce }: { word: ChargeWord; answer: ChargeAnswer; reduce: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const playerChoice = answer.choice;
   const correct = playerChoice === word.connotation;
@@ -60,6 +62,7 @@ function ReviewRow({ word, answer }: { word: ChargeWord; answer: ChargeAnswer })
       overflow: 'hidden',
     }}>
       <button
+        className="lx-press lx-press-lg"
         onClick={() => setExpanded(e => !e)}
         style={{
           width: '100%', padding: '0.75rem 1rem', minHeight: 52,
@@ -89,13 +92,9 @@ function ReviewRow({ word, answer }: { word: ChargeWord; answer: ChargeAnswer })
         {expanded ? <ChevronUp size={14} style={{ color: 'var(--color-lx-text-muted)', flexShrink: 0 }} /> : <ChevronDown size={14} style={{ color: 'var(--color-lx-text-muted)', flexShrink: 0 }} />}
       </button>
 
-      <AnimatePresence>
-        {expanded && (
+      {expanded && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            {...riseIn(reduce)}
             style={{ overflow: 'hidden' }}
           >
             <div style={{ padding: '0 1rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.625rem', borderTop: '1px solid var(--color-lx-border)' }}>
@@ -104,8 +103,8 @@ function ReviewRow({ word, answer }: { word: ChargeWord; answer: ChargeAnswer })
                 <span style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, fontSize: lxFs('1.2rem'), color: 'var(--color-lx-text-primary)' }}>
                   {word.word}
                 </span>
-                <motion.button
-                  whileTap={{ scale: 0.88 }}
+                <button
+                  className="lx-press"
                   onClick={() => speak(word.word)}
                   style={{
                     width: 36, height: 36,
@@ -117,7 +116,7 @@ function ReviewRow({ word, answer }: { word: ChargeWord; answer: ChargeAnswer })
                   aria-label={`Hear ${word.word}`}
                 >
                   <Volume2 size={14} />
-                </motion.button>
+                </button>
                 {word.partOfSpeech && (
                   <span style={{ fontFamily: SANS, fontSize: lxFs('0.62rem'), color: 'var(--color-lx-text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                     {word.partOfSpeech}
@@ -147,8 +146,7 @@ function ReviewRow({ word, answer }: { word: ChargeWord; answer: ChargeAnswer })
               )}
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+      )}
     </div>
   );
 }
@@ -183,6 +181,8 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
     return a.choice !== word.connotation || a.choice === null;
   });
   const reviewWords = reviewAnswers.map(a => words.find(w => w.id === a.wordId)).filter((w): w is ChargeWord => !!w);
+
+  const goodRound = !!result && (result.isNewBest || roundTier(result).asset === 'result-excellent' || roundTier(result).asset === 'result-perfect');
 
   const accuracy = result
     ? result.correct + result.wrong > 0
@@ -223,6 +223,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
         }}>
           Couldn&apos;t save results. Your answers are preserved.
           <button
+            className="lx-press"
             onClick={onSaveRetry}
             style={{
               background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', border: 'none',
@@ -237,13 +238,9 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
 
       {/* Main result card */}
       {result && (
-        <motion.div
-          initial={{ opacity: 0, y: reduce ? 0 : 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        >
-          {/* Points headline */}
-          <div style={{
+        <div>
+          {/* Points headline: heading rises first, stats follow (S6, total under 900ms) */}
+          <motion.div {...riseIn(reduce)} style={{
             textAlign: 'center', marginBottom: '1.5rem',
             padding: '1.75rem 1.5rem',
             background: 'var(--color-lx-surface)',
@@ -259,9 +256,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
 
             {/* Round tier emblem */}
             <motion.div
-              initial={{ opacity: 0, scale: reduce ? 1 : 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.15, type: 'spring', stiffness: 260, damping: 20 }}
+              {...riseIn(reduce, staggerDelay(1))}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginBottom: '0.875rem' }}
             >
               <LexiArtwork path={`games/word-charge/${roundTier(result).asset}.svg`} width={64} height={64} loading="eager" />
@@ -276,16 +271,17 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
             <p style={{ fontFamily: SANS, fontSize: lxFs('0.6rem'), fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--color-lx-text-muted)', marginBottom: '0.5rem' }}>
               Points earned
             </p>
-            <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, fontSize: lxFs('clamp(2.8rem, 10vw, 4rem)'), color: 'var(--color-lx-accent-gold)', lineHeight: 1 }}>
-              <AnimatedNumber value={result.pointsEarned} />
-            </p>
+            <div style={{ position: 'relative', display: 'inline-block' }}>
+              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, fontSize: lxFs('clamp(2.8rem, 10vw, 4rem)'), color: 'var(--color-lx-accent-gold)', lineHeight: 1 }}>
+                <AnimatedNumber value={result.pointsEarned} />
+              </p>
+              <Burst trigger={goodRound ? 'good' : null} delay={160} />
+            </div>
 
             {/* New personal best chip */}
             {result.isNewBest && (
               <motion.div
-                initial={{ opacity: 0, scale: reduce ? 1 : 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5, type: 'spring', stiffness: 280, damping: 20 }}
+                {...riseIn(reduce, staggerDelay(2))}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: '0.75rem',
                   padding: '0.3rem 0.75rem', borderRadius: 20,
@@ -303,7 +299,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
             <p style={{ fontFamily: SANS, fontSize: lxFs('0.73rem'), color: 'var(--color-lx-text-muted)', marginTop: '0.625rem' }}>
               Total: <span style={{ color: 'var(--color-lx-text-secondary)', fontWeight: 600 }}>{result.totalPoints} pts</span>
             </p>
-          </div>
+          </motion.div>
 
           {/* Stat row */}
           <div style={{ display: 'flex', gap: 8, marginBottom: '1.25rem' }}>
@@ -311,34 +307,34 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
               { label: 'Correct', value: result.correct,  color: 'var(--color-lx-success)' },
               { label: 'Wrong',   value: result.wrong,    color: 'var(--color-lx-danger)' },
               { label: 'Skipped', value: result.skipped,  color: 'var(--color-lx-text-muted)' },
-            ].map(s => (
-              <div key={s.label} style={{
+            ].map((s, i) => (
+              <motion.div key={s.label} {...riseIn(reduce, staggerDelay(i + 1))} style={{
                 flex: 1, padding: '0.75rem 0.5rem', borderRadius: 12,
                 background: 'var(--color-lx-surface)', border: '1px solid var(--color-lx-border)',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
               }}>
                 <span style={{ fontFamily: SERIF, fontWeight: 700, fontSize: lxFs('1.6rem'), color: s.color, lineHeight: 1 }}>
-                  {s.value}
+                  <AnimatedNumber value={s.value} />
                 </span>
                 <span style={{ fontFamily: SANS, fontSize: lxFs('0.6rem'), color: 'var(--color-lx-text-muted)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                   {s.label}
                 </span>
-              </div>
+              </motion.div>
             ))}
             {/* Best streak */}
-            <div style={{
+            <motion.div {...riseIn(reduce, staggerDelay(4))} style={{
               flex: 1, padding: '0.75rem 0.5rem', borderRadius: 12,
               background: 'var(--color-lx-surface)', border: '1px solid var(--color-lx-border)',
               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
             }}>
               <span style={{ fontFamily: SERIF, fontWeight: 700, fontSize: lxFs('1.6rem'), color: 'var(--color-lx-accent-gold)', lineHeight: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
                 <Flame size={18} />
-                {result.bestStreak}
+                <AnimatedNumber value={result.bestStreak} />
               </span>
               <span style={{ fontFamily: SANS, fontSize: lxFs('0.6rem'), color: 'var(--color-lx-text-muted)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                 Streak
               </span>
-            </div>
+            </motion.div>
           </div>
 
           {/* Accuracy */}
@@ -360,7 +356,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {reviewWords.map((w, i) => (
-                  <ReviewRow key={w.id} word={w} answer={reviewAnswers[i]} />
+                  <ReviewRow key={w.id} word={w} answer={reviewAnswers[i]} reduce={reduce} />
                 ))}
               </div>
             </div>
@@ -372,8 +368,8 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
 
           {/* CTAs */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <motion.button
-              whileTap={reduce ? {} : { scale: 0.975 }}
+            <button
+              className="lx-press lx-press-lg"
               onClick={onPlayAgain}
               style={{
                 width: '100%', minHeight: 52,
@@ -385,8 +381,9 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
               }}
             >
               Play again →
-            </motion.button>
+            </button>
             <button
+              className="lx-press lx-press-lg"
               onClick={onBack}
               style={{
                 width: '100%', minHeight: 48,
@@ -399,7 +396,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
               Back to games
             </button>
           </div>
-        </motion.div>
+        </div>
       )}
     </div>
   );

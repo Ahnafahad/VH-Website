@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { T } from '@/lib/vocab/motion';
 
 interface Props {
   total:   number;
@@ -18,20 +19,23 @@ export default function DemoProgress({ total, current }: Props) {
         Slide {current + 1} of {total}
       </span>
       {Array.from({ length: total }).map((_, i) => (
-        <motion.div
-          key={i}
-          aria-hidden
-          animate={{
-            width:      i === current ? 18 : 6,
-            background: i === current
-              ? 'var(--color-lx-text-primary)'
-              : i < current
-              ? 'var(--color-lx-text-muted)'
-              : 'var(--color-lx-border)',
-          }}
-          transition={{ duration: 0.25, ease: [0.25, 0, 0, 1] }}
-          className="h-1.5 rounded-full"
-        />
+        <div key={i} aria-hidden className="h-1.5" style={{ width: i === current ? 18 : 6 }}>
+          <motion.div
+            key={i === current ? 'active' : 'idle'}
+            initial={i === current ? { transform: 'scaleX(0.333)' } : false}
+            animate={{ transform: 'scaleX(1)' }}
+            transition={T.base}
+            className="h-full w-full rounded-full"
+            style={{
+              transformOrigin: 'left',
+              background: i === current
+                ? 'var(--color-lx-text-primary)'
+                : i < current
+                ? 'var(--color-lx-text-muted)'
+                : 'var(--color-lx-border)',
+            }}
+          />
+        </div>
       ))}
     </div>
   );

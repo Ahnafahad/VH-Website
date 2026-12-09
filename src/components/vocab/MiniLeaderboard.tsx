@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { SPRING } from '@/lib/vocab/motion';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import type { MiniEntry, MiniLeaderboardResponse } from '@/lib/vocab/mini-leaderboard';
 
@@ -149,7 +150,7 @@ export default function MiniLeaderboard({
             aria-controls={`lx-mini-tabpanel-${t.id}`}
             id={`lx-mini-tab-${t.id}`}
             onClick={() => { if (tab !== t.id) { fb.play('tap'); setTab(t.id); } }}
-            className="relative flex-1 text-xs font-semibold transition-colors"
+            className="lx-press relative flex-1 text-xs font-semibold"
             style={{
               fontFamily: SANS,
               color: tab === t.id ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
@@ -163,7 +164,7 @@ export default function MiniLeaderboard({
                 layoutId="lx-mini-tab-pill"
                 className="absolute inset-0 rounded-lg"
                 style={{ background: 'var(--color-lx-surface)' }}
-                transition={{ type: 'spring' as const, stiffness: 440, damping: 34 }}
+                transition={SPRING.press}
               />
             )}
             <span className="relative z-10">{t.label}</span>
