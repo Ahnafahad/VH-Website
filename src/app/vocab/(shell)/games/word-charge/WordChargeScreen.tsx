@@ -51,7 +51,7 @@ import type {
   ChargeFinishResponse,
 } from '@/lib/vocab/word-charge/types';
 import { lxFs } from '@/lib/vocab/ui';
-import { DUR, EASE, T, cardEnter, riseIn, scrimMotion, modalMotion, useLxReducedMotion } from '@/lib/vocab/motion';
+import { DUR, T, cardEnter, riseIn, scrimMotion, modalMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -489,39 +489,6 @@ function chargeAssetFor(streak: number): string {
   return 'charge-empty';
 }
 
-// ─── Surge banner (5-streak milestone) ────────────────────────────────────────
-
-function SurgeBanner({ streak, onDone, reduce }: { streak: number; onDone: () => void; reduce: boolean }) {
-  useEffect(() => {
-    const t = setTimeout(onDone, reduce ? 300 : 900);
-    return () => clearTimeout(t);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return (
-    <motion.div
-      initial={reduce ? { opacity: 0 } : { opacity: 0, transform: 'translateY(8px) scale(0.9)' }}
-      animate={reduce ? { opacity: 1, transition: T.reduced } : { opacity: 1, transform: 'translateY(0px) scale(1)', transition: { duration: DUR.base, ease: EASE.pop } }}
-      exit={{ opacity: 0, transition: T.quick }}
-      style={{
-        position: 'absolute', left: 0, right: 0, top: '8%',
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
-        zIndex: 25, pointerEvents: 'none',
-      }}
-    >
-      <LexiArtwork path="games/word-charge/charge-full.svg" width={44} height={44} />
-      <span style={{
-        fontFamily: SANS, fontWeight: 800, fontSize: lxFs('0.82rem'),
-        letterSpacing: '0.22em', textTransform: 'uppercase',
-        color: 'var(--color-lx-accent-gold)',
-        textShadow: '0 0 18px rgba(244,168,40,0.55), 0 1px 4px rgba(0,0,0,0.8)',
-      }}>
-        {streak}-streak surge +10
-      </span>
-    </motion.div>
-  );
-}
-
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function WordChargeScreen() {
@@ -567,8 +534,7 @@ export default function WordChargeScreen() {
     return () => clearTimeout(t);
   }, [dimming]);
 
-  // Milestone surge banner + meter-discharge shake (both transient)
-  const [surge, setSurge] = useState<{ id: number; streak: number } | null>(null);
+  // Meter-discharge shake (transient). The 5-streak milestone is shown by StreakChip (Game C1). streak: number } | null>(null);
   const [meterShake, setMeterShake] = useState(0);
 
   // Intro overlay shown from help
@@ -681,7 +647,6 @@ export default function WordChargeScreen() {
       setFloatingChip({ id: chipId.current, pts, gold: isStreak5 });
       if (isStreak5) {
         fb.play('levelUp');
-        setSurge({ id: chipId.current, streak: state.streak + 1 });
       }
     } else {
       fb.play('incorrect');
@@ -896,8 +861,6 @@ export default function WordChargeScreen() {
                   fb.play('correct');
                   if ((streak + 1) % 5 === 0) {
                     fb.play('levelUp');
-                    chipId.current += 1;
-                    setSurge({ id: chipId.current, streak: streak + 1 });
                   }
                 } else {
                   fb.play('incorrect');
@@ -1071,18 +1034,6 @@ export default function WordChargeScreen() {
           opacity: Math.min(streak, 8) / 8,
           transition: 'opacity var(--lx-dur-reward) var(--lx-ease-out)',
         }} />
-
-        {/* Milestone surge banner */}
-        <AnimatePresence>
-          {surge && (
-            <SurgeBanner
-              key={surge.id}
-              streak={surge.streak}
-              reduce={reduce}
-              onDone={() => setSurge(null)}
-            />
-          )}
-        </AnimatePresence>
 
         {/* Left rail — Negative — blue */}
         <div style={{
