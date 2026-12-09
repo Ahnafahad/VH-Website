@@ -1,0 +1,37 @@
+# LexiCore C: games and app motion (PLAN, awaiting client approval)
+
+Goal: more interaction and feedback (client point 3), calm on study screens and playful in games, built on the B0 palette. Smooth on a cheap Android phone.
+
+Hard limits (kit): transform and opacity only; opacity-only page wrappers; a frozen frame must still make sense (PWA/WebView stalls); no meaning carried by motion alone; framer-motion and CSS only; `useReducedMotion` everywhere; vibration and sound are extras only.
+
+Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens). One PR for this stage.
+
+## Steps (one skill per step, run in order)
+
+| # | Skill | Input | Output | Done when |
+|---|---|---|---|---|
+| 1 | `design-motion-principles` (**audit** mode) | Every LexiCore screen and game (`src/app/vocab/**`, `src/components/vocab/**`, `src/features/last-word/**`) | `C/MOTION-AUDIT.md`: per screen, what moves now, what's missing, and AI-slop motion. Emil's weighting for study screens, Jhey's for games | Each screen has one line: has / missing / cut, with a file:line |
+| 2 | `remove-animations` (**findings only**, no code) | MOTION-AUDIT.md | A "Cut" list in MOTION-AUDIT.md: motion with no job (loops, decorative springs, motion on keyboard actions) | Each cut has a reason; nothing edited yet |
+| 3 | `motion-system` | The existing framer-motion and CSS durations in code | `C/MOTION-TOKENS.md`: 3–4 durations, 2–3 easings, reduced-motion rules, and the frozen-frame rule, mapped onto the existing lx vars | Every motion in the audit maps to one token; no new library |
+| 4 | `micro-interaction-spec` | Audit gaps plus tokens | `C/SPECS.md`: the ~8 interactions that matter most (correct, wrong, points pop-in, streak tick, card flip, sheet open/close, button press, page forward/back, game start/end) as trigger → rules → feedback → loops → reduced-motion | Every spec has a reduced-motion version and a frozen-frame check |
+| 5 | `transitions-dev` | SPECS.md | `C/index.html` contact sheet: **Motion C1…**, **Game C…**: live, clickable, with the reduced-motion version beside each, in 390px frames, ⭐ on my picks | Each tile has an ID, one-line idea, skill, and duration/easing in words |
+| 6 | `animation-performance` | C/index.html | `C/PERF.md`: each tile run in Chromium at 4× CPU throttle, frame timing; anything off-compositor is flagged | Every tile uses compositor-only properties (transform/opacity), and dropped frames are listed |
+| 7 | `frontend-visual-qa` | C/index.html | Screenshots plus **frame strips** (4–5 frames with timings) per tile, shown in chat | IDs readable, strips show the motion → **STOP for your picks** |
+
+**After your picks:** build only the picked tiles into the app (framer-motion + CSS), then run `review-animations` on the diff, open the PR, and send the preview link and a phone checklist.
+
+## Why this order
+
+Audit before adding, cut before adding, tokens before specs, specs before tiles. Performance is checked before you see anything, so you never pick something that stutters on a cheap phone.
+
+## Kit skills left out, and why
+
+- `cast`: one signature interaction at a time, with its own thesis approval. I'd use it in the build only if you pick a "signature" game moment.
+- `choreograph`, `vercel-react-view-transitions`: page and list orchestration. View transitions are risky in the Android WebView, so they come in only if step 1 shows navigation is the biggest gap.
+- `animation-principles`: overlaps with step 4 (specs set easing and duration per interaction).
+- `transitions-polish`, `review-animations`, `improve-animations`: for tuning after the build (`review-animations` is used on the diff).
+- `find-animation-opportunities`: overlaps with step 1's audit.
+
+## Note on sign-in
+
+As agreed, signed-in screens aren't tested live. The audit reads the code, and the lab uses real LexiCore content.
