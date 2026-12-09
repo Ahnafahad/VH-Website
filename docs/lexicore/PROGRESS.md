@@ -21,12 +21,19 @@ Tool quirk: in this sandbox, big heredocs in Bash were sometimes refused; use th
 - WS10 §5.1: offline bundle endpoint, idempotent sync, Dexie client store (LEXICORE_OFFLINE). No UI wiring yet.
 - WS11 §7: server telemetry events + Playwright E2E specs (unrun; need a live server).
 
+## Security review (SECURITY-MX.md)
+- Fixed: H1, H2, H3, M1 to M6, L1, L4 (see ENGINEERING-DECISIONS.md). Tests: OTP attempt cap, RevenueCat mapping and revocation, seat limit, SSLCommerz validation, publish gate. Not done: L2, L3, L5.
+
+## Part 2 leftovers done
+- SRS steps and per-exam deadline cap now in flashcard rate, practice rate and quiz answer (`srs/advance.ts`).
+- Per-user zones: Word Hunt guess/revise, home weekly count, wrap activity buckets (offset), check-streaks cron.
+- UI (all flagged): email-OTP form on sign-in (`NEXT_PUBLIC_LEXICORE_EMAIL_OTP`), leaderboard segment switcher + nickname (multi-exam flag), enrichment block on the card back, offline hub `/vocab/offline` (download, offline study, sync) with `NEXT_PUBLIC_LEXICORE_OFFLINE`, shell-level outbox flush, SW background-sync message and offline shell cache rule.
+
 ## Next
-- WS4 leftovers: wire `nextSrsStateWithSteps` into flashcard/[themeId]/rate and practice/rate routes; call `maxIntervalForExam` (per-exam deadline) in the three SRS routes.
-- WS7 leftovers: migrate Word Hunt guess/finish, home-data, wrap, check-streaks to per-user zones; OTP sign-in UI; leaderboard UI to segment endpoint; enrichment UI renderer.
-- WS9 leftovers: upgrade page UI, SSLCommerz validation API call, RevenueCat SKU map/revocation, provider sandbox tests.
-- WS10 leftovers: UI wiring (download, offline flashcards, flush on reconnect), service worker.
-- WS11 leftovers: run/adjust E2E on a live server; ai_tokens_used for the other LLM call sites.
+- Upgrade page UI for payments; run E2E on a live server; ai_tokens_used for other LLM call sites.
+- Verify on real devices: offline shell caching (`/vocab/offline` must be visited once online), Background Sync (not on iOS), Apple form_post cookies.
+- Exam context for `isUnlimited` in quota routes (scoped entitlements count globally there); remaining security Lows L2, L3, L5.
+- Client flags to set with the server flags: NEXT_PUBLIC_LEXICORE_EMAIL_OTP, NEXT_PUBLIC_LEXICORE_OFFLINE. Not exercised in a browser here (tsc/eslint/unit tests only).
 
 ## Blockers
 - None.

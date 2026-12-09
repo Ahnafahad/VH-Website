@@ -16,6 +16,7 @@ import { NativeAppBridge } from '@/components/vocab/NativeAppBridge';
 import { DailyBrief } from '@/components/vocab/DailyBrief';
 import { LexiTelemetry } from '@/components/vocab/LexiTelemetry';
 import { AppUpdatePrompt } from '@/components/vocab/AppUpdatePrompt';
+import OfflineSync from '@/components/vocab/OfflineSync';
 import { Capacitor } from '@capacitor/core';
 import { rescheduleFromCache } from '@/lib/vocab/local-reminders';
 
@@ -181,6 +182,7 @@ function VocabShellInner({ children }: { children: React.ReactNode }) {
         <NativeAppBridge />
         <LexiTelemetry />
         <AppUpdatePrompt />
+        <OfflineSync />
 
         {/* Bottom nav — fixed, centered, mobile only */}
         <BottomNav />

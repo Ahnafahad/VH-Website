@@ -55,3 +55,16 @@ self.addEventListener('notificationclick', (event: NotificationEvent) => {
       }),
   );
 });
+
+// Background sync (Chromium/Android): wake an open window so it flushes the offline rating outbox
+// (IndexedDB + the signed-in session live in the page). iOS has no Background Sync; the page also flushes on
+// the `online` event and when it becomes visible (see OfflineSync).
+self.addEventListener('sync', (event) => {
+  const e = event as Event & { tag?: string; waitUntil(p: Promise<unknown>): void };
+  if (e.tag !== 'lexicore-outbox') return;
+  e.waitUntil(
+    (self as unknown as ServiceWorkerGlobalScope).clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((list) => { for (const c of list) c.postMessage({ type: 'lexicore-flush-outbox' }); }),
+  );
+});

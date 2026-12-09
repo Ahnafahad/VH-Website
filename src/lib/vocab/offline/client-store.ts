@@ -58,3 +58,15 @@ export async function flushOutbox(): Promise<{ sent: number; latencyMs: number }
   }
   return { sent, latencyMs: Date.now() - started };
 }
+
+export const outboxCount = () => odb().outbox.count();
+
+/** Summary of a stored bundle for the UI (null = nothing downloaded). */
+export async function bundleInfo(examId: number): Promise<{ version: string; words: number; savedAt: number } | null> {
+  const b = await odb().bundles.get(examId);
+  return b ? { version: b.version, words: b.words.length, savedAt: b.savedAt } : null;
+}
+
+export async function clearBundle(examId: number): Promise<void> {
+  await odb().bundles.delete(examId);
+}

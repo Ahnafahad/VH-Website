@@ -20,6 +20,7 @@ import UpgradeModal from '@/components/vocab/UpgradeModal';
 import { limitKindOf } from '@/lib/vocab/limit';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
+import { queueIfOffline } from '@/lib/vocab/offline/ui';
 
 type Rating = 'got_it' | 'unsure' | 'missed_it';
 
@@ -330,7 +331,11 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
           if (await limitKindOf(r)) { setLimitHit(true); return; }
           if (!r.ok) throw new Error('rate failed');
         })
-        .catch(() => setUnsaved(u => [...u, { url: '/api/vocab/practice/rate', body }]));
+        .catch(async () => {
+          // Offline: keep the rating in the local outbox (synced on reconnect) instead of the manual-retry list.
+          if (await queueIfOffline('review_rating', word.id, rating)) return;
+          setUnsaved(u => [...u, { url: '/api/vocab/practice/rate', body }]);
+        });
     } else {
       sendFlashcardRate(`/api/vocab/flashcard/${data.themeId}/rate`, { wordId: word.id, rating, isLast });
     }
@@ -348,7 +353,11 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
         }
         return true;
       })
-      .catch(() => { setUnsaved(u => [...u, { url, body }]); return false; });
+      .catch(async () => {
+        if (typeof body.wordId === 'number' && await queueIfOffline('flashcard_rating', body.wordId, body.rating as 'got_it' | 'unsure' | 'missed_it')) return false;
+        setUnsaved(u => [...u, { url, body }]);
+        return false;
+      });
   }
 
   const retryUnsaved = async () => {

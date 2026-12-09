@@ -57,6 +57,7 @@ import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingF
 import { CardStyleChips } from '@/components/vocab/onboarding/ui';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { offlineUiEnabled } from '@/lib/vocab/offline/ui';
 
 // ─── Badge icons ──────────────────────────────────────────────────────────────
 
@@ -1678,6 +1679,7 @@ export default function ProfileScreen({
                   {[
                     { href: '/', label: '← VH Website', sublabel: 'Return to main site' },
                     { href: '/vocab/help', label: '? Help', sublabel: 'Guides, SRS, badges & more' },
+                    ...(offlineUiEnabled() ? [{ href: '/vocab/offline', label: 'Offline study', sublabel: 'Download words and study without a connection' }] : []),
                   ].map(link => (
                     <a
                       key={link.href}

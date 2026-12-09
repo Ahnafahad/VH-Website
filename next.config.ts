@@ -87,6 +87,18 @@ const pwaConfig = withPWA({
   // stays empty, so on timeout/failure there is no stale fallback and the
   // strategy rejects — identical behavior to NetworkOnly, plus the timeout.
   runtimeCaching: [
+    // Offline study shell (flag LEXICORE_OFFLINE): serve the page from cache and refresh in the background so
+    // /vocab/offline opens with no connection. Only the HTML document (never RSC payloads or API data).
+    {
+      urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+        sameOrigin && url.pathname === "/vocab/offline" && !url.search.includes("_rsc="),
+      handler: "StaleWhileRevalidate",
+      options: {
+        cacheName: "lexicore-offline-shell",
+        cacheableResponse: { statuses: [200] },
+        expiration: { maxEntries: 2, maxAgeSeconds: 30 * 24 * 60 * 60 },
+      },
+    },
     // RSC fetch requests (Next.js App Router internal fetches — ?_rsc=xxx)
     {
       urlPattern: /_rsc=/,
