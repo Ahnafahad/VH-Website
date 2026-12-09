@@ -953,7 +953,10 @@ export type VocabSessionType  = 'study' | 'practice';
 export type VocabQuestionType =
   | 'fill_blank' | 'analogy' | 'correct_usage'
   | 'synonym' | 'antonym'
-  | 'type_word' | 'type_cloze';
+  | 'type_word' | 'type_cloze'
+  // Exam-specific (spec §3.3), built/graded in src/lib/vocab/exam-questions.ts
+  | 'collocation_cloze' | 'word_form' | 'gre_text_completion'
+  | 'gre_sentence_equiv' | 'sat_words_in_context';
 export type VocabRating       = 'got_it' | 'unsure' | 'missed_it';
 
 // ══════════════════════════════════════════════════════════════════════════════

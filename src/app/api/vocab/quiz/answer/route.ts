@@ -13,7 +13,7 @@
  */
 
 import { NextRequest } from 'next/server';
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, sql, inArray } from 'drizzle-orm';
 import { revalidateTag } from 'next/cache';
 import { db } from '@/lib/db';
 import {
@@ -36,6 +36,7 @@ import type { GeneratedQuestion }   from '@/lib/vocab/quiz-generator';
 import { canAccessWord }            from '@/lib/vocab/access-check';
 import { MAX_TX_ATTEMPTS, isTursoConflict } from '@/lib/db/tx-retry';
 import { awardPoints }              from '@/lib/vocab/points';
+import { isExamQuestionType, gradeExamAnswer, parseExamAnswer } from '@/lib/vocab/exam-questions';
 
 // â”€â”€â”€ Point values (PRD Module 10) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Production (typed) recall is the hardest â€” it pays the most.
@@ -48,6 +49,12 @@ const POINTS: Record<string, number> = {
   antonym:       10,
   type_cloze:    15,
   type_word:     20,
+  // Exam-specific types (spec §3.3)
+  collocation_cloze:    10,
+  word_form:            15,
+  gre_text_completion:  15,
+  gre_sentence_equiv:   15,
+  sat_words_in_context: 10,
 };
 
 // â”€â”€â”€ Concurrent double-submit handling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -68,7 +75,7 @@ export async function POST(req: NextRequest) {
     if (typeof body !== 'object' || body === null) {
       throw new ApiException('Invalid request body', 400);
     }
-    const { sessionId, questionId, selectedWordId, typedAnswer, selectedLetter } = body as Record<string, unknown>;
+    const { sessionId, questionId, selectedWordId, typedAnswer, selectedLetter, answerPayload } = body as Record<string, unknown>;
 
     if (typeof sessionId !== 'number' || typeof questionId !== 'string') {
       throw new ApiException('sessionId (number) and questionId (string) are required', 400);
@@ -76,7 +83,11 @@ export async function POST(req: NextRequest) {
     const hasWordAnswer   = typeof selectedWordId === 'number';
     const hasTypedAnswer  = typeof typedAnswer === 'string';
     const hasLetterAnswer = typeof selectedLetter === 'string' && /^[A-E]$/.test(selectedLetter);
-    if (!hasWordAnswer && !hasTypedAnswer && !hasLetterAnswer) {
+    const examAnswer      = answerPayload === undefined ? null : parseExamAnswer(answerPayload);
+    if (answerPayload !== undefined && !examAnswer) {
+      throw new ApiException('answerPayload is malformed', 400);
+    }
+    if (!hasWordAnswer && !hasTypedAnswer && !hasLetterAnswer && !examAnswer) {
       throw new ApiException('One of selectedWordId (number), typedAnswer (string), or selectedLetter (Aâ€“E) is required', 400);
     }
 
@@ -138,7 +149,8 @@ export async function POST(req: NextRequest) {
         correctLetter: question.correctLetter,
         correctWordId: question.correctWordId,
         explanation: question.explanation,
-        ...(question.inputMode === 'typed' ? { correctWord: question.correctWord } : {}),
+        ...(question.inputMode === 'typed' && !question.exam ? { correctWord: question.correctWord } : {}),
+        ...(question.exam ? { correctPayload: question.examPayload } : {}),
         pointsEarned: 0,
         originalPointsEarned: existing.pointsEarned,
         masteryDelta: 0,
@@ -152,12 +164,23 @@ export async function POST(req: NextRequest) {
     //   typed (production)        â†’ compare typed string with the target word
     //   string options (syn/ant)  â†’ compare selected letter
     //   word options (default)    â†’ compare selected word id
-    const isTyped         = question.inputMode === 'typed';
-    const isStringOptions = question.optionKind === 'string';
+    const isExam          = isExamQuestionType(question.type) && !!question.exam && !!question.examPayload;
+    const isTyped         = !isExam && question.inputMode === 'typed';
+    const isStringOptions = !isExam && question.optionKind === 'string';
     const selWordId       = hasWordAnswer ? (selectedWordId as number) : null;
 
     let isCorrect: boolean;
-    if (isTyped) {
+    let examGrade: ReturnType<typeof gradeExamAnswer> | null = null;
+    if (isExam) {
+      if (!examAnswer) throw new ApiException('This question expects answerPayload', 400);
+      examGrade = gradeExamAnswer(
+        question.type as Parameters<typeof gradeExamAnswer>[0],
+        question.exam!.kind,
+        question.examPayload!,
+        examAnswer,
+      );
+      isCorrect = examGrade.isCorrect;
+    } else if (isTyped) {
       if (!hasTypedAnswer) throw new ApiException('This question expects typedAnswer', 400);
       isCorrect = isTypedAnswerCorrect(typedAnswer as string, question.correctWord ?? '');
     } else if (isStringOptions) {
@@ -188,7 +211,7 @@ export async function POST(req: NextRequest) {
       ? quizDelta({ kind: 'correct', isLongGap: longGap }, currentScore)
       : quizDelta(
           // No distractor word involved for typed / string-option questions
-          { kind: isTyped || isStringOptions ? 'wrong_simple' : 'wrong_word_a' },
+          { kind: isTyped || isStringOptions || isExam ? 'wrong_simple' : 'wrong_word_a' },
           currentScore,
         );
 
@@ -340,7 +363,28 @@ export async function POST(req: NextRequest) {
       wordBUpdated = true;
     }
 
-    // â”€â”€ Award points â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Exam types: record wrong near-synonym / distractor picks that are pool words
+    // as confusion pairs (per-blank errors for gre_text_completion).
+    if (examGrade && !isCorrect && examGrade.wrongPicks.length > 0) {
+      const picks = [...new Set(examGrade.wrongPicks.map(w => w.trim().toLowerCase()))];
+      const pool = await tx
+        .select({ id: vocabWords.id })
+        .from(vocabWords)
+        .where(inArray(sql`LOWER(${vocabWords.word})`, picks));
+      for (const w of pool) {
+        if (w.id === question.correctWordId) continue;
+        await tx
+          .insert(vocabConfusionPairs)
+          .values({ userId: user.id, wordAId: question.correctWordId, wordBId: w.id, count: 1, updatedAt: now })
+          .onConflictDoUpdate({
+            target: [vocabConfusionPairs.userId, vocabConfusionPairs.wordAId, vocabConfusionPairs.wordBId],
+            set: { count: sql`count + 1`, updatedAt: now },
+          });
+        wordBUpdated = true;
+      }
+    }
+
+    // Award points â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const pointsEarned = isCorrect ? (POINTS[question.type] ?? 5) : 0;
 
     await awardPoints(tx, user.id, pointsEarned, now);
@@ -354,6 +398,7 @@ export async function POST(req: NextRequest) {
       isCorrect,
       pointsEarned,
       questionType:   question.type,
+      ...(isExam ? { answerPayload: JSON.stringify(examAnswer) } : {}),
       answeredAt:     now,
     });
 
@@ -376,6 +421,8 @@ export async function POST(req: NextRequest) {
       explanation:    question.explanation,
       // Typed questions withhold the answer at generate time â€” reveal it now.
       ...(isTyped ? { correctWord: question.correctWord } : {}),
+      // Exam types withhold the payload at generate time — reveal it now.
+      ...(isExam ? { correctPayload: question.examPayload, blankResults: examGrade?.blankResults } : {}),
       pointsEarned,
       masteryDelta:   delta.scoreDelta,
       newMasteryLevel: delta.newLevel,

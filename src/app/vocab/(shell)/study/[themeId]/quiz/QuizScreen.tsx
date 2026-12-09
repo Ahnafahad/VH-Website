@@ -21,6 +21,8 @@ import { shareLexiCore } from '@/lib/vocab/native-share';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
+import ExamQuestionBody from '@/components/vocab/ExamQuestionBody';
+import type { ExamView, ExamAnswer } from '@/lib/vocab/exam-questions';
 
 // ─── Inline SVG micro-icons (no generic defaults) ────────────────────────────
 function IconClose() {
@@ -53,7 +55,9 @@ interface QuizOption {
 type QuizQuestionType =
   | 'fill_blank' | 'analogy' | 'correct_usage'
   | 'synonym' | 'antonym'
-  | 'type_word' | 'type_cloze';
+  | 'type_word' | 'type_cloze'
+  | 'collocation_cloze' | 'word_form' | 'gre_text_completion'
+  | 'gre_sentence_equiv' | 'sat_words_in_context';
 
 interface QuizQuestion {
   id:            string;
@@ -66,6 +70,8 @@ interface QuizQuestion {
   optionKind?:   'word' | 'string';
   /** Typed questions only. */
   typedHint?:    { firstLetter: string; length: number };
+  /** Exam-specific types: what to render (answer withheld, graded server-side). */
+  exam?:         ExamView;
   // Withheld by the server for typed questions (revealed by the answer API):
   correctLetter?: string;
   correctWordId?: number;
@@ -79,6 +85,8 @@ interface AnswerResult {
   explanation:    string;
   /** Typed questions only — the expected word, revealed after answering. */
   correctWord?:   string;
+  /** Exam-specific types: per-blank result (gre_text_completion). */
+  blankResults?:  boolean[];
   pointsEarned:   number;
   masteryDelta:   number;
   newMasteryLevel: string;
@@ -1023,7 +1031,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
   // student has (typed text, selection, or the first option) as the answer.
   useEffect(() => {
     if (!timedMode || timeLeft !== 0 || phase !== 'quiz' || answerPhase === 'revealed' || submitting) return;
-    if (!sessionId || !current) return;
+    if (!sessionId || !current || current.exam) return;
 
     const isTyped       = current.inputMode === 'typed';
     const isStringOpts  = current.optionKind === 'string';
@@ -1186,6 +1194,27 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
     }
   }, [sessionId, current, submitting, answerPhase, typedValue, advanceAfterReveal, fb]);
 
+  // Exam-specific types (spec §3.3): the server grades answerPayload and reveals the answer.
+  const handleExamSubmit = useCallback(async (answer: ExamAnswer) => {
+    if (!sessionId || !current || submitting || answerPhase === 'revealed') return;
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await postWithRetry('/api/vocab/quiz/answer', { sessionId, questionId: current.id, answerPayload: answer });
+      if (!res.ok) throw new Error('answer failed');
+      const data = await res.json() as AnswerResult;
+      setResult(data);
+      setAnswerPhase('revealed');
+      fb.play(data.isCorrect ? 'correct' : 'incorrect');
+      if (data.pointsEarned) setTotalEarned(p => p + data.pointsEarned);
+      advanceAfterReveal(null);
+    } catch {
+      setSubmitError("Couldn't submit — check your connection and try again.");
+      setSubmitting(false);
+    }
+  }, [sessionId, current, submitting, answerPhase, advanceAfterReveal, fb]);
+
   const retryUnsaved = useCallback(async () => {
     setSavingRetry(true);
     const left: Record<string, unknown>[] = [];
@@ -1243,8 +1272,13 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
     antonym:       'Antonym',
     type_word:     'Type the word',
     type_cloze:    'Type the missing word',
+    collocation_cloze:    'Collocation',
+    word_form:            'Word form',
+    gre_text_completion:  'Text completion',
+    gre_sentence_equiv:   'Sentence equivalence',
+    sat_words_in_context: 'Words in context',
   }[current.type];
-  const isTypedQ      = current.inputMode === 'typed';
+  const isTypedQ      = current.inputMode === 'typed' && !current.exam;
 
   return (
     <div style={{
@@ -1381,7 +1415,15 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           </div>
 
           {/* Options list (MCQ) or typed-answer input (production recall) */}
-          {isTypedQ ? (
+          {current.exam ? (
+            <ExamQuestionBody
+              key={current.id}
+              view={current.exam}
+              disabled={answerPhase === 'revealed' || submitting}
+              blankResults={result?.blankResults}
+              onSubmit={(a) => void handleExamSubmit(a)}
+            />
+          ) : isTypedQ ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {current.typedHint && (
                 <p style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), color: C.textMuted, letterSpacing: '0.04em' }}>

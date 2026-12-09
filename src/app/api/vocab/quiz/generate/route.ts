@@ -37,6 +37,7 @@ import {
   buildLexicalQuestion,
 } from '@/lib/vocab/quiz-generator';
 import type { GeneratedQuestion } from '@/lib/vocab/quiz-generator';
+import { toClientExamQuestion } from '@/lib/vocab/exam-questions';
 import {
   rankByPriority,
   weightedSample,
@@ -491,6 +492,8 @@ async function getStudentLevel(userId: number) {
 
 function toClientQuestions(generated: GeneratedQuestion[]) {
   return generated.map(q => {
+    // Exam-specific types are graded server-side from answerPayload: view only.
+    if (q.exam) return toClientExamQuestion(q);
     const typed = q.inputMode === 'typed';
     return {
       id:           q.id,

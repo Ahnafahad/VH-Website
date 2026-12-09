@@ -35,3 +35,14 @@ Then `node scripts/seed-vocab-exams.mjs --dry-run` and `--apply`. Until then eve
 - Only secondary senses (order >= 2) are returned; the primary sense is the word's own definition (no duplication).
 - All translations are returned as a lang->gloss map; the UI picks the language (no per-user language column exists yet).
 - Admin import accepts the enrichment columns as optional; fields are only written when supplied, so the import still works before the push. Existing `session.user.isAdmin` gate on that route left untouched (not my scope; it is staff-level, noted for ENG follow-up).
+
+## §3.3 exam question types
+
+- Building/grading is a pure module (`src/lib/vocab/exam-questions.ts`); the existing 7 types and their code paths are unchanged.
+- Exam types are graded server-side from `answerPayload` (client never receives the correct payload; `toClientExamQuestion` strips it, as typed questions already do).
+- `collocation_cloze` typed mode uses the existing 1-typo tolerance (len >= 6); choice mode and `word_form` are exact (spelling is tested). Choice-mode `collocation_cloze` is exact so a near-miss option cannot score.
+- GRE text completion uses 3 options per blank (standard GRE format); sentence equivalence 6 options, pick exactly 2; SAT 4 options.
+- Wrong picks that are pool words (case-insensitive headword match) are written to `vocab_confusion_pairs`; per-blank results are returned to the client and the raw `answerPayload` is stored on `vocab_quiz_answers`.
+- Points: collocation 10, word_form 15, GRE types 15, SAT 10 (between the existing MCQ and typed values; client to tune).
+- Local (no-AI) generation exists only for `collocation_cloze` (blank the headword inside a stored collocation). Other types come from `vocab_question_bank` items (WS5); they are not selected by `pickQuestionTypes` yet, so live quizzes are unchanged until the bank exists.
+- Timed-mode auto-submit skips exam types (no safe default answer).

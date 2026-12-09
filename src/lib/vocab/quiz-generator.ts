@@ -12,6 +12,7 @@ import { randomUUID } from 'crypto';
 import type { WordForDistractor, DistractorSelection } from '@/lib/vocab/distractor-selector';
 import type { VocabQuestionType } from '@/lib/db/schema';
 import { logVocabErrorSafe } from '@/lib/vocab/error-log';
+import type { ExamView, ExamCorrectPayload } from '@/lib/vocab/exam-questions';
 
 // ─── Variation pools ──────────────────────────────────────────────────────────
 
@@ -89,6 +90,10 @@ export interface GeneratedQuestion {
    * 'string' — options are plain strings (synonym/antonym), answered by letter.
    */
   optionKind?:   'word' | 'string';
+  /** Exam-specific types (spec §3.3): client-visible view. */
+  exam?:         ExamView;
+  /** Exam-specific types: correct payload. Server-side only, never sent to the client. */
+  examPayload?:  ExamCorrectPayload;
 }
 
 /** True when the question expects a typed (production-recall) answer. */
@@ -214,6 +219,12 @@ function buildPrompt(
       // synonym/antonym questions are built locally without AI — never sent in prompts.
       synonym: '',
       antonym: '',
+      // Exam types are built locally / from the question bank — never sent in prompts.
+      collocation_cloze: '',
+      word_form: '',
+      gre_text_completion: '',
+      gre_sentence_equiv: '',
+      sat_words_in_context: '',
     };
 
     return `--- QUESTION ${i + 1} ---
