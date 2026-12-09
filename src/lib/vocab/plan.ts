@@ -12,6 +12,7 @@ import { userDayString } from '@/lib/time/user-time';
 import { db, users, userAccess, vocabUserProgress, lexicoreClaims, lexicoreDailyUsage } from '@/lib/db';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import { isStaffRole } from '@/lib/auth/roles';
+import { hasLiveEntitlement } from '@/lib/payments/service';
 
 export const FREE_CARDS_PER_DAY   = 20;
 export const FREE_QUIZZES_PER_DAY = 2;
@@ -74,14 +75,15 @@ export function quizCaps(isIba: boolean, isPaid: boolean, now: Date = new Date()
 }
 
 export async function isUnlimited(userId: number): Promise<boolean> {
-  const [u, prog, course, claim] = await Promise.all([
+  const [u, prog, course, claim, entitled] = await Promise.all([
     db.select({ role: users.role }).from(users).where(eq(users.id, userId)).get(),
     db.select({ phase: vocabUserProgress.phase }).from(vocabUserProgress).where(eq(vocabUserProgress.userId, userId)).get(),
     db.select({ id: userAccess.id }).from(userAccess)
       .where(and(eq(userAccess.userId, userId), eq(userAccess.active, true), inArray(userAccess.product, COURSE_PRODUCTS))).get(),
     hasLiveClaim(userId),
+    hasLiveEntitlement(userId),
   ]);
-  return isStaffRole(u?.role) || prog?.phase === 1 || !!course || claim;
+  return isStaffRole(u?.role) || prog?.phase === 1 || !!course || claim || entitled;
 }
 
 export async function usageToday(userId: number): Promise<{ cards: number; quizzes: number }> {
