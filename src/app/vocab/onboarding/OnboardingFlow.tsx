@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingFlashcard';
 import LSays from '@/components/vocab/onboarding/L';
@@ -10,6 +10,7 @@ import { DEFAULT_CARD_PREFS, type CardPrefs } from '@/lib/vocab/card-prefs';
 import { readDraft, clearDraft } from '@/lib/vocab/onboarding/state';
 import { RETENTION_EVENTS, trackRetention, lxStep } from '@/lib/vocab/retention-events';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 export interface TrackOption {
   id:          number;
@@ -28,7 +29,7 @@ export interface TrackOption {
 type Stage = 'study' | 'quiz' | 'result' | 'tracks' | 'pace';
 
 export default function OnboardingFlow({ userName, tracks }: { userName: string; tracks: TrackOption[] }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useLxReducedMotion();
   const router = useRouter();
 
   const [prefs, setPrefs]   = useState<CardPrefs>(DEFAULT_CARD_PREFS);
@@ -108,7 +109,7 @@ export default function OnboardingFlow({ userName, tracks }: { userName: string;
       }}
     >
       <div className="flex w-full max-w-lg flex-col px-5 md:max-w-xl lg:max-w-2xl">
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           {stage === 'study' && words && words.length > 0 && (
             <Fade key="study" reduce={reduce}>
               <RepairStudy words={words} prefs={prefs} reduce={reduce} onDone={() => setStage('quiz')} />
@@ -239,7 +240,7 @@ function RepairQuiz({ sessionPromise, onDone }: {
   const [picked, setPicked]   = useState<string | null>(null);
   const [result, setResult]   = useState<{ isCorrect: boolean; correctLetter: string; explanation: string } | null>(null);
   const correctRef = useRef(0);
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useLxReducedMotion();
 
   useEffect(() => {
     if (!sessionPromise) { onDone({ correct: 0, total: 0 }); return; }
@@ -326,13 +327,11 @@ function RepairQuiz({ sessionPromise, onDone }: {
           const isAnswer = result?.correctLetter === opt.letter;
           const tone = !result ? null : isAnswer ? 'right' : isPicked ? 'wrong' : null;
           return (
-            <motion.button
+            <button
               key={opt.letter}
               onClick={() => choose(opt)}
               disabled={Boolean(picked)}
-              whileTap={picked ? {} : { scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-              className="rounded-2xl px-4 py-3.5 text-left text-[0.95rem]"
+              className={`lx-press lx-press-lg rounded-2xl px-4 py-3.5 text-left text-[0.95rem]${tone === 'right' ? ' lx-anim-stamp' : tone === 'wrong' ? ' lx-anim-shake' : ''}`}
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 background: tone === 'right' ? 'rgba(46,204,113,0.12)'
@@ -349,7 +348,7 @@ function RepairQuiz({ sessionPromise, onDone }: {
               }}
             >
               {opt.word}
-            </motion.button>
+            </button>
           );
         })}
       </div>
@@ -383,15 +382,10 @@ function ActivationResult({ userName, score, repaired, reduce, onNext }: {
         ? `${score.correct} of ${score.total} came back in context. The rest go into review, not the bin.`
         : 'They have not stuck yet. That is what review is for — you will see them again tomorrow.';
 
-  const metricDelay = reduce ? 0 : 0.12;
-  const lineDelay    = reduce ? 0 : metricDelay + 0.3 + 0.03;
-
   return (
     <div className="flex flex-1 flex-col justify-center gap-8 py-10">
       <motion.span
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: reduce ? 0.1 : 0.18 }}
+        {...riseIn(reduce)}
         className="text-xs font-semibold tracking-[0.16em]"
         style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", color: 'var(--color-lx-accent-gold)' }}
       >
@@ -400,9 +394,7 @@ function ActivationResult({ userName, score, repaired, reduce, onNext }: {
 
       {score && score.total > 0 && (
         <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduce ? 0.12 : 0.32, delay: metricDelay, ease: [0.22, 1, 0.36, 1] }}
+          {...riseIn(reduce, staggerDelay(1))}
           className="grid grid-cols-2 gap-3"
         >
           <ReadMetric value={score.correct} label="back in context" />
@@ -411,9 +403,7 @@ function ActivationResult({ userName, score, repaired, reduce, onNext }: {
       )}
 
       <motion.div
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0.12 : 0.22, delay: lineDelay, ease: [0.22, 1, 0.36, 1] }}
+        {...riseIn(reduce, staggerDelay(2))}
         className="flex flex-col gap-4"
       >
         <LSays>{line}</LSays>
@@ -475,13 +465,11 @@ function TrackPicker({ tracks, selected, onToggle, onNext }: {
         {tracks.map(t => {
           const on = selected.includes(t.id);
           return (
-            <motion.button
+            <button
               key={t.id}
               onClick={() => onToggle(t.id)}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
               aria-pressed={on}
-              className="rounded-2xl px-4 py-3.5 text-left"
+              className="lx-press lx-press-lg rounded-2xl px-4 py-3.5 text-left"
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
@@ -495,7 +483,7 @@ function TrackPicker({ tracks, selected, onToggle, onNext }: {
                 {t.description ?? `${t.totalWords} words`}
                 {' · first '}{Math.min(t.trialWords, t.totalWords)} free
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </div>
@@ -552,13 +540,11 @@ function PacePicker({ tracks, trackIds, onSubmit }: {
         {PACES.map(p => {
           const on = pace === p.words;
           return (
-            <motion.button
+            <button
               key={p.words}
               onClick={() => setPace(p.words)}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
               aria-pressed={on}
-              className="rounded-2xl px-4 py-3.5 text-left"
+              className="lx-press lx-press-lg rounded-2xl px-4 py-3.5 text-left"
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
@@ -569,7 +555,7 @@ function PacePicker({ tracks, trackIds, onSubmit }: {
             >
               <span className="text-[0.95rem] font-semibold">{p.label}</span>
               <span className="mt-1 block text-xs" style={{ color: 'var(--color-lx-text-muted)' }}>{p.note}</span>
-            </motion.button>
+            </button>
           );
         })}
       </div>

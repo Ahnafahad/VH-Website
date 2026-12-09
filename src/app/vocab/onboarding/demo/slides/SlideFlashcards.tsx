@@ -7,6 +7,8 @@ import DemoSlideLayout from '../DemoSlideLayout';
 import PulseRing from '../PulseRing';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { LX_STATE_TRANSITION } from '@/components/vocab/onboarding/ui';
+import { DUR, EASE, T, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const RATINGS = [
   { label: 'Got It',    color: 'var(--color-lx-success)', points: '+10' },
@@ -21,6 +23,7 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
   const [rated, setRated] = useState<number | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const unlocked = rated !== null;
+  const reduced = useLxReducedMotion();
 
   const handleRate = (idx: number) => {
     if (rated !== null) return;
@@ -49,12 +52,10 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
         />
 
         {/* Flashcard */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           {!dismissed ? (
             <motion.div
               key="card"
-              exit={{ x: -200, opacity: 0, rotate: -8 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="relative"
             >
               {/* Phase 1 PulseRing: on the card before flip */}
@@ -62,9 +63,8 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
               <motion.div
                 className="preserve-3d relative h-32 w-56 cursor-pointer"
                 animate={{ rotateY: flipped ? 180 : 0 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                transition={T.base}
                 onClick={() => !flipped && setFlipped(true)}
-                whileTap={!flipped ? { scale: 0.97 } : {}}
               >
                 {/* Front */}
                 <div
@@ -149,9 +149,9 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
                 {rated !== null && (
                   <motion.div
                     initial={{ opacity: 1, y: 0 }}
-                    animate={{ opacity: 0, y: -30 }}
+                    animate={reduced ? { opacity: 1 } : { opacity: 0, y: -24 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.6 }}
+                    transition={{ duration: DUR.reward, ease: EASE.out }}
                     className="absolute -top-2 right-4"
                     style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
@@ -168,8 +168,7 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
           ) : (
             <motion.div
               key="done"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
+              {...riseIn(reduced)}
               className="flex h-32 w-56 items-center justify-center rounded-2xl"
               style={{
                 background: 'var(--color-lx-elevated)',
@@ -192,18 +191,15 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
         {/* Rating buttons — Phase 2 PulseRing */}
         {flipped && !dismissed && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.3 }}
+            {...riseIn(reduced, staggerDelay(1))}
             className="flex gap-2"
           >
             {RATINGS.map((r, i) => (
               <div key={r.label} className="relative">
                 <PulseRing active={rated === null} shape="0.5rem" />
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
+                <button
                   onClick={() => handleRate(i)}
-                  className="rounded-lg px-3"
+                  className="lx-press rounded-lg px-3"
                   style={{
                     minHeight: 44,
                     background: rated === i
@@ -215,11 +211,11 @@ export default function SlideFlashcards({ onNext, stepLabel }: Props) {
                     fontWeight: 600,
                     color: rated === i ? r.color : 'var(--color-lx-text-secondary)',
                     cursor: rated !== null ? 'default' : 'pointer',
-                    transition: 'background 0.2s, border-color 0.2s, color 0.2s',
+                    transition: LX_STATE_TRANSITION,
                   }}
                 >
                   {r.label}
-                </motion.button>
+                </button>
               </div>
             ))}
           </motion.div>

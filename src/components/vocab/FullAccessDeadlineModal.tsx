@@ -13,6 +13,7 @@ import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PAID_WORD_POOL } from '@/lib/vocab/constants';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { modalMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 function defaultDeadline(): Date {
   const d = new Date();
@@ -33,6 +34,7 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
   const [deadline, setDeadline] = useState<Date>(defaultDeadline);
   const [wpd, setWpd]           = useState(() => wordsPerDay(defaultDeadline()));
   const [saving, setSaving]     = useState(false);
+  const reduced = useLxReducedMotion();
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const d = new Date(e.target.value);
@@ -64,20 +66,16 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...scrimMotion}
         style={{
           position: 'fixed', inset: 0, zIndex: LX_Z.modal,
-          background: 'rgba(0,0,0,0.6)',
+          background: 'rgb(8 8 7 / 0.6)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           padding: 20,
         }}
       >
         <motion.div
-          initial={{ opacity: 0, y: 16, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          {...modalMotion(reduced)}
           style={{
             background: 'var(--color-lx-surface)',
             border: '1px solid var(--color-lx-border)',
@@ -140,11 +138,9 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
             />
           </div>
 
-          <motion.div
+          <div
             key={wpd}
-            initial={{ opacity: 0.5, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="rounded-xl p-4 text-center"
+            className="lx-anim-pop rounded-xl p-4 text-center"
             style={{ background: 'var(--color-lx-surface-alt, rgba(255,255,255,0.04))', border: '1px solid var(--color-lx-border)' }}
           >
             <span
@@ -168,14 +164,13 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
             >
               words to review per day
             </p>
-          </motion.div>
+          </div>
 
           <div className="flex flex-col gap-2">
-            <motion.button
-              whileTap={{ scale: 0.97 }}
+            <button
               onClick={handleConfirm}
               disabled={saving}
-              className="w-full rounded-[10px] py-3.5 text-base font-semibold"
+              className="lx-press w-full rounded-[10px] py-3.5 text-base font-semibold"
               style={{
                 background: 'var(--color-lx-action)',
                 color: 'var(--color-lx-on-action)',
@@ -184,11 +179,11 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
               }}
             >
               Lock in my target date
-            </motion.button>
+            </button>
             <button
               onClick={handleSkip}
               disabled={saving}
-              className="w-full text-center py-2 text-sm"
+              className="lx-press w-full text-center py-2 text-sm"
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 color: 'var(--color-lx-text-muted)',

@@ -7,6 +7,7 @@ import DemoSlideLayout from '../DemoSlideLayout';
 import PulseRing from '../PulseRing';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const ZONES = [
   { id: 'points',  label: 'Your total points',           x: 'left'   as const },
@@ -144,6 +145,7 @@ function ZoneTap({
   children: React.ReactNode;
 }) {
   const isTapped = tapped.has(id);
+  const reduced = useLxReducedMotion();
   const zone = ZONES.find(z => z.id === id)!;
 
   return (
@@ -152,10 +154,9 @@ function ZoneTap({
         active={!isTapped}
         shape={id === 'session' ? '0.75rem' : '0.5rem'}
       />
-      <motion.button
-        whileTap={{ scale: 0.95 }}
+      <button
         onClick={() => onTap(id)}
-        className="relative rounded-lg"
+        className="lx-press relative rounded-lg"
         style={{
           background: 'none',
           border: 'none',
@@ -165,25 +166,20 @@ function ZoneTap({
       >
         {/* Pulse ring on tap */}
         {isTapped && (
-          <motion.div
-            className="absolute -inset-1 rounded-lg"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.6, 0] }}
-            transition={{ duration: 0.8 }}
-            style={{ border: '1.5px solid var(--color-lx-text-primary)' }}
+          <span
+            className="lx-ring"
+            style={{ inset: -4, borderRadius: '0.5rem', color: 'var(--color-lx-text-primary)' }}
           />
         )}
         {children}
-      </motion.button>
+      </button>
 
       {/* Tooltip */}
       <AnimatePresence>
         {isTapped && (
           <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            {...riseIn(reduced)}
+            exit={{ opacity: 0, transition: T.quick }}
             className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md px-2.5 py-1"
             style={{
               top: '100%',

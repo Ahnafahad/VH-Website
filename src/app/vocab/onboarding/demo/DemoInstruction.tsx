@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Pointer, Check } from 'lucide-react';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface DemoInstructionProps {
   /** Instruction text shown while user still needs to interact */
@@ -15,24 +16,20 @@ interface DemoInstructionProps {
   progress?: string;
 }
 
-const spring = { type: 'spring' as const, stiffness: 380, damping: 26 };
-
 export default function DemoInstruction({
   activeText,
   doneText,
   done,
   progress,
 }: DemoInstructionProps) {
+  const reduced = useLxReducedMotion();
   return (
     <>
       {/* Top instruction bar */}
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false}>
         <motion.div
           key={done ? 'done' : 'active'}
-          initial={{ opacity: 0, y: -8, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 4, scale: 0.97 }}
-          transition={spring}
+          {...riseIn(reduced)}
           className="flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5"
           style={{
             background: done
@@ -44,19 +41,15 @@ export default function DemoInstruction({
         >
           {done ? (
             <Check
+              className="lx-anim-pop-in"
               size={13}
               style={{ color: 'var(--color-lx-success)', flexShrink: 0 }}
             />
           ) : (
-            <motion.div
-              animate={{ y: [0, -2, 0] }}
-              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <Pointer
-                size={13}
-                style={{ color: 'var(--color-lx-text-secondary)', flexShrink: 0 }}
-              />
-            </motion.div>
+            <Pointer
+              size={13}
+              style={{ color: 'var(--color-lx-text-secondary)', flexShrink: 0 }}
+            />
           )}
           <span
             style={{
@@ -77,9 +70,7 @@ export default function DemoInstruction({
       {/* Bottom progress counter (only when not done and progress provided) */}
       {!done && progress && (
         <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
+          {...riseIn(reduced)}
           style={{
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize: lxFs('0.62rem'),

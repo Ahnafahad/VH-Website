@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { lxFs } from '@/lib/vocab/ui';
+import { DUR, EASE, T, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // v2: replaces the old 'lx-install-prompt-dismissed' permanent flag. Existing
 // users carrying that old key are unaffected by it now (it's just dead) and
@@ -26,6 +27,7 @@ function writeState(s: StoredState) {
 type PromptState = 'android' | 'ios' | null;
 
 export default function InstallPrompt() {
+  const reduced = useLxReducedMotion();
   const [state, setState] = useState<PromptState>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -93,10 +95,9 @@ export default function InstallPrompt() {
     <AnimatePresence>
       {state && (
         <motion.div
-          initial={{ y: 80, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 80, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+          animate={reduced ? { opacity: 1, transition: T.reduced } : { opacity: 1, y: 0, transition: { duration: DUR.base, ease: EASE.out } }}
+          exit={reduced ? { opacity: 0, transition: T.reduced } : { opacity: 0, y: 8, transition: T.quick }}
           style={{
             position:       'fixed',
             bottom:         'calc(72px + env(safe-area-inset-bottom) + 8px)',
@@ -110,15 +111,13 @@ export default function InstallPrompt() {
             display:        'flex',
             alignItems:     'center',
             gap:            12,
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
             boxShadow:      '0 4px 24px rgba(0,0,0,0.35)',
             maxWidth:       420,
             margin:         '0 auto',
           }}
         >
           {/* Icon */}
-          <div style={{
+          <div className="lx-anim-pop-in" style={{
             width:          36,
             height:         36,
             borderRadius:   10,
@@ -161,8 +160,8 @@ export default function InstallPrompt() {
 
           {/* CTA or dismiss */}
           {state === 'android' ? (
-            <motion.button
-              whileTap={{ scale: 0.94 }}
+            <button
+              className="lx-press"
               onClick={handleInstall}
               style={{
                 padding:    '6px 12px',
@@ -178,11 +177,11 @@ export default function InstallPrompt() {
               }}
             >
               Add
-            </motion.button>
+            </button>
           ) : null}
 
-          <motion.button
-            whileTap={{ scale: 0.9 }}
+          <button
+            className="lx-press"
             onClick={dismiss}
             aria-label="Dismiss"
             style={{
@@ -200,7 +199,7 @@ export default function InstallPrompt() {
             }}
           >
             <X size={12} />
-          </motion.button>
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

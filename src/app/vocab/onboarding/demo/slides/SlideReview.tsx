@@ -7,6 +7,8 @@ import DemoSlideLayout from '../DemoSlideLayout';
 import PulseRing from '../PulseRing';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { LX_STATE_TRANSITION } from '@/components/vocab/onboarding/ui';
+import { T, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const DUE_WORDS = [
   { word: 'pragmatic',   tag: '2d overdue' },
@@ -18,13 +20,12 @@ const STRUGGLING_WORDS = [
   { word: 'obsequious',  tag: '35% accuracy' },
 ];
 
-const spring = { type: 'spring' as const, stiffness: 360, damping: 28 };
-
 interface Props { onNext: () => void; stepLabel: string }
 
 export default function SlideReview({ onNext, stepLabel }: Props) {
   const [tappedSections, setTappedSections] = useState<Set<string>>(new Set());
   const unlocked = tappedSections.size >= 2;
+  const reduced = useLxReducedMotion();
 
   const tapSection = (id: string) => {
     setTappedSections(prev => new Set(prev).add(id));
@@ -54,10 +55,9 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
         {/* Due for Review */}
         <div className="relative flex-1">
           <PulseRing active={!tappedSections.has('due')} shape="0.75rem" />
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
             onClick={() => tapSection('due')}
-            className="flex w-full flex-col gap-2 rounded-xl p-3 text-left"
+            className="lx-press flex w-full flex-col gap-2 rounded-xl p-3 text-left"
             style={{
               background: tappedSections.has('due')
                 ? 'rgba(244,168,40,0.06)'
@@ -68,7 +68,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                   : 'var(--color-lx-border)'
               }`,
               cursor: 'pointer',
-              transition: 'background 0.2s, border-color 0.2s',
+              transition: LX_STATE_TRANSITION,
             }}
           >
             <span
@@ -90,7 +90,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                 animate={{
                   opacity: tappedSections.has('due') ? 1 : 0.5,
                 }}
-                transition={{ delay: tappedSections.has('due') ? i * 0.1 : 0, ...spring }}
+                transition={{ ...T.quick, delay: tappedSections.has('due') ? staggerDelay(i) : 0 }}
                 className="flex flex-col gap-0.5"
               >
                 <span
@@ -115,16 +115,15 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                 </span>
               </motion.div>
             ))}
-          </motion.button>
+          </button>
         </div>
 
         {/* Struggling */}
         <div className="relative flex-1">
           <PulseRing active={!tappedSections.has('struggling')} shape="0.75rem" />
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
             onClick={() => tapSection('struggling')}
-            className="flex w-full flex-col gap-2 rounded-xl p-3 text-left"
+            className="lx-press flex w-full flex-col gap-2 rounded-xl p-3 text-left"
             style={{
               background: tappedSections.has('struggling')
                 ? 'var(--color-lx-elevated)'
@@ -135,7 +134,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                   : 'var(--color-lx-border)'
               }`,
               cursor: 'pointer',
-              transition: 'background 0.2s, border-color 0.2s',
+              transition: LX_STATE_TRANSITION,
             }}
           >
             <span
@@ -157,7 +156,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                 animate={{
                   opacity: tappedSections.has('struggling') ? 1 : 0.5,
                 }}
-                transition={{ delay: tappedSections.has('struggling') ? i * 0.1 : 0, ...spring }}
+                transition={{ ...T.quick, delay: tappedSections.has('struggling') ? staggerDelay(i) : 0 }}
                 className="flex flex-col gap-0.5"
               >
                 <span
@@ -182,7 +181,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                 </span>
               </motion.div>
             ))}
-          </motion.button>
+          </button>
         </div>
       </div>
 
@@ -191,9 +190,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
         {['word', 'interval grows', 'review due', 'cycle'].map((s, i) => (
           <div key={s} className="flex items-center gap-1.5">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 + i * 0.15 }}
+              {...riseIn(reduced, staggerDelay(i))}
               className="rounded-full px-1.5 py-0.5"
               style={{
                 background: 'var(--color-lx-elevated)',
@@ -207,13 +204,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
               {s}
             </motion.div>
             {i < 3 && (
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 0.5 + i * 0.15, duration: 0.3 }}
-                className="h-px w-3"
-                style={{ background: 'var(--color-lx-border)', transformOrigin: 'left' }}
-              />
+              <div className="h-px w-3" style={{ background: 'var(--color-lx-border)' }} />
             )}
           </div>
         ))}

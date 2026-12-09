@@ -7,6 +7,8 @@ import DemoSlideLayout from '../DemoSlideLayout';
 import PulseRing from '../PulseRing';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { LX_STATE_TRANSITION } from '@/components/vocab/onboarding/ui';
+import { T, SPRING, staggerDelay } from '@/lib/vocab/motion';
 
 const POINT_ROWS = [
   { label: 'Daily Login', pts: '+5' },
@@ -26,8 +28,6 @@ const LEADERBOARD = [
   { rank: 2, name: 'Nabil', score: '980', color: 'var(--color-lx-text-secondary)' },
   { rank: 3, name: 'You', score: '245', color: 'var(--color-lx-text-primary)', isYou: true },
 ];
-
-const spring = { type: 'spring' as const, stiffness: 360, damping: 28 };
 
 interface Props { onNext: () => void; stepLabel: string }
 
@@ -63,15 +63,14 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
         {/* Points breakdown */}
         <div className="relative">
           <PulseRing active={!tapped.has('points')} shape="0.75rem" />
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
             onClick={() => tap('points')}
-            className="w-full rounded-xl px-3 py-2.5 text-left"
+            className="lx-press w-full rounded-xl px-3 py-2.5 text-left"
             style={{
               background: tapped.has('points') ? 'rgba(244,168,40,0.06)' : 'var(--color-lx-elevated)',
               border: `1px solid ${tapped.has('points') ? 'rgba(244,168,40,0.3)' : 'var(--color-lx-border)'}`,
               cursor: 'pointer',
-              transition: 'background 0.2s, border-color 0.2s',
+              transition: LX_STATE_TRANSITION,
             }}
           >
             <div className="flex items-center justify-between">
@@ -81,7 +80,7 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
                     key={row.label}
                     initial={{ opacity: 0.6 }}
                     animate={{ opacity: tapped.has('points') ? 1 : 0.6 }}
-                    transition={{ delay: tapped.has('points') ? i * 0.06 : 0 }}
+                    transition={{ ...T.quick, delay: tapped.has('points') ? staggerDelay(i) : 0 }}
                     className="flex items-center justify-between gap-4"
                   >
                     <span style={{
@@ -105,10 +104,7 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
               <AnimatePresence>
                 {tapped.has('points') && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={spring}
-                    className="flex flex-col items-center"
+                    className="lx-anim-pop-in flex flex-col items-center"
                   >
                     <span style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
@@ -132,21 +128,20 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
                 )}
               </AnimatePresence>
             </div>
-          </motion.button>
+          </button>
         </div>
 
         {/* Badges preview */}
         <div className="relative">
           <PulseRing active={!tapped.has('badges')} shape="0.75rem" />
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
             onClick={() => tap('badges')}
-            className="w-full rounded-xl px-3 py-2.5"
+            className="lx-press w-full rounded-xl px-3 py-2.5"
             style={{
               background: tapped.has('badges') ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
               border: `1px solid ${tapped.has('badges') ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
               cursor: 'pointer',
-              transition: 'background 0.2s, border-color 0.2s',
+              transition: LX_STATE_TRANSITION,
             }}
           >
             <div className="flex items-center justify-center gap-4">
@@ -159,8 +154,8 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
                     scale: tapped.has('badges') ? 1 : 0.9,
                   }}
                   transition={{
-                    delay: tapped.has('badges') ? i * 0.12 : 0,
-                    ...spring,
+                    ...SPRING.pop,
+                    delay: tapped.has('badges') ? staggerDelay(i) : 0,
                   }}
                   className="flex flex-col items-center gap-1"
                 >
@@ -178,21 +173,20 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
                 </motion.div>
               ))}
             </div>
-          </motion.button>
+          </button>
         </div>
 
         {/* Leaderboard preview */}
         <div className="relative">
           <PulseRing active={!tapped.has('leaderboard')} shape="0.75rem" />
-          <motion.button
-            whileTap={{ scale: 0.97 }}
+          <button
             onClick={() => tap('leaderboard')}
-            className="w-full rounded-xl px-3 py-2 text-left"
+            className="lx-press w-full rounded-xl px-3 py-2 text-left"
             style={{
               background: tapped.has('leaderboard') ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
               border: `1px solid ${tapped.has('leaderboard') ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
               cursor: 'pointer',
-              transition: 'background 0.2s, border-color 0.2s',
+              transition: LX_STATE_TRANSITION,
             }}
           >
             <div className="flex flex-col gap-1">
@@ -205,8 +199,8 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
                     y: tapped.has('leaderboard') && row.isYou ? -2 : 0,
                   }}
                   transition={{
-                    delay: tapped.has('leaderboard') ? i * 0.08 : 0,
-                    ...spring,
+                    ...T.quick,
+                    delay: tapped.has('leaderboard') ? staggerDelay(i) : 0,
                   }}
                   className="flex items-center justify-between"
                 >
@@ -240,7 +234,7 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
                 </motion.div>
               ))}
             </div>
-          </motion.button>
+          </button>
         </div>
       </div>
     </DemoSlideLayout>

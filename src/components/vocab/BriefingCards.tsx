@@ -14,6 +14,7 @@ import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { LexiArtwork } from './LexiAsset';
 import type { BriefingKind } from '@/lib/vocab/briefing';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const BRIEFING_ART: Record<BriefingKind, string> = {
   resume:           'home/recommendation-resume-quiz.webp',
@@ -57,7 +58,7 @@ export function BriefingSection({
       </p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {cards.map((card, i) => (
-          <BriefingCardRow key={`${card.kind}-${card.href}`} card={card} delay={i * 0.07} />
+          <BriefingCardRow key={`${card.kind}-${card.href}`} card={card} delay={staggerDelay(i)} />
         ))}
       </div>
     </div>
@@ -68,14 +69,13 @@ function BriefingCardRow({ card, delay }: { card: BriefingCardData; delay: numbe
   const { navigate } = useSafeNavigate();
   const fb           = useVocabFeedback();
   const accent       = BRIEFING_ACCENT[card.kind];
+  const reduced      = useLxReducedMotion();
 
   return (
-    <motion.button
+    <motion.div {...riseIn(reduced, delay)}>
+    <button
       type="button"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, type: 'spring' as const, stiffness: 340, damping: 28 }}
-      whileTap={{ scale: 0.98 }}
+      className="lx-press lx-press-lg"
       onClick={() => { fb.play('tap'); navigate(card.href); }}
       style={{
         display:      'flex',
@@ -140,6 +140,7 @@ function BriefingCardRow({ card, delay }: { card: BriefingCardData; delay: numbe
         <Clock3 size={11} aria-hidden />
         {card.durationMinutes}m
       </div>
-    </motion.button>
+    </button>
+    </motion.div>
   );
 }

@@ -12,7 +12,9 @@ import { motion } from 'motion/react';
 import type { LexiWrap as LexiWrapData } from '@/lib/vocab/wrap';
 import type { ArchetypeId, WrapCard } from '@/lib/wrap/types';
 import StoryFrame, { type StoryApi, type StoryScreen } from '@/components/wrap/StoryFrame';
-import { CardVisual, CountUp, formatNum } from '@/components/wrap/bth/Visuals';
+import { CardVisual, formatNum } from '@/components/wrap/bth/Visuals';
+import AnimatedNumber from '@/components/vocab/AnimatedNumber';
+import { DUR, EASE, SPRING, T, staggerDelay } from '@/lib/vocab/motion';
 import { Emblem } from '@/components/wrap/bth/art';
 
 const LX = {
@@ -26,15 +28,15 @@ const glow = (c: string, at = '50% 30%') => `radial-gradient(90% 60% at ${at}, c
 
 function Up({ children, delay = 0, still, className }: { children: React.ReactNode; delay?: number; still?: boolean; className?: string }) {
   return (
-    <motion.div className={className} initial={still ? false : { y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 240, damping: 26, delay }}>{children}</motion.div>
+    <motion.div className={className} initial={still ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+      transition={{ ...T.base, delay }}>{children}</motion.div>
   );
 }
 
 function Btn({ children, onClick, ghost }: { children: React.ReactNode; onClick: () => void; ghost?: boolean }) {
   return (
     <button type="button" onClick={onClick}
-      className="min-h-[52px] w-full rounded-[14px] px-5 text-[15px] font-semibold transition-transform active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="lx-press min-h-[52px] w-full rounded-[14px] px-5 text-[15px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       style={ghost ? { ...ui, color: LX.muted } : { ...ui, background: LX.text, color: LX.base }}
     >{children}</button>
   );
@@ -77,9 +79,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
         <div className="relative flex h-full flex-col items-center justify-center px-8 text-center">
           <Atmosphere />
           <motion.div className="relative"
-            initial={api.reducedMotion ? false : { scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
-            <motion.div className="absolute inset-[-30%] rounded-full" style={{ background: 'none' }}
-              animate={api.reducedMotion ? undefined : { scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }} transition={{ duration: 3, repeat: Infinity }} />
+            initial={api.reducedMotion ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={T.base}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/lexicore-logo.png" alt="LexiCore" className="relative w-32" />
           </motion.div>
@@ -115,7 +115,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
           <Atmosphere />
           <p className="text-[13px]" style={{ color: LX.muted }}>You&apos;ve mastered</p>
           <div style={{ ...word, fontWeight: 700, fontSize: 'clamp(84px,28vw,140px)', lineHeight: 0.9, color: LX.gold }}>
-            <CountUp to={wrap.mastered} duration={1.8} still={api.reducedMotion} />
+            <AnimatedNumber value={wrap.mastered} />
           </div>
           <p className="text-[clamp(26px,8vw,34px)] font-bold italic" style={word}>words.</p>
           {/* Flashcards fanning out — their own words */}
@@ -125,7 +125,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
                 style={{ ...word, fontSize: 24, fontWeight: 700, background: LX.surface, borderColor: LX.border, boxShadow: '0 20px 40px -20px #000', marginLeft: 'calc(min(48vw,190px) / -2)' }}
                 initial={api.reducedMotion ? false : { y: 80, rotate: 0, opacity: 0, x: 0 }}
                 animate={{ y: Math.abs(i - 2) * 8, rotate: (i - 2) * 9, x: (i - 2) * 34, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 160, damping: 17, delay: 0.6 + i * 0.1 }}
+                transition={{ ...SPRING.pop, delay: 0.6 + i * 0.1 }}
               >{w}</motion.div>
             ))}
           </div>
@@ -138,7 +138,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
             <div className="mt-4 flex h-1.5 overflow-hidden rounded-full" aria-hidden="true">
               {MASTERY.map((c, i) => (
                 <motion.span key={c} className="h-full flex-1 origin-left" style={{ background: c }}
-                  initial={api.reducedMotion ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.8 + i * 0.12, duration: 0.4 }} />
+                  initial={api.reducedMotion ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ ...T.base, delay: 1.8 + i * 0.12 }} />
               ))}
             </div>
           </Up>
@@ -156,7 +156,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
           <div className="relative mx-auto mt-6 h-[min(42vh,300px)] w-[min(76vw,300px)]" style={{ perspective: 1000 }}>
             <motion.div className="absolute inset-0" style={{ transformStyle: 'preserve-3d' }}
               initial={api.reducedMotion ? false : { rotateY: 0 }} animate={{ rotateY: wrap.hardest ? 180 : 0 }}
-              transition={{ delay: 1.6, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+              transition={{ delay: 1.6, duration: DUR.reward, ease: EASE.out }}>
               <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[20px] border p-6 text-center" style={{ background: LX.surface, borderColor: LX.border, backfaceVisibility: 'hidden' }}>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: LX.muted }}>Flashcard</span>
                 <span className="mt-3 break-words font-bold" style={{ ...word, fontSize: 'clamp(36px,11vw,48px)' }}>{wrap.hardest?.word ?? words[0]}</span>
@@ -198,7 +198,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
           <Up still={api.reducedMotion}><p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: LX.muted }}>Your LexiCore type</p></Up>
           <motion.div className="relative mt-6 flex w-[min(76vw,290px)] flex-col items-center gap-3 rounded-[20px] border p-6"
             style={{ background: 'rgba(244,168,40,.06)', borderColor: 'rgba(244,168,40,.3)' }}
-            initial={api.reducedMotion ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 18 }}>
+            initial={api.reducedMotion ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={SPRING.pop}>
             <div className="h-[150px] w-[150px]"><Emblem id={wrap.archetype.id as ArchetypeId} a={LX.text} b={LX.gold} still={api.reducedMotion} /></div>
             <h2 className="text-[clamp(30px,9vw,38px)] font-bold italic leading-none" style={{ ...word, color: LX.gold }}>{wrap.archetype.name}</h2>
             <div className="flex flex-wrap justify-center gap-1.5">
@@ -217,7 +217,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
         <div className="relative flex h-full flex-col justify-center px-6 pt-16" style={ui}>
           <Atmosphere />
           <motion.div className="relative rounded-[20px] border p-6" style={{ background: LX.surface, borderColor: 'rgba(244,168,40,.35)' }}
-            initial={api.reducedMotion ? false : { y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, type: 'spring', stiffness: 130, damping: 18 }}>
+            initial={api.reducedMotion ? false : { y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...T.base, delay: 0.3 }}>
             <div className="mb-4 flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/lexicore-logo.png" alt="" className="h-6 w-auto" />
@@ -248,11 +248,12 @@ function Highlight({ card, tint, api, answer, onAnswer }: { card: WrapCard; tint
         <Up still={still}><h2 className="text-[clamp(30px,9vw,38px)] font-bold leading-[1.05]" style={word}>{card.guess.question}</h2></Up>
         <div className="flex flex-col gap-2.5">
           {card.guess.options.map((o, k) => (
-            <motion.button key={o} type="button" whileTap={{ scale: 0.97 }}
-              className="min-h-[54px] rounded-[14px] border px-5 text-left text-[16px] font-semibold"
-              style={{ background: LX.surface, borderColor: LX.border, color: LX.text }}
-              initial={still ? false : { x: -24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.2 + k * 0.07 }}
-              onClick={() => { onAnswer(o); api.reveal(); }}>{o}</motion.button>
+            <motion.div key={o} initial={still ? false : { y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...T.quick, delay: 0.2 + staggerDelay(k) }}>
+              <button type="button"
+                className="lx-press lx-press-lg min-h-[54px] w-full rounded-[14px] border px-5 text-left text-[16px] font-semibold"
+                style={{ background: LX.surface, borderColor: LX.border, color: LX.text }}
+                onClick={() => { onAnswer(o); api.reveal(); }}>{o}</button>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -272,7 +273,7 @@ function Highlight({ card, tint, api, answer, onAnswer }: { card: WrapCard; tint
         <Up delay={0.5} still={still}><p className="max-w-[26ch] text-[clamp(24px,7vw,30px)] font-bold leading-[1.15]" style={word}>{card.headline}</p></Up>
         {card.detail && <Up delay={0.8} still={still}><p className="text-[15px]" style={{ color: LX.muted }}>{card.detail}</p></Up>}
       </div>
-      {card.guess && <button type="button" onClick={api.next} className="ml-auto min-h-[44px] rounded-[12px] px-5 text-[14px] font-semibold" style={{ background: LX.elevated }}>Next</button>}
+      {card.guess && <button type="button" onClick={api.next} className="lx-press ml-auto min-h-[44px] rounded-[12px] px-5 text-[14px] font-semibold" style={{ background: LX.elevated }}>Next</button>}
     </div>
   );
 }

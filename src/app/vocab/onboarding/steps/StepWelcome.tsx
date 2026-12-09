@@ -1,7 +1,8 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { lxFs } from '@/lib/vocab/ui';
+import { riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Props {
   userName: string;
@@ -10,50 +11,16 @@ interface Props {
 
 export default function StepWelcome({ userName, onNext }: Props) {
   const firstName          = userName.split(' ')[0];
-  const shouldReduceMotion = useReducedMotion();
+  const reduced            = useLxReducedMotion();
 
   return (
     <div className="relative flex flex-col items-center gap-10 overflow-hidden py-4 text-center">
 
-      {/* ── Ambient blobs (static when reduced-motion) ─────────────── */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -top-20 -left-24 h-72 w-72 rounded-full blur-3xl"
-        style={{ background: 'transparent' }}
-        animate={shouldReduceMotion ? {} : { x: [0, 14, -8, 0], y: [0, -12, 7, 0], scale: [1, 1.08, 0.95, 1] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-24 -right-20 h-80 w-80 rounded-full blur-3xl"
-        style={{ background: 'transparent' }}
-        animate={shouldReduceMotion ? {} : { x: [0, -16, 10, 0], y: [0, 10, -14, 0], scale: [1, 0.91, 1.07, 1] }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-      />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(244,168,40,0.07) 0%, transparent 70%)' }}
-        animate={shouldReduceMotion ? {} : { scale: [1, 1.18, 1], opacity: [0.4, 0.75, 0.4] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-      />
-
       {/* ── Logo mark ─────────────────────────────────────────────── */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        {...riseIn(reduced)}
         className="relative flex flex-col items-center gap-3"
       >
-        {/* Glow halo (static when reduced-motion) */}
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 rounded-full blur-2xl"
-          style={{ background: 'transparent' }}
-          animate={shouldReduceMotion ? { opacity: 0.5 } : { scale: [1, 1.22, 1], opacity: [0.5, 0.9, 0.5] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        />
-
         {/* Logo mark */}
         <div className="relative flex h-24 w-24 items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,9 +39,7 @@ export default function StepWelcome({ userName, onNext }: Props) {
 
         {/* Brand wordmark */}
         <motion.span
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.3, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          {...riseIn(reduced, staggerDelay(1))}
           className="text-xs font-semibold tracking-[0.32em] uppercase"
           style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
@@ -84,9 +49,7 @@ export default function StepWelcome({ userName, onNext }: Props) {
 
       {/* ── Greeting ──────────────────────────────────────────────── */}
       <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.5, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        {...riseIn(reduced, staggerDelay(2))}
         className="flex flex-col gap-3"
       >
         <h1
@@ -127,23 +90,12 @@ export default function StepWelcome({ userName, onNext }: Props) {
 
       {/* ── CTA ───────────────────────────────────────────────────── */}
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.95, duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        {...riseIn(reduced, staggerDelay(3))}
         className="relative w-full"
       >
-        {/* Pulsing glow (static when reduced-motion) */}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[10px] blur-xl"
-          style={{ background: 'transparent' }}
-          animate={shouldReduceMotion ? { opacity: 0.55 } : { opacity: [0.55, 1, 0.55] }}
-          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.button
-          whileTap={{ scale: 0.97 }}
+        <button
           onClick={onNext}
-          className="relative w-full rounded-[10px] py-4 text-lg font-semibold"
+          className="lx-press relative w-full rounded-[10px] py-4 text-lg font-semibold"
           style={{
             background: 'var(--color-lx-action)',
             color:      'var(--color-lx-on-action)',
@@ -152,7 +104,7 @@ export default function StepWelcome({ userName, onNext }: Props) {
           }}
         >
           Let&apos;s get started
-        </motion.button>
+        </button>
       </motion.div>
 
       {/* ── Grain overlay ─────────────────────────────────────────── */}

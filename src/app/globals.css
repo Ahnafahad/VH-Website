@@ -1431,8 +1431,8 @@ html[data-lx-motion="reduced"] .lx-root *, html[data-lx-motion="reduced"] .lx-ro
 .lx-anim-stamp   { animation: lx-stamp var(--lx-dur-base) var(--lx-ease-out); }
 .lx-anim-shake   { animation: lx-shake var(--lx-dur-quick) var(--lx-ease-out); }
 .lx-anim-pop     { animation: lx-pop 220ms var(--lx-ease-out); }
-.lx-anim-pop-in  { animation: lx-pop-in var(--lx-dur-quick) var(--lx-ease-pop) both; }
-.lx-anim-rise-in { animation: lx-rise-in var(--lx-dur-quick) var(--lx-ease-out) both; }
+.lx-anim-pop-in  { animation: lx-pop-in var(--lx-dur-quick) var(--lx-ease-pop) backwards; }
+.lx-anim-rise-in { animation: lx-rise-in var(--lx-dur-quick) var(--lx-ease-out) backwards; }
 
 /* Rolling digits (C4b) and points float (C4b/S5). */
 .lx-roll-cell { display: inline-block; overflow: hidden; height: 1.15em; line-height: 1.15em; vertical-align: bottom; }

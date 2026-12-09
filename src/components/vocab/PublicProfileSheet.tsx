@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotionConfig, type Variants } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import {
   X, RefreshCw,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { PublicProfile } from '@/lib/vocab/public-profile';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { EASE, sheetMotion, modalMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Badge icons (mirrors ProfileScreen.tsx — not exported there) ─────────────
 
@@ -57,32 +58,6 @@ function fmtMemberSince(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
-// ─── Animation variants ───────────────────────────────────────────────────────
-
-const backdropV: Variants = {
-  hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { duration: 0.22 } },
-  exit:   { opacity: 0, transition: { duration: 0.18 } },
-};
-
-const sheetMobileV: Variants = {
-  hidden: { y: '100%' },
-  show:   { y: 0, transition: { type: 'spring' as const, stiffness: 380, damping: 40, mass: 1 } },
-  exit:   { y: '100%', transition: { type: 'spring' as const, stiffness: 380, damping: 42 } },
-};
-
-const sheetDesktopV: Variants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  show:   { opacity: 1, scale: 1, transition: { type: 'spring' as const, stiffness: 380, damping: 40 } },
-  exit:   { opacity: 0, scale: 0.95, transition: { duration: 0.18 } },
-};
-
-const reducedV: Variants = {
-  hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { duration: 0.15 } },
-  exit:   { opacity: 0, transition: { duration: 0.12 } },
-};
-
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
@@ -126,7 +101,7 @@ function PulseBlock({ width, height, radius, reduced, style }: {
   return (
     <motion.div
       animate={reduced ? { opacity: 0.6 } : { opacity: [0.4, 0.8, 0.4] }}
-      transition={reduced ? undefined : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+      transition={reduced ? undefined : { duration: 1.4, repeat: Infinity, ease: EASE.out }}
       style={{ width, height, borderRadius: radius, background: 'rgba(255,255,255,0.07)', ...style }}
     />
   );
@@ -197,6 +172,7 @@ function ErrorBody({ onRetry }: { onRetry: () => void }) {
         Something went wrong. Please try again.
       </p>
       <button
+        className="lx-press"
         onClick={onRetry}
         style={{
           display:       'flex',
@@ -415,7 +391,7 @@ type Status = 'idle' | 'loading' | 'error' | 'loaded';
 
 export default function PublicProfileSheet({ userId, onClose }: { userId: number | null; onClose: () => void }) {
   const open           = userId != null;
-  const prefersReduced = useReducedMotionConfig() ?? false;
+  const prefersReduced = useLxReducedMotion();
   const isDesktop      = useIsDesktop();
 
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -503,24 +479,19 @@ export default function PublicProfileSheet({ userId, onClose }: { userId: number
 
   if (typeof document === 'undefined') return null;
 
-  const sheetVariant = prefersReduced ? reducedV : (isDesktop ? sheetDesktopV : sheetMobileV);
+  const panelMotion = isDesktop ? modalMotion(prefersReduced) : sheetMotion(prefersReduced);
 
   return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
-          variants={backdropV}
-          initial="hidden"
-          animate="show"
-          exit="exit"
+          {...scrimMotion}
           onClick={onClose}
           style={{
             position:             'fixed',
             inset:                0,
             zIndex:               LX_Z.modal,
-            background:           'rgba(7,7,9,0.75)',
-            backdropFilter:       'blur(6px)',
-            WebkitBackdropFilter: 'blur(6px)',
+            background:           'rgb(8 8 7 / 0.6)',
             display:              'flex',
             alignItems:           isDesktop ? 'center' : 'flex-end',
             justifyContent:       'center',
@@ -531,10 +502,7 @@ export default function PublicProfileSheet({ userId, onClose }: { userId: number
             role="dialog"
             aria-modal="true"
             aria-label={profile ? `${profile.name}'s distinctions` : 'Distinctions'}
-            variants={sheetVariant}
-            initial="hidden"
-            animate="show"
-            exit="exit"
+            {...panelMotion}
             onClick={e => e.stopPropagation()}
             style={{
               position:      'relative',
@@ -556,6 +524,7 @@ export default function PublicProfileSheet({ userId, onClose }: { userId: number
 
             <button
               ref={closeBtnRef}
+              className="lx-press"
               onClick={onClose}
               aria-label="Close"
               style={{

@@ -1398,7 +1398,6 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: '1.5rem',
         background: 'rgba(10,10,10,0.86)',
-        backdropFilter: 'blur(6px)',
       }}
     >
       <motion.div

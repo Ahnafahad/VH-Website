@@ -1,13 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CloudOff, RefreshCw, Wifi } from 'lucide-react';
+import { DUR, EASE, T, useLxReducedMotion } from '@/lib/vocab/motion';
 
 export type ConnectionState = 'online' | 'degraded' | 'offline' | 'recovering';
 
 export function ConnectionStatus() {
   const [state, setState] = useState<ConnectionState>('online');
   const [visible, setVisible] = useState(false);
+  const reduced = useLxReducedMotion();
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const show = useCallback((next: ConnectionState) => {
@@ -43,8 +46,6 @@ export function ConnectionStatus() {
     };
   }, [retry, show]);
 
-  if (!visible) return null;
-
   const online = state === 'online';
   const recovering = state === 'recovering';
   const Icon = online ? Wifi : recovering ? RefreshCw : CloudOff;
@@ -52,10 +53,24 @@ export function ConnectionStatus() {
   const description = online ? 'Your learning session can continue.' : recovering ? 'Saved answers are safe while we reconnect.' : 'Stay on this screen. We’ll keep your place while you reconnect.';
 
   return (
-    <section className="lx-connection-status" data-state={state} role={online ? 'status' : 'alert'} aria-live={online ? 'polite' : 'assertive'}>
-      <Icon className={recovering ? 'lx-spin' : undefined} size={20} aria-hidden />
-      <div className="lx-connection-copy"><strong>{title}</strong><span>{description}</span></div>
-      {!online && !recovering && <button type="button" onClick={() => void retry()}>Try again</button>}
-    </section>
+    <AnimatePresence>
+      {visible && (
+        <motion.section
+          key="connection-status"
+          className="lx-connection-status"
+          data-state={state}
+          role={online ? 'status' : 'alert'}
+          aria-live={online ? 'polite' : 'assertive'}
+          style={{ x: '-50%' }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+          animate={reduced ? { opacity: 1, transition: T.reduced } : { opacity: 1, y: 0, transition: { duration: DUR.base, ease: EASE.out } }}
+          exit={reduced ? { opacity: 0, transition: T.reduced } : { opacity: 0, y: 8, transition: T.quick }}
+        >
+          <Icon className={recovering ? 'lx-spin' : online ? 'lx-anim-pop-in' : undefined} size={20} aria-hidden />
+          <div className="lx-connection-copy"><strong>{title}</strong><span>{description}</span></div>
+          {!online && !recovering && <button type="button" className="lx-press" onClick={() => void retry()}>Try again</button>}
+        </motion.section>
+      )}
+    </AnimatePresence>
   );
 }

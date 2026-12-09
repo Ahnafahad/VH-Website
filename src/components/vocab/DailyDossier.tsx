@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { DUR, EASE, T, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const AUTO_DISMISS_MS = 10_000;
 const RING_SIZE       = 44;
@@ -35,23 +36,11 @@ function formatLongDate(d: Date): string {
   });
 }
 
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(mq.matches);
-    const listener = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener('change', listener);
-    return () => mq.removeEventListener('change', listener);
-  }, []);
-  return reduced;
-}
-
 export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
   const [mounted, setMounted]           = useState(false);
   const [remaining, setRemaining]       = useState(AUTO_DISMISS_MS);
   const closeBtnRef                     = useRef<HTMLButtonElement | null>(null);
-  const prefersReducedMotion            = usePrefersReducedMotion();
+  const prefersReducedMotion            = useLxReducedMotion();
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -108,10 +97,7 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
         aria-modal="true"
         aria-labelledby="dossier-title"
         aria-describedby="dossier-body"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        {...scrimMotion}
         onClick={dismiss}
         style={{
           position:        'fixed',
@@ -123,23 +109,20 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
           padding:         '24px',
           background:
             'rgba(15,15,15,0.88)',
-          backdropFilter:  'blur(20px) saturate(120%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(120%)',
         }}
       >
         {/* Subtle file-folder seal: crimson hairline at the top */}
         <motion.article
           onClick={(e) => e.stopPropagation()}
-          initial={prefersReducedMotion
-            ? { opacity: 0 }
-            : { opacity: 0, y: 18, filter: 'blur(8px)', scale: 0.98 }
-          }
+          initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(16px)' }}
           animate={prefersReducedMotion
-            ? { opacity: 1 }
-            : { opacity: 1, y: 0,  filter: 'blur(0px)', scale: 1 }
+            ? { opacity: 1, transition: T.reduced }
+            : { opacity: 1, transform: 'translateY(0px)', transition: { duration: DUR.base, ease: EASE.out } }
           }
-          exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.18 } }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.04 }}
+          exit={prefersReducedMotion
+            ? { opacity: 0, transition: T.reduced }
+            : { opacity: 0, transform: 'translateY(8px)', transition: T.quick }
+          }
           style={{
             position:      'relative',
             width:         'min(560px, 92vw)',
@@ -167,6 +150,7 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
           {/* Close button + countdown ring */}
           <button
             ref={closeBtnRef}
+            className="lx-press"
             type="button"
             onClick={dismiss}
             aria-label={`Dismiss dossier (auto-closes in ${Math.ceil(remaining / 1000)} seconds)`}
@@ -322,12 +306,10 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
               Filed by L · Confidential
             </span>
 
-            <motion.button
+            <button
               type="button"
+              className="lx-press"
               onClick={dismiss}
-              whileHover={{ x: 2 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 26 }}
               style={{
                 display:        'inline-flex',
                 alignItems:     'center',
@@ -346,7 +328,7 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
             >
               Continue
               <span aria-hidden style={{ fontSize: lxFs(14), lineHeight: 1 }}>→</span>
-            </motion.button>
+            </button>
           </div>
         </motion.article>
       </motion.div>

@@ -11,6 +11,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { modalMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Syllabus { id: number; name: string; description: string | null }
 
@@ -21,6 +22,7 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
   const [chosen, setChosen] = useState<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const reduced = useLxReducedMotion();
 
   const toggle = (id: number) => {
     setChosen(prev => {
@@ -56,9 +58,7 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        {...scrimMotion}
         style={{
           position: 'fixed', inset: 0, zIndex: LX_Z.modal,
           background: 'rgba(0,0,0,0.6)',
@@ -67,9 +67,7 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
         }}
       >
         <motion.div
-          initial={{ opacity: 0, y: 16, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          {...modalMotion(reduced)}
           style={{
             background: 'var(--color-lx-surface)',
             border: '1px solid var(--color-lx-border)',
@@ -112,13 +110,11 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
             {syllabuses.map(s => {
               const on = chosen.has(s.id);
               return (
-                <motion.button
+                <button
                   key={s.id}
                   onClick={() => toggle(s.id)}
-                  whileTap={{ scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 15 }}
                   aria-pressed={on}
-                  className="rounded-2xl px-4 py-3.5 text-left"
+                  className="lx-press lx-press-lg rounded-2xl px-4 py-3.5 text-left"
                   style={{
                     fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                     background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
@@ -133,17 +129,16 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
                       {s.description}
                     </span>
                   )}
-                </motion.button>
+                </button>
               );
             })}
           </div>
 
           <div className="flex flex-col gap-2">
-            <motion.button
-              whileTap={{ scale: 0.97 }}
+            <button
               onClick={handleConfirm}
               disabled={saving || chosen.size === 0}
-              className="w-full rounded-[10px] py-3.5 text-base font-semibold"
+              className="lx-press w-full rounded-[10px] py-3.5 text-base font-semibold"
               style={{
                 background: 'var(--color-lx-action)',
                 color: 'var(--color-lx-on-action)',
@@ -152,7 +147,7 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
               }}
             >
               {chosen.size > 0 ? `Add ${chosen.size} syllabus${chosen.size === 1 ? '' : 'es'}` : 'Add syllabuses'}
-            </motion.button>
+            </button>
             {error && (
               <p
                 role="alert"
@@ -170,7 +165,7 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
             <button
               onClick={handleSkip}
               disabled={saving}
-              className="w-full text-center py-2 text-sm"
+              className="lx-press w-full text-center py-2 text-sm"
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 color: 'var(--color-lx-text-muted)',

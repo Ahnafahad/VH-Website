@@ -7,6 +7,8 @@ import DemoSlideLayout from '../DemoSlideLayout';
 import PulseRing from '../PulseRing';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { LX_STATE_TRANSITION } from '@/components/vocab/onboarding/ui';
+import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const SESSIONS = [
   {
@@ -20,7 +22,6 @@ const SESSIONS = [
     title: 'Review · 5 due',
     sub: 'Words scheduled for spaced review',
     barColor: 'var(--color-lx-accent-gold)',
-    pulse: true,
   },
   {
     id: 'quiz',
@@ -35,6 +36,7 @@ interface Props { onNext: () => void; stepLabel: string }
 export default function SlideSessions({ onNext, stepLabel }: Props) {
   const [tapped, setTapped] = useState<string | null>(null);
   const unlocked = tapped !== null;
+  const reduced = useLxReducedMotion();
 
   return (
     <DemoSlideLayout
@@ -59,10 +61,9 @@ export default function SlideSessions({ onNext, stepLabel }: Props) {
         {SESSIONS.map((s) => (
           <div key={s.id} className="relative">
             <PulseRing active={tapped === null} shape="0.75rem" />
-            <motion.button
-              whileTap={{ scale: 0.97 }}
+            <button
               onClick={() => setTapped(s.id)}
-              className="relative flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
+              className="lx-press relative flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
               style={{
                 background: tapped === s.id
                   ? 'var(--color-lx-elevated)'
@@ -71,16 +72,11 @@ export default function SlideSessions({ onNext, stepLabel }: Props) {
                   tapped === s.id ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'
                 }`,
                 cursor: 'pointer',
-                transition: 'background 0.2s, border-color 0.2s',
+                transition: LX_STATE_TRANSITION,
               }}
             >
               {/* Color bar */}
-              <motion.div
-                className="h-9 w-1 rounded-full"
-                style={{ background: s.barColor }}
-                animate={s.pulse ? { opacity: [1, 0.5, 1] } : {}}
-                transition={s.pulse ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' } : {}}
-              />
+              <div className="h-9 w-1 rounded-full" style={{ background: s.barColor }} />
 
               <div className="flex flex-1 flex-col">
                 <span
@@ -98,7 +94,7 @@ export default function SlideSessions({ onNext, stepLabel }: Props) {
               {/* Arrow */}
               <motion.div
                 animate={{ x: tapped === s.id ? 4 : 0 }}
-                transition={{ type: 'spring' as const, stiffness: 400, damping: 28 }}
+                transition={T.quick}
                 style={{ color: 'var(--color-lx-text-muted)' }}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -110,10 +106,8 @@ export default function SlideSessions({ onNext, stepLabel }: Props) {
               <AnimatePresence>
                 {tapped === s.id && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25 }}
+                    {...riseIn(reduced)}
+                    exit={{ opacity: 0, transition: T.quick }}
                     className="absolute -bottom-7 left-4 right-4"
                     style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
@@ -126,7 +120,7 @@ export default function SlideSessions({ onNext, stepLabel }: Props) {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.button>
+            </button>
           </div>
         ))}
       </div>

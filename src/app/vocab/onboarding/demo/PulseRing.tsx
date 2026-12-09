@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { T } from '@/lib/vocab/motion';
 
 interface PulseRingProps {
   active: boolean;
@@ -8,18 +9,19 @@ interface PulseRingProps {
   color?: string;   // CSS color, defaults to accent-red
 }
 
+/**
+ * "Tap here" hint: a static outline, plus one finite ping (lx-ring) when it appears.
+ * No infinite pulse; reduced motion keeps the outline and drops the ping.
+ */
 export default function PulseRing({
   active,
   shape = '0.75rem',
   color = 'var(--color-lx-text-primary)',
 }: PulseRingProps) {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <AnimatePresence>
       {active && (
         <>
-          {/* Inner ring — static outline when reduced-motion */}
           <motion.div
             className="absolute pointer-events-none"
             style={{
@@ -28,33 +30,15 @@ export default function PulseRing({
               border:       `1.5px solid ${color}`,
             }}
             initial={{ opacity: 0 }}
-            animate={{ opacity: shouldReduceMotion ? 0.5 : [0.3, 0.7, 0.3] }}
-            exit={{ opacity: 0, scale: 1.15 }}
-            transition={{
-              opacity: shouldReduceMotion
-                ? { duration: 0 }
-                : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' },
-              scale: { duration: 0.3 },
-            }}
+            animate={{ opacity: 0.5 }}
+            exit={{ opacity: 0 }}
+            transition={T.quick}
           />
-          {/* Outer ring — hidden when reduced-motion */}
-          {!shouldReduceMotion && (
-            <motion.div
-              className="absolute pointer-events-none"
-              style={{
-                inset:        -8,
-                borderRadius: shape,
-                border:       `1px solid ${color}`,
-              }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0.1, 0.4, 0.1] }}
-              exit={{ opacity: 0, scale: 1.15 }}
-              transition={{
-                opacity: { duration: 2.0, repeat: Infinity, ease: 'easeInOut', delay: 0.4 },
-                scale:   { duration: 0.3 },
-              }}
-            />
-          )}
+          <span
+            aria-hidden
+            className="lx-ring"
+            style={{ inset: -4, borderRadius: shape, color }}
+          />
         </>
       )}
     </AnimatePresence>

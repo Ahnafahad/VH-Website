@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import BottomNav from '@/components/vocab/BottomNav';
 import DesktopSidebar from '@/components/vocab/DesktopSidebar';
 import PageTransition from '@/components/vocab/PageTransition';
@@ -186,13 +187,16 @@ function VocabShellInner({ children }: { children: React.ReactNode }) {
         <BottomNav />
 
         {/* L's daily dossier — fullscreen, first authenticated action of the day */}
-        {dossierMessage && !dossierExpanded && (
-          <DailyBrief
-            message={dossierMessage}
-            onOpen={() => setDossierExpanded(true)}
-            onDismiss={() => setDossierMessage(null)}
-          />
-        )}
+        <AnimatePresence>
+          {dossierMessage && !dossierExpanded && (
+            <DailyBrief
+              key="daily-brief"
+              message={dossierMessage}
+              onOpen={() => setDossierExpanded(true)}
+              onDismiss={() => setDossierMessage(null)}
+            />
+          )}
+        </AnimatePresence>
         {dossierMessage && dossierExpanded && (
           <DailyDossier
             message={dossierMessage}

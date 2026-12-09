@@ -6,6 +6,7 @@ import { Sparkles } from 'lucide-react';
 import DemoSlideLayout from '../DemoSlideLayout';
 import DemoInstruction from '../DemoInstruction';
 import { lxFs } from '@/lib/vocab/ui';
+import { T } from '@/lib/vocab/motion';
 
 const POINT_STEPS = [
   { label: 'Daily login',  delta: 5,  color: 'var(--color-lx-accent-gold)' },
@@ -58,11 +59,9 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
 
         {/* Points counter */}
         <div className="flex flex-col items-center gap-2">
-          <motion.span
+          <span
             key={points}
-            initial={{ scale: 1.3, opacity: 0.5 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring' as const, stiffness: 400, damping: 22 }}
+            className="lx-anim-pop"
             style={{
               fontFamily: "var(--font-lexi-word), Georgia, serif",
               fontSize: lxFs('2.8rem'),
@@ -72,7 +71,7 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
             }}
           >
             {points}
-          </motion.span>
+          </span>
           <span
             style={{
               fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
@@ -90,12 +89,9 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
             {POINT_STEPS.map((step, i) => (
               <motion.div
                 key={step.label}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{
-                  opacity: phase > i ? 1 : 0.3,
-                  scale: phase === i + 1 ? 1.1 : 1,
-                }}
-                transition={{ duration: 0.3 }}
+                initial={false}
+                animate={{ opacity: phase > i ? 1 : 0.3 }}
+                transition={T.quick}
                 className="flex items-center gap-1 rounded-full px-2 py-0.5"
                 style={{
                   background: phase > i ? `${step.color}15` : 'transparent',
@@ -119,15 +115,7 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
 
         {/* Streak flame */}
         <div className="flex flex-col items-center gap-1.5">
-          <motion.div
-            animate={{
-              scale: streakDay >= 7 ? [1, 1.15, 1] : 1,
-              filter: 'none',
-            }}
-            transition={{
-              scale: { duration: 0.8, repeat: streakDay >= 7 ? Infinity : 0, ease: 'easeInOut' },
-              filter: { duration: 0.4 },
-            }}
+          <div
             style={{
               fontSize: lxFs('1.8rem'),
               lineHeight: 1,
@@ -137,13 +125,11 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
             </svg>
-          </motion.div>
+          </div>
           <div className="flex items-baseline gap-1">
-            <motion.span
+            <span
               key={streakDay}
-              initial={{ scale: 1.4, opacity: 0.5 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring' as const, stiffness: 400, damping: 20 }}
+              className="lx-anim-pop"
               style={{
                 fontFamily: "var(--font-lexi-word), Georgia, serif",
                 fontSize: lxFs('1.5rem'),
@@ -153,7 +139,7 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
               }}
             >
               {streakDay}
-            </motion.span>
+            </span>
             <span
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
