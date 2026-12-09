@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -132,12 +131,12 @@ export default function DesktopSidebar() {
           const isActive = active === tab.id;
 
           return (
-            <motion.button
+            <button
               key={tab.id}
+              className="lx-press"
               // navigate() = router.push + watchdog: hard-navigates if the
               // soft navigation stalls on a hung RSC fetch.
               onClick={() => navigate(tab.href)}
-              whileTap={{ scale: 0.97 }}
               aria-label={tab.label}
               aria-current={isActive ? 'page' : undefined}
               style={{
@@ -155,21 +154,8 @@ export default function DesktopSidebar() {
                 borderLeft:    isActive
                   ? '3px solid var(--color-lx-text-primary)'
                   : '3px solid transparent',
-                transition:    'background 0.15s, border-color 0.15s',
               }}
             >
-              {/* Active glow */}
-              {isActive && (
-                <motion.span
-                  layoutId="sidebar-active-bg"
-                  className="absolute inset-0 rounded-[10px] pointer-events-none"
-                  style={{
-                    background: 'none',
-                  }}
-                  transition={{ type: 'spring' as const, stiffness: 380, damping: 32 }}
-                />
-              )}
-
               {/* Active edge mark — right edge accent */}
               {isActive && (
                 <LexiIcon
@@ -209,7 +195,7 @@ export default function DesktopSidebar() {
               >
                 {tab.label}
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </nav>
@@ -217,6 +203,7 @@ export default function DesktopSidebar() {
       {/* Back to main site */}
       <Link
         href="/"
+        className="lx-press"
         style={{
           display:       'flex',
           alignItems:    'center',
@@ -229,7 +216,6 @@ export default function DesktopSidebar() {
           color:         'var(--color-lx-text-muted)',
           textDecoration:'none',
           borderTop:     '1px solid var(--color-lx-border)',
-          transition:    'color 0.15s',
         }}
         onMouseEnter={e => (e.currentTarget.style.color = 'var(--color-lx-text-secondary)')}
         onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-lx-text-muted)')}
@@ -243,6 +229,7 @@ export default function DesktopSidebar() {
       {/* User footer — opens profile */}
       {userName && (
         <button
+          className="lx-press"
           onClick={() => navigate('/vocab/profile')}
           aria-label="Open profile"
           style={{

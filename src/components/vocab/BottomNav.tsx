@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
@@ -22,6 +21,8 @@ export default function BottomNav() {
 
   // /vocab/review is the due-review flow reached from Study's Review tab.
   const active = pathname.startsWith('/vocab/review') ? 'study' : TABS.find(t => pathname.startsWith(t.href))?.id ?? 'home';
+
+  const activeIndex = TABS.findIndex(t => t.id === active);
 
   // Quiz (incl. its generating state) and flashcard sessions are focused flows with their own exit.
   const studyTheme = pathname.match(/^\/vocab\/study\/([^/]+)$/)?.[1];
@@ -46,7 +47,19 @@ export default function BottomNav() {
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}
     >
-      <div className="flex h-16 items-end justify-around pb-1 px-1">
+      <div className="relative flex h-16 items-end pb-1">
+        {/* 2px active indicator: one element, slides by tab index on a CSS transform transition */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 h-[2px]"
+          style={{
+            width: `${100 / TABS.length}%`,
+            transform: `translateX(${activeIndex * 100}%)`,
+            transition: 'transform var(--lx-dur-quick) var(--lx-ease-out)',
+          }}
+        >
+          <span className="absolute left-1/2 top-0 h-[2px] w-8 -translate-x-1/2 rounded-b-full" style={{ background: 'var(--color-lx-indicator)' }} />
+        </span>
         {TABS.map(tab => {
           const isActive = active === tab.id;
 
@@ -58,7 +71,7 @@ export default function BottomNav() {
               aria-label={tab.label}
               aria-current={isActive ? 'page' : undefined}
               // min-w-[44px] min-h-[52px] satisfies the ≥44px tap-target requirement
-              className="relative flex flex-col items-center justify-end gap-1 min-w-[44px] min-h-[52px] px-3 pb-1"
+              className="lx-press relative flex flex-1 flex-col items-center justify-end gap-1 min-w-[44px] min-h-[52px] pb-1"
               onClick={() => {
                 fb.play('tap');
                 // Watchdog: if the soft navigation stalls (hung RSC fetch),
@@ -66,50 +79,21 @@ export default function BottomNav() {
                 watch(tab.href);
               }}
             >
-              {/* Limelight spotlight: slides under active icon */}
-              {isActive && (
-                <motion.span
-                  layoutId="limelight"
-                  className="absolute inset-0 rounded-xl pointer-events-none"
-                  style={{
-                    background: 'none',
-                  }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                />
-              )}
-
-              {/* Top border highlight on active */}
-              {isActive && (
-                <motion.span
-                  layoutId="limelight-border"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-8 rounded-b-full"
-                  style={{ background: 'var(--color-lx-indicator)' }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                />
-              )}
-
               {/* Icon */}
-              <motion.div
-                animate={isActive ? { scale: 1, y: 0 } : { scale: 0.9, y: 2 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                whileTap={{ scale: 0.82 }}
-                className="relative z-10 flex items-center justify-center"
-              >
+              <div className="relative z-10 flex items-center justify-center">
                 <LexiIcon
                   path={tab.icon}
                   size={22}
                   color={isActive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)'}
                   style={{
                     filter: 'none',
-                    transition: 'background-color 0.2s, filter 0.2s',
+                    transition: 'background-color var(--lx-dur-quick) var(--lx-ease-out)',
                   }}
                 />
-              </motion.div>
+              </div>
 
               {/* Label */}
-              <motion.span
-                animate={{ y: isActive ? 0 : 1 }}
-                transition={{ duration: 0.2 }}
+              <span
                 className="relative z-10 text-[10px] font-medium tracking-wide"
                 style={{
                   fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
@@ -118,7 +102,7 @@ export default function BottomNav() {
                 }}
               >
                 {tab.label}
-              </motion.span>
+              </span>
             </Link>
           );
         })}

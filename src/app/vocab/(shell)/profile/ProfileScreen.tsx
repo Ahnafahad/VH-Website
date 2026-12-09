@@ -29,7 +29,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { motion, AnimatePresence, useReducedMotion, type Variants } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { useVirtualizer }  from '@tanstack/react-virtual';
 import { useRouter }       from 'next/navigation';
@@ -57,6 +57,7 @@ import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingF
 import { CardStyleChips } from '@/components/vocab/onboarding/ui';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { T, SPRING, staggerDelay, riseIn, cardEnter, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Badge icons ──────────────────────────────────────────────────────────────
 
@@ -137,28 +138,19 @@ function badgeAccent(category: BadgeRow['category']): string {
 
 const pageStagger: Variants = {
   hidden: {},
-  show:   { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+  show:   {},
 };
 
+// One rise per major section; delay comes from the section index via `custom` (capped by staggerDelay).
 const sectionFade: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show:   { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 28 } },
+  hidden: { opacity: 0, transform: 'translateY(8px)' },
+  show:   (i: number = 0) => ({ opacity: 1, transform: 'translateY(0px)', transition: { ...T.quick, delay: staggerDelay(i) } }),
 };
 
 const sheetV: Variants = {
   hidden: { y: '100%' },
-  show:   { y: 0, transition: { type: 'spring' as const, stiffness: 380, damping: 40, mass: 1 } },
-  exit:   { y: '100%', transition: { type: 'spring' as const, stiffness: 380, damping: 42 } },
-};
-
-const settingStagger: Variants = {
-  hidden: {},
-  show:   { transition: { staggerChildren: 0.04, delayChildren: 0.06 } },
-};
-
-const settingItem: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show:   { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 320, damping: 28 } },
+  show:   { y: 0, transition: T.sheetIn },
+  exit:   { y: '100%', transition: T.sheetOut },
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -197,15 +189,12 @@ function daysUntil(iso: string): number {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-/** Hexagonal SVG clip-path avatar with rotating accent ring and initials-frame overlay */
+/** Hexagonal SVG clip-path avatar with static accent ring and initials-frame overlay */
 function HexAvatar({ initials: init }: { initials: string }) {
-  const prefersReducedMotion = useReducedMotion();
   return (
     <div style={{ position: 'relative', width: 72, height: 72, flexShrink: 0 }}>
-      {/* Rotating ring — static when reduced motion is preferred */}
-      <motion.div
-        animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-        transition={prefersReducedMotion ? undefined : { duration: 10, repeat: Infinity, ease: 'linear' }}
+      {/* Accent ring (static) */}
+      <div
         style={{
           position:     'absolute',
           inset:        -3,
@@ -277,12 +266,12 @@ interface ToggleProps {
 
 function LuxToggle({ on, onChange, disabled, accent = 'var(--color-lx-text-primary)' }: ToggleProps) {
   return (
-    <motion.button
+    <button
+      className="lx-press"
       role="switch"
       aria-checked={on}
       disabled={disabled}
       onClick={() => !disabled && onChange(!on)}
-      whileTap={{ scale: 0.94 }}
       style={{
         position:      'relative',
         width:         46,
@@ -295,16 +284,15 @@ function LuxToggle({ on, onChange, disabled, accent = 'var(--color-lx-text-prima
         outline:       'none',
         padding:       0,
         opacity:       disabled ? 0.45 : 1,
-        transition:    'background 0.25s, border-color 0.25s',
       }}
     >
-      <motion.div
-        layout
-        transition={{ type: 'spring' as const, stiffness: 420, damping: 32 }}
+      <div
         style={{
           position:     'absolute',
           top:          3,
-          left:         on ? 22 : 3,
+          left:         3,
+          transform:    on ? 'translateX(19px)' : 'translateX(0)',
+          transition:   'transform var(--lx-dur-quick) var(--lx-ease-out)',
           width:        18,
           height:       18,
           borderRadius: '50%',
@@ -312,7 +300,7 @@ function LuxToggle({ on, onChange, disabled, accent = 'var(--color-lx-text-prima
           boxShadow:    on ? `0 0 8px color-mix(in srgb, ${accent} 38%, transparent)` : 'none',
         }}
       />
-    </motion.button>
+    </button>
   );
 }
 
@@ -334,9 +322,8 @@ function SettingRow({
   noPad?:    boolean;
 }) {
   return (
-    <motion.div
-      variants={settingItem}
-      whileTap={onTap ? { scale: 0.98 } : undefined}
+    <div
+      className={onTap ? 'lx-press lx-press-lg' : undefined}
       onClick={onTap}
       style={{
         display:       'flex',
@@ -385,7 +372,7 @@ function SettingRow({
       </div>
 
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -399,6 +386,7 @@ export default function ProfileScreen({
   initialTab?:  'profile' | 'settings';
 }) {
   const router = useRouter();
+  const reduced = useLxReducedMotion();
 
   // ── Sound / haptic feedback ────────────────────────────────────────────────
   const fb = useVocabFeedback();
@@ -630,7 +618,7 @@ export default function ProfileScreen({
           }}
         >
           {(['profile', 'settings'] as const).map(tab => (
-            <button
+            <button className="lx-press"
               key={tab}
               role="tab"
               aria-selected={activeTab === tab}
@@ -661,7 +649,7 @@ export default function ProfileScreen({
               {activeTab === tab && (
                 <motion.div
                   layoutId="settings-tab-indicator"
-                  transition={{ type: 'spring' as const, stiffness: 400, damping: 30 }}
+                  transition={SPRING.press}
                   style={{
                     position:  'absolute',
                     bottom:    0,
@@ -679,17 +667,14 @@ export default function ProfileScreen({
       </div>
 
       {/* ══ TAB CONTENT ══════════════════════════════════════════════════════ */}
-      <AnimatePresence mode="wait" initial={false}>
+      <>
         {activeTab === 'profile' ? (
           /* ════════════════════════════════════════════════════════════════
              PROFILE TAB
              ════════════════════════════════════════════════════════════════ */
           <motion.div
             key="profile-tab"
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ type: 'spring' as const, stiffness: 320, damping: 32 }}
+            {...cardEnter(reduced, -1)}
           >
             <motion.div
               variants={pageStagger}
@@ -699,10 +684,10 @@ export default function ProfileScreen({
             >
 
               {/* ══ 1. HEADER ═══════════════════════════════════════════════ */}
-              <motion.div variants={sectionFade} style={{ display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 32 }}>
-                <motion.div whileTap={{ scale: 0.96 }}>
+              <motion.div variants={sectionFade} custom={0} style={{ display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 32 }}>
+                <div>
                   <HexAvatar initials={initials(name)} />
-                </motion.div>
+                </div>
 
                 <div style={{ flex: 1, minWidth: 0 }}>
                   {editMode ? (
@@ -730,7 +715,7 @@ export default function ProfileScreen({
                         <motion.div
                           initial={{ scaleX: 0 }}
                           animate={{ scaleX: 1 }}
-                          transition={{ type: 'spring' as const, stiffness: 320, damping: 28 }}
+                          transition={T.quick}
                           style={{
                             position:        'absolute',
                             bottom:          0,
@@ -743,11 +728,11 @@ export default function ProfileScreen({
                           }}
                         />
                       </div>
-                      <button onClick={saveEdit} disabled={editSaving} aria-label="Save name"
+                      <button className="lx-press" onClick={saveEdit} disabled={editSaving} aria-label="Save name"
                         style={{ ...iconBtn, color: '#22c55e' }}>
                         <Check size={15} />
                       </button>
-                      <button onClick={cancelEdit} aria-label="Cancel" style={{ ...iconBtn, color: '#64748b' }}>
+                      <button className="lx-press" onClick={cancelEdit} aria-label="Cancel" style={{ ...iconBtn, color: '#64748b' }}>
                         <XIcon size={15} />
                       </button>
                     </div>
@@ -764,7 +749,7 @@ export default function ProfileScreen({
                       }}>
                         {name}
                       </h1>
-                      <button onClick={startEdit} aria-label="Edit name" style={{ ...iconBtn, color: 'var(--color-lx-text-muted)' }}>
+                      <button className="lx-press" onClick={startEdit} aria-label="Edit name" style={{ ...iconBtn, color: 'var(--color-lx-text-muted)' }}>
                         <Pencil size={13} />
                       </button>
                     </div>
@@ -785,7 +770,7 @@ export default function ProfileScreen({
               </motion.div>
 
               {/* ══ 2. STATS — Ledger Strips ════════════════════════════════ */}
-              <motion.div variants={sectionFade} style={{ marginBottom: 32 }}>
+              <motion.div variants={sectionFade} custom={1} style={{ marginBottom: 32 }}>
                 <SectionLabel icon="profile/statistics.svg">Statistics</SectionLabel>
                 <div style={{
                   display:      'flex',
@@ -852,7 +837,7 @@ export default function ProfileScreen({
               </motion.div>
 
               {/* ══ 3. WORD PROGRESS — The Codex Bar ════════════════════════ */}
-              <motion.div variants={sectionFade} style={{ marginBottom: 32 }}>
+              <motion.div variants={sectionFade} custom={2} style={{ marginBottom: 32 }}>
                 <SectionLabel>Word Progress</SectionLabel>
 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: 8 }}>
@@ -879,7 +864,7 @@ export default function ProfileScreen({
                   <motion.div
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: masteredPct / 100 }}
-                    transition={{ type: 'spring' as const, stiffness: 90, damping: 22, delay: 0.3 }}
+                    transition={{ ...T.base, delay: 0.08 }}
                     style={{
                       height:          '100%',
                       background:      'var(--color-lx-indicator)',
@@ -942,7 +927,7 @@ export default function ProfileScreen({
               </motion.div>
 
               {/* ══ 4. DISTINCTIONS — Museum Specimen Badge Grid ════════════ */}
-              <motion.div variants={sectionFade} style={{ marginBottom: 32 }}>
+              <motion.div variants={sectionFade} custom={3} style={{ marginBottom: 32 }}>
                 <SectionLabel center icon="profile/distinctions.svg">— Distinctions —</SectionLabel>
 
                 {data.badges.length === 0 ? (
@@ -977,19 +962,15 @@ export default function ProfileScreen({
                   gap:                 1,
                   background:          'rgba(255,255,255,0.05)',
                 }}>
-                  {data.badges.map((badge, i) => {
+                  {data.badges.map(badge => {
                     const Icon   = BADGE_ICONS[badge.id] ?? Star;
                     const asset  = BADGE_ASSETS[badge.id];
                     const accent = badgeAccent(badge.category);
                     return (
-                      <motion.button
+                      <button
                         key={badge.id}
+                        className="lx-press lx-press-lg"
                         onClick={() => setSelectedBadge(badge)}
-                        whileTap={{ scale: 0.94 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        initial={{ opacity: 0, y: 8 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: i * 0.025 }}
                         aria-label={badge.name}
                         style={{
                           position:      'relative',
@@ -1072,7 +1053,7 @@ export default function ProfileScreen({
                             )}
                           </div>
                         )}
-                      </motion.button>
+                      </button>
                     );
                   })}
                 </div>
@@ -1080,7 +1061,7 @@ export default function ProfileScreen({
               </motion.div>
 
               {/* ══ 5. LEXICON — Virtualized Word List ══════════════════════ */}
-              <motion.div variants={sectionFade} style={{ marginBottom: 32 }}>
+              <motion.div variants={sectionFade} custom={4} style={{ marginBottom: 32 }}>
                 <SectionLabel icon="profile/lexicon.svg">The Lexicon</SectionLabel>
 
                 <div style={{
@@ -1111,7 +1092,7 @@ export default function ProfileScreen({
                     onBlur={e  => { e.currentTarget.parentElement!.style.borderBottomColor = 'var(--form-border)'; }}
                   />
                   {search && (
-                    <button onClick={() => setSearch('')} style={{ ...iconBtn, color: 'var(--color-lx-text-muted)' }} aria-label="Clear search">
+                    <button className="lx-press" onClick={() => setSearch('')} style={{ ...iconBtn, color: 'var(--color-lx-text-muted)' }} aria-label="Clear search">
                       <XIcon size={13} />
                     </button>
                   )}
@@ -1125,7 +1106,7 @@ export default function ProfileScreen({
                   scrollbarWidth: 'none',
                 }}>
                   {FILTERS.map(f => (
-                    <button
+                    <button className="lx-press"
                       key={f}
                       onClick={() => setLevelFilter(f)}
                       style={{
@@ -1250,20 +1231,14 @@ export default function ProfileScreen({
              ════════════════════════════════════════════════════════════════ */
           <motion.div
             key="settings-tab"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 16 }}
-            transition={{ type: 'spring' as const, stiffness: 320, damping: 32 }}
+            {...cardEnter(reduced, 1)}
           >
-            <motion.div
-              variants={settingStagger}
-              initial="hidden"
-              animate="show"
+            <div
               style={{ padding: '28px 20px 80px', display: 'flex', flexDirection: 'column', maxWidth: 760, marginLeft: 'auto', marginRight: 'auto', width: '100%' }}
             >
 
               {/* ── Page header ─────────────────────────────────────────── */}
-              <motion.div variants={settingItem} style={{ marginBottom: 28 }}>
+              <div style={{ marginBottom: 28 }}>
                 <h2 style={{
                   fontFamily: "var(--font-lexi-word), Georgia, serif",
                   fontSize:   lxFs(32),
@@ -1286,22 +1261,22 @@ export default function ProfileScreen({
                 }}>
                   Calibrate your study environment
                 </p>
-              </motion.div>
+              </div>
 
               {/* ══ SECTION 0: Your Card ══════════════════════════════════ */}
               {data.cardPreviewWord && (
-                <motion.div variants={settingItem} style={{ marginBottom: 24 }}>
+                <div style={{ marginBottom: 24 }}>
                   <SectionLabel>Your Card</SectionLabel>
                   <GoldRule />
                   <CardStylePanel
                     word={data.cardPreviewWord}
                     initial={data.cardPrefs}
                   />
-                </motion.div>
+                </div>
               )}
 
               {/* ══ SECTION 1: Study Deadline ══════════════════════════════ */}
-              <motion.div variants={settingItem} style={{ marginBottom: 24 }}>
+              <div style={{ marginBottom: 24 }}>
                 <SectionLabel>Study Deadline</SectionLabel>
                 {/* deadline-editor artwork shown beside section — decorative */}
                 <GoldRule />
@@ -1395,8 +1370,7 @@ export default function ProfileScreen({
 
                 {/* Edit button row */}
                 <div style={{ display: 'flex', gap: 8, paddingTop: 10 }}>
-                  <motion.button
-                    whileTap={{ scale: 0.96 }}
+                  <button className="lx-press"
                     onClick={() => setDeadlineSheet(true)}
                     style={{
                       display:       'flex',
@@ -1417,11 +1391,10 @@ export default function ProfileScreen({
                   >
                     <CalendarDays size={13} />
                     {deadline ? 'Edit Deadline' : 'Set Deadline'}
-                  </motion.button>
+                  </button>
 
                   {deadline && (
-                    <motion.button
-                      whileTap={{ scale: 0.96 }}
+                    <button className="lx-press"
                       onClick={clearDeadline}
                       style={{
                         display:       'flex',
@@ -1440,13 +1413,13 @@ export default function ProfileScreen({
                     >
                       <XIcon size={12} />
                       Clear
-                    </motion.button>
+                    </button>
                   )}
                 </div>
-              </motion.div>
+              </div>
 
               {/* ══ SECTION 2: Appearance ══════════════════════════════════ */}
-              <motion.div variants={settingItem} style={{ marginBottom: 24 }}>
+              <div style={{ marginBottom: 24 }}>
                 <SectionLabel icon="profile/appearance.svg">Appearance</SectionLabel>
                 <GoldRule />
 
@@ -1456,11 +1429,10 @@ export default function ProfileScreen({
                   sublabel={isDark ? 'The vault is sealed in shadow' : 'The archive opens to light'}
                 >
                   {/* Custom day/night toggle */}
-                  <motion.button
+                  <button className="lx-press"
                     role="switch"
                     aria-checked={isDark}
                     onClick={() => toggleTheme(!isDark)}
-                    whileTap={{ scale: 0.94 }}
                     style={{
                       position:     'relative',
                       width:        52,
@@ -1512,13 +1484,13 @@ export default function ProfileScreen({
                     </AnimatePresence>
 
                     {/* Knob: moon or sun icon */}
-                    <motion.div
-                      layout
-                      transition={{ type: 'spring' as const, stiffness: 420, damping: 32 }}
+                    <div
                       style={{
                         position:     'absolute',
                         top:          4,
-                        left:         isDark ? 24 : 4,
+                        left:         4,
+                        transform:    isDark ? 'translateX(20px)' : 'translateX(0)',
+                        transition:   'transform var(--lx-dur-quick) var(--lx-ease-out)',
                         width:        18,
                         height:       18,
                         borderRadius: '50%',
@@ -1538,7 +1510,7 @@ export default function ProfileScreen({
                             initial={{ opacity: 0, rotate: -30, scale: 0.7 }}
                             animate={{ opacity: 1, rotate: 0, scale: 1 }}
                             exit={{ opacity: 0, rotate: 30, scale: 0.7 }}
-                            transition={{ duration: 0.18 }}
+                            transition={T.quick}
                           >
                             <Moon size={10} color="#5b4d8f" strokeWidth={2} />
                           </motion.div>
@@ -1547,19 +1519,19 @@ export default function ProfileScreen({
                             initial={{ opacity: 0, rotate: 30, scale: 0.7 }}
                             animate={{ opacity: 1, rotate: 0, scale: 1 }}
                             exit={{ opacity: 0, rotate: -30, scale: 0.7 }}
-                            transition={{ duration: 0.18 }}
+                            transition={T.quick}
                           >
                             <Sun size={10} color="#f4a828" strokeWidth={2} />
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </motion.div>
-                  </motion.button>
+                    </div>
+                  </button>
                 </SettingRow>
-              </motion.div>
+              </div>
 
               {/* ══ SECTION 3: Notifications ═══════════════════════════════ */}
-              <motion.div variants={settingItem} style={{ marginBottom: 24 }}>
+              <div style={{ marginBottom: 24 }}>
                 <SectionLabel icon="profile/notifications.svg">Notifications</SectionLabel>
                 <GoldRule />
 
@@ -1586,8 +1558,9 @@ export default function ProfileScreen({
 
                 {notifPermission === 'denied' && (
                   <motion.p
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={T.quick}
                     style={{
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                       fontSize:   lxFs(10),
@@ -1637,10 +1610,10 @@ export default function ProfileScreen({
                    
                   />
                 </SettingRow>
-              </motion.div>
+              </div>
 
               {/* ══ SECTION 4: Accessibility ══════════════════════════════ */}
-              <motion.div variants={settingItem} style={{ marginBottom: 24 }}>
+              <div style={{ marginBottom: 24 }}>
                 <SectionLabel icon="profile/accessibility.svg">Accessibility</SectionLabel>
                 <GoldRule />
 
@@ -1651,9 +1624,9 @@ export default function ProfileScreen({
                 <SettingRow icon={Type} label="Larger Text" sublabel="Increase interface text while keeping layouts responsive">
                   <LuxToggle on={accessibility.largeText} onChange={accessibility.setLargeText} />
                 </SettingRow>
-              </motion.div>
+              </div>
 
-              <motion.div variants={settingItem} style={{ marginBottom: 24 }}>
+              <div style={{ marginBottom: 24 }}>
                 <SectionLabel>Email Summary</SectionLabel>
                 <GoldRule />
 
@@ -1668,10 +1641,10 @@ export default function ProfileScreen({
                     accent="#C9A84C"
                   />
                 </SettingRow>
-              </motion.div>
+              </div>
 
               {/* ══ LINKS ══════════════════════════════════════════════════ */}
-              <motion.div variants={settingItem} style={{ marginBottom: 24 }}>
+              <div style={{ marginBottom: 24 }}>
                 <SectionLabel>Links</SectionLabel>
                 <GoldRule />
                 <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -1710,10 +1683,10 @@ export default function ProfileScreen({
                     </a>
                   ))}
                 </div>
-              </motion.div>
+              </div>
 
               {/* ══ SECTION 5: Danger Zone ═════════════════════════════════ */}
-              <motion.div variants={settingItem} style={{ marginTop: 16 }}>
+              <div style={{ marginTop: 16 }}>
                 <SectionLabel icon="profile/danger-zone.svg">Danger Zone</SectionLabel>
                 <GoldRule />
 
@@ -1737,8 +1710,7 @@ export default function ProfileScreen({
                     }}>
                       Signing out will not affect your progress. All study data is safely stored.
                     </p>
-                    <motion.button
-                      whileTap={{ scale: 0.97 }}
+                    <button className="lx-press"
                       onClick={() => setSignOutConfirm(true)}
                       style={{
                         display:       'flex',
@@ -1759,25 +1731,22 @@ export default function ProfileScreen({
                     >
                       <LexiArtwork path="profile/sign-out.svg" width={14} height={14} />
                       Sign Out of LexiCore
-                    </motion.button>
+                    </button>
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
-            </motion.div>
+            </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </>
 
       {/* ══ BADGE DETAIL BOTTOM SHEET ════════════════════════════════════════ */}
       <AnimatePresence>
         {selectedBadge && (
           <>
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              {...scrimMotion}
               onClick={() => setSelectedBadge(null)}
               style={{ position: 'fixed', inset: 0, background: 'rgba(7,7,9,0.75)', zIndex: LX_Z.modal }}
             />
@@ -1892,8 +1861,7 @@ export default function ProfileScreen({
         {signOutConfirm && (
           <>
             <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              {...scrimMotion}
               onClick={() => setSignOutConfirm(false)}
               style={{ position: 'fixed', inset: 0, background: 'rgba(7,7,9,0.75)', zIndex: LX_Z.modal }}
             />
@@ -1948,13 +1916,13 @@ export default function ProfileScreen({
                 Your progress is saved in the vault.
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
-                <button
+                <button className="lx-press"
                   onClick={() => setSignOutConfirm(false)}
                   style={{ ...sheetBtn, background: 'rgba(255,255,255,0.06)', color: 'var(--color-lx-text-primary)', flex: 1 }}
                 >
                   Stay
                 </button>
-                <button
+                <button className="lx-press"
                   onClick={() => signOut({ callbackUrl: '/auth/signin' })}
                   style={{ ...sheetBtn, background: 'transparent', color: 'var(--color-lx-danger)', border: '1px solid var(--color-lx-danger)', flex: 1 }}
                 >
@@ -1975,8 +1943,7 @@ export default function ProfileScreen({
         {deadlineSheet && (
           <>
             <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              {...scrimMotion}
               onClick={() => setDeadlineSheet(false)}
               style={{ position: 'fixed', inset: 0, background: 'rgba(7,7,9,0.75)', zIndex: LX_Z.modal }}
             />
@@ -2066,8 +2033,7 @@ export default function ProfileScreen({
                 {/* Preview computed daily target */}
                 {pickerDate && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    {...riseIn(reduced)}
                     style={{
                       marginTop:   10,
                       padding:     '10px 14px',
@@ -2103,14 +2069,13 @@ export default function ProfileScreen({
 
               {/* CTA buttons */}
               <div style={{ display: 'flex', gap: 10 }}>
-                <button
+                <button className="lx-press"
                   onClick={() => setDeadlineSheet(false)}
                   style={{ ...sheetBtn, background: 'rgba(255,255,255,0.06)', color: 'var(--color-lx-text-primary)', flex: 1 }}
                 >
                   Cancel
                 </button>
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
+                <button className="lx-press"
                   onClick={saveDeadline}
                   disabled={!pickerDate || deadlineSaving}
                   style={{
@@ -2123,7 +2088,7 @@ export default function ProfileScreen({
                   }}
                 >
                   {deadlineSaving ? 'Saving…' : 'Confirm Deadline'}
-                </motion.button>
+                </button>
               </div>
             </motion.div>
           </>
@@ -2145,7 +2110,6 @@ const iconBtn: React.CSSProperties = {
   display:        'flex',
   alignItems:     'center',
   justifyContent: 'center',
-  transition:     'color 0.15s',
   flexShrink:     0,
 };
 
@@ -2195,7 +2159,7 @@ function SectionLabel({ children, center, icon }: { children: React.ReactNode; c
 /* ─── Card style — edited on the card itself, never as a list of switches ─── */
 
 function CardStylePanel({ word, initial }: { word: LivingCardWord; initial: CardPrefs }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useLxReducedMotion();
   const [prefs, setPrefs]     = useState(initial);
   const [flipped, setFlipped] = useState(true);
   const [error, setError]     = useState('');

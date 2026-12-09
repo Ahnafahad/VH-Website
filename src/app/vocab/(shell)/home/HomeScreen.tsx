@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, X, Target, Clock3, ArrowRight } from 'lucide-react';
@@ -9,6 +9,7 @@ import type { HomeData, HomeRecommendation, MasteryBreakdown, SessionsData } fro
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import ProgressRing from '@/components/vocab/ProgressRing';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
+import RollingNumber from '@/components/vocab/motion/RollingNumber';
 import DeadlineBanner from '@/components/vocab/DeadlineBanner';
 import NewSyllabusesModal from '@/components/vocab/NewSyllabusesModal';
 import ReducedOnboardingModal from '@/components/vocab/ReducedOnboardingModal';
@@ -23,6 +24,9 @@ import { dhakaHour } from '@/lib/vocab/dhaka-time';
 import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
 import { LMark } from '@/components/vocab/onboarding/L';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, staggerDelay, riseIn, modalMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
+
+const STREAK_SEEN_KEY = 'lx-streak-seen';
 
 // Uses the visitor's Dhaka-local hour (not the machine's own timezone) so the
 // greeting is identical during SSR (server runs in UTC) and client hydration
@@ -60,6 +64,7 @@ const MASTERY_PIPS: Record<string, string> = {
 
 function MasteryHistogram({ breakdown }: { breakdown: MasteryBreakdown }) {
   const [active, setActive] = useState<string | null>(null);
+  const reduced = useLxReducedMotion();
   const total = Object.values(breakdown).reduce((s, n) => s + n, 0);
   if (total === 0) return null;
 
@@ -81,6 +86,7 @@ function MasteryHistogram({ breakdown }: { breakdown: MasteryBreakdown }) {
             key={lvl}
             role="button"
             tabIndex={0}
+            className="lx-press"
             aria-label={`${MASTERY_FULL[lvl]}: ${count}`}
             onMouseEnter={() => setActive(lvl)}
             onMouseLeave={() => setActive(null)}
@@ -94,7 +100,7 @@ function MasteryHistogram({ breakdown }: { breakdown: MasteryBreakdown }) {
                   initial={{ opacity: 0, y: 4, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ type: 'spring' as const, stiffness: 500, damping: 30 }}
+                  transition={T.quick}
                   style={{
                     position:   'absolute',
                     bottom:     '100%',
@@ -119,11 +125,13 @@ function MasteryHistogram({ breakdown }: { breakdown: MasteryBreakdown }) {
             </AnimatePresence>
 
             <motion.div
-              initial={{ height: 0 }}
-              animate={{ height: h }}
-              transition={{ type: 'spring' as const, stiffness: 260, damping: 26, delay: 0.05 * i + 0.25 }}
+              initial={reduced ? false : { transform: 'scaleY(0)' }}
+              animate={{ transform: 'scaleY(1)' }}
+              transition={{ ...T.base, delay: staggerDelay(i) }}
               style={{
                 width:        7,
+                height:       h,
+                transformOrigin: 'bottom',
                 background:   color,
                 borderRadius: '3px 3px 0 0',
                 opacity:      active && !isOn ? 0.3 : 1,
@@ -153,23 +161,49 @@ interface StatColProps {
   unit?:     string;
   color?:    string;
   pulse?:    boolean;
-  delay?:    number;
+  streak?:   boolean; // C9: celebrate an increase since the last value seen on this device
   iconPath?: string; // LexiIcon path shown beside the value
   onClick?:  () => void;
 }
 
-function StatCol({ label, value, unit, color, pulse, delay = 0, iconPath, onClick }: StatColProps) {
-  const prefersReducedMotion = useReducedMotion();
+/**
+ * C9 daily streak (S8). If streakDays rose since the last value stored on this device, play once:
+ * the ember rises and settles, the number rolls old -> new, a gold ring pings. First visit just stores
+ * the value. Reduced motion: value only. Frame 0 always renders the real value (SSR-safe); the old value
+ * is swapped in before paint only when the animation is going to play.
+ */
+function useStreakCelebration(value: number, enabled: boolean) {
+  const reduced = useLxReducedMotion();
+  const handled = useRef<number | null>(null);
+  const [anim, setAnim] = useState<{ shown: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!enabled || handled.current === value) return;
+    handled.current = value;
+    let seen: number | null = null;
+    try {
+      const raw = localStorage.getItem(STREAK_SEEN_KEY);
+      const n = raw === null ? NaN : parseInt(raw, 10);
+      seen = Number.isNaN(n) ? null : n;
+    } catch { /* storage unavailable: no animation */ }
+    try { localStorage.setItem(STREAK_SEEN_KEY, String(value)); } catch { /* ignore */ }
+    if (reduced || seen === null || value <= seen) return;
+    setAnim({ shown: seen });
+    window.setTimeout(() => setAnim({ shown: value }), 60);
+  }, [value, enabled, reduced]);
+
+  return anim;
+}
+
+function StatCol({ label, value, unit, color, pulse, streak, iconPath, onClick }: StatColProps) {
+  const celebrate = useStreakCelebration(value, !!streak);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 320, damping: 28, delay }}
+    <div
+      className={onClick ? 'lx-press lx-press-lg' : undefined}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onClick(); } } : undefined}
-      whileTap={onClick ? { scale: 0.97 } : undefined}
       style={{
         display:        'flex',
         flexDirection:  'column',
@@ -192,18 +226,22 @@ function StatCol({ label, value, unit, color, pulse, delay = 0, iconPath, onClic
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         {iconPath && (
-          <LexiArtwork
-            path={iconPath}
-            width={18}
-            height={18}
-            style={{ flexShrink: 0, marginBottom: 2 }}
-          />
+          <span
+            className={celebrate ? 'lx-anim-pop-in' : undefined}
+            style={{ position: 'relative', display: 'flex', flexShrink: 0, marginBottom: 2, borderRadius: '50%' }}
+          >
+            <LexiArtwork
+              path={iconPath}
+              width={18}
+              height={18}
+              style={{ flexShrink: 0 }}
+            />
+            {celebrate && <span aria-hidden className="lx-ring" style={{ color: 'var(--color-lx-accent-gold)' }} />}
+          </span>
         )}
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-          {pulse && value > 0 && !prefersReducedMotion ? (
-            <motion.span
-              animate={{ opacity: [1, 0.55, 1] }}
-              transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }}
+          {pulse && value > 0 ? (
+            <span
               style={{
                 fontFamily: "var(--font-lexi-word), Georgia, serif",
                 fontSize:   lxFs('clamp(1.5rem, 6vw, 2.15rem)'),
@@ -214,7 +252,7 @@ function StatCol({ label, value, unit, color, pulse, delay = 0, iconPath, onClic
               }}
             >
               {value}
-            </motion.span>
+            </span>
           ) : (
             <span style={{
               fontFamily: "var(--font-lexi-word), Georgia, serif",
@@ -227,7 +265,7 @@ function StatCol({ label, value, unit, color, pulse, delay = 0, iconPath, onClic
                   ? 'var(--color-lx-success)'
                   : color ?? 'var(--color-lx-text-primary)',
             }}>
-              <AnimatedNumber value={value} />
+              {celebrate ? <RollingNumber value={celebrate.shown} /> : <AnimatedNumber value={value} />}
             </span>
           )}
           {unit && (
@@ -242,7 +280,7 @@ function StatCol({ label, value, unit, color, pulse, delay = 0, iconPath, onClic
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -254,39 +292,18 @@ interface SessionRowProps {
   subtitle: string;
   color:    string;
   pulse?:   boolean;
-  delay:    number;
   onClick:  () => void;
 }
 
-function SessionRow({ title, subtitle, color, pulse, delay, onClick }: SessionRowProps) {
+function SessionRow({ title, subtitle, color, pulse, onClick }: SessionRowProps) {
   const [hovered, setHovered] = useState(false);
-  const prefersReducedMotion  = useReducedMotion();
   const fb = useVocabFeedback();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -16 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 340, damping: 28, delay }}
-      style={{ position: 'relative' }}
-    >
-      {/* SRS urgency sweep — suppressed when reduced motion is preferred */}
-      {pulse && !prefersReducedMotion && (
-        <motion.div
-          animate={{ opacity: [0, 0.5, 0] }}
-          transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }}
-          style={{
-            position:      'absolute',
-            inset:         0,
-            background:    `linear-gradient(90deg, ${color}18 0%, transparent 55%)`,
-            borderRadius:  8,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-
+    <div style={{ position: 'relative' }}>
       <button
-        onClick={(e) => { fb.play('tap'); onClick(); }}
+        className="lx-press lx-press-lg"
+        onClick={() => { fb.play('tap'); onClick(); }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
@@ -299,7 +316,6 @@ function SessionRow({ title, subtitle, color, pulse, delay, onClick }: SessionRo
           padding:    '11px 12px',
           borderRadius: 8,
           overflow:   'hidden',
-          transition: 'background 0.2s ease',
         }}
       >
         <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, background: color, boxShadow: pulse ? `0 0 10px ${color}55` : 'none' }} />
@@ -344,7 +360,7 @@ function SessionRow({ title, subtitle, color, pulse, delay, onClick }: SessionRo
           {/* Arrow: appears on hover */}
           <motion.div
             animate={{ opacity: hovered ? 1 : 0, x: hovered ? 0 : -5 }}
-            transition={{ type: 'spring' as const, stiffness: 450, damping: 30 }}
+            transition={T.quick}
             style={{ color, flexShrink: 0 }}
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -359,7 +375,7 @@ function SessionRow({ title, subtitle, color, pulse, delay, onClick }: SessionRo
           </motion.div>
         </div>
       </button>
-    </motion.div>
+    </div>
   );
 }
 
@@ -378,7 +394,6 @@ function buildSessions(
       subtitle: 'SRS overdue — flashcard review',
       color:    'var(--color-lx-accent-gold)',
       pulse:    true,
-      delay:    0,
       onClick:  () => router.push('/vocab/review'),
     });
     rows.push({
@@ -386,7 +401,6 @@ function buildSessions(
       title:    `Quiz — ${sessions.review.count} due word${sessions.review.count !== 1 ? 's' : ''}`,
       subtitle: 'SRS overdue — test yourself',
       color:    'var(--color-lx-mastery-learning)',
-      delay:    0.06,
       onClick:  () => router.push('/vocab/review/quiz'),
     });
   }
@@ -397,7 +411,6 @@ function buildSessions(
       title:    sessions.quiz.name,
       subtitle: `${sessions.quiz.wordCount} words learned — take quiz`,
       color:    'var(--color-lx-text-secondary)',
-      delay:    0.12,
       onClick:  () => router.push(`/vocab/study/${sessions.quiz!.themeId}/quiz`),
     });
   }
@@ -411,7 +424,6 @@ function buildSessions(
       title:    sessions.learn.name,
       subtitle: sub,
       color:    'var(--color-lx-mastery-familiar)',
-      delay:    0.18,
       onClick:  () => router.push(`/vocab/study/${sessions.learn!.themeId}`),
     });
   }
@@ -422,7 +434,6 @@ function buildSessions(
       title:    `${sessions.practice.count} weak words`,
       subtitle: 'Strengthen mastery',
       color:    'var(--color-lx-success)',
-      delay:    0.24,
       onClick:  () => router.push('/vocab/practice'),
     });
   }
@@ -432,12 +443,12 @@ function buildSessions(
 
 // ─── Thin rule ────────────────────────────────────────────────────────────────
 
-function Rule({ delay = 0, color = 'var(--color-lx-border)' }: { delay?: number; color?: string }) {
+function Rule({ color = 'var(--color-lx-border)' }: { color?: string }) {
   return (
     <motion.div
       initial={{ scaleX: 0, originX: 0 }}
       animate={{ scaleX: 1 }}
-      transition={{ duration: 0.5, ease: [0.25, 0, 0, 1], delay }}
+      transition={T.base}
       style={{ height: 1, background: color, width: '100%' }}
     />
   );
@@ -446,6 +457,7 @@ function Rule({ delay = 0, color = 'var(--color-lx-border)' }: { delay?: number;
 // ─── Daily AI Message ────────────────────────────────────────────────────────
 
 function DailyMessage() {
+  const reduced = useLxReducedMotion();
   const [message, setMessage] = useState<string | null>(null);
   const [loaded,  setLoaded]  = useState(false);
   const [visible, setVisible] = useState(true);
@@ -516,10 +528,8 @@ function DailyMessage() {
       {visible && message && (
         <motion.div
           key="daily-msg"
-          initial={{ opacity: 0, y: 10, scale: 0.97, filter: 'blur(4px)' }}
-          animate={{ opacity: 1, y: 0, scale: 1,    filter: 'blur(0px)' }}
-          exit={{    opacity: 0, y: -8, scale: 0.97, filter: 'blur(4px)' }}
-          transition={{ type: 'spring' as const, stiffness: 220, damping: 26, delay: 0.05 }}
+          {...riseIn(reduced, staggerDelay(2))}
+          exit={{ opacity: 0, transition: T.quick }}
           style={{
             display:    'flex',
             alignItems: 'flex-start',
@@ -561,11 +571,9 @@ function DailyMessage() {
           </p>
 
           {/* Dismiss button — 44×44 tap target, 11px visual icon */}
-          <motion.button
+          <button
             onClick={dismiss}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            transition={{ type: 'spring' as const, stiffness: 500, damping: 30 }}
+            className="lx-press"
             aria-label="Dismiss"
             style={{
               display:        'flex',
@@ -583,7 +591,6 @@ function DailyMessage() {
               marginTop:      -12,
               marginRight:    -12,
               opacity:        0.5,
-              transition:     'opacity 0.15s ease, color 0.15s ease',
             }}
             onMouseEnter={e => {
               (e.currentTarget as HTMLButtonElement).style.opacity = '1';
@@ -595,7 +602,7 @@ function DailyMessage() {
             }}
           >
             <X size={11} strokeWidth={2} />
-          </motion.button>
+          </button>
         </motion.div>
       )}
     </AnimatePresence>
@@ -621,13 +628,10 @@ function ProgressSection({
 }) {
   const pool = hasPaidAccess ? PAID_WORD_POOL : FREE_WORD_POOL;
   const total = Object.values(breakdown).reduce((s, n) => s + n, 0);
+  const reduced = useLxReducedMotion();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 260, damping: 26, delay: 0.35 }}
-    >
+    <motion.div {...riseIn(reduced, staggerDelay(4))}>
       {/* Header row */}
       <div style={{
         display:        'flex',
@@ -683,34 +687,16 @@ function ProgressSection({
           return (
             <motion.div
               key={seg.key}
-              initial={{ width: 0 }}
-              animate={{ width: `${pct}%` }}
-              transition={{
-                type: 'spring' as const,
-                stiffness: 180,
-                damping: 22,
-                delay: 0.4 + i * 0.06,
-              }}
+              initial={reduced ? false : { transform: 'scaleX(0)' }}
+              animate={{ transform: 'scaleX(1)' }}
+              transition={{ ...T.base, delay: staggerDelay(i) }}
               style={{
+                width:      `${pct}%`,
                 background: seg.color,
                 minWidth:   value > 0 ? 3 : 0,
-                position:   'relative',
-                overflow:   'hidden',
+                transformOrigin: 'left',
               }}
-            >
-              {/* Shine sweep on load */}
-              <motion.div
-                initial={{ x: '-100%' }}
-                animate={{ x: '200%' }}
-                transition={{ duration: 0.8, delay: 0.8 + i * 0.06, ease: 'easeOut' }}
-                style={{
-                  position:   'absolute',
-                  inset:      0,
-                  background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent)',
-                  pointerEvents: 'none',
-                }}
-              />
-            </motion.div>
+            />
           );
         })}
       </div>
@@ -757,9 +743,9 @@ const RECOMMENDATION_ART: Record<BriefingKind, string> = {
 };
 
 function NextAction({ recommendation, onStart }: { recommendation: HomeRecommendation; onStart: () => void }) {
+  const reduced = useLxReducedMotion();
   return (
-    <motion.section className="lx-next-action" aria-labelledby="lx-next-action-title"
-      initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .24, ease: [0.16, 1, 0.3, 1] }}>
+    <motion.section className="lx-next-action" aria-labelledby="lx-next-action-title" {...riseIn(reduced, staggerDelay(1))}>
       <div className="lx-next-action-topline"><span>Recommended next</span><span><Clock3 size={14} aria-hidden /> About {recommendation.durationMinutes} min</span></div>
       <div className="lx-next-action-heading">
         <LexiArtwork
@@ -774,9 +760,9 @@ function NextAction({ recommendation, onStart }: { recommendation: HomeRecommend
       </div>
       <p>{recommendation.reason}</p>
       <div className="lx-next-action-outcome"><Target size={17} aria-hidden /><span>{recommendation.outcome}</span></div>
-      <motion.button type="button" whileTap={{ scale: .985 }} onClick={onStart}>
+      <button type="button" className="lx-press lx-press-lg" onClick={onStart}>
         {recommendation.action}<ArrowRight size={18} aria-hidden />
-      </motion.button>
+      </button>
     </motion.section>
   );
 }
@@ -791,7 +777,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
   const [newSyllabusPrompt, setNewSyllabusPrompt] = useState(data.newSyllabusPrompt);
   const [reducedOnboarding, setReducedOnboarding] = useState(data.reducedOnboarding);
   const [showWelcome, setShowWelcome] = useState(justActivated);
-  const prefersReducedMotion   = useReducedMotion();
+  const reduced                = useLxReducedMotion();
   const fb                     = useVocabFeedback();
 
   const dismissWelcome = () => {
@@ -823,9 +809,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
     >
       {/* ── Top bar: VH link + greeting/points + help icon ──── */}
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, ease: 'easeOut' }}
+        {...riseIn(reduced)}
         style={{
           display:        'flex',
           alignItems:     'flex-end',
@@ -837,6 +821,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
         <div>
           <Link
             href="/"
+            className="lx-press"
             style={{
               display:       'inline-flex',
               alignItems:    'center',
@@ -860,6 +845,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
           {/* Name + icon — opens profile (replaces the removed Me tab) */}
           <button
             type="button"
+            className="lx-press"
             onClick={() => { fb.play('tap'); navigate('/vocab/profile'); }}
             aria-label="Open profile"
             style={{
@@ -903,10 +889,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
         </div>
 
         {/* Right: points + help icon */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
+        <div
           style={{
             display:       'flex',
             flexDirection: 'column',
@@ -918,6 +901,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
           {/* Help icon — 44×44 tap target wrapping 28px visual circle */}
           <Link
             href="/vocab/help"
+            className="lx-press"
             aria-label="Help"
             style={{
               display:        'flex',
@@ -978,10 +962,10 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               </span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </motion.div>
 
-      <Rule delay={0.08} />
+      <Rule />
 
       <div style={{ marginTop: '1.25rem' }}>
         <NextAction recommendation={data.recommendation} onStart={() => {
@@ -999,9 +983,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
       {/* ── Upgrade CTA (free users only) ────────────────────── */}
       {!data.hasPaidAccess && (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.18, type: 'spring' as const, stiffness: 300, damping: 26 }}
+          {...riseIn(reduced, staggerDelay(3))}
           style={{ marginTop: '1rem' }}
         >
           <div
@@ -1040,8 +1022,8 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
                 </p>
               </div>
             </div>
-            <motion.button
-              whileTap={{ scale: 0.95 }}
+            <button
+              className="lx-press"
               onClick={() => { fb.play('tap'); navigate('/lexicore/upgrade'); }}
               style={{
                 display:       'flex',
@@ -1064,7 +1046,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M2 5h6M6 2l3 3-3 3" />
               </svg>
-            </motion.button>
+            </button>
           </div>
         </motion.div>
       )}
@@ -1119,7 +1101,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               unit="days"
               color={data.streakDays > 0 ? 'var(--color-lx-accent-gold)' : undefined}
               iconPath={data.streakDays > 0 ? 'home/streak-ember.svg' : undefined}
-              delay={0.15}
+              streak
             />
             <div style={{ width: 1, height: 40, background: 'var(--color-lx-border)', margin: '0 0.75rem', flexShrink: 0 }} />
             <StatCol
@@ -1129,7 +1111,6 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               color={data.dueWordsCount > 0 ? 'var(--color-lx-accent-gold)' : 'var(--color-lx-success)'}
               iconPath={data.dueWordsCount > 0 ? 'home/due-review-mark.svg' : undefined}
               pulse={data.dueWordsCount > 0}
-              delay={0.2}
               onClick={data.dueWordsCount > 0 ? () => router.push('/vocab/review') : undefined}
             />
             <div style={{ width: 1, height: 40, background: 'var(--color-lx-border)', margin: '0 0.75rem', flexShrink: 0 }} />
@@ -1139,15 +1120,12 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               unit="pts"
               color="var(--color-lx-accent-gold)"
               iconPath={data.weeklyPoints > 0 ? 'home/weekly-points-seal.svg' : undefined}
-              delay={0.25}
             />
           </div>
 
           {/* ── Hero: ring + goal + mastery ─────────────────── */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, type: 'spring' as const, stiffness: 260, damping: 24 }}
+            {...riseIn(reduced, staggerDelay(3))}
             style={{
               padding:      '1.25rem 1.5rem 1.375rem',
               background:   'var(--color-lx-surface)',
@@ -1157,26 +1135,6 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               overflow:     'hidden',
             }}
           >
-            {/* One-time diagonal sheen sweep on mount */}
-            {!prefersReducedMotion && (
-              <motion.div
-                aria-hidden
-                initial={{ x: '-110%', skewX: -12 }}
-                animate={{ x: '210%' }}
-                transition={{ duration: 1.1, delay: 0.55, ease: [0.25, 0, 0.15, 1] }}
-                style={{
-                  position:      'absolute',
-                  top:           0,
-                  left:          0,
-                  width:         '45%',
-                  height:        '100%',
-                  background:    'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.055) 45%, rgba(244,168,40,0.04) 55%, transparent 100%)',
-                  pointerEvents: 'none',
-                  zIndex:        2,
-                }}
-              />
-            )}
-
             {/* Ambient glow behind ring */}
             <div aria-hidden style={{
               position:      'absolute',
@@ -1326,18 +1284,15 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  {sessionRows.map((row, i) => (
-                    <SessionRow key={row.type} {...row} delay={0.3 + i * 0.07} />
+                  {sessionRows.map(row => (
+                    <SessionRow key={row.type} {...row} />
                   ))}
                 </div>
               </>
             ) : (
               /* Fallback CTA when no active sessions */
-              <motion.button
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.34, type: 'spring' as const, stiffness: 300, damping: 26 }}
-                whileTap={{ scale: 0.98 }}
+              <button
+                className="lx-press lx-press-lg"
                 // navigate() = router.push + watchdog: hard-navigates if the
                 // soft navigation stalls on a hung RSC fetch.
                 onClick={() => navigate('/vocab/study')}
@@ -1384,7 +1339,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
                     strokeLinejoin="round"
                   />
                 </svg>
-              </motion.button>
+              </button>
             )}
           </div>
         </div>{/* end right column */}
@@ -1421,7 +1376,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
         {showWelcome && (
           <ActivationWelcome
             firstName={firstName}
-            reduce={prefersReducedMotion ?? false}
+            reduce={reduced}
             onDone={dismissWelcome}
           />
         )}
@@ -1436,10 +1391,7 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduce ? 0.1 : 0.24 }}
+      {...scrimMotion}
       onClick={onDone}
       style={{
         position: 'fixed', inset: 0, zIndex: 60,
@@ -1450,9 +1402,7 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
       }}
     >
       <motion.div
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: reduce ? 0.1 : 0.3, delay: reduce ? 0 : 0.08, ease: [0.22, 1, 0.36, 1] }}
+        {...modalMotion(reduce)}
         onClick={e => e.stopPropagation()}
         className="flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl px-6 py-8 text-center"
         style={{ background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)' }}
@@ -1471,7 +1421,7 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
         <button
           type="button"
           onClick={onDone}
-          className="w-full rounded-2xl py-3.5 text-sm font-semibold"
+          className="lx-press w-full rounded-2xl py-3.5 text-sm font-semibold"
           style={{ background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
           Let&rsquo;s go

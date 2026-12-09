@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import DemoSlides from '../../onboarding/demo/DemoSlides';
 import { useLxDialog } from '@/hooks/useLxDialog';
+import { modalMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 interface Props {
   open: boolean;
@@ -13,6 +14,7 @@ interface Props {
 
 export default function DemoModal({ open, onClose }: Props) {
   const dialogRef = useLxDialog<HTMLDivElement>(open, onClose);
+  const reduced = useLxReducedMotion();
   // Lock body scroll when open
   useEffect(() => {
     if (open) {
@@ -27,10 +29,7 @@ export default function DemoModal({ open, onClose }: Props) {
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          {...modalMotion(reduced)}
           ref={dialogRef}
           role="dialog"
           aria-modal="true"

@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronDown, GraduationCap } from 'lucide-react';
 import DemoModal from './DemoModal';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Section data ─────────────────────────────────────────────────────────────
 
@@ -139,25 +140,23 @@ For unlimited flashcards and quizzes until 5 December 2026, upgrade for ৳200. 
 
 // ─── Section accordion ────────────────────────────────────────────────────────
 
-function Section({ title, content, diagram, diagramAlt, index }: {
+function Section({ title, content, diagram, diagramAlt }: {
   title:       string;
   content:     string;
   diagram?:    string;
   diagramAlt?: string;
-  index:       number;
 }) {
   const [open, setOpen] = useState(false);
+  const reduced = useLxReducedMotion();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04, type: 'spring', stiffness: 340, damping: 28 }}
+    <div
       style={{
         borderBottom: '1px solid var(--color-lx-border)',
       }}
     >
       <button
+        className="lx-press"
         onClick={() => setOpen(o => !o)}
         style={{
           display:        'flex',
@@ -185,23 +184,15 @@ function Section({ title, content, diagram, diagramAlt, index }: {
         </h2>
         <motion.div
           animate={{ rotate: open ? 180 : 0 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+          transition={T.quick}
           style={{ flexShrink: 0, color: open ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)' }}
         >
           <ChevronDown size={16} />
         </motion.div>
       </button>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            key="content"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 340, damping: 32 }}
-            style={{ overflow: 'hidden' }}
-          >
+      {open && (
+          <motion.div key="content" {...riseIn(reduced)}>
             <div style={{ paddingBottom: '1.25rem' }}>
               {/* Section diagram — lazy-loaded, constrained, decorative */}
               {diagram && (
@@ -245,9 +236,8 @@ function Section({ title, content, diagram, diagramAlt, index }: {
               ))}
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      )}
+    </div>
   );
 }
 
@@ -256,15 +246,14 @@ function Section({ title, content, diagram, diagramAlt, index }: {
 export default function HelpScreen() {
   const router = useRouter();
   const [tourOpen, setTourOpen] = useState(false);
+  const reduced = useLxReducedMotion();
 
   return (
     <div className="px-5 pt-10 pb-16 md:px-8 md:pt-12 md:max-w-2xl md:mx-auto md:w-full">
       {/* Header */}
       <div style={{ marginBottom: '2rem' }}>
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          whileTap={{ scale: 0.93 }}
+        <button
+          className="lx-press"
           onClick={() => router.back()}
           style={{
             display:        'flex',
@@ -285,13 +274,9 @@ export default function HelpScreen() {
         >
           <ChevronLeft size={14} />
           Back
-        </motion.button>
+        </button>
 
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-        >
+        <motion.div {...riseIn(reduced)}>
           <p style={{
             fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize:      lxFs('0.58rem'),
@@ -330,15 +315,12 @@ export default function HelpScreen() {
       <motion.div
         initial={{ scaleX: 0, originX: 0 }}
         animate={{ scaleX: 1 }}
-        transition={{ delay: 0.12, duration: 0.45, ease: [0.25, 0, 0, 1] }}
+        transition={{ ...T.base, delay: 0.08 }}
         style={{ height: 1, background: 'var(--color-lx-border)', marginBottom: '0.5rem' }}
       />
 
       {/* Tour hero */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15, duration: 0.4 }}
+      <div
         className="mb-6 flex items-center gap-4 rounded-2xl p-5"
         style={{
           background: 'var(--color-lx-surface)',
@@ -376,10 +358,9 @@ export default function HelpScreen() {
             Revisit the app walkthrough
           </span>
         </div>
-        <motion.button
-          whileTap={{ scale: 0.95 }}
+        <button
           onClick={() => setTourOpen(true)}
-          className="flex-shrink-0 rounded-lg px-4 py-2"
+          className="lx-press flex-shrink-0 rounded-lg px-4 py-2"
           style={{
             background: 'var(--color-lx-action)',
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
@@ -391,31 +372,27 @@ export default function HelpScreen() {
           }}
         >
           Take the Tour
-        </motion.button>
-      </motion.div>
+        </button>
+      </div>
 
       {/* Demo modal */}
       <DemoModal open={tourOpen} onClose={() => setTourOpen(false)} />
 
       {/* Accordion */}
       <div>
-        {SECTIONS.map((section, i) => (
+        {SECTIONS.map(section => (
           <Section
             key={section.title}
             title={section.title}
             content={section.content}
             diagram={section.diagram}
             diagramAlt={section.diagramAlt}
-            index={i}
           />
         ))}
       </div>
 
       {/* Footer */}
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
+      <p
         style={{
           fontFamily:  "var(--font-lexi-word), Georgia, serif",
           fontSize:    lxFs('0.88rem'),
@@ -427,7 +404,7 @@ export default function HelpScreen() {
         }}
       >
         Still confused? Reach out via Facebook or WhatsApp — we reply fast.
-      </motion.p>
+      </p>
     </div>
   );
 }

@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence, Variants, useInView, useReducedMotion } from 'framer-motion';
+import { motion, Variants, useInView } from 'framer-motion';
 import type { LeaderboardData, LeaderEntry, AllTimeEntry, HallEntry } from '@/lib/vocab/leaderboard-data';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import PublicProfileSheet from '@/components/vocab/PublicProfileSheet';
 import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { T, SPRING, staggerDelay, riseIn, cardEnter, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Medal colours ────────────────────────────────────────────────────────────
 
@@ -67,12 +68,10 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
       type="button"
       onClick={onSelect}
       aria-label={`View ${name}'s distinctions`}
-      whileHover={{ filter: 'brightness(1.06)' }}
-      whileTap={{ scale: 0.98 }}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 300, damping: 26, delay }}
-      className="relative flex flex-col items-center gap-3 rounded-2xl px-4 py-5 overflow-hidden"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ ...T.quick, delay }}
+      className="lx-press lx-press-lg relative flex flex-col items-center gap-3 rounded-2xl px-4 py-5 overflow-hidden"
       style={{
         background: isMe
           ? 'var(--color-lx-elevated)'
@@ -197,12 +196,10 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
       type="button"
       onClick={onSelect}
       aria-label={`View ${name}'s distinctions`}
-      whileHover={{ filter: 'brightness(1.06)' }}
-      whileTap={{ scale: 0.98 }}
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.22, ease: 'easeOut', delay }}
-      className="flex items-center gap-3 rounded-xl px-4 py-3"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ ...T.quick, delay }}
+      className="lx-press lx-press-lg flex items-center gap-3 rounded-xl px-4 py-3"
       style={{
         background:  isMe ? 'var(--color-lx-elevated)' : 'var(--color-lx-surface)',
         borderLeft:  isMe ? '3px solid var(--color-lx-text-primary)' : '3px solid transparent',
@@ -298,9 +295,9 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0, transform: 'translateY(8px)' }}
+      animate={inView ? { opacity: 1, transform: 'translateY(0px)' } : { opacity: 0, transform: 'translateY(8px)' }}
+      transition={T.quick}
       className="flex flex-col gap-2 rounded-2xl p-4"
       style={{
         background: 'var(--color-lx-surface)',
@@ -395,7 +392,7 @@ function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
                 name={e.displayName}
                 points={getPoints(e)}
                 isMe={e.isMe}
-                delay={i * 0.07}
+                delay={staggerDelay(i)}
                 label={MEDAL[e.rank as 1 | 2 | 3]?.label ?? ''}
                 onSelect={onSelect ? () => onSelect(e.userId) : undefined}
               />
@@ -430,7 +427,7 @@ function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
             name={e.displayName}
             points={getPoints(e)}
             isMe={e.isMe}
-            delay={Math.min(i * 0.03, 0.3)}
+            delay={staggerDelay(i)}
             rowRef={e.isMe ? myRowRef : undefined}
             onSelect={onSelect ? () => onSelect(e.userId) : undefined}
           />
@@ -458,12 +455,11 @@ interface MyBannerProps {
 }
 
 function MyBanner({ rank, points, label }: MyBannerProps) {
+  const reduced = useLxReducedMotion();
   if (!rank && points === 0) return null;
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: 0.1, type: 'spring' as const, stiffness: 320, damping: 26 }}
+      {...riseIn(reduced)}
       className="flex items-center justify-between rounded-xl px-4 py-3"
       style={{
         background: 'var(--color-lx-elevated)',
@@ -517,7 +513,7 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
 export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
   const [tab, setTab]     = useState<Tab>('weekly');
   const fb                = useVocabFeedback();
-  const prefersReduced    = useReducedMotion() ?? false;
+  const reduced           = useLxReducedMotion();
   const myWeeklyRef  = useRef<HTMLButtonElement | null>(null);
   const myAllTimeRef = useRef<HTMLButtonElement | null>(null);
 
@@ -558,9 +554,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
 
       {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        {...riseIn(reduced)}
         className="relative px-5 mb-6 md:px-8"
       >
         <p
@@ -599,7 +593,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
               aria-controls={`lx-tabpanel-${t.id}`}
               id={`lx-tab-${t.id}`}
               onClick={() => { if (tab !== t.id) { fb.play('tap'); setTab(t.id); } }}
-              className="relative flex-1 text-xs font-semibold transition-colors"
+              className="lx-press relative flex-1 text-xs font-semibold"
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 color: tab === t.id ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
@@ -613,7 +607,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                   layoutId="lx-tab-pill"
                   className="absolute inset-0 rounded-lg"
                   style={{ background: 'var(--color-lx-surface)' }}
-                  transition={{ type: 'spring' as const, stiffness: 440, damping: 34 }}
+                  transition={SPRING.press}
                 />
               )}
               <span className="relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap">
@@ -642,16 +636,12 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
       )}
 
       {/* Tab content */}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
+      <motion.div
           key={tab}
           role="tabpanel"
           id={`lx-tabpanel-${tab}`}
           aria-labelledby={`lx-tab-${tab}`}
-          initial={{ opacity: 0, x: tab === 'weekly' ? -16 : 16 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: tab === 'weekly' ? 16 : -16 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          {...cardEnter(reduced, tab === 'weekly' ? -1 : 1)}
           className="px-5 md:px-8 md:max-w-2xl md:w-full"
         >
 
@@ -680,32 +670,12 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                 <div className="flex flex-col items-center gap-5 py-14 text-center">
                   {/* TODO: drop-in illustration hook */}
 
-                  {/* Animated star — floats and glows when motion is allowed */}
-                  <motion.div
-                    aria-hidden
-                    animate={prefersReduced ? {} : {
-                      y: [0, -8, 0],
-                      filter: [
-                        'drop-shadow(0 0 0px rgba(244,168,40,0))',
-                        'drop-shadow(0 0 12px rgba(244,168,40,0.65))',
-                        'drop-shadow(0 0 0px rgba(244,168,40,0))',
-                      ],
-                    }}
-                    transition={{
-                      duration: 3.2,
-                      ease: 'easeInOut',
-                      repeat: Infinity,
-                      repeatType: 'loop',
-                    }}
-                  >
+                  <div aria-hidden>
                     <LexiArtwork path="leaderboard/hall-of-fame-empty.webp" width={116} height={116} />
-                  </motion.div>
+                  </div>
 
-                  {/* Title — staggered fade in */}
-                  <motion.h2
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.12, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  {/* Title */}
+                  <h2
                     style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
                       fontSize: lxFs('1.6rem'),
@@ -716,18 +686,15 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                     }}
                   >
                     No champions yet.
-                  </motion.h2>
+                  </h2>
 
                   {/* Subtitle */}
-                  <motion.p
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.24, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  <p
                     className="text-sm"
                     style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", maxWidth: 220 }}
                   >
                     Complete a full week to claim your place in history.
-                  </motion.p>
+                  </p>
                 </div>
               ) : (
                 hallGroups.map(g => (
@@ -738,7 +705,6 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
           )}
 
         </motion.div>
-      </AnimatePresence>
 
       <PublicProfileSheet userId={selectedUserId} onClose={() => setSelectedUserId(null)} />
     </div>
