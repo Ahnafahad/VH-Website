@@ -34,6 +34,13 @@ At the start of each stage (B, C, D, A), and again whenever a reply proposes new
 4. Each tile: ID, one-line idea, which skill shaped it, and a ⭐ on your recommendation.
 5. Commit the lab, take screenshots at 390px and 1440px, and put them **in the reply**. Then **stop** and ask the client to pick by ID. Keep a short `design-lab/lexicore/DECISIONS.md` (picked IDs, rejected IDs, client notes) and treat picks as binding.
 
+**Review method (client choice, 2026-12-09): screenshots in chat, then a phone test on the Vercel preview.** The client does not open lab files. So:
+- Screenshots must carry the whole sheet. One image per category, IDs readable.
+- Motion tiles cannot be judged from one still. For each, show a **frame strip** (4–5 frames across the motion, with timings), and state duration and easing in words.
+- After a build, open a PR and give the **Vercel preview URL** plus a short phone checklist: which screens to open, what to tap, what should move, and what should stay still. Note that LexiCore needs sign-in, so say which pages work signed out.
+
+**One stage per session and per PR.** Start with **B0 — colour tokens only** (new `lx-*` values, red as rare accent), so every later sheet uses the calm palette. Max 2 contact-sheet rounds and 3 fix rounds per stage.
+
 Every reply ends with a short "What I am building next" block: the IDs being built, the files touched, and what will come back for review.
 
 ## Order of work
