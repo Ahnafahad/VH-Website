@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
     '/api/last-word/content': ['./content/last-word/sets/**'],
     '/mocks/[slug]/solutions': ['./src/lib/mocks/solution-sheet/**'],
   },
+  // Some links build the test URL from the DB bucket ('du_fbs'); the route slug is 'du-fbs'.
+  async redirects() {
+    return [{ source: '/tests/du_fbs/:path*', destination: '/tests/du-fbs/:path*', permanent: false }];
+  },
   async headers() {
     return [
       {
