@@ -52,7 +52,7 @@ export function badge(spec) {
     if (deco === 'laurel') laurel(g, u); else if (deco === 'beads') beads(g, u); else if (deco === 'ticks') ticks(g, u);
     if (text) ringText(g, u, text);
     g.save(); g.translate(50, 50 + (spec.gy || 0)); g.scale(g_s, g_s); g.translate(-50, -50);
-    const f = GLYPHS[glyph]; if (!f) throw new Error('no glyph ' + glyph); f(u, { n }); g.restore();
+    const f = GLYPHS[glyph]; if (!f) throw new Error('no glyph ' + glyph); f(u, { n, lvl: spec.lvl }); g.restore();
   }, mats.rel, zr, spec.res || 1024, 6);
   plane.position.y = YOFF[rim] || 0; grp.add(plane);
   if (ribbons) {

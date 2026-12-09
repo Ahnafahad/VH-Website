@@ -33,7 +33,7 @@ export function newScene(exposure = 1.0, envI = 0.85) {
 }
 export function fit(obj, margin = 0.9, dir = [0, 0.02, 1], fov = 22) {
   camera.fov = fov; obj.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(obj); const ctr = box.getCenter(new THREE.Vector3());
+  const box = new THREE.Box3(); obj.traverse(o => { if (o.isMesh && !o.userData.nofit) box.expandByObject(o); }); const ctr = box.getCenter(new THREE.Vector3());
   const d3 = new THREE.Vector3(...dir).normalize();
   const pts = []; for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
   let d = 6;
@@ -135,7 +135,7 @@ function U(g) {
     star: (x, y, R, r, n = 5, rot = -Math.PI / 2) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); },
     cut: (fn) => { g.save(); g.fillStyle = '#000'; g.strokeStyle = '#000'; fn(); g.restore(); },
     head: (x, y, a, s = 12) => { g.beginPath(); g.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s); g.lineTo(x + Math.cos(a + 2.5) * s, y + Math.sin(a + 2.5) * s); g.lineTo(x + Math.cos(a - 2.5) * s, y + Math.sin(a - 2.5) * s); g.closePath(); g.fill(); },
-    arrowArc: (x, y, r, a0, a1, w, hs = 13) => { u.A(x, y, r, a0, a1, w); const d = a1 > a0 ? 1 : -1; u.head(x + Math.cos(a1) * r, y + Math.sin(a1) * r, a1 + d * Math.PI / 2, hs); },
+    arrowArc: (x, y, r, a0, a1, w, hs = 16) => { u.A(x, y, r, a0, a1, w); const d = a1 > a0 ? 1 : -1; u.head(x + Math.cos(a1) * r, y + Math.sin(a1) * r, a1 + d * Math.PI / 2, hs); },
     rot: (cx, cy, a, fn) => { g.save(); g.translate(cx, cy); g.rotate(a); g.translate(-cx, -cy); fn(); g.restore(); },
   };
   return u;
@@ -169,12 +169,12 @@ export function shadowBlob(y, w, o, depthRatio = 0.32) {
   const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, `rgba(0,0,0,${o})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * depthRatio), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2 + 0.02; m.position.y = y; return m;
+  m.rotation.x = -Math.PI / 2 + 0.02; m.position.y = y; m.userData.nofit = true; return m;
 }
 export function glowSprite(size, rgb = '255,150,50', a = 0.5, z = -0.5) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(0.5, `rgba(${rgb},${a * 0.25})`); gr.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
-  m.position.z = z; return m;
+  m.position.z = z; m.userData.nofit = true; return m;
 }

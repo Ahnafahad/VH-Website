@@ -30,7 +30,7 @@ const cog = (u, teeth = 8) => {
 };
 const speaker = (u) => { u.P(14, 40, 32, 40, 52, 22, 52, 78, 32, 60, 14, 60); u.A(54, 50, 20, -0.9, 0.9, 7); u.A(54, 50, 34, -0.9, 0.9, 7); };
 const bolt = (u, s = 1) => u.P(...[[58, 8], [26, 54], [45, 54], [38, 92], [74, 40], [53, 40]].flat().map((v, i) => 50 + (v - 50) * s));
-const dots4 = (u) => { u.c(30, 32, 9); u.c(30, 68, 9); u.c(70, 32, 9); u.c(70, 68, 9); u.L(6, 40, 32, 60, 32); u.L(6, 40, 68, 60, 68); };
+const dots4 = (u) => { u.c(31, 31, 11); u.c(31, 69, 11); u.c(69, 31, 11); u.c(69, 69, 11); };
 const calendar = (u, label) => {
   u.Rs(20, 24, 60, 56, 8, 7); u.R(20, 24, 60, 17, 7); u.L(8, 34, 15, 34, 30); u.L(8, 66, 15, 66, 30);
   if (label != null) u.T(String(label), 50, 62, label.length > 1 ? 30 : 36, 'Cormorant', 700);
@@ -59,24 +59,35 @@ const arrowsCycle = (u, r = 26) => { u.arrowArc(50, 50, r, 0.35, 2.85, 9); u.arr
 const orbit = (u, n = 3) => { u.C(50, 50, 32, 6); for (let i = 0; i < n; i++) { const a = -1.2 + i * 2.1; u.c(50 + Math.cos(a) * 32, 50 + Math.sin(a) * 32, 8.5); } u.c(50, 50, 11); };
 const pencilLines = (u) => { u.Rs(24, 14, 52, 72, 7, 7); u.L(6, 36, 36, 64, 36); u.L(6, 36, 52, 64, 52); u.L(6, 36, 68, 52, 68); };
 
+const chargeN = (u, o) => {
+  const L = o.lvl;
+  for (let i = 0; i < 8; i++) { const a0 = -Math.PI / 2 + i * Math.PI / 4 + 0.1, a1 = a0 + Math.PI / 4 - 0.2; u.A(50, 50, 40, a0, a1, i < L ? 10 : 3.5); }
+  const pts = [[58, 8], [26, 54], [45, 54], [38, 92], [74, 40], [53, 40]].map(([x, y]) => [50 + (x - 50) * 0.58, 50 + (y - 50) * 0.58]);
+  if (L > 0) u.P(...pts.flat()); else { u.L(5, ...pts.flat(), pts[0][0], pts[0][1]); }
+};
 export const GLYPHS = {
+  charge: chargeN,
+  flameN: (u, o) => { flame(u, 0.7, 50, 38); u.T(String(o.n), 50, 80, 36, 'Cormorant', 700); },
+  cycle: (u) => arrowsCycle(u),
+  cal: (u, o) => calendar(u, o.n),
+  exam: (u) => pencilLines(u),
   // ---- badge / achievement
   first_step: (u) => { u.P(14, 82, 14, 68, 34, 68, 34, 54, 54, 54, 54, 40, 74, 40, 74, 26, 90, 26, 90, 82); u.star(78, 14, 8, 3.4, 5); },
-  quiz_starter: (u) => { u.Rs(22, 18, 56, 64, 8, 7); u.T('?', 50, 52, 54, 'Cormorant', 700); },
+  quiz_starter: (u) => { u.Rs(22, 18, 56, 64, 8, 7); u.T('?', 50, 54, 66, 'Cormorant', 700); },
   on_a_roll: (u) => { flame(u, 0.82, 50, 44); u.T('3', 50, 78, 30, 'Cormorant', 700); },
   perfectionist: (u) => { u.C(50, 50, 33, 7); u.C(50, 50, 17, 7); u.c(50, 50, 5.5); },
-  week_warrior: (u) => { u.T('7', 50, 55, 74, 'Cormorant', 700); u.L(7, 28, 18, 50, 8, 72, 18); },
+  week_warrior: (u) => { for (const a of [0.78, -0.78]) u.rot(50, 50, a, () => { u.P(45.5, 18, 54.5, 18, 50, 8); u.R(45.5, 17, 9, 46, 1.5); u.R(35, 62, 30, 7, 3); u.R(47, 69, 6, 14, 2); u.c(50, 87, 5); }); },
   sharp_shooter: (u) => { u.C(50, 50, 27, 7); u.L(7, 50, 10, 50, 32); u.L(7, 50, 68, 50, 90); u.L(7, 10, 50, 32, 50); u.L(7, 68, 50, 90, 50); u.c(50, 50, 6); },
   unit_slayer: (u) => bolt(u, 1.0),
   analogy_apprentice: (u) => dots4(u),
-  halfway_there: (u) => { u.C(50, 50, 34, 7); u.g_half = 1; u.A(50, 50, 22, Math.PI / 2, Math.PI * 1.5, 22); u.L(6, 50, 12, 50, 26); },
+  halfway_there: (u) => { u.C(50, 50, 36, 7); u.D('M50 28 A22 22 0 0 0 50 72Z'); u.L(6, 50, 8, 50, 20); },
   streak_keeper: (u) => calendar(u, '14'),
   review_regular: (u) => arrowsCycle(u),
   speed_demon: (u) => { watch(u, false); bolt(u, 0.42); },
   leaderboard_climber: (u) => { bars(u); u.L(7, 14, 40, 40, 22, 58, 28); u.head(84, 8, 0.2, 10); },
   vocab_explorer: (u) => { u.C(50, 50, 36, 6); u.P(50, 14, 58, 50, 50, 86, 42, 50); u.P(14, 50, 50, 42, 86, 50, 50, 58); u.cut(() => u.c(50, 50, 5)); },
   vocab_game_explorer: (u) => mag(u),
-  the_800_club: (u) => u.T('800', 50, 54, 40, 'Cormorant', 700),
+  the_800_club: (u) => u.T('800', 50, 54, 52, 'Cormorant', 700),
   analogy_master: (u) => { dots4(u); u.star(50, 12, 8, 3.4, 5); },
   unit_conqueror: (u) => { u.P(10, 84, 38, 38, 54, 60, 64, 46, 90, 84); u.L(5, 38, 38, 38, 12); u.P(38, 12, 62, 19, 38, 27); },
   review_legend: (u) => { arrowsCycle(u, 31); u.star(50, 52, 13, 5.6, 5); },
@@ -96,6 +107,7 @@ export const GLYPHS = {
   bang: (u) => { u.L(14, 50, 20, 50, 56); u.c(50, 78, 8); },
   star: (u) => star(u),
   starLaurel: (u) => star(u, 0.85, 0),
+  checkStars: (u) => { check(u, 12, 0, 6, 0.9); u.star(26, 22, 8, 3.4, 5); u.star(74, 22, 8, 3.4, 5); u.star(50, 10, 8, 3.4, 5); },
   checkRing: (u) => { u.C(50, 50, 34, 7); check(u, 10, 0, 0, 0.78); },
   bolt: (u) => bolt(u),
   book: (u) => { book(u); u.cut(() => u.L(2.5, 50, 30, 50, 74)); },
@@ -108,7 +120,7 @@ export const GLYPHS = {
   clockBack: (u) => { u.arrowArc(50, 50, 33, -2.2, -5.4, 8, 14); u.L(7, 50, 50, 50, 30); u.L(7, 50, 50, 64, 58); },
   hourglass: (u) => hourglass(u),
   mag: (u) => mag(u),
-  magQ: (u) => { mag(u, 42, 42); u.cut(() => u.T('?', 42, 43, 38, 'Cormorant', 700)); },
+  magQ: (u) => { mag(u, 42, 42); u.T('?', 42, 44, 34, 'Cormorant', 700); },
   lock: (u) => lock(u), unlock: (u) => lock(u, true),
   key: (u) => { u.C(30, 50, 15, 9); u.L(9, 44, 50, 88, 50); u.L(8, 70, 50, 70, 66); u.L(8, 82, 50, 82, 62); },
   speaker, cog: (u) => cog(u, 8),
