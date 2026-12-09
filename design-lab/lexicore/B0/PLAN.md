@@ -37,6 +37,10 @@ Goal: red becomes a rare accent (primary CTA and errors only). The app leans on 
 
 **Step 7 result:** 15 tiles across 3 categories. Recommended: N1 + A1 + F1.
 
+| ✅ 8 (client asked, 2026-12-09; this is a **3rd sheet round**, over the kit's max of 2, at the client's request) | `color-system` (button role mapping) | Brand kit (asset brief, palette ramp, DESIGN.md §Buttons) | `B0/r3.html`: Btn-1…Btn-4 on 4 screens plus the full button set | Every label ≥ 4.5:1, screenshots in chat → **STOP for picks** |
+
+**Step 8 result:** 4 button systems. Recommended: Btn-2 (context-aware).
+
 ## Why this order
 
 Audit first, so the palette is built for real usage. Next the system, then dark-mode tuning (dark is the default), then contrast to check the values hold, then the sheet, built only from checked values.
