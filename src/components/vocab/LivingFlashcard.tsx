@@ -8,6 +8,8 @@ import { speak } from '@/lib/vocab/speak';
 import { trackFeature } from '@/lib/analytics/tracker';
 import type { CardPrefs } from '@/lib/vocab/card-prefs';
 import { lxFs } from '@/lib/vocab/ui';
+import WordEnrichmentBlock from '@/components/vocab/WordEnrichmentBlock';
+import type { WordEnrichment } from '@/lib/vocab/enrichment-utils';
 
 export interface LivingCardWord {
   id:              number;
@@ -19,6 +21,8 @@ export interface LivingCardWord {
   exampleSentence: string | null;
   connotation?:    string | null;
   contrast?:       { word: string; gloss: string } | null;
+  /** Multi-exam enrichment (IPA, collocations, senses, L1 gloss). Absent => nothing extra is rendered. */
+  enrichment?:     WordEnrichment;
 }
 
 // iOS WebKit (Safari + Chrome iOS) has shown the hidden face bleeding through
@@ -496,6 +500,8 @@ export default function LivingFlashcard({
                 </motion.div>
               )}
             </AnimatePresence>
+
+            <WordEnrichmentBlock word={word.word} enrichment={word.enrichment} />
 
             {footerHint && (
               <p className="mt-auto pt-2 text-center text-xs" style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>

@@ -7,6 +7,8 @@ import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import PublicProfileSheet from '@/components/vocab/PublicProfileSheet';
 import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import LeaderboardSegments from '@/components/vocab/LeaderboardSegments';
+import type { SegmentContext } from '@/lib/vocab/leaderboard-segments';
 
 // ─── Medal colours ────────────────────────────────────────────────────────────
 
@@ -514,7 +516,7 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
+export default function LeaderboardScreen({ data, segments = null }: { data: LeaderboardData; segments?: SegmentContext | null }) {
   const [tab, setTab]     = useState<Tab>('weekly');
   const fb                = useVocabFeedback();
   const prefersReduced    = useReducedMotion() ?? false;
@@ -656,14 +658,23 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
           className="px-5 md:px-8 md:max-w-2xl md:w-full"
         >
 
-          {tab === 'weekly' && (
+          {tab === 'weekly' && (segments ? (
+            <LeaderboardSegments context={segments}>
+              <LeaderList
+                entries={data.weekly}
+                getPoints={e => (e as LeaderEntry).weeklyPoints}
+                myRowRef={myWeeklyRef}
+                onSelect={handleSelect}
+              />
+            </LeaderboardSegments>
+          ) : (
             <LeaderList
               entries={data.weekly}
               getPoints={e => (e as LeaderEntry).weeklyPoints}
               myRowRef={myWeeklyRef}
               onSelect={handleSelect}
             />
-          )}
+          ))}
 
           {tab === 'alltime' && (
             <LeaderList

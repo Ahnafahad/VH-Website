@@ -8,6 +8,7 @@ import { Suspense } from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
 import { trackFeature } from '@/lib/analytics/tracker';
+import EmailOtpForm, { emailOtpUiEnabled } from '@/components/auth/EmailOtpForm';
 
 function SignInForm() {
   const [loading, setLoading] = useState(false);
@@ -161,6 +162,12 @@ function SignInForm() {
               </>
             )}
           </button>
+
+          {emailOtpUiEnabled() && (
+            <div className="mt-6">
+              <EmailOtpForm callbackUrl={callbackUrl} onSignedIn={() => router.push(callbackUrl)} />
+            </div>
+          )}
 
           <p className="mt-6 text-center font-sans text-[11px] text-[#FAF5EF]/35 leading-relaxed">
             Use your Gmail account. New here?{' '}
