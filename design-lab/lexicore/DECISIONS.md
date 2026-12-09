@@ -8,3 +8,8 @@
 - Client note: "Start review shouldn't be intimidating red." Added Btn-5 (ivory study CTA, crimson only for play). Now recommended.
 - **Picked (2026-12-09): Btn-5.** The rest was not named, so the recommended set applies: N1 Warm ink + A1 Crimson + F1 Muted earth + B0-2 placement, and amber low-time timers. Built on `claude/lexicore-B0`.
 - Rejected: B0-1, B0-3, B0-4, N2–N5, A2–A6, F2–F4, Btn-1–Btn-4.
+
+## C, step 3 (2026-12-09)
+- Client: animate most things (press, answers, points, combos, streaks, badges, achievements, quiz complete), in one direction: premium, sleek, noticeable, not overwhelming.
+- Chosen direction "rise and settle", with tiers press < answer < points < streak/combo < celebrate (≤900ms). Loops are still cut.
+- Combos exist only in Word Charge (every 5 in a row). A quiz "in a row" chip will be a separate tile for approval (new UI, no scoring change).
