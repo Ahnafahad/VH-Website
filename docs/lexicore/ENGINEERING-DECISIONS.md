@@ -24,3 +24,14 @@ Then `node scripts/seed-vocab-exams.mjs --dry-run` and `--apply`. Until then eve
 - IELTS Academic and TOEFL are seeded empty (spec). They are active=true; client may want `is_active=false` until content lands.
 - Cohort-locked users cannot change primary exam or unfollow (enforced in service, not only the UI).
 - Per-exam SRS cap: `maxIntervalForExam(examDate, legacyDeadline)`; exam date wins, falls back to `vocab_user_progress.deadline`. Call sites still use the legacy deadline until multi-exam is enabled (wired in §3.4 workstream).
+
+## IMPORTANT deploy hazard
+
+- Drizzle `db.select().from(vocabWords|users|vocabQuizSessions)` selects every schema column, so deploying this branch BEFORE `drizzle-kit push` breaks those queries (e.g. `word-bank.ts`). Flags cannot protect against that. The push must run first (it is additive: nullable/defaulted columns + new tables, no data loss).
+
+## §3.2 enrichment
+
+- Read path `getWordEnrichment` lives in `word-enrichment.ts` (pure helpers in `enrichment-utils.ts` so tests do not need a DB). Gated by `LEXICORE_MULTI_EXAM`, swallows missing-schema errors, returns only `approved`/`published` senses and translations. Flashcard words get an optional `enrichment` field; absent when empty.
+- Only secondary senses (order >= 2) are returned; the primary sense is the word's own definition (no duplication).
+- All translations are returned as a lang->gloss map; the UI picks the language (no per-user language column exists yet).
+- Admin import accepts the enrichment columns as optional; fields are only written when supplied, so the import still works before the push. Existing `session.user.isAdmin` gate on that route left untouched (not my scope; it is staff-level, noted for ENG follow-up).

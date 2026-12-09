@@ -8,6 +8,7 @@ import { unstable_cache } from 'next/cache';
 import { VocabCacheTag } from './cache-keys';
 import { canAccessTheme, getUnlockedWordIds } from './access-check';
 import { toCardPrefs, type CardPrefs } from './card-prefs';
+import { getWordEnrichment, type WordEnrichment } from './word-enrichment';
 
 function safeParseArray(json: string | null): string[] {
   if (!json) return [];
@@ -28,6 +29,8 @@ export interface FlashcardWord {
   contrast:      { word: string; gloss: string } | null;
   masteryLevel:  string;
   exposureCount: number;
+  /** Multi-exam enrichment (spec §3.2). Absent when the flag is off or the word has none. */
+  enrichment?:   WordEnrichment;
 }
 
 export interface FlashcardSessionData {
@@ -138,6 +141,7 @@ async function _getFlashcardSession(
   ]);
 
   const recordMap = new Map(records.map(r => [r.wordId, r]));
+  const enrichment = await getWordEnrichment(wordIds);
 
   let sessionId: number | null = null;
   let currentIndex = 0;
@@ -195,6 +199,7 @@ async function _getFlashcardSession(
       contrast:        w.contrastWord && w.contrastGloss ? { word: w.contrastWord, gloss: w.contrastGloss } : null,
       masteryLevel:    rec?.masteryLevel ?? 'new',
       exposureCount:   rec?.exposureCount ?? 0,
+      ...(enrichment.has(w.id) ? { enrichment: enrichment.get(w.id) } : {}),
     };
   });
 

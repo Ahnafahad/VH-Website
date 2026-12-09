@@ -35,6 +35,15 @@ const wordImportRowSchema = z.object({
   unit_id:          z.number({ message: '"unit_id" is required' }),
   theme_id:         z.number({ message: '"theme_id" is required' }),
   difficulty_base:  z.number().min(1).max(5).optional(),
+  // Multi-exam enrichment columns (spec §3.2) — all optional.
+  ipa_uk:           z.string().optional(),
+  ipa_us:           z.string().optional(),
+  cefr_level:       z.enum(['A2', 'B1', 'B2', 'C1', 'C2']).optional(),
+  register:         z.enum(['academic', 'formal', 'neutral', 'informal']).optional(),
+  collocations:     z.string().optional(),   // '|' or ',' separated
+  word_family:      z.string().optional(),   // JSON object string
+  source_list:      z.string().optional(),
+  review_status:    z.enum(['draft', 'approved', 'published', 'rejected']).optional(),
 });
 
 const bodySchema = z.object({
@@ -60,6 +69,29 @@ export interface WordImportRow {
   unit_id:          number;
   theme_id:         number;
   difficulty_base?: number;   // 1–5, default 3
+  ipa_uk?: string; ipa_us?: string; cefr_level?: string; register?: string;
+  collocations?: string; word_family?: string; source_list?: string; review_status?: string;
+}
+
+/** Enrichment columns, included only when the row supplies them (keeps the import working pre-push). */
+function enrichmentFields(row: WordImportRow): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (row.ipa_uk?.trim()) out.ipaUk = row.ipa_uk.trim();
+  if (row.ipa_us?.trim()) out.ipaUs = row.ipa_us.trim();
+  if (row.cefr_level) out.cefrLevel = row.cefr_level;
+  if (row.register) out.register = row.register;
+  if (row.source_list?.trim()) out.sourceList = row.source_list.trim();
+  if (row.review_status) out.reviewStatus = row.review_status;
+  if (row.collocations?.trim()) {
+    out.collocations = JSON.stringify(row.collocations.split(/[|,]/).map(s => s.trim()).filter(Boolean));
+  }
+  if (row.word_family?.trim()) {
+    try {
+      const v = JSON.parse(row.word_family);
+      if (v && typeof v === 'object' && !Array.isArray(v)) out.wordFamily = JSON.stringify(v);
+    } catch { /* ignore malformed word_family */ }
+  }
+  return out;
 }
 
 function parseCommaSeparated(value?: string): string[] {
@@ -148,6 +180,7 @@ export async function POST(req: NextRequest) {
               partOfSpeech:    row.part_of_speech?.trim()   ?? '',
               difficultyBase,
               unitId,
+              ...enrichmentFields(row),
               updatedAt:       now,
             })
             .where(eq(vocabWords.id, existing.id));
@@ -166,6 +199,7 @@ export async function POST(req: NextRequest) {
               difficultyBase,
               unitId,
               themeId,
+              ...enrichmentFields(row),
               createdAt:       now,
               updatedAt:       now,
             });

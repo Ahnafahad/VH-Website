@@ -9,6 +9,7 @@ Tool quirk: in this sandbox, big heredocs in Bash were sometimes refused; use th
 ## Done
 - Schema foundation (pre-existing commit), reviewed.
 - WS1 §3.1 exams: service, API, seed script, per-exam deadline cap.
+- WS2 §3.2: enrichment read path (flashcards) + admin import columns. No UI renderer for IPA/collocations yet (data is on `FlashcardWord.enrichment`).
 
 ## Next
 - WS2 §3.2 ... WS11 §7 (see task list in the spec; order WS2 → WS11).
