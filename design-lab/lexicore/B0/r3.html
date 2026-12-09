@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexiCore B0 · Round 3: button colour systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --base:#0E0E0D; --surface:#191817; --elevated:#242321; --border:#33322F; --prim:#EDEBE6; --sec:#ABA8A1; --muted:#94918B;
+  --crimson:#C4303E; --oxblood:#9A1B20; --gold:#D9A441; --danger:#E5666F; --success:#62B97F; }
+* { box-sizing:border-box; }
+body { margin:0; background:#E9E7E2; color:#1b1a18; font:400 14px/1.5 Sora, system-ui, sans-serif; }
+header.sheet { padding:28px 40px 4px; max-width:1400px; margin:0 auto; }
+header.sheet h1 { font:700 32px/1.1 'Cormorant Garamond', Georgia, serif; margin:0 0 6px; }
+header.sheet p { margin:0; color:#55534E; max-width:95ch; }
+section.sys { max-width:1400px; margin:20px auto; padding:22px 40px 26px; background:#F6F5F2; border-radius:18px; }
+.head { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+.head .id { font:700 22px/1 Sora, sans-serif; }
+.head .star { font-size:13px; font-weight:600; color:#8C6302; }
+.head .idea { font-size:14.5px; }
+.why { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
+.why span { font-size:12px; background:#ECEAE5; border-radius:8px; padding:5px 9px; color:#3a3935; }
+.why span.warn { background:#F4E4E2; color:#7A2128; }
+.row { display:flex; gap:10px; align-items:flex-start; }
+.scale { width:266px; height:522px; overflow:hidden; flex:0 0 auto; }
+.scale > .phone { transform:scale(.64); transform-origin:0 0; }
+.cap { font-size:12px; color:#64625D; margin-bottom:4px; }
+/* spec strip */
+.spec { flex:1; min-width:250px; background:var(--base); border-radius:16px; padding:16px; display:grid; gap:10px; align-self:stretch; }
+.spec .lbl { font-size:11px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; margin-bottom:-4px; }
+/* phone */
+.phone { width:390px; height:780px; border-radius:34px; overflow:hidden; background:var(--base); color:var(--prim); display:flex; flex-direction:column; box-shadow:0 0 0 8px #1b1a18; margin:8px; }
+.status { height:36px; display:flex; justify-content:space-between; align-items:center; padding:0 26px; font-size:12px; font-weight:600; }
+.screen { flex:1; padding:12px 20px 20px; display:flex; flex-direction:column; gap:14px; }
+.eyebrow { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--sec); }
+.serif { font-family:'Cormorant Garamond', Georgia, serif; font-weight:700; }
+.meta { font-size:13px; color:var(--sec); }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; display:grid; gap:12px; }
+.grow { flex:1; }
+/* buttons: roles */
+.btn { min-height:52px; width:100%; border-radius:12px; font:600 15px/1 Sora, sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; border:0; }
+.btn.sm { min-height:44px; font-size:13.5px; border-radius:10px; }
+.b-secondary { background:var(--elevated); color:var(--prim); border:1px solid var(--border); }
+.b-text { background:transparent; color:var(--sec); min-height:44px; }
+.b-destructive { background:transparent; color:var(--danger); border:1px solid color-mix(in srgb, var(--danger) 55%, var(--border)); }
+.b-disabled { background:var(--elevated); color:#6B6863; }
+.b-reward { background:var(--gold); color:var(--base); }
+.pressed { transform:scale(.97); filter:brightness(.88); }
+/* per-system mapping of the two variable roles: start/commit + in-flow */
+.s1 .b-start, .s1 .b-flow { background:var(--crimson); color:#fff; }
+.s1 .b-play { background:var(--crimson); color:#fff; }
+.s1 .b-play.peer { background:var(--elevated); color:var(--prim); border:1px solid var(--border); }
+.s2 .b-start, .s2 .b-play { background:var(--crimson); color:#fff; }
+.s2 .b-play.peer { background:var(--elevated); color:var(--prim); border:1px solid var(--border); }
+.s2 .b-flow { background:var(--prim); color:var(--base); }
+.s3 .b-start, .s3 .b-play { background:var(--oxblood); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
+.s3 .b-play.peer { background:var(--elevated); color:var(--prim); border:1px solid var(--border); box-shadow:none; }
+.s3 .b-flow { background:var(--prim); color:var(--base); }
+.s4 .b-start, .s4 .b-flow { background:var(--prim); color:var(--base); }
+.s4 .b-play { background:var(--crimson); color:#fff; }
+.s4 .b-play.peer { background:var(--elevated); color:var(--prim); border:1px solid var(--border); }
+.s5 .b-start, .s5 .b-flow { background:var(--prim); color:var(--base); }
+.s5 .b-play { background:var(--crimson); color:#fff; }
+.s5 .b-play.peer { background:transparent; color:var(--prim); border:1px solid var(--border); }
+.s5 .b-secondary { background:transparent; border:1px solid var(--border); color:var(--prim); }
+.opt { min-height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:16px; }
+.opt.right { border-color:var(--success); } .opt.right b { color:var(--success); font-size:12px; }
+.game { display:flex; gap:12px; align-items:center; }
+.game .ic { width:44px; height:44px; border-radius:12px; background:var(--elevated); display:grid; place-items:center; color:var(--sec); font-size:18px; flex:0 0 auto; }
+.game .t { flex:1; } .game .t div:first-child { font-weight:600; } .game .btn { width:auto; padding:0 18px; }
+.badge { width:96px; height:96px; border-radius:50%; margin:6px auto 0; display:grid; place-items:center; border:1.5px solid color-mix(in srgb, var(--gold) 55%, var(--border)); color:var(--gold); font:700 34px/1 'Cormorant Garamond', serif; }
+@media (max-width:500px) { header.sheet{padding:20px 12px} section.sys{padding:16px 12px;border-radius:0} .row{flex-wrap:wrap} }
+</style></head><body>
+<header class="sheet"><h1>LexiCore B0 · Round 3: button colour systems</h1>
+<p>Everything comes from the brand kit: the crimson-to-oxblood ramp, charcoal, ivory, and gold kept for reward. Every system uses the same neutrals. Only the button roles change: <b>start/commit</b> (begin a session, play, continue), <b>in-flow</b> (next or reveal during study), <b>reward</b> (claim), and <b>destructive</b>. Each row shows 4 screens and the full button set, including the pressed state.</p></header>
+<main id="sheet"></main>
+
+<template id="screens">
+  <div><div class="cap">Home · start a session</div><div class="scale"><div class="phone"><div class="status"><span>9:41</span><span>●●● 82%</span></div><div class="screen">
+    <div><div class="eyebrow">Good evening</div><div class="serif" style="font-size:30px">Nadia</div></div>
+    <div class="card"><div class="eyebrow">Next up · ~6 min</div><div class="serif" style="font-size:27px;line-height:1.08">Review 12 words before they fade</div>
+      <div class="meta">Including <i>inherent</i>, <i>tautological</i> and <i>belabor</i>.</div><button class="btn b-start">Start review</button></div>
+    <button class="btn b-secondary">Browse themes</button><button class="btn b-text">Practice quiz instead</button>
+  </div></div></div></div>
+
+  <div><div class="cap">Quiz · in-flow (after answering)</div><div class="scale"><div class="phone"><div class="status"><span>9:41</span><span>●●● 82%</span></div><div class="screen">
+    <div class="meta">Question 4 of 10</div>
+    <div class="serif" style="font-size:24px;line-height:1.25;font-weight:600">Existing as a permanent, inseparable, structural feature of a thing, system, or activity.</div>
+    <div class="opt right"><span>inherent</span><b>✓ Correct</b></div><div class="opt"><span>innate</span></div><div class="opt"><span>intrinsic</span></div><div class="opt"><span>latent</span></div>
+    <div class="grow"></div><button class="btn b-flow">Next question</button><button class="btn b-text">End quiz</button>
+  </div></div></div></div>
+
+  <div><div class="cap">Games hub · 3 games, 1 daily</div><div class="scale"><div class="phone"><div class="status"><span>9:41</span><span>●●● 82%</span></div><div class="screen">
+    <div class="serif" style="font-size:30px">Games</div>
+    <div class="card game"><div class="ic">✦</div><div class="t"><div>Last Word</div><div class="meta" style="font-size:12px">Today’s set · 5 rounds</div></div><button class="btn sm b-play">Play</button></div>
+    <div class="card game"><div class="ic">⌕</div><div class="t"><div>Word Hunt</div><div class="meta" style="font-size:12px">Find words from clues</div></div><button class="btn sm b-play peer">Play</button></div>
+    <div class="card game"><div class="ic">ϟ</div><div class="t"><div>Word Charge</div><div class="meta" style="font-size:12px">60-second sprint</div></div><button class="btn sm b-play peer">Play</button></div>
+  </div></div></div></div>
+
+  <div><div class="cap">Reward · badge earned</div><div class="scale"><div class="phone"><div class="status"><span>9:41</span><span>●●● 82%</span></div><div class="screen" style="text-align:center">
+    <div class="grow"></div><div class="badge">L</div>
+    <div class="serif" style="font-size:30px">First 100 words mastered</div><div class="meta">You recalled each one on three separate days.</div>
+    <div class="grow"></div><button class="btn b-reward">Claim +50 pts</button><button class="btn b-secondary">Share</button>
+  </div></div></div></div>
+
+  <div class="spec">
+    <div class="lbl">Start / commit</div><button class="btn b-start">Start review</button>
+    <div class="lbl">Pressed</div><button class="btn b-start pressed">Start review</button>
+    <div class="lbl">In-flow</div><button class="btn b-flow">Next question</button>
+    <div class="lbl">Secondary</div><button class="btn b-secondary">Browse themes</button>
+    <div class="lbl">Reward</div><button class="btn b-reward">Claim +50 pts</button>
+    <div class="lbl">Destructive</div><button class="btn b-destructive">Reset progress</button>
+    <div class="lbl">Disabled</div><button class="btn b-disabled">Start review</button>
+  </div>
+</template>
+
+<script>
+const systems = [
+  { id:'Btn-1 Crimson go', cls:'s1', idea:'Crimson for the one primary button on every screen, including in-flow study.', why:['Brand: crimson = action and energy','Isolation: one red button per screen','⚠ Red stays in view during recall (Elliot caution)'] },
+  { id:'Btn-2 Context-aware', cls:'s2', idea:'Crimson only to start or commit. In-flow study buttons are ivory, so recall stays calm. Gold only for claiming a reward.', why:['Arousal matches the moment','Isolation: red means “begin”','Gold = earned, never bought','Destructive is never a red fill'] },
+  { id:'Btn-3 Oxblood', cls:'s3', idea:'Same roles as Btn-2, but the start button is brand oxblood (#9A1B20): enamel-like, the most premium and the calmest.', why:['Brand ramp: oxblood enamel','Label 8.2:1','⚠ Fill vs card edge 2.2:1; a top highlight carries the edge'] },
+  { id:'Btn-5 Calm study, crimson play', cls:'s5', star:true, idea:'Study is routine, so it gets a calm ivory button. Crimson only where energy is the point: Play and competing. Secondary buttons become outlines, so ivory clearly leads.', why:['Review = safe habit, not a threat (PRODUCT.md: emotionally safe, no fake urgency)','Red keeps one meaning in study: “wrong”','Crimson = brand energy, kept for play','Gold = earned'] },
+  { id:'Btn-4 Ivory first', cls:'s4', idea:'Ivory is the primary button everywhere. Crimson only for the daily game, the most energetic moment.', why:['Calmest overall','Crimson = play energy','⚠ Weaker brand presence; ivory and secondary buttons are close in weight'] },
+];
+const tpl = document.getElementById('screens').innerHTML;
+document.getElementById('sheet').innerHTML = systems.map(s => `
+  <section class="sys ${s.cls}"><div class="head"><span class="id">${s.id}</span>${s.star?'<span class="star">⭐ Recommended</span>':''}<span class="idea">${s.idea}</span></div>
+  <div class="why">${s.why.map(w => `<span class="${w.startsWith('⚠')?'warn':''}">${w}</span>`).join('')}</div>
+  <div class="row">${tpl}</div></section>`).join('');
+</script>
+</body></html>

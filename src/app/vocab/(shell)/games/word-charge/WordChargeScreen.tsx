@@ -461,7 +461,7 @@ function PauseOverlay({
             background: 'var(--color-lx-accent-red)',
             border: 'none', borderRadius: 14,
             fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 700,
-            color: '#fff', cursor: 'pointer',
+            color: 'var(--color-lx-on-accent)', cursor: 'pointer',
           }}
         >
           Resume
@@ -786,7 +786,7 @@ export default function WordChargeScreen() {
       <div style={{ padding: '2rem 1.25rem', maxWidth: 560, margin: '0 auto' }}>
         <div style={{
           padding: '1rem 1.125rem', borderRadius: 12,
-          background: 'rgba(230,57,70,0.06)', border: '1px solid rgba(230,57,70,0.2)',
+          background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
           fontFamily: SANS, fontSize: lxFs('0.8rem'), color: 'var(--color-lx-text-secondary)',
         }}>
           Couldn&apos;t load the round. Check your connection and try again.
@@ -973,7 +973,7 @@ export default function WordChargeScreen() {
             <circle cx={32} cy={32} r={26} fill="none" strokeWidth={5} stroke="var(--color-lx-elevated)" />
             <circle
               cx={32} cy={32} r={26} fill="none" strokeWidth={5}
-              stroke={isLowTime ? 'var(--color-lx-accent-red)' : 'var(--color-lx-accent-gold)'}
+              stroke={isLowTime ? 'var(--color-lx-warning)' : 'var(--color-lx-accent-gold)'}
               strokeLinecap="round"
               strokeDasharray={2 * Math.PI * 26}
               strokeDashoffset={2 * Math.PI * 26 * (1 - timerPct / 100)}
@@ -986,7 +986,7 @@ export default function WordChargeScreen() {
           }}>
             <span style={{
               fontFamily: SERIF, fontWeight: 700, fontSize: lxFs('1.1rem'),
-              color: isLowTime ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-primary)',
+              color: isLowTime ? 'var(--color-lx-warning)' : 'var(--color-lx-text-primary)',
               // CSS pulse at ≤5s — pure class, frozen state = opacity:1
             }} className={isLowTime && !reduce ? 'lx-timer-pulse' : undefined}>
               {remainSecs}
@@ -1093,8 +1093,8 @@ export default function WordChargeScreen() {
                 size={16}
                 aria-hidden
                 style={{ transition: 'opacity 0.2s ease' }}
-                fill={alive ? 'var(--color-lx-accent-red)' : 'none'}
-                color={alive ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-muted)'}
+                fill={alive ? 'var(--color-lx-text-primary)' : 'none'}
+                color={alive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)'}
                 strokeWidth={2}
               />
             );
@@ -1109,7 +1109,7 @@ export default function WordChargeScreen() {
         {/* Ambient energy field — static gradient, intensity follows the streak */}
         <div aria-hidden style={{
           position: 'absolute', inset: '-8%', pointerEvents: 'none', zIndex: 0,
-          background: 'radial-gradient(circle at 50% 46%, rgba(244,168,40,0.20) 0%, rgba(230,57,70,0.06) 42%, transparent 65%)',
+          background: 'radial-gradient(circle at 50% 46%, rgba(244,168,40,0.20) 0%, transparent 65%)',
           opacity: Math.min(streak, 8) / 8,
           transition: 'opacity 0.6s ease',
         }} />
@@ -1279,8 +1279,7 @@ export default function WordChargeScreen() {
       {phase === 'playing' && isLowTime && remainSecs > 0 && (
         <div aria-hidden style={{
           position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 40,
-          boxShadow: `inset 0 0 ${28 + (5 - remainSecs) * 16}px rgba(230,57,70,${(0.10 + (5 - remainSecs) * 0.05).toFixed(2)})`,
-          transition: 'box-shadow 0.3s ease',
+          boxShadow: 'none',
         }} />
       )}
 

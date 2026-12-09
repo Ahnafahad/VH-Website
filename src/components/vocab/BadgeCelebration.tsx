@@ -74,11 +74,11 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
 
 // ─── Colour helpers ───────────────────────────────────────────────────────────
 
-/** Gold for long-term / ultimate; crimson otherwise. */
+/** Gold for long-term / ultimate; neutral otherwise (B0: no crimson). */
 function accentFor(category: EarnedBadge['category']): string {
   return category === 'long_term' || category === 'ultimate'
-    ? '#F4A828'
-    : '#E63946';
+    ? 'var(--color-lx-accent-gold)'
+    : 'var(--color-lx-text-secondary)';
 }
 
 // ─── Animation variants ───────────────────────────────────────────────────────
@@ -246,8 +246,8 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
           height:       '620px',
           borderRadius: '50%',
           background:   `radial-gradient(circle at center,
-            ${accent}1a 0%,
-            ${accent}0d 38%,
+            color-mix(in srgb, ${accent} 10%, transparent) 0%,
+            color-mix(in srgb, ${accent} 5%, transparent) 38%,
             transparent 68%
           )`,
           pointerEvents: 'none',
@@ -277,7 +277,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               left:            '50%',
               width:           '1px',
               height:          '200px',
-              background:      `linear-gradient(to top, transparent, ${accent}28)`,
+              background:      `linear-gradient(to top, transparent, color-mix(in srgb, ${accent} 16%, transparent))`,
               transformOrigin: 'top center',
               transform:       `rotate(${i * 22.5}deg) translateX(-50%)`,
             }}
@@ -300,10 +300,10 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             ...(pos.includes('left')   ? { left:   24 } : { right:  24 }),
             width:     28,
             height:    28,
-            borderTop:    pos.includes('top')    ? `1px solid ${accent}30` : 'none',
-            borderBottom: pos.includes('bottom') ? `1px solid ${accent}30` : 'none',
-            borderLeft:   pos.includes('left')   ? `1px solid ${accent}30` : 'none',
-            borderRight:  pos.includes('right')  ? `1px solid ${accent}30` : 'none',
+            borderTop:    pos.includes('top')    ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
+            borderBottom: pos.includes('bottom') ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
+            borderLeft:   pos.includes('left')   ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
+            borderRight:  pos.includes('right')  ? `1px solid color-mix(in srgb, ${accent} 19%, transparent)` : 'none',
             pointerEvents:'none',
           }}
         />
@@ -350,8 +350,8 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               inset:        0,
               borderRadius: '50%',
               background:   ultimate
-                ? `conic-gradient(from 0deg, #F4A828, #FFD700, #E63946 40%, transparent 55%, transparent 65%, #F4A82880, #F4A828)`
-                : `conic-gradient(from 0deg, ${accent}, #FF6B6B, transparent 42%, transparent 58%, ${accent}80, ${accent})`,
+                ? `conic-gradient(from 0deg, #F4A828, #FFD700 40%, transparent 55%, transparent 65%, #F4A82880, #F4A828)`
+                : `conic-gradient(from 0deg, ${accent}, #FF6B6B, transparent 42%, transparent 58%, color-mix(in srgb, ${accent} 50%, transparent), ${accent})`,
             }}
           />
 
@@ -362,7 +362,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               position:     'absolute',
               inset:        '3px',
               borderRadius: '50%',
-              boxShadow:    `0 0 28px ${accent}55, 0 0 10px ${accent}35`,
+              boxShadow:    `0 0 28px color-mix(in srgb, ${accent} 33%, transparent), 0 0 10px color-mix(in srgb, ${accent} 21%, transparent)`,
               pointerEvents:'none',
             }}
           />
@@ -377,14 +377,14 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               display:        'flex',
               alignItems:     'center',
               justifyContent: 'center',
-              border:         `1px solid ${accent}28`,
+              border:         `1px solid color-mix(in srgb, ${accent} 16%, transparent)`,
             }}
           >
             <Icon
               size={ultimate ? 44 : 38}
               color={accent}
               strokeWidth={1.4}
-              style={{ filter: `drop-shadow(0 0 7px ${accent}88)` }}
+              style={{ filter: `drop-shadow(0 0 7px color-mix(in srgb, ${accent} 53%, transparent))` }}
             />
           </div>
 
@@ -398,7 +398,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
                 position:     'absolute',
                 inset:        '-8px',
                 borderRadius: '50%',
-                border:       `1px solid ${accent}50`,
+                border:       `1px solid color-mix(in srgb, ${accent} 31%, transparent)`,
                 pointerEvents:'none',
               }}
             />
@@ -416,7 +416,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             fontSize:      lxFs(9.5),
             fontWeight:    600,
             letterSpacing: '0.32em',
-            color:         `${accent}bb`,
+            color:         `color-mix(in srgb, ${accent} 73%, transparent)`,
             textTransform: 'uppercase',
             marginBottom:  '10px',
             display:       'block',
@@ -436,10 +436,10 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             fontSize:   lxFs(ultimate ? 38 : 34),
             fontWeight: 600,
             fontStyle:  'italic',
-            color:      '#F8F4EE',
+            color:      'var(--color-lx-text-primary)',
             lineHeight: 1.15,
             margin:     '0 0 14px',
-            textShadow: `0 0 36px ${accent}38`,
+            textShadow: `0 0 36px color-mix(in srgb, ${accent} 22%, transparent)`,
           }}
         >
           {badge.name}
@@ -455,7 +455,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
           style={{
             width:        '52px',
             height:       '1px',
-            background:   `linear-gradient(to right, transparent, ${accent}55, transparent)`,
+            background:   `linear-gradient(to right, transparent, color-mix(in srgb, ${accent} 33%, transparent), transparent)`,
             marginBottom: '14px',
           }}
         />
@@ -497,7 +497,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             transition={{ duration: dismissMs / 1000, ease: 'linear' }}
             style={{
               height:          '100%',
-              background:      `linear-gradient(to right, ${accent}, ${accent}70)`,
+              background:      `linear-gradient(to right, ${accent}, color-mix(in srgb, ${accent} 44%, transparent))`,
               transformOrigin: 'left center',
             }}
           />
@@ -519,8 +519,8 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             letterSpacing: '0.22em',
             textTransform: 'uppercase',
             color:         accent,
-            background:    `${accent}12`,
-            border:        `1px solid ${accent}38`,
+            background:    `color-mix(in srgb, ${accent} 7%, transparent)`,
+            border:        `1px solid color-mix(in srgb, ${accent} 22%, transparent)`,
             borderRadius:  '2px',
             padding:       '11px 36px',
             cursor:        'pointer',
@@ -528,13 +528,13 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
           }}
           onMouseEnter={e => {
             const btn = e.currentTarget;
-            btn.style.background   = `${accent}20`;
-            btn.style.borderColor  = `${accent}70`;
+            btn.style.background   = `color-mix(in srgb, ${accent} 13%, transparent)`;
+            btn.style.borderColor  = `color-mix(in srgb, ${accent} 44%, transparent)`;
           }}
           onMouseLeave={e => {
             const btn = e.currentTarget;
-            btn.style.background  = `${accent}12`;
-            btn.style.borderColor = `${accent}38`;
+            btn.style.background  = `color-mix(in srgb, ${accent} 7%, transparent)`;
+            btn.style.borderColor = `color-mix(in srgb, ${accent} 22%, transparent)`;
           }}
         >
           Collect

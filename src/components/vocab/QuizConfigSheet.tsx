@@ -53,7 +53,6 @@ const C = {
   surface:   'var(--color-lx-surface)',
   elevated:  'var(--color-lx-elevated)',
   border:    'var(--color-lx-border)',
-  red:       'var(--color-lx-accent-red)',
   gold:      'var(--color-lx-accent-gold)',
   textPrim:  'var(--color-lx-text-primary)',
   textSec:   'var(--color-lx-text-secondary)',
@@ -130,8 +129,7 @@ function PillSelector<T extends number>({
                   position: 'absolute',
                   inset: 0,
                   borderRadius: 10,
-                  background: C.red,
-                  boxShadow: '0 2px 12px rgba(230,57,70,0.28)',
+                  background: 'var(--color-lx-indicator)',
                 }}
               />
             )}
@@ -140,7 +138,7 @@ function PillSelector<T extends number>({
               fontFamily: SANS,
               fontSize: lxFs('0.8125rem'),
               fontWeight: 600,
-              color: active ? '#fff' : C.textSec,
+              color: active ? 'var(--color-lx-base)' : C.textSec,
               transition: 'color 0.18s',
               letterSpacing: '0.01em',
             }}>
@@ -164,13 +162,12 @@ function AnimatedToggle({ on, onToggle }: { on: boolean; onToggle: () => void })
       style={{
         width: 48, height: 28,
         borderRadius: 14,
-        background: on ? C.red : 'var(--color-lx-elevated)',
-        border: `1.5px solid ${on ? C.red : C.border}`,
+        background: on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-elevated)',
+        border: `1.5px solid ${on ? 'var(--color-lx-text-primary)' : C.border}`,
         cursor: 'pointer',
         position: 'relative',
         transition: 'background 0.22s, border-color 0.22s',
         flexShrink: 0,
-        boxShadow: on ? '0 2px 10px rgba(230,57,70,0.28)' : 'none',
       }}
     >
       <motion.div
@@ -181,7 +178,7 @@ function AnimatedToggle({ on, onToggle }: { on: boolean; onToggle: () => void })
           top: 2, left: 0,
           width: 20, height: 20,
           borderRadius: '50%',
-          background: '#fff',
+          background: on ? 'var(--color-lx-base)' : '#fff',
           boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
         }}
       />
@@ -354,16 +351,15 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
             marginTop: 32,
             width: '100%',
             padding: '0.9375rem',
-            background: C.red,
+            background: 'var(--color-lx-action)',
             border: 'none',
             borderRadius: 16,
             cursor: 'pointer',
             fontFamily: SANS,
             fontSize: lxFs('0.9375rem'),
             fontWeight: 700,
-            color: '#fff',
+            color: 'var(--color-lx-on-action)',
             letterSpacing: '0.02em',
-            boxShadow: '0 4px 20px rgba(230,57,70,0.35)',
           }}
         >
           Start Quiz · {config.questionCount} questions

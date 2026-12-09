@@ -186,7 +186,7 @@ function Section({ title, content, diagram, diagramAlt, index }: {
         <motion.div
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-          style={{ flexShrink: 0, color: open ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-muted)' }}
+          style={{ flexShrink: 0, color: open ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)' }}
         >
           <ChevronDown size={16} />
         </motion.div>
@@ -298,7 +298,7 @@ export default function HelpScreen() {
             fontWeight:    600,
             letterSpacing: '0.2em',
             textTransform: 'uppercase',
-            color:         'var(--color-lx-accent-red)',
+            color:         'var(--color-lx-text-secondary)',
             marginBottom:  8,
           }}>
             Help & Guides
@@ -341,15 +341,15 @@ export default function HelpScreen() {
         transition={{ delay: 0.15, duration: 0.4 }}
         className="mb-6 flex items-center gap-4 rounded-2xl p-5"
         style={{
-          background: 'linear-gradient(145deg, rgba(230,57,70,0.06) 0%, var(--color-lx-surface) 100%)',
+          background: 'var(--color-lx-surface)',
           border: '1px solid var(--color-lx-border)',
         }}
       >
         <div
           className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full"
           style={{
-            background: 'rgba(230,57,70,0.12)',
-            color: 'var(--color-lx-accent-red)',
+            background: 'var(--color-lx-elevated)',
+            color: 'var(--color-lx-text-secondary)',
           }}
         >
           <GraduationCap size={20} />
@@ -381,14 +381,13 @@ export default function HelpScreen() {
           onClick={() => setTourOpen(true)}
           className="flex-shrink-0 rounded-lg px-4 py-2"
           style={{
-            background: 'linear-gradient(135deg, var(--color-lx-accent-red) 0%, #c42d39 100%)',
+            background: 'var(--color-lx-action)',
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             fontSize: lxFs('0.72rem'),
             fontWeight: 600,
-            color: '#fff',
+            color: 'var(--color-lx-on-action)',
             border: 'none',
             cursor: 'pointer',
-            boxShadow: '0 2px 12px rgba(230,57,70,0.3)',
           }}
         >
           Take the Tour

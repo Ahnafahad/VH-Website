@@ -122,14 +122,14 @@ export default function InstallPrompt() {
             width:          36,
             height:         36,
             borderRadius:   10,
-            background:     'rgba(230,57,70,0.12)',
-            border:         '1px solid rgba(230,57,70,0.25)',
+            background:     'var(--color-lx-elevated)',
+            border:         '1px solid var(--color-lx-border)',
             flexShrink:     0,
             display:        'flex',
             alignItems:     'center',
             justifyContent: 'center',
           }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-lx-accent-red)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-lx-text-secondary)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
             </svg>
           </div>
@@ -173,7 +173,7 @@ export default function InstallPrompt() {
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 fontSize:   lxFs('0.68rem'),
                 fontWeight: 700,
-                color:      '#fff',
+                color:      'var(--color-lx-on-accent)',
                 flexShrink: 0,
               }}
             >

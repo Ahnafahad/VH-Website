@@ -26,7 +26,7 @@ const SESSIONS = [
     id: 'quiz',
     title: 'Quiz · Theme 2',
     sub: 'Test your knowledge to complete the theme',
-    barColor: 'var(--color-lx-accent-red)',
+    barColor: 'var(--color-lx-text-secondary)',
   },
 ];
 
@@ -65,10 +65,10 @@ export default function SlideSessions({ onNext, stepLabel }: Props) {
               className="relative flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
               style={{
                 background: tapped === s.id
-                  ? 'rgba(230,57,70,0.06)'
+                  ? 'var(--color-lx-elevated)'
                   : 'var(--color-lx-elevated)',
                 border: `1px solid ${
-                  tapped === s.id ? 'rgba(230,57,70,0.3)' : 'var(--color-lx-border)'
+                  tapped === s.id ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'
                 }`,
                 cursor: 'pointer',
                 transition: 'background 0.2s, border-color 0.2s',

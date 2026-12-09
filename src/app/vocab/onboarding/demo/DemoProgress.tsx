@@ -24,7 +24,7 @@ export default function DemoProgress({ total, current }: Props) {
           animate={{
             width:      i === current ? 18 : 6,
             background: i === current
-              ? 'var(--color-lx-accent-red)'
+              ? 'var(--color-lx-text-primary)'
               : i < current
               ? 'var(--color-lx-text-muted)'
               : 'var(--color-lx-border)',

@@ -38,8 +38,8 @@ export function PrimaryButton({ children, onClick, disabled }: {
       whileTap={disabled ? {} : { scale: 0.97 }}
       className="w-full rounded-2xl py-4 text-base font-semibold"
       style={{
-        background: 'var(--color-lx-accent-red)',
-        color: '#fff',
+        background: 'var(--color-lx-action)',
+        color: 'var(--color-lx-on-action)',
         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         opacity: disabled ? 0.5 : 1,
       }}

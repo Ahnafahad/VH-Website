@@ -111,10 +111,10 @@ export default function ClueFeed({
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <span style={{
             width: 46, height: 46, borderRadius: 10, flexShrink: 0,
-            background: 'rgba(230,57,70,0.1)', border: '1px solid rgba(230,57,70,0.28)',
+            background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700,
-            fontSize: lxFs('1.6rem'), color: 'var(--color-lx-accent-red)', textTransform: 'uppercase',
+            fontSize: lxFs('1.6rem'), color: 'var(--color-lx-text-primary)', textTransform: 'uppercase',
           }}>
             {clues.clue5FirstLetter}
           </span>

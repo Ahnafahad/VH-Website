@@ -189,12 +189,12 @@ export default function LivingFlashcard({
               opacity: missedOpacity,
               position: 'absolute', inset: 0, zIndex: 10,
               borderRadius: 20, pointerEvents: 'none',
-              background: 'rgba(230,57,70,0.18)',
-              border: '2px solid rgba(230,57,70,0.5)',
+              background: 'color-mix(in srgb, var(--color-lx-danger) 18%, transparent)',
+              border: '2px solid var(--color-lx-danger)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >
-            <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontWeight: 700, fontSize: lxFs('1.2rem'), color: 'var(--color-lx-accent-red)', letterSpacing: '0.08em' }}>
+            <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontWeight: 700, fontSize: lxFs('1.2rem'), color: 'var(--color-lx-danger)', letterSpacing: '0.08em' }}>
               MISSED
             </span>
           </motion.div>
@@ -250,7 +250,7 @@ export default function LivingFlashcard({
               <div style={{
                 position: 'absolute', top: '-30%', left: '50%', transform: 'translateX(-50%)',
                 width: '80%', height: '80%', borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(230,57,70,0.08) 0%, transparent 70%)',
+                background: 'none',
                 filter: 'blur(20px)',
               }} />
             </div>
@@ -329,7 +329,7 @@ export default function LivingFlashcard({
               position: 'absolute', inset: 0,
               borderRadius: 20,
               background: 'var(--color-lx-surface)',
-              border: '1px solid rgba(230,57,70,0.25)',
+              border: '1px solid var(--color-lx-border)',
               transform: reduce ? 'none' : 'rotateY(180deg)',
               display: 'flex', flexDirection: 'column', justifyContent: 'flex-start',
               gap: '0.75rem',
@@ -361,7 +361,7 @@ export default function LivingFlashcard({
 
             {/* Word again (small) */}
             <div className="flex items-center justify-between">
-              <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('1.1rem'), fontStyle: 'italic', color: 'var(--color-lx-accent-red)', fontWeight: 600, overflowWrap: 'break-word', maxWidth: '100%' }}>
+              <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('1.1rem'), fontStyle: 'italic', color: 'var(--color-lx-text-primary)', fontWeight: 600, overflowWrap: 'break-word', maxWidth: '100%' }}>
                 {word.word}
               </span>
               <div className="flex items-center gap-2">
@@ -445,7 +445,7 @@ export default function LivingFlashcard({
                 >
                   {word.synonyms.slice(0, 4).map(s => (
                     <span key={s} className="rounded-full px-2.5 py-1 text-xs"
-                          style={{ background: 'rgba(230,57,70,0.1)', color: 'var(--color-lx-text-primary)', border: '1px solid rgba(230,57,70,0.35)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
+                          style={{ background: 'var(--color-lx-elevated)', color: 'var(--color-lx-text-primary)', border: '1px solid var(--color-lx-border)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}>
                       {s}
                     </span>
                   ))}
@@ -468,9 +468,9 @@ export default function LivingFlashcard({
                   <span>feels</span>
                   <span className="rounded-full px-2.5 py-1"
                         style={{
-                          background: word.connotation === 'positive' ? 'rgba(46,204,113,0.12)' : 'rgba(230,57,70,0.12)',
-                          color:      word.connotation === 'positive' ? 'var(--color-lx-success)' : 'var(--color-lx-accent-red)',
-                          border:     `1px solid ${word.connotation === 'positive' ? 'rgba(46,204,113,0.28)' : 'rgba(230,57,70,0.28)'}`,
+                          background: word.connotation === 'positive' ? 'rgba(46,204,113,0.12)' : 'var(--color-lx-elevated)',
+                          color:      word.connotation === 'positive' ? 'var(--color-lx-success)' : 'var(--color-lx-text-secondary)',
+                          border:     `1px solid ${word.connotation === 'positive' ? 'rgba(46,204,113,0.28)' : 'var(--color-lx-border)'}`,
                         }}>
                     {word.connotation}
                   </span>

@@ -396,7 +396,7 @@ function buildSessions(
       type:     'quiz',
       title:    sessions.quiz.name,
       subtitle: `${sessions.quiz.wordCount} words learned — take quiz`,
-      color:    'var(--color-lx-accent-red)',
+      color:    'var(--color-lx-text-secondary)',
       delay:    0.12,
       onClick:  () => router.push(`/vocab/study/${sessions.quiz!.themeId}/quiz`),
     });
@@ -490,7 +490,7 @@ function DailyMessage() {
       }}>
         <div style={{
           width: 48, height: 48, borderRadius: '50%',
-          background: 'rgba(230,57,70,0.08)', flexShrink: 0,
+          background: 'var(--color-lx-elevated)', flexShrink: 0,
         }} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 2 }}>
           <div style={{
@@ -541,7 +541,6 @@ function DailyMessage() {
               height:    48,
               objectFit: 'contain',
               flexShrink: 0,
-              filter:    'drop-shadow(0 2px 10px rgba(230,57,70,0.4))',
             }}
           />
 
@@ -1011,7 +1010,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               alignItems:   'center',
               justifyContent: 'space-between',
               padding:      '12px 14px',
-              background:   'linear-gradient(135deg, rgba(244,168,40,0.06) 0%, rgba(230,57,70,0.04) 100%)',
+              background:   'rgba(244,168,40,0.06)',
               border:       '1px solid rgba(244,168,40,0.2)',
               borderRadius: 10,
               gap:          12,
@@ -1185,7 +1184,6 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
               left:          '-5%',
               width:         '50%',
               height:        '190%',
-              background:    'radial-gradient(ellipse, rgba(230,57,70,0.10) 0%, transparent 60%)',
               pointerEvents: 'none',
             }} />
 
@@ -1321,7 +1319,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
                     color:         'var(--color-lx-text-muted)',
                     display:       'inline-block',
                     paddingBottom: 5,
-                    borderBottom:  '1.5px solid var(--color-lx-accent-red)',
+                    borderBottom:  '1.5px solid var(--color-lx-border)',
                   }}>
                     Your Sessions
                   </p>
@@ -1348,8 +1346,8 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
                   alignItems:     'center',
                   justifyContent: 'space-between',
                   padding:        '14px 18px',
-                  background:     'rgba(230,57,70,0.05)',
-                  border:         '1px solid rgba(230,57,70,0.18)',
+                  background:     'var(--color-lx-elevated)',
+                  border:         '1px solid var(--color-lx-border)',
                   borderRadius:   12,
                   cursor:         'pointer',
                   width:          '100%',
@@ -1380,7 +1378,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
                 <svg width="15" height="15" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
                   <path
                     d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
-                    stroke="var(--color-lx-accent-red)"
+                    stroke="var(--color-lx-text-secondary)"
                     strokeWidth="1.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1474,7 +1472,7 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
           type="button"
           onClick={onDone}
           className="w-full rounded-2xl py-3.5 text-sm font-semibold"
-          style={{ background: 'var(--color-lx-accent-red)', color: '#fff', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+          style={{ background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
           Let&rsquo;s go
         </button>

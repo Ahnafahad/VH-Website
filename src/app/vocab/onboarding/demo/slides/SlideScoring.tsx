@@ -24,7 +24,7 @@ const BADGES = [
 const LEADERBOARD = [
   { rank: 1, name: 'Ahnaf', score: '1,240', color: 'var(--color-lx-accent-gold)' },
   { rank: 2, name: 'Nabil', score: '980', color: 'var(--color-lx-text-secondary)' },
-  { rank: 3, name: 'You', score: '245', color: 'var(--color-lx-accent-red)', isYou: true },
+  { rank: 3, name: 'You', score: '245', color: 'var(--color-lx-text-primary)', isYou: true },
 ];
 
 const spring = { type: 'spring' as const, stiffness: 360, damping: 28 };
@@ -143,8 +143,8 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
             onClick={() => tap('badges')}
             className="w-full rounded-xl px-3 py-2.5"
             style={{
-              background: tapped.has('badges') ? 'rgba(230,57,70,0.06)' : 'var(--color-lx-elevated)',
-              border: `1px solid ${tapped.has('badges') ? 'rgba(230,57,70,0.3)' : 'var(--color-lx-border)'}`,
+              background: tapped.has('badges') ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+              border: `1px solid ${tapped.has('badges') ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
               cursor: 'pointer',
               transition: 'background 0.2s, border-color 0.2s',
             }}
@@ -189,8 +189,8 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
             onClick={() => tap('leaderboard')}
             className="w-full rounded-xl px-3 py-2 text-left"
             style={{
-              background: tapped.has('leaderboard') ? 'rgba(230,57,70,0.06)' : 'var(--color-lx-elevated)',
-              border: `1px solid ${tapped.has('leaderboard') ? 'rgba(230,57,70,0.3)' : 'var(--color-lx-border)'}`,
+              background: tapped.has('leaderboard') ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+              border: `1px solid ${tapped.has('leaderboard') ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
               cursor: 'pointer',
               transition: 'background 0.2s, border-color 0.2s',
             }}
@@ -224,7 +224,7 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                       fontSize: lxFs('0.65rem'),
                       fontWeight: row.isYou ? 700 : 500,
-                      color: row.isYou ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-primary)',
+                      color: row.isYou ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-primary)',
                     }}>
                       {row.name}
                     </span>

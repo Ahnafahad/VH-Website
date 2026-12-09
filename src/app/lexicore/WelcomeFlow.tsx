@@ -509,11 +509,10 @@ function DiagnosticCard({ word, containerWidth, onCommit }: {
             opacity: badOpacity,
             position: 'absolute', inset: '-4%', zIndex: 3,
             borderRadius: '50%', pointerEvents: 'none',
-            background: 'radial-gradient(circle at 22% 50%, rgba(230,57,70,0.38) 0%, rgba(230,57,70,0.10) 40%, transparent 68%)',
             display: 'flex', alignItems: 'center', justifyContent: 'flex-start', paddingLeft: '4%',
           }}
         >
-          <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontWeight: 700, fontSize: lxFs('0.9rem'), color: 'var(--color-lx-accent-red)', letterSpacing: '0.08em', textShadow: '0 1px 6px rgba(0,0,0,0.8)' }}>
+          <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontWeight: 700, fontSize: lxFs('0.9rem'), color: 'var(--color-lx-text-secondary)', letterSpacing: '0.08em', textShadow: '0 1px 6px rgba(0,0,0,0.8)' }}>
             BAD
           </span>
         </motion.div>
@@ -532,10 +531,10 @@ function ChoiceButton({ label, tone, onClick }: { label: string; tone: 'good' | 
       className="flex-1 rounded-2xl py-5 text-base font-semibold"
       style={{
         fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-        background: good ? 'rgba(46,204,113,0.12)' : 'rgba(230,57,70,0.12)',
-        border:     `1px solid ${good ? 'rgba(46,204,113,0.35)' : 'rgba(230,57,70,0.35)'}`,
-        color:      good ? 'var(--color-lx-success)' : 'var(--color-lx-accent-red)',
-        boxShadow:  good ? '0 0 0 3px rgba(46,204,113,0.1)' : '0 0 0 3px rgba(230,57,70,0.1)',
+        background: good ? 'rgba(46,204,113,0.12)' : 'var(--color-lx-elevated)',
+        border:     `1px solid ${good ? 'rgba(46,204,113,0.35)' : 'var(--color-lx-border)'}`,
+        color:      good ? 'var(--color-lx-success)' : 'var(--color-lx-text-primary)',
+        boxShadow:  good ? '0 0 0 3px rgba(46,204,113,0.1)' : 'none',
       }}
     >
       {label}
@@ -628,7 +627,7 @@ function ReadMetric({ value, label, tone }: { value: number; label: string; tone
       className="flex flex-col gap-1 rounded-2xl px-4 py-3.5"
       style={{
         background: 'var(--color-lx-surface)',
-        border: `1px solid ${tone === 'flag' ? 'rgba(230,57,70,0.35)' : 'var(--color-lx-border)'}`,
+        border: `1px solid ${tone === 'flag' ? 'var(--color-lx-border)' : 'var(--color-lx-border)'}`,
       }}
     >
       <span

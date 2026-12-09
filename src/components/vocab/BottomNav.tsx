@@ -72,8 +72,7 @@ export default function BottomNav() {
                   layoutId="limelight"
                   className="absolute inset-0 rounded-xl pointer-events-none"
                   style={{
-                    background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(230,57,70,0.18) 0%, transparent 70%)',
-                    boxShadow:  '0 -1px 0 0 rgba(230,57,70,0.5) inset',
+                    background: 'none',
                   }}
                   transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                 />
@@ -84,7 +83,7 @@ export default function BottomNav() {
                 <motion.span
                   layoutId="limelight-border"
                   className="absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-8 rounded-b-full"
-                  style={{ background: 'var(--color-lx-accent-red)', boxShadow: '0 0 8px var(--color-lx-accent-red)' }}
+                  style={{ background: 'var(--color-lx-indicator)' }}
                   transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                 />
               )}
@@ -99,9 +98,9 @@ export default function BottomNav() {
                 <LexiIcon
                   path={tab.icon}
                   size={22}
-                  color={isActive ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-muted)'}
+                  color={isActive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)'}
                   style={{
-                    filter: isActive ? 'drop-shadow(0 0 6px rgba(230,57,70,0.6))' : 'none',
+                    filter: 'none',
                     transition: 'background-color 0.2s, filter 0.2s',
                   }}
                 />
@@ -114,7 +113,7 @@ export default function BottomNav() {
                 className="relative z-10 text-[10px] font-medium tracking-wide"
                 style={{
                   fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                  color: isActive ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-secondary)',
+                  color: isActive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
                   letterSpacing: '0.04em',
                 }}
               >

@@ -47,7 +47,7 @@ function LetterCard({ summary }: { summary: LetterSummary }) {
       ? 'var(--color-lx-accent-gold)'
       : masteryPct >= 0.4
         ? '#f97316'
-        : 'var(--color-lx-accent-red)';
+        : 'var(--color-lx-text-muted)';
 
   const Chip = ({
     n, label, color,
@@ -187,8 +187,8 @@ function TabSwitcher({
             <span style={{
               fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
               fontSize: lxFs('0.55rem'), fontWeight: 700,
-              background: 'var(--color-lx-accent-red)',
-              color: '#fff',
+              background: 'var(--color-lx-action)',
+              color: 'var(--color-lx-on-action)',
               padding: '0.1rem 0.35rem',
               borderRadius: 99,
               lineHeight: 1.6,
@@ -204,7 +204,7 @@ function TabSwitcher({
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               style={{
                 position: 'absolute', bottom: -1, left: 0, right: 0,
-                height: 2, background: 'var(--color-lx-accent-red)',
+                height: 2, background: 'var(--color-lx-indicator)',
                 borderRadius: 1,
               }}
             />
@@ -254,7 +254,7 @@ export default function StudyScreen({ data, letterIndex, reviewData }: Props) {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-40"
         style={{
-          background: 'linear-gradient(180deg, rgba(230,57,70,0.06) 0%, transparent 100%)',
+          background: 'transparent',
         }}
       />
 
@@ -446,7 +446,7 @@ function UnitAccordion({
           <motion.div
             className="h-full rounded-full"
             style={{
-              background: 'linear-gradient(90deg, var(--color-lx-accent-red) 0%, var(--color-lx-accent-gold) 100%)',
+              background: 'var(--color-lx-indicator)',
               originX: 0,
             }}
             initial={{ scaleX: 0 }}
@@ -521,9 +521,9 @@ function ThemeCard({
       className="relative flex items-center justify-between overflow-hidden rounded-xl p-3 text-left"
       style={{
         background: isResume
-          ? 'linear-gradient(135deg, rgba(230,57,70,0.1) 0%, rgba(230,57,70,0.03) 100%)'
+          ? 'var(--color-lx-elevated)'
           : 'var(--color-lx-elevated)',
-        borderLeft:   isResume ? '3px solid var(--color-lx-accent-red)' : '3px solid transparent',
+        borderLeft:   isResume ? '3px solid var(--color-lx-text-primary)' : '3px solid transparent',
         borderTop:    '1px solid var(--color-lx-border)',
         borderRight:  '1px solid var(--color-lx-border)',
         borderBottom: '1px solid var(--color-lx-border)',
@@ -554,7 +554,7 @@ function ThemeCard({
         {isResume && (
           <span
             className="text-xs font-medium"
-            style={{ color: 'var(--color-lx-accent-red)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+            style={{ color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
             Resume →
           </span>

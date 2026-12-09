@@ -78,7 +78,7 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
     status === 'won'  ? 'var(--color-lx-success)' :
     status === 'lost' ? 'var(--color-lx-text-muted)' :
     status === 'in_progress' ? 'var(--color-lx-accent-gold)' :
-    'var(--color-lx-accent-red)';
+    'var(--color-lx-text-secondary)';
 
   return (
     <motion.div
@@ -102,17 +102,11 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
           transition={{ duration: 1.1, delay: 0.35, ease: [0.25, 0, 0.15, 1] }}
           style={{
             position: 'absolute', top: 0, left: 0, width: '45%', height: '100%',
-            background: 'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.05) 45%, rgba(230,57,70,0.05) 55%, transparent 100%)',
+            background: 'linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.05) 45%, transparent 100%)',
             pointerEvents: 'none', zIndex: 2,
           }}
         />
       )}
-
-      <div aria-hidden style={{
-        position: 'absolute', top: '-45%', right: '-10%', width: '55%', height: '190%',
-        background: 'radial-gradient(ellipse, rgba(230,57,70,0.10) 0%, transparent 60%)',
-        pointerEvents: 'none',
-      }} />
 
       <LexiArtwork
         path="games/word-hunt.webp"
@@ -126,9 +120,9 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{
               width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-              background: 'rgba(230,57,70,0.12)',
+              background: 'var(--color-lx-elevated)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: 'var(--color-lx-accent-red)',
+              color: 'var(--color-lx-text-secondary)',
             }}>
               <LexiArtwork path="games/word-hunt/insignia.svg" width={28} height={28} />
             </span>
@@ -186,7 +180,7 @@ function WordHuntHero({ state, onPlay }: { state: GameStateResponse; onPlay: () 
           style={{
             marginTop: '1.125rem', width: '100%', minHeight: '3.25rem',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            background: 'var(--color-lx-accent-red)', color: '#fff',
+            background: 'var(--color-lx-accent-red)', color: 'var(--color-lx-on-accent)',
             border: 'none', borderRadius: '0.875rem',
             fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 650,
             cursor: 'pointer',
@@ -295,8 +289,8 @@ function LastWordCard({ summary, onPlay }: { summary: LastWordSummaryResponse | 
           style={{
             marginTop: '1.125rem', width: '100%', minHeight: '3.25rem',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            background: 'var(--color-lx-accent-red)', color: '#fff',
-            border: 'none', borderRadius: '0.875rem',
+            background: 'transparent', color: 'var(--color-lx-text-primary)',
+            border: '1px solid var(--color-lx-border)', borderRadius: '0.875rem',
             fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 650,
             cursor: 'pointer',
           }}
@@ -436,8 +430,8 @@ function WordChargeCard({
           style={{
             marginTop: '1.125rem', width: '100%', minHeight: '3.25rem',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            background: 'var(--color-lx-accent-red)', color: '#fff',
-            border: 'none', borderRadius: '0.875rem',
+            background: 'transparent', color: 'var(--color-lx-text-primary)',
+            border: '1px solid var(--color-lx-border)', borderRadius: '0.875rem',
             fontFamily: SANS, fontSize: lxFs('0.9rem'), fontWeight: 650,
             cursor: 'pointer',
           }}
@@ -600,7 +594,7 @@ export default function GamesHubScreen() {
       {loadError && (
         <div style={{
           padding: '1rem 1.125rem', borderRadius: 12,
-          background: 'rgba(230,57,70,0.06)', border: '1px solid rgba(230,57,70,0.2)',
+          background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
           fontFamily: SANS, fontSize: lxFs('0.8rem'), color: 'var(--color-lx-text-secondary)',
         }}>
           Couldn&apos;t load today&apos;s round. Check your connection and try again.

@@ -127,11 +127,11 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
             className="flex w-full flex-col gap-2 rounded-xl p-3 text-left"
             style={{
               background: tappedSections.has('struggling')
-                ? 'rgba(230,57,70,0.06)'
+                ? 'var(--color-lx-elevated)'
                 : 'var(--color-lx-elevated)',
               border: `1px solid ${
                 tappedSections.has('struggling')
-                  ? 'rgba(230,57,70,0.3)'
+                  ? 'var(--color-lx-text-primary)'
                   : 'var(--color-lx-border)'
               }`,
               cursor: 'pointer',
@@ -145,7 +145,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
-                color: 'var(--color-lx-accent-red)',
+                color: 'var(--color-lx-danger)',
               }}
             >
               Struggling
@@ -175,7 +175,7 @@ export default function SlideReview({ onNext, stepLabel }: Props) {
                   style={{
                     fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                     fontSize: lxFs('0.5rem'),
-                    color: 'var(--color-lx-accent-red)',
+                    color: 'var(--color-lx-danger)',
                   }}
                 >
                   {w.tag}
