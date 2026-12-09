@@ -15,7 +15,7 @@ Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens)
 | ✅ 3 | `motion-system` | The existing framer-motion and CSS durations in code | `C/MOTION-TOKENS.md`: 3–4 durations, 2–3 easings, reduced-motion rules, and the frozen-frame rule, mapped onto the existing lx vars | Every motion in the audit maps to one token; no new library |
 | ✅ 4 | `micro-interaction-spec` | Audit gaps plus tokens | `C/SPECS.md`: the ~8 interactions that matter most (correct, wrong, points pop-in, streak tick, card flip, sheet open/close, button press, page forward/back, game start/end) as trigger → rules → feedback → loops → reduced-motion | Every spec has a reduced-motion version and a frozen-frame check |
 | ✅ 5 | `transitions-dev` | SPECS.md | `C/index.html` contact sheet: **Motion C1…**, **Game C…**: live, clickable, with the reduced-motion version beside each, in 390px frames, ⭐ on my picks | Each tile has an ID, one-line idea, skill, and duration/easing in words |
-| 6 | `animation-performance` | C/index.html | `C/PERF.md`: each tile run in Chromium at 4× CPU throttle, frame timing; anything off-compositor is flagged | Every tile uses compositor-only properties (transform/opacity), and dropped frames are listed |
+| ✅ 6 | `animation-performance` | C/index.html | `C/PERF.md`: each tile run in Chromium at 4× CPU throttle, frame timing; anything off-compositor is flagged | Every tile uses compositor-only properties (transform/opacity), and dropped frames are listed |
 | 7 | `frontend-visual-qa` | C/index.html | Screenshots plus **frame strips** (4–5 frames with timings) per tile, shown in chat | IDs readable, strips show the motion → **STOP for your picks** |
 
 **After your picks:** build only the picked tiles into the app (framer-motion + CSS), then run `review-animations` on the diff, open the PR, and send the preview link and a phone checklist.
@@ -29,6 +29,8 @@ Branch: `claude/lexicore-C`, built on `claude/lexicore-B0` (needs the B0 tokens)
 **Step 4 result:** 16 specs (S1–S16 plus the optional S7b quiz "in a row" chip), each with trigger, rules, feedback, loops, reduced motion and frozen frame. Celebrations are queued, one at a time. Haptics reuse the existing patterns.
 
 **Step 5 result:** `C/index.html` has 18 live tiles: Motion C1a–C12 and Game C1–C3. Each has a reduced-motion twin, and 14 are starred. There are no JS errors and no overflow at 390px or 1280px. Found along the way: 114 asset SVGs still use the old red (logged in `BLOCKED-TOOLS.md`).
+
+**Step 6 result:** at 4× CPU throttle all 18 tiles ran at 16.7ms p95 with 0 dropped frames, using transform/opacity only. 6 build-time risks were logged: the nav `layoutId` running during navigation, 13 height/width tweens, motion 12.38 shorthands running on the main thread, AnimatedNumber, particles, and `will-change` (only if needed). Real-device recording is still pending.
 
 **Step 2 result:** 17 cut or reduce verdicts, each with the gate branch that decided it and the hazard to handle. 5 animations kept, with reasons. Nothing edited.
 

@@ -24,6 +24,7 @@ This lists every skill, MCP server, script or check that this Linux cloud sessio
 | ☐ | Signed-in screens (`/vocab/**`) | No sign-in possible here (you said to skip it for now) | Code-level audit; contact sheets use real LexiCore content and assets | `bash scripts/dev-login.sh 6960` (gitignored, local only), then walk home → study → quiz → results → games → profile in light and dark |
 | ☐ | Vercel preview links | Behind Vercel SSO (302) | Local Chromium screenshots | Open the PR preview while logged in to Vercel |
 | ☐ | Real Android phone / Capacitor WebView | No device here | Chromium with 4× CPU throttle (stage C step 6) | Install the debug APK, then check press feel, haptics (`src/lib/vocab/haptics.ts`), and that a stalled frame still reads correctly |
+| ☐ | Low-end Android GPU recording of tiles C10, C11a (particles + scrim) and the BottomNav indicator | CPU throttle can't model a weak GPU | `C/PERF.md` lab run | Chrome DevTools remote debugging → Performance panel on a cheap Android phone |
 | ☐ | Pre-push index hook + `.claude/index/` | Not in this checkout | Session notes in `design-lab/lexicore/DECISIONS.md` | Add a SESSIONS.md entry for B0 and C when you next push from Windows |
 
 ## Issues found here that need a fix later (not in the current stage's scope)
