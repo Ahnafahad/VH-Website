@@ -25,7 +25,7 @@ The product is authenticated. A new user is sent through onboarding; a returning
 - **Editorial, not childish.** LexiCore feels like a premium dark reading instrument, not a colorful classroom game.
 - **Action first.** Home always gives one clear next action with a reason, duration, and expected outcome.
 - **Words are the heroes.** Vocabulary terms, definitions, milestone messages, and large numbers use an expressive serif face. Interface mechanics stay in a restrained sans serif.
-- **Crimson means action.** Red identifies the current route, the primary CTA, focus, urgency, and incorrect answers. It should not wash entire screens.
+- **Crimson is rare.** Red marks only play/compete/conversion CTAs and errors (`danger`). Study actions, the current route, focus and selection are neutral (ivory/off-white). Urgency uses `warning`, not red.
 - **Gold means value earned.** Gold is used for points, rewards, important progress, podium positions, and dossier details—not ordinary navigation.
 - **Feedback is immediate.** Taps compress, cards flip, answers change state, progress advances, and successful milestones may add sound, haptics, glow, or confetti.
 - **Mobile is the primary composition.** The 430 px mobile canvas is deliberate, with a fixed bottom navigation and safe-area handling. Desktop expands the content; it is not a giant phone mockup.
@@ -36,7 +36,7 @@ The product is authenticated. A new user is sent through onboarding; a returning
 
 The product name is **LexiCore**. Render it in Cormorant Garamond, bold italic, with tight tracking. The descriptor is **Vocabulary Engine**, rendered in tiny uppercase Sora with wide tracking.
 
-The approved product mark is `public/lexicore-logo.png`: a standalone stylized **L**. On dark surfaces it is normally shown around 36–96 px with a soft crimson radial halo and a restrained red drop shadow. Do not redraw, recolor, outline, or place the mark inside a new container.
+The approved product mark is `public/lexicore-logo.png`: a standalone stylized **L**. On dark surfaces it is normally shown around 36–96 px plain, with no halo or drop shadow (B0). Do not redraw, recolor, outline, or place the mark inside a new container.
 
 ### Personality
 
@@ -60,27 +60,27 @@ Use semantic variables throughout. Do not hard-code near-duplicate colors into n
 
 | Role | Token | Value | Use |
 |---|---|---:|---|
-| App base | `--color-lx-base` | `#0F0F0F` | Page and sidebar background |
-| Surface | `--color-lx-surface` | `#1A1A1A` | Cards, sheets, active nav |
-| Elevated | `--color-lx-elevated` | `#242424` | Inputs, segmented controls, icon wells |
-| Border | `--color-lx-border` | `#363636` | Hairlines and card outlines |
-| Primary text | `--color-lx-text-primary` | `#F5F5F5` | Headings and important values |
-| Secondary text | `--color-lx-text-secondary` | `#B0B0B0` | Body and supporting copy |
-| Muted text | `--color-lx-text-muted` | `#858585` | Eyebrows, metadata, inactive nav |
-| Placeholder | `--color-lx-text-placeholder` | `#7A7A7A` | Form placeholders |
-| Disabled | `--color-lx-text-disabled` | `#737373` | Unavailable UI |
-| Crimson | `--color-lx-accent-red` | `#E63946` | Primary actions and active state |
-| Gold | `--color-lx-accent-gold` | `#F4A828` | Points, value, milestones |
-| Silver | `--color-lx-accent-silver` | `#A8A8A8` | Rank/achievement accent |
-| Bronze | `--color-lx-accent-bronze` | `#CD7F32` | Third-place accent |
-| Success | `--color-lx-success` | `#2ECC71` | Correct/mastered |
-| Warning | `--color-lx-warning` | `#F39C12` | Caution/offline |
-| Danger | `--color-lx-danger` | `#E63946` | Wrong/destructive |
-| Learning | `--color-lx-mastery-learning` | `#F97316` | Early mastery |
-| Familiar | `--color-lx-mastery-familiar` | `#5BA3F5` | Mid mastery/study |
-| Strong | `--color-lx-mastery-strong` | `#2DD4BF` | High mastery |
+| App base | `--color-lx-base` | `#0E0E0D` | Page and sidebar background |
+| Surface | `--color-lx-surface` | `#191817` | Cards, sheets, active nav |
+| Elevated | `--color-lx-elevated` | `#242321` | Inputs, segmented controls, icon wells |
+| Border | `--color-lx-border` | `#33322F` | Hairlines and card outlines |
+| Primary text | `--color-lx-text-primary` | `#EDEBE6` | Headings and important values |
+| Secondary text | `--color-lx-text-secondary` | `#ABA8A1` | Body and supporting copy |
+| Muted text | `--color-lx-text-muted` | `#94918B` | Eyebrows, metadata, inactive nav |
+| Placeholder | `--color-lx-text-placeholder` | `#8F8C86` | Form placeholders |
+| Disabled | `--color-lx-text-disabled` | `#6B6863` | Unavailable UI |
+| Crimson | `--color-lx-accent-red` | `#C4303E` | Play / compete / conversion CTA fill only (Btn-5) |
+| Gold | `--color-lx-accent-gold` | `#D9A441` | Points, value, milestones |
+| Silver | `--color-lx-accent-silver` | `#A9A6A0` | Rank/achievement accent |
+| Bronze | `--color-lx-accent-bronze` | `#B98352` | Third-place accent |
+| Success | `--color-lx-success` | `#62B97F` | Correct/mastered |
+| Warning | `--color-lx-warning` | `#DD9653` | Caution/offline |
+| Danger | `--color-lx-danger` | `#E5666F` | Wrong, error, destructive (text/outline) |
+| Learning | `--color-lx-mastery-learning` | `#D1815F` | Early mastery |
+| Familiar | `--color-lx-mastery-familiar` | `#86A8D2` | Mid mastery/study |
+| Strong | `--color-lx-mastery-strong` | `#5FB9B9` | High mastery |
 
-Dark cards often add a 4–10% tinted background and a 18–30% tinted border instead of a fully saturated fill. Examples: success cards use `rgba(46,204,113,.08)` with a roughly `.2` green border; gold cards use `rgba(244,168,40,.08)` with a roughly `.25` gold border.
+Neutrals carry almost everything (B0, 2026-12-09). Red appears only on play/compete/conversion CTAs and as `danger` for errors. Selected and active states use `text-primary`, not colour. No red glows, halos or tinted red backgrounds. Rationale and contrast: `design-lab/lexicore/B0/`.
 
 ### Light theme
 
@@ -88,12 +88,12 @@ Light mode is a true token swap, not color inversion.
 
 | Role | Value |
 |---|---:|
-| Base / surface / elevated | `#F7F7F8` / `#FFFFFF` / `#EFEFEF` |
-| Border | `#E0E0E0` |
-| Primary / secondary / muted text | `#111111` / `#555555` / `#666666` |
-| Crimson / gold | `#D62B38` / `#D4920A` |
-| Success / warning | `#1EA85A` / `#D4840A` |
-| Learning / familiar / strong | `#EA6A0A` / `#2563EB` / `#0D9488` |
+| Base / surface / elevated | `#F6F5F2` / `#FFFFFF` / `#EEEDE9` |
+| Border | `#E0DED8` |
+| Primary / secondary / muted text | `#161514` / `#55534E` / `#64625D` |
+| Crimson / danger / gold | `#B82A36` / `#B02A35` / `#8C6302` |
+| Success / warning | `#1C7948` / `#985B1A` |
+| Learning / familiar / strong | `#A04E28` / `#3A65A0` / `#24766D` |
 
 In light mode, shadows should be softer and borders should do more of the separation work. Never retain hard-coded white text except on saturated CTA buttons.
 
@@ -164,7 +164,7 @@ Borders are normally 1 px. Use cards for distinct, actionable objects; use white
 
 ### Texture and atmosphere
 
-The shell has a fixed monochrome fractal-noise texture at only `0.025` opacity, tiled at `128 px`. Important screens may add one restrained radial glow: crimson around the active/competitive region, gold around rewards, or blue around study. Ambient glows should fade to transparent and never reduce text contrast.
+The shell has a fixed monochrome fractal-noise texture at only `0.025` opacity, tiled at `128 px`. No coloured ambient glows (B0). Hierarchy comes from surface steps and type, not light effects.
 
 ## 7. Navigation shell
 
@@ -180,7 +180,7 @@ Five destinations appear in this order:
 4. Board — trophy icon
 5. Games — gamepad icon
 
-Each item has at least a 44 × 52 px target. Icons are 22 px. Inactive items are muted, slightly smaller, and use a lighter stroke. The active item is crimson with a soft glow, a 2 px luminous top bar, and a subtle radial “limelight” behind it. Labels are 10 px Sora with `0.04em` tracking.
+Each item has at least a 44 × 52 px target. Icons are 22 px. Inactive items are muted, slightly smaller, and use a lighter stroke. The active item uses `text-primary` with a 2 px off-white top bar; no glow or limelight (B0). Labels are 10 px Sora with `0.04em` tracking.
 
 Profile is intentionally not a sixth tab. Open it from the user name/avatar on Home or the user footer in the desktop sidebar.
 
@@ -188,8 +188,8 @@ Profile is intentionally not a sixth tab. Open it from the user name/avatar on H
 
 The 220 px sidebar uses the base background and a right border. It contains:
 
-- Header: 36 px L mark with crimson halo; “LexiCore” serif wordmark; tiny “Vocabulary Engine” descriptor.
-- Navigation: the same five destinations in a vertical list. The active route uses a surface fill, a 3 px crimson left border, crimson icon glow, and primary text.
+- Header: 36 px L mark (no halo); “LexiCore” serif wordmark; tiny “Vocabulary Engine” descriptor.
+- Navigation: the same five destinations in a vertical list. The active route uses a surface fill, a 3 px `text-primary` left border and primary text.
 - “VH Website” back link separated by a top border.
 - User footer with a 32 px circular image or serif initials; clicking opens Profile.
 
@@ -197,13 +197,17 @@ The 220 px sidebar uses the base background and a right border. It contains:
 
 ### Buttons
 
-- **Primary:** crimson fill, white Sora semibold, 48–52 px minimum height, 10–16 px radius, optional soft red shadow.
-- **Secondary:** elevated fill, 1 px border, primary text.
-- **Tonal:** 8–12% semantic tint with a 20–30% semantic border and matching text.
-- **Text:** transparent with crimson or secondary text; still maintain a 44 px target.
-- **Disabled:** no motion, disabled text color, visibly lower contrast, and no pointer behavior.
+Roles (B0 "Btn-5": calm study, crimson play):
 
-Tap feedback is usually `scale(.94–.98)`. Keyboard focus uses a 2 px crimson outline with 2 px offset. Do not remove focus indicators.
+- **Primary (study / flow):** ivory fill `--color-lx-text-primary`, label `--color-lx-base`. Start review, Next question, Continue, onboarding steps. Studying should feel safe, not urgent.
+- **Primary (play / compete / conversion):** crimson fill `--color-lx-accent-red`, white label. Only the daily game Play, in-game start/submit, sign-up and upgrade. One per screen at most.
+- **Reward:** gold fill `--color-lx-accent-gold`, base-colour label. Only for claiming something earned. Never for paying.
+- **Secondary:** transparent, 1 px `--color-lx-border`, primary text.
+- **Destructive:** transparent, `--color-lx-danger` text and outline, always confirmed. Never a red fill.
+- **Text:** transparent, secondary text; still a 44 px target.
+- **Disabled:** elevated fill, disabled text, no motion, no pointer behaviour.
+
+48–52 px minimum height, 10–16 px radius, no coloured shadows. Tap feedback is `scale(.97)` plus slight darkening. Keyboard focus uses a 2 px `--color-lx-text-primary` outline with 2 px offset. Do not remove focus indicators.
 
 ### Cards
 
@@ -254,7 +258,7 @@ Onboarding is a standalone full-height flow without the normal navigation shell.
 
 The four active screens are:
 
-1. **Welcome.** Large glowing L mark, spaced uppercase product label, personalized serif greeting, short promise, and one full-width crimson CTA. Large blurred red/gold ambient circles sit behind the content.
+1. **Welcome.** Large glowing L mark, spaced uppercase product label, personalized serif greeting, short promise, and one full-width ivory CTA (Btn-5). No ambient circles.
 2. **Goal.** Eyebrow “Make it yours,” serif question “What should your vocabulary help you do?”, then a vertical list of large outlined choice rows. Each row has a tonal icon well, title/description, and arrow.
 3. **Pace/deadline.** A date choice and derived words-per-day pace. Present the recommended choice prominently, allow a date input, summarize the calculated pace in a surface card, then continue with a full-width CTA.
 4. **Learning sprint and recall.** Teach three real words one at a time. The starter card first shows the word; tapping reveals its definition/example. A separate speaker control plays pronunciation. After word three, show a definition and three word options. Correct selection turns success green and leads to “You remembered [word].” Wrong selection turns red, explains briefly, and allows retry.
@@ -271,7 +275,7 @@ Top to bottom on mobile:
 2. Large italic first name with circular profile icon.
 3. Right-aligned Help icon and gold total-points value.
 4. Hairline rule.
-5. **Recommended next action** card: crimson eyebrow, duration with clock, serif task title, explanation, expected outcome separated by a rule, and a full-width crimson action button.
+5. **Recommended next action** card: secondary-text eyebrow, duration with clock, serif task title, explanation, expected outcome separated by a rule, and a full-width ivory action button (Btn-5).
 6. Daily message from L, initially shown as a compact dossier-style object.
 7. Optional free-tier unlock banner or deadline banner.
 8. Session/task area and progress metrics.
