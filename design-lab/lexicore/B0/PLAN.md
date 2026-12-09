@@ -17,7 +17,7 @@ Goal: red becomes a rare accent (primary CTA and errors only). The app leans on 
 | ✅ 3 | `dark-mode-design` | TOKENS.md (dark is the default theme) | Changes to TOKENS.md: surface elevation steps, less-saturated gold and green on near-black | Each of base, surface and elevated is visibly distinct (ΔL noted), and gold and green are less saturated than now |
 | ✅ 4 | `better-colors` | TOKENS.md, both themes | `B0/CONTRAST.md`: contrast ratio for every text/background pair and for CTA label on red | Every body-text pair is ≥ 4.5:1, every UI or focus edge is ≥ 3:1, and any pair that fails has been fixed in TOKENS.md |
 | ✅ 5 | Contact sheet (built from steps 1–4, no new skill) | TOKENS.md + real LexiCore content | `B0/index.html`: **Colour B0-1…B0-4**, four restraint levels (from "red only on the CTA" to "red on CTA, errors and active nav"), each shown on 3 real screens (Home next-action, quiz right/wrong, onboarding goal pick) in 390px frames, ⭐ on my pick | Four clearly different directions, each tile shows its ID, a one-line idea and the skill that shaped it |
-| 6 | `frontend-visual-qa` | `B0/index.html` | Screenshots at 390px and 1440px, one per category, shown in chat | IDs readable, no clipping or overflow, both themes shown → **STOP for your picks** |
+| ✅ 6 | `frontend-visual-qa` | `B0/index.html` | Screenshots at 390px and 1440px, one per category, shown in chat | IDs readable, no clipping or overflow, both themes shown → **STOP for your picks** |
 
 **After your picks** (not counted in the steps above): apply the picked values in `globals.css`, move the demoted uses from RED-AUDIT.md onto neutral tokens, and swap the hard-coded `#E63946` for tokens. Then open a PR on `claude/lexicore-B0`, give you the Vercel preview link and a phone checklist, and log the picks in `design-lab/lexicore/DECISIONS.md`.
 
@@ -30,6 +30,8 @@ Goal: red becomes a rare accent (primary CTA and errors only). The app leans on 
 **Step 4 result:** 0 fails across 26 text rows (13 per theme) × 3 backgrounds. The live CTA (white on #E63946, 4.17:1) fails today and is fixed. Four light-theme values were darkened, and learning and warning were moved ≥ 15° apart in hue.
 
 **Step 5 result:** `index.html` has the Now reference plus B0-1…B0-4 and a light version of B0-2, each on Home, quiz feedback and onboarding. ⭐ B0-2.
+
+**Step 6 result:** screenshots in `B0/shots/`. Fonts loaded, no clipping. Fixed a 56px sideways overflow at 390px. **Waiting for the client's picks.**
 
 ## Why this order
 
