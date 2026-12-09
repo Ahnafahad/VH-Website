@@ -344,7 +344,7 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
             <Zap
               size={14}
               strokeWidth={1.8}
-              style={{ color: 'var(--color-lx-accent-red)' }}
+              style={{ color: 'var(--color-lx-text-secondary)' }}
             />
             <span
               className="lx-word"
@@ -352,7 +352,7 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
                 fontSize:   lxFs('2rem'),
                 fontWeight: 700,
                 lineHeight: 1,
-                color:      'var(--color-lx-accent-red)',
+                color:      'var(--color-lx-text-primary)',
               }}
             >
               {totalPoints.toLocaleString()}

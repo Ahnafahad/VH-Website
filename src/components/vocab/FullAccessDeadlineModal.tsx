@@ -119,7 +119,7 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
           <div className="flex flex-col items-center gap-4">
             <div
               className="rounded-full px-6 py-3 text-base font-semibold"
-              style={{ background: 'var(--color-lx-accent-red)', color: '#fff', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
+              style={{ background: 'var(--color-lx-elevated)', color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
             >
               {formatDate(deadline)}
             </div>
@@ -153,7 +153,7 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
                 fontSize:   lxFs('2.4rem'),
                 fontWeight: 700,
                 lineHeight: 1,
-                color:      'var(--color-lx-accent-red)',
+                color:      'var(--color-lx-text-primary)',
               }}
             >
               ~{wpd}
@@ -175,9 +175,10 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
               whileTap={{ scale: 0.97 }}
               onClick={handleConfirm}
               disabled={saving}
-              className="w-full rounded-[10px] py-3.5 text-base font-semibold text-white"
+              className="w-full rounded-[10px] py-3.5 text-base font-semibold"
               style={{
-                background: 'linear-gradient(135deg, var(--color-lx-accent-red) 0%, #c42d39 100%)',
+                background: 'var(--color-lx-text-primary)',
+                color: 'var(--color-lx-base)',
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 opacity: saving ? 0.7 : 1,
               }}

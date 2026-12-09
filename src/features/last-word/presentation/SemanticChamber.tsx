@@ -27,7 +27,7 @@ export type ChamberProps = {
   onUnavailable: () => void;
 };
 
-const CRIMSON = new Color('#E63946');
+const SELECT = new Color('#F5F5F5');
 const GOLD = new Color('#F4A828');
 const IVORY = '#F5F5F5';
 
@@ -115,7 +115,7 @@ function WordTile({ index, props }: { index: number; props: ChamberProps }) {
   }, [api, homeX, chosen, stronger, rejected, props.best, props.locked, props.missed, props.reduced, props.beatKey]);
 
   const glow = stronger ? 1.2 : chosen ? (props.locked ? 1 : 0.6) : 0;
-  const color = stronger ? GOLD : CRIMSON;
+  const color = stronger ? GOLD : SELECT;
   const fallback = <ProceduralTile width={width} glow={glow} color={color} tier={props.tier} />;
   return (
     <Float enabled={!props.reduced && !props.selected} speed={1.1} rotationIntensity={0} floatIntensity={0.08} floatingRange={[-0.012, 0.012]}>
@@ -137,7 +137,7 @@ function LockRing({ width, props }: { width: number; props: ChamberProps }) {
   const fallback = (
     <mesh>
       <ringGeometry args={[0.98, 1, 64]} />
-      <meshBasicMaterial color={CRIMSON} transparent opacity={0.5} />
+      <meshBasicMaterial color={SELECT} transparent opacity={0.5} />
     </mesh>
   );
   return (
@@ -192,13 +192,12 @@ function Chamber(props: ChamberProps) {
     <>
       <ambientLight intensity={0.25} />
       <directionalLight position={[-5, 5, 6]} intensity={2.4} color={IVORY} />
-      <directionalLight position={[5, -4, -2]} intensity={0.5} color={CRIMSON} />
+      <directionalLight position={[5, -4, -2]} intensity={0.5} color={SELECT} />
       {env ? (
         <Suspense fallback={null}><Environment files={env} environmentIntensity={0.25} /></Suspense>
       ) : (
         <Environment resolution={64} environmentIntensity={0.4}>
           <Lightformer form="rect" intensity={3} position={[-4, 4, 4]} scale={[4, 2, 1]} color={IVORY} />
-          <Lightformer form="rect" intensity={0.6} position={[4, -3, 2]} scale={[1, 3, 1]} color="#E63946" />
         </Environment>
       )}
       {!props.reduced && <EvidencePanes props={props} />}
@@ -238,7 +237,7 @@ export function ChamberBackdrop({ tier, assets }: { tier: ChamberProps['tier']; 
     <Canvas camera={{ position: [0, 0, 10], fov: 28 }} dpr={1} frameloop="demand" gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
       <directionalLight position={[-5, 5, 6]} intensity={1.6} color={IVORY} />
-      <directionalLight position={[5, -4, 2]} intensity={0.5} color={CRIMSON} />
+      <directionalLight position={[5, -4, 2]} intensity={0.5} color={SELECT} />
       <Model url={shell} fallback={null}>{scene => <Clone object={scene} />}</Model>
     </Canvas>
   );

@@ -78,7 +78,7 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
 function accentFor(category: EarnedBadge['category']): string {
   return category === 'long_term' || category === 'ultimate'
     ? '#F4A828'
-    : '#E63946';
+    : '#ABA8A1';
 }
 
 // ─── Animation variants ───────────────────────────────────────────────────────
@@ -350,7 +350,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               inset:        0,
               borderRadius: '50%',
               background:   ultimate
-                ? `conic-gradient(from 0deg, #F4A828, #FFD700, #E63946 40%, transparent 55%, transparent 65%, #F4A82880, #F4A828)`
+                ? `conic-gradient(from 0deg, #F4A828, #FFD700 40%, transparent 55%, transparent 65%, #F4A82880, #F4A828)`
                 : `conic-gradient(from 0deg, ${accent}, #FF6B6B, transparent 42%, transparent 58%, ${accent}80, ${accent})`,
             }}
           />

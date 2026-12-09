@@ -82,7 +82,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
           style={{
             display: 'block', textAlign: 'center', padding: 14, borderRadius: 12,
             background: C.red, color: '#fff', fontFamily: SANS, fontSize: '0.875rem', fontWeight: 700,
-            textDecoration: 'none', boxShadow: '0 4px 18px rgba(230,57,70,0.3)',
+            textDecoration: 'none',
           }}
         >
           Upgrade for ৳200

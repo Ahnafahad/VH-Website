@@ -61,7 +61,7 @@ export default function DeadlineBanner() {
         <CalendarX
           size={16}
           strokeWidth={1.8}
-          style={{ color: 'var(--color-lx-accent-red)' }}
+          style={{ color: 'var(--color-lx-text-secondary)' }}
         />
       </div>
 
@@ -107,7 +107,7 @@ export default function DeadlineBanner() {
           fontSize:      lxFs('11px'),
           fontWeight:    600,
           letterSpacing: '0.06em',
-          color:         'var(--color-lx-accent-red)',
+          color:         'var(--color-lx-text-primary)',
           background:    'rgba(214, 43, 56, 0.12)',
           border:        '1px solid rgba(214, 43, 56, 0.28)',
           borderRadius:  '8px',

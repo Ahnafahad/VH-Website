@@ -121,9 +121,9 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
                   className="rounded-2xl px-4 py-3.5 text-left"
                   style={{
                     fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                    background: on ? 'rgba(230,57,70,0.10)' : 'var(--color-lx-elevated)',
-                    border: `1px solid ${on ? 'var(--color-lx-accent-red)' : 'var(--color-lx-border)'}`,
-                    boxShadow: on ? '0 0 0 3px rgba(230,57,70,0.1)' : 'none',
+                    background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+                    border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
+                    boxShadow: 'none',
                     color: 'var(--color-lx-text-primary)',
                   }}
                 >
@@ -143,9 +143,10 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
               whileTap={{ scale: 0.97 }}
               onClick={handleConfirm}
               disabled={saving || chosen.size === 0}
-              className="w-full rounded-[10px] py-3.5 text-base font-semibold text-white"
+              className="w-full rounded-[10px] py-3.5 text-base font-semibold"
               style={{
-                background: 'linear-gradient(135deg, var(--color-lx-accent-red) 0%, #c42d39 100%)',
+                background: 'var(--color-lx-text-primary)',
+                color: 'var(--color-lx-base)',
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 opacity: saving || chosen.size === 0 ? 0.5 : 1,
               }}

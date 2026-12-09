@@ -326,7 +326,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                     marginBottom:  '6px',
                   }}
                 >
-                  WhatsApp Number <span style={{ color: 'var(--color-lx-accent-red)' }}>*</span>
+                  WhatsApp Number <span style={{ color: 'var(--color-lx-danger)' }}>*</span>
                 </label>
                 <input
                   id="lx-whatsapp"
@@ -405,7 +405,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                       fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                       fontSize:   lxFs('12px'),
                       fontWeight: 400,
-                      color:      'var(--color-lx-accent-red)',
+                      color:      'var(--color-lx-danger)',
                       lineHeight: 1.5,
                       overflow:   'hidden',
                     }}
