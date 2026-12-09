@@ -362,23 +362,6 @@ function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
         </div>
       )}
 
-      {/* Divider */}
-      {rest.length > 0 && (
-        <div
-          className="flex items-center gap-3"
-          aria-hidden
-        >
-          <div className="h-px flex-1" style={{ background: 'var(--color-lx-border)' }} />
-          <span
-            className="text-xs uppercase tracking-widest"
-            style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-          >
-            Ranking
-          </span>
-          <div className="h-px flex-1" style={{ background: 'var(--color-lx-border)' }} />
-        </div>
-      )}
-
       {/* Rank 4+ */}
       <div className="flex flex-col gap-1.5">
         {rest.map((e, i) => (

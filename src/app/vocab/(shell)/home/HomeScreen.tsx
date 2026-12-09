@@ -143,10 +143,10 @@ function TodayCard({ recommendation, dailyTarget, goalProgress, onStart }: {
           aria-label="Today's words"
           style={{ height: 4, borderRadius: 2, overflow: 'hidden', background: 'var(--color-lx-elevated)' }}
         >
-          <div style={{ width: `${pct}%`, height: '100%', background: done ? 'var(--color-lx-success)' : 'var(--color-lx-accent-gold)' }} />
+          <div style={{ width: `${pct}%`, height: '100%', background: done ? 'var(--color-lx-success)' : 'var(--color-lx-text-secondary)' }} />
         </div>
         <p style={{ margin: '8px 0 0', fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: done ? 'var(--color-lx-success)' : 'var(--color-lx-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-          {done ? `Goal complete · ${dailyTarget} words` : `${reviewed} of ${dailyTarget} words today`}
+          {done ? `Goal complete · ${dailyTarget} words` : `${reviewed} of ${dailyTarget} words`}
         </p>
       </div>
       <button type="button" className="lx-press lx-press-lg" onClick={onStart}>
