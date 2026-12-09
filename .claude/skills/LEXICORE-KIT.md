@@ -18,6 +18,24 @@ Playbook for the LexiCore (vocab app) polish and motion pass. Every skill named 
 - No Duolingo-style mascots or candy colours. No glassmorphism or SaaS gradients.
 - Vibration/sound are enhancements only.
 
+## Contact sheet before every stage (mandatory)
+
+Like a photographer's contact sheet: show ideas small, get picks, then build. **No production code for a stage until the client has picked from that stage's sheet.**
+
+At the start of each stage (B, C, D, A), and again whenever a reply proposes new UI:
+
+1. Build a design lab at `design-lab/lexicore/<stage>/index.html` — plain HTML/CSS/JS, self-contained, outside `src/` and `public/` (never shipped). Use real lx tokens, Sora + Cormorant, and real LexiCore content (actual words, definitions, points, streaks).
+2. Show **meaningfully different** directions, not tints of one idea. Give every tile an ID the client can quote: `Screen B1`, `Colour B4`, `Motion C2`, `Game C7`, `Funnel A3`. Fit the categories to the stage, e.g.:
+   - B: colour restraint levels (how far red recedes), screen density, typography hierarchy, navigation, home layout, empty states.
+   - C: playable micro-interactions (correct, wrong, streak, points, card flip, sheet open), game feedback, page transitions; each one live and clickable, with a reduced-motion version beside it.
+   - D: findings shown as annotated before/after crops, ranked.
+   - A: funnel step layouts, CTA treatments, copy variants.
+3. Show each idea inside a 390px phone frame. Add a desktop frame only where the layout really changes.
+4. Each tile: ID, one-line idea, which skill shaped it, and a ⭐ on your recommendation.
+5. Commit the lab, take screenshots at 390px and 1440px, and put them **in the reply**. Then **stop** and ask the client to pick by ID. Keep a short `design-lab/lexicore/DECISIONS.md` (picked IDs, rejected IDs, client notes) and treat picks as binding.
+
+Every reply ends with a short "What I am building next" block: the IDs being built, the files touched, and what will come back for review.
+
 ## Order of work
 
 ### B — App screens (home, study, review, profile, leaderboard, help)
