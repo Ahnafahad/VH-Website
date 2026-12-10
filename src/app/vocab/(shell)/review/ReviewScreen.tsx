@@ -338,7 +338,7 @@ function ReviewSession({ words, onExit }: { words: ReviewWord[]; onExit: () => v
       setIdx(i => i + 1);
       setFlipped(false);
     }
-  }, [current, idx, words.length, submitting]);
+  }, [current, idx, words.length, submitting, fb]);
 
   if (done) {
     return (

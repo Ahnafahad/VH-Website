@@ -82,28 +82,37 @@ export async function loadProfileData(
     .limit(1);
   if (!user) redirect('/vocab/onboarding');
 
-  const [progress] = await db
-    .select()
-    .from(vocabUserProgress)
-    .where(eq(vocabUserProgress.userId, user.id))
-    .limit(1);
+  const [
+    [progress], [rawLevel], [{ totalWords }], [ultimateSetting], userBadgeRows,
+  ] = await Promise.all([
+    db.select().from(vocabUserProgress).where(eq(vocabUserProgress.userId, user.id)).limit(1),
+    db
+      .select({
+        newCount:      sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'new' then 1 end)`,
+        learningCount: sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'learning' then 1 end)`,
+        familiarCount: sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'familiar' then 1 end)`,
+        strongCount:   sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'strong' then 1 end)`,
+        masteredCount: sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'mastered' then 1 end)`,
+      })
+      .from(vocabUserWordRecords)
+      .where(eq(vocabUserWordRecords.userId, user.id)),
+    db.select({ totalWords: count() }).from(vocabWords),
+    db
+      .select({ value: vocabAdminSettings.value })
+      .from(vocabAdminSettings)
+      .where(eq(vocabAdminSettings.key, 'ultimate_achievements_visible'))
+      .limit(1),
+    db
+      .select({
+        badgeId:  vocabUserBadges.badgeId,
+        earnedAt: vocabUserBadges.earnedAt,
+        progress: vocabUserBadges.progress,
+      })
+      .from(vocabUserBadges)
+      .where(eq(vocabUserBadges.userId, user.id)),
+  ]);
   if (!progress) redirect('/vocab/onboarding');
-
-  // ── Level stats ─────────────────────────────────────────────────────────────
-  const [rawLevel] = await db
-    .select({
-      newCount:      sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'new' then 1 end)`,
-      learningCount: sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'learning' then 1 end)`,
-      familiarCount: sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'familiar' then 1 end)`,
-      strongCount:   sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'strong' then 1 end)`,
-      masteredCount: sql<number>`count(case when ${vocabUserWordRecords.masteryLevel} = 'mastered' then 1 end)`,
-    })
-    .from(vocabUserWordRecords)
-    .where(eq(vocabUserWordRecords.userId, user.id));
-
-  const [{ totalWords }] = await db
-    .select({ totalWords: count() })
-    .from(vocabWords);
+  const ultimateVisible = ultimateSetting?.value === 'true';
 
   const levelStats: LevelStats = {
     new:      Number(rawLevel?.newCount      ?? 0),
@@ -115,22 +124,6 @@ export async function loadProfileData(
   };
 
   // ── Badges ───────────────────────────────────────────────────────────────────
-  const [ultimateSetting] = await db
-    .select({ value: vocabAdminSettings.value })
-    .from(vocabAdminSettings)
-    .where(eq(vocabAdminSettings.key, 'ultimate_achievements_visible'))
-    .limit(1);
-  const ultimateVisible = ultimateSetting?.value === 'true';
-
-  const userBadgeRows = await db
-    .select({
-      badgeId:  vocabUserBadges.badgeId,
-      earnedAt: vocabUserBadges.earnedAt,
-      progress: vocabUserBadges.progress,
-    })
-    .from(vocabUserBadges)
-    .where(eq(vocabUserBadges.userId, user.id));
-
   const userBadgeMap = new Map(userBadgeRows.map(r => [r.badgeId, r]));
 
   const badges: BadgeRow[] = BADGE_DEFS

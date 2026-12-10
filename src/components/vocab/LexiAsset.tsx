@@ -171,8 +171,8 @@ export function LexiArtwork({
         size={rendered}
         alt={alt}
         className={className}
-        width={width === '100%' ? undefined : width}
-        height={height === 'auto' ? undefined : height}
+        width={width}
+        height={height}
         loading={loading}
         style={style}
       />

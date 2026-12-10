@@ -1042,7 +1042,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
       });
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [currentIdx, phase, timedMode, secsPerQ]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentIdx, phase, timedMode, secsPerQ]);
 
   // When timer hits 0 and still idle/selected — force submit whatever the
   // student has (typed text, selection, or the first option) as the answer.
