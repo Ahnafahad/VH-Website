@@ -38,3 +38,8 @@
 - Reasons: each recommended tile removes things and leaves one primary action (or none on read-only screens). B3 (Home max cut) drops the streak, the retention hook. N2 and N3 move or hide navigation (breaks Games path, fails labelled-target rule). T2 flattens hierarchy; T3 keeps 8 sizes under 11px. E2/E3 drop the 3D asset or add a second path. A2 gives the same look at the cost of 27 re-renders.
 - Rejected: B1, B3, Home B-H2, B-H3, N2, N3, T2, T3, E2, E3, A2.
 - Help screen: kept at §1 level (tour row demoted, eyebrow cut); Help link moves to Profile > Settings.
+
+## Declutter, upgrades and Word Hunt (2026-12-10, auto-picked, client away)
+- **Declutter picks (auto-picked):** Play hub: only today's Word Hunt keeps a crimson Play pill; the other games are quiet chevron rows. Learn path: collapsed units are flat rows, only the open unit keeps a surface. Leaderboard: flat hairline rows with the podium cards removed, only your row highlighted, tab icons dropped. Settings: no icon tiles on toggles. Me: Sign out demoted to a text row. Reason: each removes repeated boxes or competing actions (`D/CRITIQUE.md` items 1 to 4, 8). Rejected: leaving the identical card templates.
+- **Upgrades closed (auto-picked):** paid access ended 5 Dec 2026, so the free-limit sheet and `/lexicore/upgrade` show a closed state with no payment form or Upgrade button. Pricing and claim logic untouched. Stays until Q8 is decided.
+- **Word Hunt swaps (auto-picked):** Servile to Sycophant, Fastidious to Painstaking, Flout to Unconscionable in the 89 rounds (PR #7). Reason: the originals did not fit their rounds' clue sets. Needs a human skim and a seed before 2 Jan 2027.

@@ -3,7 +3,7 @@
 **This is the one place for every LexiCore plan.** It is kept up to date in place: done items get ticked, stale lines get replaced.
 Detail lives in the linked files. This page says what exists, where it stands, and what comes next.
 
-**Last updated:** 2026-12-09 (stage B built)
+**Last updated:** 2026-12-10 (stages B, B2, D audit and A funnel and copy built; final shots in `B2/final/`)
 
 Status key:
 - ✅ done
@@ -26,7 +26,7 @@ Status key:
 | Q5 | 3D: which moments to keep (badge, shelf, quiz complete, LexiWrap, onboarding, ember, Word Hunt, podium)? | `3D-OPPORTUNITIES.md` §B | ❓ |
 | Q6 | Open sign-in to all Google accounts (today only @gmail.com, site-wide)? | `PRODUCT-BRIEF.md` §3 F7 | ❓ |
 | Q7 | Run a review pass on the 888 unchecked "don't confuse it with…" notes? | `PRODUCT-BRIEF.md` §3 F4 | ❓ |
-| Q8 | New paid plan (paid access ended 5 Dec 2026, upgrades closed) | `PRODUCT-BRIEF.md` §3 F2 | ❓ |
+| Q8 | New paid plan (paid access ended 5 Dec 2026). Upgrades show a closed state until this is decided | `PRODUCT-BRIEF.md` §3 F2 | ❓ |
 | Q9 | Rename or rework the "L" persona (based on *Death Note*) before a global launch | `PRODUCT-BRIEF.md` §3 F8 | ❓ |
 | Q10 | Multi-exam launch order (recommended: IELTS, then GRE) | `PRODUCT-BRIEF.md` §4.3 | ❓ |
 
@@ -40,9 +40,10 @@ Rules for every stage are in `.claude/skills/LEXICORE-KIT.md`: plan first, then 
 |---|---|---|---|---|
 | B0 | Colour tokens: red becomes a rare accent; ivory study buttons, crimson only for play (Btn-5) | ✅ built | `claude/lexicore-B0`, PR #3 (open) | `B0/` |
 | C | Motion: "rise and settle", press, answers, points roll, streak and combo chips, badge celebration, game feedback | ✅ built | `claude/lexicore-C`, PR #4 (open, stacked on #3) | `C/` |
-| B | App screens calmer and simpler: home, study, review, practice, profile, leaderboard, help, nav (cut, one primary action, 8-token type scale, native-feel fixes). Icons done by 3D-10; locked badge twins fixed. | ✅ built, picks auto-chosen (client away) | `claude/lexicore-B` (no PR yet) | `B/` |
-| D | Audit after B and C: motion, slop, accessibility, visual QA, break-the-UI | ⬜ | — | — |
-| A | Funnel: `/lexicore` welcome flow and upgrade. Tap count, unhappy paths, copy. Depends on Q8 (pricing). | ⬜ | — | — |
+| B | App screens calmer and simpler: home, study, review, practice, profile, leaderboard, help, nav (cut, one primary action, 8-token type scale, native-feel fixes). Icons done by 3D-10; locked badge twins fixed. | ✅ built, picks auto-chosen (client away) | `claude/lexicore-B` (merged with all branches below) | `B/` |
+| B2 | Build of the B picks: Home, Learn (Path, Review, Practice), Play, Me, Leaderboard, Settings, Help. Final 390px dark and light shots, before and after montage | ✅ built | `claude/lexicore-B` | `B2/final/`, `B2/before-after-final.png` |
+| D | Audit after B and C: motion, slop, accessibility, visual QA, break-the-UI. Plus declutter (Play, Learn path, leaderboard, settings icons, sign-out) | ✅ audit done; fixes merged | `claude/lexicore-B` | `D/` (A11Y, VISUAL-QA, CRITIQUE, MOTION-AUDIT), `D/declutter/` |
+| A | Funnel and copy: tap counts, unhappy paths, dead-end fixes, closed-upgrade state, plain learner-facing copy. Pricing waits on Q8. | ✅ audit and copy done | `claude/lexicore-B` | `A/` (FUNNEL-AUDIT, COPY) |
 
 ### Stage B steps (from `B/PLAN.md`)
 0. Screenshot every screen as it is today (390px, dark and light).
@@ -94,8 +95,8 @@ From `PRODUCT-BRIEF.md` §3.
 
 | # | Fix | Status |
 |---|---|---|
-| F1 | Word Hunt runs out of puzzles on **1 Jan 2027**. Write rounds for 2 Jan – 31 Mar 2027 (89). 7 samples first for client review, then the remaining 82. | ❓ 7 samples ready for client review (branch `claude/lexicore-wordhunt`, `wordhunt/SAMPLE-REVIEW.md`) |
-| F2 | Paid access ended and upgrades are closed | ❓ Q8 |
+| F1 | Word Hunt runs out of puzzles on **1 Jan 2027**. 89 rounds written for 2 Jan to 31 Mar 2027. | ❓ PR #7 open. Needs a human skim and a seed before 2 Jan 2027 (seeding needs the live DB, on the Windows machine). Three words swapped (see DECISIONS.md) |
+| F2 | Paid access ended; upgrades show a closed state | ❓ Q8 |
 | F3 | Sunday summary email: rank missing and points ~0 (the weekly table is never written; the email runs after the reset) | ✅ PR #5 (open, not merged) |
 | F4 | Unreviewed "don't confuse" notes shown to learners | ❓ Q7 |
 | F5 | Word Charge round time not checked on the server | ✅ PR #5 (open, not merged) |
@@ -104,6 +105,34 @@ From `PRODUCT-BRIEF.md` §3.
 | F8 | "L" persona IP risk | ❓ Q9 |
 
 Seeding Word Hunt rounds needs the live database, so it runs on the Windows machine. The command will be given with the finished file.
+
+---
+
+## 3b. Proposed, awaiting client
+
+Collected from the "proposed" sections of `A/` and `D/`. Nothing here is built.
+
+**Funnel (`A/FUNNEL-AUDIT.md`)**
+- Cut onboarding taps: drop the "Let's go" overlay, merge Tracks and Pace, skip a single-option track, merge card steps. Skip repair study and quiz on first session (changes the activation story; product decision).
+- Auto-confirm quiz answers (saves about 10 taps; mis-tap risk).
+- LexiCore-themed `/auth/error` with a Gmail message (touches shared auth pages).
+- Unify signed-out redirects on `/lexicore`; persist diagnostic answers across refresh; confirm on back from flashcards or quiz; free-limit sheet shows "20 of 20" and reset time.
+- `UnlockAllWordsBanner` and `LockedUnitOverlay`: move off raw gold hex to the colour roles.
+
+**Copy (`A/COPY.md`)**
+- "Powered by AI" on quiz loading: keep or drop. L-persona text (voice choice, ties to Q9). "Keep charging" label.
+
+**Critique (`D/CRITIQUE.md`)**
+- Practice build sheet: one toggle target per unit row; dim the disabled button. Review count said three times. Home rows unequal weight. Streak flame art style clashes with badges. Home hero reason line. "Cards done" jargon. Leaderboard "you" shown twice.
+
+**Accessibility (`D/A11Y.md`)**
+- Stronger border token for control edges (colour decision); make the app inert behind sheets (portal restructure); sidebar buttons to links; skip link; sr-only Home heading; fixed-px text ignores the text-size setting; hard-coded green and amber tints.
+
+**Motion (`D/MOTION-AUDIT.md`)**
+- Compositor-only skeleton shimmer; CSS transition for the practice theme row; check `reduceMotion` source in the quiz loader.
+
+**Visual QA (`D/VISUAL-QA.md`)**
+- Light theme, zero-due, game screens and quiz flows not yet verified on a device.
 
 ---
 
