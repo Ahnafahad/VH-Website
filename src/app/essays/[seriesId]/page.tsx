@@ -40,6 +40,7 @@ interface Detail {
     published: boolean;
     isWorkbook: boolean;
     deadlinePassed: boolean;
+    mockSlug: string | null;
   };
   essays: EssayEntry[];
   stats: null | { myTotal: number; max: number; classAverage: number | null; highest: number | null; count: number; histogram: EssayHistogramBin[] };
@@ -209,7 +210,13 @@ function EssayBlock({ detail, essay, justSubmitted, onSubmitted }: { detail: Det
         </div>
       )}
 
-      {essay.status === 'open' && (
+      {s.mockSlug && (essay.status === 'open' || essay.status === 'rejected') && (
+        <Link href={`/mocks/${s.mockSlug}/essays`} className="inline-block rounded-xl bg-exam-maroon px-5 py-3 text-sm font-bold text-white hover:bg-exam-maroon-bright">
+          Upload every written part together
+        </Link>
+      )}
+
+      {!s.mockSlug && essay.status === 'open' && (
         <EssayUploader seriesId={s.id} essayIndex={essay.essayIndex} essayLabel={label} resubmission={false} onSubmitted={onSubmitted} />
       )}
 
@@ -219,7 +226,7 @@ function EssayBlock({ detail, essay, justSubmitted, onSubmitted }: { detail: Det
             <p className="font-semibold text-exam-ink mb-1">Your teacher sent this back — please resubmit.</p>
             <p className="text-exam-ink-muted whitespace-pre-wrap">Reason: {essay.rejectReason}</p>
           </div>
-          <EssayUploader seriesId={s.id} essayIndex={essay.essayIndex} essayLabel={label} resubmission onSubmitted={onSubmitted} />
+          {!s.mockSlug && <EssayUploader seriesId={s.id} essayIndex={essay.essayIndex} essayLabel={label} resubmission onSubmitted={onSubmitted} />}
         </>
       )}
 

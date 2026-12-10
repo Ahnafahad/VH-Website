@@ -480,6 +480,7 @@ export async function getStudentSeriesDetail(user: UserWithProducts, seriesId: n
       published: !!s.publishedAt,
       isWorkbook: s.isWorkbook,
       deadlinePassed: s.deadline.getTime() <= now.getTime(),
+      mockSlug: gate?.testSlug ?? null,
     },
     essays,
     stats,
@@ -523,70 +524,116 @@ export async function assertCanUpload(user: UserWithProducts, seriesId: number, 
 }
 
 export async function submitEssay(user: UserWithProducts, seriesId: number, essayIndex: number, rawPages: unknown) {
-  const { series, existing } = await assertCanUpload(user, seriesId, essayIndex);
-  if (!Array.isArray(rawPages) || rawPages.length === 0 || rawPages.length > MAX_PAGES) {
-    throw new ApiException(`Submit between 1 and ${MAX_PAGES} pages`, 400);
-  }
+  const [one] = await submitEssays(user, seriesId, [{ essayIndex, pages: rawPages }]);
+  return one;
+}
+
+/**
+ * Submits one or more essays of a series in ONE transaction: either every essay lands or none does.
+ * The written part of an elective mock is all-or-nothing: the batch must cover every part the student
+ * still owes (not yet submitted and before the deadline, or sent back), so nobody hands in half a paper.
+ */
+export async function submitEssays(user: UserWithProducts, seriesId: number, items: { essayIndex: number; pages: unknown }[]) {
+  if (!Array.isArray(items) || items.length === 0) throw new ApiException('Nothing to submit', 400);
+  const indexes = items.map(i => Number(i.essayIndex));
+  if (new Set(indexes).size !== indexes.length) throw new ApiException('An essay appears twice', 400);
   const prefix = uploadKeyPrefix(seriesId, user.id);
-  const pages: SubmittedPage[] = rawPages.map((p: unknown) => {
-    const o = (p ?? {}) as Record<string, unknown>;
-    const ok =
-      typeof o.key === 'string' && o.key.startsWith(prefix) && !o.key.includes('..') && o.key.length < 300 &&
-      Number.isInteger(o.width) && Number.isInteger(o.height) &&
-      (o.width as number) > 0 && (o.height as number) > 0 && (o.width as number) <= 10000 && (o.height as number) <= 10000;
-    if (!ok) throw new ApiException('Invalid page upload', 400);
-    return { key: o.key as string, width: o.width as number, height: o.height as number };
-  });
+  const checked: { series: EssaySeries; existing: EssaySubmission | undefined; essayIndex: number; pages: SubmittedPage[] }[] = [];
+  for (const item of items) {
+    const { series, existing } = await assertCanUpload(user, seriesId, Number(item.essayIndex));
+    const rawPages = item.pages;
+    if (!Array.isArray(rawPages) || rawPages.length === 0 || rawPages.length > MAX_PAGES) {
+      throw new ApiException(`Submit between 1 and ${MAX_PAGES} pages`, 400);
+    }
+    const pages: SubmittedPage[] = rawPages.map((p: unknown) => {
+      const o = (p ?? {}) as Record<string, unknown>;
+      const ok =
+        typeof o.key === 'string' && o.key.startsWith(prefix) && !o.key.includes('..') && o.key.length < 300 &&
+        Number.isInteger(o.width) && Number.isInteger(o.height) &&
+        (o.width as number) > 0 && (o.height as number) > 0 && (o.width as number) <= 10000 && (o.height as number) <= 10000;
+      if (!ok) throw new ApiException('Invalid page upload', 400);
+      return { key: o.key as string, width: o.width as number, height: o.height as number };
+    });
+    checked.push({ series, existing, essayIndex: Number(item.essayIndex), pages });
+  }
+
+  const gate = await studentGate(user, seriesId);
+  if (gate) {
+    const series = checked[0].series;
+    const mine = await db
+      .select({ essayIndex: essaySubmissions.essayIndex, status: essaySubmissions.status })
+      .from(essaySubmissions)
+      .where(and(eq(essaySubmissions.seriesId, seriesId), eq(essaySubmissions.userId, user.id)));
+    const open = series.deadline.getTime() > Date.now();
+    const owed = [...gate.allowed].filter(i => {
+      const sub = mine.find(m => m.essayIndex === i);
+      return sub ? sub.status === 'rejected' : open;
+    });
+    const missing = owed.filter(i => !indexes.includes(i));
+    if (missing.length > 0) {
+      const prompts = parseEssays(series);
+      throw new ApiException(
+        `Add pages for every part before submitting. Missing: ${missing.map(i => partLabel(prompts[i - 1], i - 1)).join(', ')}`,
+        400, 'INCOMPLETE_WRITTEN',
+      );
+    }
+  }
 
   const now = new Date();
-  const subId = await db.transaction(async tx => {
-    let id: number;
-    if (existing) {
-      // Resubmission after a rejection: reset to a fresh script.
-      const updated = await tx
-        .update(essaySubmissions)
-        .set({
-          status: 'submitted',
-          attempt: existing.attempt + 1,
-          submittedAt: now,
-          marks: '{}',
-          sectionComments: '{}',
-          total: null,
-          overallFeedback: '',
-          gradedBy: null,
-          gradedAt: null,
-          lockedBy: null,
-          lockExpiresAt: null,
-          updatedAt: now,
-        })
-        .where(and(eq(essaySubmissions.id, existing.id), eq(essaySubmissions.status, 'rejected')))
-        .returning({ id: essaySubmissions.id });
-      if (updated.length === 0) throw new ApiException('This essay has already been resubmitted', 409, 'ALREADY_SUBMITTED');
-      id = existing.id;
-      await tx.delete(essayPages).where(eq(essayPages.submissionId, id));
-    } else {
-      const inserted = await tx
-        .insert(essaySubmissions)
-        .values({ seriesId, userId: user.id, essayIndex, submittedAt: now })
-        .onConflictDoNothing()
-        .returning({ id: essaySubmissions.id });
-      if (inserted.length === 0) throw new ApiException('This essay has already been submitted', 409, 'ALREADY_SUBMITTED');
-      id = inserted[0].id;
+  const ids = await db.transaction(async tx => {
+    const out: number[] = [];
+    for (const { existing, essayIndex, pages } of checked) {
+      let id: number;
+      if (existing) {
+        // Resubmission after a rejection: reset to a fresh script.
+        const updated = await tx
+          .update(essaySubmissions)
+          .set({
+            status: 'submitted',
+            attempt: existing.attempt + 1,
+            submittedAt: now,
+            marks: '{}',
+            sectionComments: '{}',
+            total: null,
+            overallFeedback: '',
+            gradedBy: null,
+            gradedAt: null,
+            lockedBy: null,
+            lockExpiresAt: null,
+            updatedAt: now,
+          })
+          .where(and(eq(essaySubmissions.id, existing.id), eq(essaySubmissions.status, 'rejected')))
+          .returning({ id: essaySubmissions.id });
+        if (updated.length === 0) throw new ApiException('This essay has already been resubmitted', 409, 'ALREADY_SUBMITTED');
+        id = existing.id;
+        await tx.delete(essayPages).where(eq(essayPages.submissionId, id));
+      } else {
+        const inserted = await tx
+          .insert(essaySubmissions)
+          .values({ seriesId, userId: user.id, essayIndex, submittedAt: now })
+          .onConflictDoNothing()
+          .returning({ id: essaySubmissions.id });
+        if (inserted.length === 0) throw new ApiException('This essay has already been submitted', 409, 'ALREADY_SUBMITTED');
+        id = inserted[0].id;
+      }
+      await tx.insert(essayPages).values(
+        pages.map((p, i) => ({ submissionId: id, pageIndex: i, r2Key: p.key, width: p.width, height: p.height })),
+      );
+      out.push(id);
     }
-    await tx.insert(essayPages).values(
-      pages.map((p, i) => ({ submissionId: id, pageIndex: i, r2Key: p.key, width: p.width, height: p.height })),
-    );
-    return id;
+    return out;
   });
 
-  await recordAudit({
-    actorUserId: user.id,
-    action: existing ? 'essay.resubmitted' : 'essay.submitted',
-    entityType: ENTITY,
-    entityId: subId,
-    after: { pages: pages.length, seriesId: series.id, essayIndex },
-  });
-  return { submissionId: subId, submittedAt: now.toISOString(), pages: pages.length };
+  return Promise.all(checked.map(async ({ existing, essayIndex, pages }, i) => {
+    await recordAudit({
+      actorUserId: user.id,
+      action: existing ? 'essay.resubmitted' : 'essay.submitted',
+      entityType: ENTITY,
+      entityId: ids[i],
+      after: { pages: pages.length, seriesId, essayIndex },
+    });
+    return { submissionId: ids[i], essayIndex, submittedAt: now.toISOString(), pages: pages.length };
+  }));
 }
 
 export async function getStudentOverview(user: UserWithProducts) {

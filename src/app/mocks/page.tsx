@@ -135,8 +135,9 @@ function Detail({ slot, mock, now }: { slot: MockSlot | null; mock: MockListEntr
   const open = mock.windows.find(w => w.state === 'open');
   const next = mock.windows.find(w => w.state === 'upcoming');
   const essay = mock.essay;
-  const essayHref = essay && mock.hasElectives ? `/essays/${essay.seriesId}` : `/mocks/${mock.slug}/essays`;
   const essaysLeft = essay ? essay.submitted < essay.essayCount : false;
+  // uploads always go through the mock's essay page (every written part in one submission); marks live in Essays
+  const essayHref = essay && mock.hasElectives && !essaysLeft ? `/essays/${essay.seriesId}` : `/mocks/${mock.slug}/essays`;
   // Essays close on their own deadline, which can outlive the MCQ window (and nobody has to enter MCQ answers first).
   const essayOpen = essaysLeft && !!essay && now < essay.deadline;
   const examHref = `/tests/${mock.bucket.replace('_', '-')}/${mock.slug}`;

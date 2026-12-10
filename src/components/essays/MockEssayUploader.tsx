@@ -4,8 +4,11 @@
  * MockEssayUploader — the mock's "essay screen". One scan (a PDF with every essay) or loose photos go in
  * together; each page is then assigned to the essay it belongs to (a PDF is split evenly to start with,
  * so a 4-page PDF for 2 essays lands 2 + 2 and only needs a glance). Each essay is submitted through the
- * normal essays endpoints, one essay at a time, so marking works exactly as for any essay series.
- * Submission is final per essay.
+ * normal essays endpoints, so marking works exactly as for any essay series.
+ * Every open part needs pages before Submit is enabled, and all parts go in ONE server call (one
+ * transaction), so a paper is never half in. Pages are kept in IndexedDB until the submit succeeds
+ * (a reload, or the camera evicting the tab on a phone, loses nothing), and a page already uploaded
+ * is not uploaded again on retry.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -23,7 +26,9 @@ interface Props {
   onSubmitted: () => void;
 }
 
-type Page = PageSource & { essay: number | null };
+type Uploaded = { key: string; width: number; height: number };
+type Page = PageSource & { essay: number | null; uploaded?: Uploaded };
+type Stored = Omit<Page, 'previewUrl'>;
 type Busy = null | { label: string; pct?: number };
 
 const MAX_PAGES_PER_ESSAY = 30;
@@ -32,6 +37,37 @@ async function putToR2(url: string, blob: Blob) {
   const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
   if (!res.ok) throw new Error(`Upload failed (${res.status})`);
 }
+
+/** Three tries with a short pause: phone networks drop single requests all the time. */
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i >= 2) throw e;
+      await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+}
+
+// --- IndexedDB draft: one record per series, the pages without their preview URLs ---
+function idb<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest): Promise<T | undefined> {
+  return new Promise(resolve => {
+    if (typeof indexedDB === 'undefined') return resolve(undefined);
+    const open = indexedDB.open('mock-essay-drafts', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('drafts');
+    open.onerror = () => resolve(undefined);
+    open.onsuccess = () => {
+      try {
+        const req = run(open.result.transaction('drafts', mode).objectStore('drafts'));
+        req.onsuccess = () => resolve(req.result as T);
+        req.onerror = () => resolve(undefined);
+      } catch { resolve(undefined); }
+    };
+  });
+}
+const loadDraft = (seriesId: number) => idb<Stored[]>('readonly', s => s.get(seriesId));
+const saveDraft = (seriesId: number, pages: Page[]) =>
+  idb('readwrite', s => s.put(pages.map(p => { const rest: Partial<Page> = { ...p }; delete rest.previewUrl; return rest; }), seriesId));
+const clearDraft = (seriesId: number) => idb('readwrite', s => s.delete(seriesId));
 
 export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Props) {
   const [pages, setPages] = useState<Page[]>([]);
@@ -46,6 +82,33 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
   pagesRef.current = pages;
 
   useEffect(() => () => { pagesRef.current.forEach(p => URL.revokeObjectURL(p.previewUrl)); }, []);
+
+  // Restore pages saved before a reload; then keep the saved copy in step with every change.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const saved = (await loadDraft(seriesId)) ?? [];
+      const open = new Set(targets.map(t => t.essayIndex));
+      const back: Page[] = [];
+      for (const p of saved) {
+        if (p.essay !== null && !open.has(p.essay)) continue; // that part is already in
+        try { back.push({ ...p, previewUrl: await makePreview(p) }); } catch { /* unreadable, skip */ }
+      }
+      if (!alive) { back.forEach(p => URL.revokeObjectURL(p.previewUrl)); return; }
+      if (back.length) setPages(prev => [...back, ...prev]);
+      setRestored(true);
+    })();
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restore once per series
+  }, [seriesId]);
+  useEffect(() => { if (restored) void saveDraft(seriesId, pages); }, [restored, seriesId, pages]);
+  useEffect(() => {
+    if (pages.length === 0) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [pages.length]);
 
   const count = (essay: number) => pages.filter(p => p.essay === essay).length;
 
@@ -87,7 +150,7 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
 
   const rotate = async (i: number) => {
     const p = pages[i];
-    const next = { ...p, rotation: ((p.rotation + 90) % 360) as PageSource['rotation'], crop: FULL_CROP };
+    const next = { ...p, rotation: ((p.rotation + 90) % 360) as PageSource['rotation'], crop: FULL_CROP, uploaded: undefined };
     setBusy({ label: 'Updating…' });
     try {
       const url = await makePreview(next);
@@ -104,47 +167,56 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
   const assign = (i: number, essay: number | null) => setPages(prev => prev.map((p, j) => (j === i ? { ...p, essay } : p)));
 
   const ready = targets.filter(t => count(t.essayIndex) > 0);
+  const missing = targets.filter(t => count(t.essayIndex) === 0);
   const tooMany = targets.find(t => count(t.essayIndex) > MAX_PAGES_PER_ESSAY);
   const unassigned = pages.filter(p => p.essay === null).length;
 
   const submit = async () => {
     setConfirming(false);
     setError(null);
-    let done = 0;
-    const total = pagesRef.current.filter(p => p.essay !== null).length;
+    const todo = pagesRef.current.filter(p => p.essay !== null);
+    let done = todo.filter(p => p.uploaded).length;
     try {
-      for (const t of ready) {
-        const mine = pagesRef.current.filter(p => p.essay === t.essayIndex);
-        const uploaded: { key: string; width: number; height: number }[] = [];
-        for (const p of mine) {
-          setBusy({ label: `Uploading ${t.label}, page ${uploaded.length + 1} of ${mine.length}…`, pct: (done / total) * 100 });
-          const { blob, width, height } = await finalJpeg(p);
+      for (const p of todo) {
+        if (p.uploaded) continue;
+        const label = targets.find(t => t.essayIndex === p.essay)?.label ?? 'page';
+        setBusy({ label: `Uploading ${label}, page ${done + 1} of ${todo.length}…`, pct: (done / todo.length) * 100 });
+        const { blob, width, height } = await finalJpeg(p);
+        const uploaded = await withRetry(async () => {
           const presign = await fetch(`/api/essays/${seriesId}/upload`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ essayIndex: t.essayIndex, contentType: 'image/jpeg' }),
+            body: JSON.stringify({ essayIndex: p.essay, contentType: 'image/jpeg' }),
           });
           const pj = await presign.json().catch(() => ({}));
           if (!presign.ok) throw new Error(pj.error ?? 'Could not start the upload');
           await putToR2(pj.uploadUrl, blob);
-          uploaded.push({ key: pj.key, width, height });
-          done++;
-        }
-        setBusy({ label: `Submitting ${t.label}…`, pct: (done / total) * 100 });
-        const res = await fetch(`/api/essays/${seriesId}/submit`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ essayIndex: t.essayIndex, pages: uploaded }),
+          return { key: pj.key as string, width, height };
         });
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(`${t.label}: ${body.error ?? 'Submission failed'}`);
-        // this essay is in for good: drop its pages so a retry never resends it
-        mine.forEach(p => URL.revokeObjectURL(p.previewUrl));
-        setPages(prev => prev.filter(p => p.essay !== t.essayIndex));
+        // remembered (and saved) so a retry or a reload never uploads this page again
+        setPages(prev => prev.map(x => (x.id === p.id ? { ...x, uploaded } : x)));
+        p.uploaded = uploaded;
+        done++;
       }
+      setBusy({ label: 'Submitting…', pct: 100 });
+      const essays = targets.map(t => ({
+        essayIndex: t.essayIndex,
+        pages: todo.filter(p => p.essay === t.essayIndex).map(p => p.uploaded!),
+      }));
+      const res = await withRetry(() => fetch(`/api/essays/${seriesId}/submit`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ essays }),
+      }));
+      const body = await res.json().catch(() => ({}));
+      // ALREADY_SUBMITTED after a retry means the first try landed: the whole paper is in (one transaction)
+      if (!res.ok && body.code !== 'ALREADY_SUBMITTED') throw new Error(body.error ?? 'Submission failed');
+      await clearDraft(seriesId);
+      pagesRef.current.forEach(p => URL.revokeObjectURL(p.previewUrl));
+      setPages([]);
       setBusy(null);
       onSubmitted();
     } catch (e) {
       setBusy(null);
-      setError(e instanceof Error ? e.message : 'Submission failed. Your pages are still here, try again.');
+      setError(`${e instanceof Error ? e.message : 'Submission failed'}. Your pages are saved on this device: press Submit again.`);
     }
   };
 
@@ -233,7 +305,7 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
             {targets.map(t => (
               <p key={t.essayIndex}>
                 <span className="text-exam-ink">{t.label}</span> · {count(t.essayIndex)} page{count(t.essayIndex) === 1 ? '' : 's'}
-                {count(t.essayIndex) === 0 && ' (nothing to submit yet; you can add it later before the deadline)'}
+                {count(t.essayIndex) === 0 && <span className="text-exam-danger"> (add its pages: every part is submitted together)</span>}
               </p>
             ))}
             {unassigned > 0 && <p className="mt-1 text-exam-danger">{unassigned} page{unassigned === 1 ? ' is' : 's are'} set to “Leave out” and will not be uploaded.</p>}
@@ -242,10 +314,12 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
 
           <button
             className="mt-6 w-full rounded-xl bg-exam-maroon py-4 text-base font-bold text-white hover:bg-exam-maroon-bright disabled:opacity-50"
-            disabled={!!busy || ready.length === 0 || !!tooMany}
+            disabled={!!busy || missing.length > 0 || !!tooMany}
             onClick={() => setConfirming(true)}
           >
-            Submit {ready.map(t => `${t.label} (${count(t.essayIndex)})`).join(' · ') || 'essays'}
+            {missing.length > 0
+              ? `Add pages for ${missing.map(t => t.label).join(', ')}`
+              : `Submit ${ready.map(t => `${t.label} (${count(t.essayIndex)})`).join(' · ')}`}
           </button>
         </>
       )}

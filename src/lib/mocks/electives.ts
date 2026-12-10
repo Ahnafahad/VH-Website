@@ -13,11 +13,13 @@ export interface EssayGate {
   answered: boolean;
   /** 1-based essay indexes this student writes */
   allowed: Set<number>;
+  /** the mock's slug: its /mocks/[slug]/essays page takes every written part in one go */
+  testSlug: string;
 }
 
 /** null when the series isn't the written part of an elective mock — every essay applies. */
 export async function getEssayGate(userId: number, seriesId: number): Promise<EssayGate | null> {
-  const test = await db.select({ id: tests.id }).from(tests)
+  const test = await db.select({ id: tests.id, slug: tests.slug }).from(tests)
     .where(and(eq(tests.essaySeriesId, seriesId), isNotNull(tests.electiveCount))).get();
   if (!test) return null;
   const [sections, attempt] = await Promise.all([
@@ -26,5 +28,5 @@ export async function getEssayGate(userId: number, seriesId: number): Promise<Es
       .where(and(eq(testAttempts.testId, test.id), eq(testAttempts.userId, userId))).get(),
   ]);
   const chosen = parseChosenSections(attempt?.chosenSections ?? null);
-  return { answered: chosen.length > 0, allowed: new Set(essayIndexesForSections(sections.map(s => s.id), chosen)) };
+  return { testSlug: test.slug, answered: chosen.length > 0, allowed: new Set(essayIndexesForSections(sections.map(s => s.id), chosen)) };
 }
