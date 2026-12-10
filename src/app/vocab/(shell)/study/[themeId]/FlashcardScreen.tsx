@@ -199,6 +199,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
   const reduce      = useLxReducedMotion();
   // Ratings whose save failed. Retried only when the user taps Retry (flashcard rate is not safe to replay).
   const [unsaved, setUnsaved]   = useState<{ url: string; body: Record<string, unknown> }[]>([]);
+  const [expired, setExpired] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
   const [index,     setIndex]     = useState(data.currentIndex);
@@ -310,6 +311,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
       postWithRetry('/api/vocab/practice/rate', body)
         .then(async r => {
           if (await limitKindOf(r)) { setLimitHit(true); return; }
+          if (r.status === 401) setExpired(true);
           if (!r.ok) throw new Error('rate failed');
         })
         .catch(() => setUnsaved(u => [...u, { url: '/api/vocab/practice/rate', body }]));
@@ -323,6 +325,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(async (res) => {
         if (await limitKindOf(res)) { setLimitHit(true); return true; }
+        if (res.status === 401) setExpired(true);
         if (!res.ok) throw new Error('rate failed');
         if (body.isLast) {
           const d = await res.json() as { earnedBadges?: { id: string; name: string; description: string; category: 'short_term' | 'mid_term' | 'long_term' | 'ultimate' }[] };
@@ -354,10 +357,13 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
 
   const saveBanner = unsaved.length > 0 && (
     <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-danger)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 500 }}>
-      {unsaved.length === 1 ? "Couldn't save 1 rating." : `Couldn't save ${unsaved.length} ratings.`}{' '}
+      {expired
+        ? <>You were signed out, so {unsaved.length === 1 ? '1 rating' : `${unsaved.length} ratings`} didn&apos;t save.{' '}
+            <a href={`/auth/signin?callbackUrl=${encodeURIComponent(window.location.pathname)}`} style={{ color: 'var(--color-lx-danger)', textDecoration: 'underline' }}>Sign in again</a></>
+        : <>{unsaved.length === 1 ? "Couldn't save 1 rating." : `Couldn't save ${unsaved.length} ratings.`}{' '}
       <button onClick={() => void retryUnsaved()} disabled={retrying} style={{ color: 'var(--color-lx-danger)', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
         {retrying ? 'Retrying…' : 'Retry'}
-      </button>
+      </button></>}
     </p>
   );
 

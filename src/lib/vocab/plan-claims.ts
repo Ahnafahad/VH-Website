@@ -12,7 +12,7 @@ import { esc } from '@/lib/mocks/registration-emails';
 import { r2PresignGet } from '@/lib/storage/r2';
 import {
   FREE_CARDS_PER_DAY, FREE_QUIZZES_PER_DAY, PLAN_PRICE_BDT, BKASH_NUMBER, PAID_UNTIL, PAID_UNTIL_TEXT,
-  OWNER_EMAIL, isUnlimited, usageToday, normalizeTrxId, promoPrice,
+  OWNER_EMAIL, upgradesOpen, isUnlimited, usageToday, normalizeTrxId, promoPrice,
 } from '@/lib/vocab/plan';
 
 const SITE = 'https://www.vh-beyondthehorizons.org';
@@ -39,6 +39,7 @@ export async function getPlanStatus(userId: number, promo?: unknown) {
     bkashNumber: BKASH_NUMBER,
     paidUntil: PAID_UNTIL.toISOString(),
     paidUntilText: PAID_UNTIL_TEXT,
+    upgradesOpen: upgradesOpen(),
     claim: claim ? { ...claim, accessUntil: claim.accessUntil.toISOString() } : null,
   };
 }

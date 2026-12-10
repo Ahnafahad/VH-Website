@@ -11,6 +11,7 @@ interface Plan {
   promoCode: string | null;
   bkashNumber: string;
   paidUntilText: string;
+  upgradesOpen: boolean;
   claim: Claim | null;
 }
 
@@ -106,6 +107,18 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
   }
   if (claim?.status === 'held') {
     return <Message title="We got your claim" body="Access opens once we confirm the payment." href="/vocab/home" cta="Back to LexiCore" />;
+  }
+
+  if (!plan.upgradesOpen) {
+    // Paid upgrades are closed (client decision pending). Do not show a payment form that can only fail.
+    return (
+      <Message
+        title="Upgrades are closed for now"
+        body="Free LexiCore still gives you 20 flashcards and 2 quizzes every day. Your limit resets at midnight, Dhaka time."
+        href="/vocab/home"
+        cta="Back to LexiCore"
+      />
+    );
   }
 
   const pickFile = (f: File | null) => {
