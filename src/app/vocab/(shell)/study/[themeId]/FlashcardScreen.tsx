@@ -74,7 +74,7 @@ function SessionComplete({
               color: 'var(--color-lx-text-primary)',
             }}
           >
-            Deck Complete
+            Deck complete
           </h2>
           <p className="text-sm" style={{ color: 'var(--color-lx-text-secondary)' }}>
             {themeName}
@@ -109,7 +109,7 @@ function SessionComplete({
           className="flex w-full gap-3"
         >
           {[
-            { label: 'Got It',   count: gotIt,  color: 'var(--color-lx-success)' },
+            { label: 'Got it',   count: gotIt,  color: 'var(--color-lx-success)' },
             { label: 'Unsure',   count: unsure, color: 'var(--color-lx-warning)' },
             { label: 'Missed',   count: missed, color: 'var(--color-lx-danger)' },
           ].map(s => (
@@ -135,14 +135,14 @@ function SessionComplete({
             className="lx-press flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-semibold"
             style={{ background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            Take the Quiz →
+            Start quiz
           </button>
           <button
             onClick={onReview}
             className="lx-press flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-medium"
             style={{ background: 'var(--color-lx-elevated)', color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            <RotateCcw size={15} /> Review Again
+            <RotateCcw size={15} /> Review again
           </button>
         </motion.div>
       </div>
@@ -155,7 +155,7 @@ function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disa
   const btns: { rating: Rating; label: string; icon: React.ReactNode; color: string; bg: string }[] = [
     { rating: 'missed_it', label: 'Missed',  icon: <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />, color: 'var(--color-lx-danger)', bg: 'color-mix(in srgb, var(--color-lx-danger) 12%, var(--color-lx-surface))' },
     { rating: 'unsure',    label: 'Unsure',  icon: <LexiArtwork path="flashcards/unsure.svg" width={28} height={28} />, color: 'var(--color-lx-warning)', bg: 'rgba(243,156,18,0.12)' },
-    { rating: 'got_it',    label: 'Got It',  icon: <LexiArtwork path="flashcards/got-it.svg" width={28} height={28} />, color: 'var(--color-lx-success)', bg: 'rgba(46,204,113,0.12)' },
+    { rating: 'got_it',    label: 'Got it',  icon: <LexiArtwork path="flashcards/got-it.svg" width={28} height={28} />, color: 'var(--color-lx-success)', bg: 'rgba(46,204,113,0.12)' },
   ];
 
   return (
@@ -356,7 +356,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
     <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-danger)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 500 }}>
       {unsaved.length === 1 ? "Couldn't save 1 rating." : `Couldn't save ${unsaved.length} ratings.`}{' '}
       <button onClick={() => void retryUnsaved()} disabled={retrying} style={{ color: 'var(--color-lx-danger)', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
-        {retrying ? 'Retrying…' : 'Retry'}
+        {retrying ? 'Trying again…' : 'Try again'}
       </button>
     </p>
   );
@@ -467,7 +467,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
             className="text-center text-xs"
             style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            Tap the card to reveal — then rate yourself
+            Tap the card to see the definition, then rate it
           </motion.p>
         )}
       </div>

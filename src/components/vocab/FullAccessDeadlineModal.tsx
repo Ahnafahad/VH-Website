@@ -178,7 +178,7 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
                 opacity: saving ? 0.7 : 1,
               }}
             >
-              Lock in my target date
+              Set my deadline
             </button>
             <button
               onClick={handleSkip}

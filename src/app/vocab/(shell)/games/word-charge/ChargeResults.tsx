@@ -291,7 +291,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
                   color: 'var(--color-lx-accent-gold)',
                 }}
               >
-                ★ New personal best!
+                New personal best
               </motion.div>
             )}
 
@@ -380,7 +380,7 @@ export default function ChargeResults({ result, saveError, onSaveRetry, onPlayAg
                 color: 'var(--color-lx-on-accent)', cursor: 'pointer',
               }}
             >
-              Play again →
+              Play again
             </button>
             <button
               className="lx-press lx-press-lg"

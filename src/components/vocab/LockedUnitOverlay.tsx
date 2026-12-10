@@ -109,7 +109,7 @@ export default function LockedUnitOverlay({ unitName = 'this unit' }: Props) {
                 maxWidth:    240,
               }}
             >
-              Requires full LexiCore access to unlock.
+              Needs full access.
             </p>
           </div>
 

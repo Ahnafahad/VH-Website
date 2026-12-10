@@ -349,10 +349,10 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
           <h2
             style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, color: 'var(--color-lx-text-primary)', margin: 0 }}
           >
-            Welcome in, {firstName}.
+            Welcome, {firstName}.
           </h2>
           <p style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-body)'), lineHeight: 1.6, color: 'var(--color-lx-text-muted)', margin: 0 }}>
-            Everything you just set up is ready. This is where the list lives now.
+            Your list is ready.
           </p>
         </div>
         <button

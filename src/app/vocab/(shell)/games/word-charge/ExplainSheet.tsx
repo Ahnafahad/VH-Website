@@ -47,7 +47,7 @@ function TimerPausedPill() {
       border: '1px solid rgba(244,168,40,0.35)',
       color: 'var(--color-lx-accent-gold)',
     }}>
-      ⏸ Timer Paused
+      Timer paused
     </span>
   );
 }
@@ -225,7 +225,7 @@ function WrongFooter({ onContinue }: { onContinue: () => void }) {
         color: 'var(--color-lx-on-action)', cursor: 'pointer',
       }}
     >
-      Continue →
+      Continue
     </button>
   );
 }

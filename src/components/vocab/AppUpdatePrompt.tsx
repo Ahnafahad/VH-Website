@@ -48,8 +48,8 @@ export function AppUpdatePrompt() {
       <motion.section {...modalMotion(reduced)} className="lx-update-prompt">
         {!update.required && <button type="button" className="lx-update-close lx-press" onClick={dismiss} aria-label="Not now"><X size={18} /></button>}
         <span className="lx-update-icon" aria-hidden><Download size={24} /></span>
-        <h2 id="lx-update-title" className="lx-word">A sharper LexiCore is ready.</h2>
-        <p>{update.required ? 'This update is required to keep sessions and progress working safely.' : 'Update for the latest learning improvements and Android refinements.'}</p>
+        <h2 id="lx-update-title" className="lx-word">A new version is ready.</h2>
+        <p>{update.required ? 'You need this update to keep your progress saving.' : 'Update for the latest fixes and improvements.'}</p>
         <button ref={updateButtonRef} type="button" className="lx-action lx-action-primary" onClick={() => void Browser.open({ url: update.storeUrl })}>Update LexiCore</button>
         {!update.required && <button type="button" className="lx-update-later lx-press" onClick={dismiss}>Not now</button>}
       </motion.section>

@@ -81,7 +81,7 @@ export default function OnboardingFlow({ userName, tracks }: { userName: string;
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({})) as { error?: string };
-        throw new Error(body.error ?? 'Your setup could not be saved.');
+        throw new Error(body.error ?? 'Couldn’t save your setup.');
       }
       clearDraft();
       lxStep('ob_complete');
@@ -89,7 +89,7 @@ export default function OnboardingFlow({ userName, tracks }: { userName: string;
       return true;
     } catch (e) {
       lxStep('ob_error', { msg: e instanceof Error ? e.message : 'unknown' });
-      setError(e instanceof Error ? e.message : 'Your setup could not be saved. Try again.');
+      setError(e instanceof Error ? e.message : 'Couldn’t save your setup. Try again.');
       return false;
     }
   }, [prefs, trackIds, router]);

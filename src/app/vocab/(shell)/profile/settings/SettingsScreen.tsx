@@ -146,10 +146,10 @@ export default function SettingsScreen({ data }: { data: ProfileData }) {
           <ControlRow first icon={Moon} label="Dark mode">
             <Switch on={isDark} onChange={toggleTheme} label="Dark mode" />
           </ControlRow>
-          <ControlRow icon={Type} label="Larger text" sub="Bigger interface text, layouts adapt">
+          <ControlRow icon={Type} label="Larger text" sub="Bigger text across the app">
             <Switch on={accessibility.largeText} onChange={accessibility.setLargeText} label="Larger text" />
           </ControlRow>
-          <ControlRow icon={Accessibility} label="Reduce motion" sub="Calm fades instead of flips and sweeps">
+          <ControlRow icon={Accessibility} label="Reduce motion" sub="Fades instead of flips and sweeps">
             <Switch on={accessibility.reduceMotion} onChange={accessibility.setReduceMotion} label="Reduce motion" />
           </ControlRow>
         </RowGroup>
@@ -162,7 +162,7 @@ export default function SettingsScreen({ data }: { data: ProfileData }) {
               !notifSupported || notifPermission === 'unsupported' ? 'Not supported on this device'
               : notifPermission === 'denied' ? 'Blocked. Allow notifications in your browser settings.'
               : notifLoading ? 'Updating…'
-              : 'Study reminders and streak alerts'
+              : 'Study reminders'
             }
           >
             <Switch
@@ -173,7 +173,7 @@ export default function SettingsScreen({ data }: { data: ProfileData }) {
             />
           </ControlRow>
           {isNative && (
-            <ControlRow icon={Bell} label="Daily reminder" sub="A nudge at 19:30 to keep your streak">
+            <ControlRow icon={Bell} label="Daily reminder" sub="A reminder at 19:30">
               <Switch on={dailyReminder} onChange={toggleDailyReminder} label="Daily reminder" />
             </ControlRow>
           )}
@@ -256,7 +256,7 @@ function CardStylePanel({ word, initial }: { word: LivingCardWord; initial: Card
       if (!(await patchProfile({ cardPrefs: next }))) throw new Error();
     } catch {
       setPrefs(prefs);
-      setError('That change did not save. Try again.');
+      setError('Couldn’t save that change. Try again.');
     }
   }
 

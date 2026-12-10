@@ -106,7 +106,7 @@ function ReviewComplete({
           {...riseIn(reduced)}
           style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, lineHeight: 1 }}
         >
-          Caught up!
+          All caught up
         </motion.h2>
         <motion.p
           {...riseIn(reduced, staggerDelay(1))}
@@ -163,7 +163,7 @@ function ReviewComplete({
           fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textSec,
         }}
       >
-        Continue studying →
+        Continue studying
       </button>
     </motion.div>
   );
@@ -480,7 +480,7 @@ function ReviewSession({ words, onExit }: { words: ReviewWord[]; onExit: () => v
               className="lx-press lx-press-lg"
               onClick={() => handleRate('missed_it')}
               disabled={submitting}
-              aria-label="Missed it"
+              aria-label="Missed"
               style={{
                 flex: 1, padding: '0.875rem 0.5rem', minHeight: 44,
                 background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
