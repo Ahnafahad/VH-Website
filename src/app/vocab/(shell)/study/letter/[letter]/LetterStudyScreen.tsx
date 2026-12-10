@@ -335,7 +335,7 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
               fontFamily: SANS, fontSize: lxFs('0.875rem'), fontWeight: 600,
             }}
           >
-            Start Flashcards
+            Start flashcards
           </button>
 
           <button
@@ -348,7 +348,7 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
               fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500,
             }}
           >
-            Practice Quiz
+            Practice quiz
           </button>
         </div>
       )}

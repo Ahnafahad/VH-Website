@@ -523,7 +523,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
         {/* Verdict */}
         <motion.div style={{ textAlign: 'center' }} {...riseIn(reduced)}>
           <h2 style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, fontStyle: 'italic', color: passed ? C.success : C.textPrim, lineHeight: 1.1 }}>
-            {passed ? 'Passed!' : 'Keep going!'}
+            {passed ? 'Passed' : 'Not passed yet'}
           </h2>
           <p style={{ fontFamily: SANS, fontSize: lxFs('0.8125rem'), color: C.textSec, marginTop: '0.3rem' }}>
             {correctAnswers} of {totalQuestions} correct · pass threshold {passThreshold}%
@@ -603,7 +603,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
           }}
         >
-          <Share2 size={15} /> Share this milestone
+          <Share2 size={15} /> Share result
         </button>
       </motion.div>
 
@@ -611,7 +611,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
       {questions.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
           <p style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), color: C.textMuted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
-            Review <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>· tap any row to see breakdown</span>
+            Review <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>· tap a row for details</span>
           </p>
 
           <motion.div {...riseIn(reduced, staggerDelay(3))} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -1102,7 +1102,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           setSubmitting(false);
         }, 1400);
       } catch {
-        setSubmitError("Couldn't save — check your connection and try again.");
+        setSubmitError("Couldn't save. Check your connection and try again.");
         setSubmitting(false);
       }
     };
@@ -1206,7 +1206,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
       // Network hiccup or dead connection — the answer was never recorded.
       // Surface it instead of silently reverting to "Submit Answer" with no
       // explanation, which reads to the student as the app just doing nothing.
-      setSubmitError("Couldn't submit — check your connection and try again.");
+      setSubmitError("Couldn't submit. Check your connection and try again.");
       setSubmitting(false);
     }
   }, [sessionId, current, submitting, answerPhase, typedValue, advanceAfterReveal, fb]);
@@ -1518,7 +1518,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
             flexShrink: 0,
           }}
         >
-          {submitting ? 'Checking…' : 'Submit Answer'}
+          {submitting ? 'Checking…' : 'Submit answer'}
           {!submitting && <IconConfirm />}
         </button>
       )}
@@ -1526,7 +1526,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
         <p role="alert" style={{ marginTop: '0.5rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: C.danger, textAlign: 'center' }}>
           {unsaved.length === 1 ? "1 answer didn't save." : `${unsaved.length} answers didn't save.`}{' '}
           <button onClick={() => void retryUnsaved()} disabled={savingRetry} className="lx-press" style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
-            {savingRetry ? 'Retrying…' : 'Retry'}
+            {savingRetry ? 'Trying again…' : 'Try again'}
           </button>
         </p>
       )}

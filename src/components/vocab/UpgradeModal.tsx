@@ -30,9 +30,9 @@ const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 /** The one "free plan limit / upgrade" prompt, used by every gated flashcard and quiz call site. */
 export default function UpgradeModal({ kind, onClose }: Props) {
   const title = kind === 'cards'
-    ? "You've used today's free flashcards (20/day)"
+    ? "You've used your 20 free flashcards for today"
     : kind === 'quizzes'
-      ? "You've used today's free quizzes (2/day)"
+      ? "You've used your 2 free quizzes for today"
       : 'Get unlimited LexiCore';
   const reduced = useLxReducedMotion();
   const dialogRef = useLxDialog<HTMLDivElement>(true, onClose);
@@ -97,7 +97,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
             color: C.textSec, fontFamily: SANS, fontSize: '0.8rem', fontWeight: 600, textDecoration: 'none',
           }}
         >
-          Come back tomorrow
+          Not now
         </Link>
       </motion.div>
     </AnimatePresence>

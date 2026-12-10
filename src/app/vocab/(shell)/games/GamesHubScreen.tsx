@@ -192,7 +192,7 @@ export default function GamesHubScreen() {
   // ── Word Charge ──
   const chargeLine = chargeSummary && chargeSummary.personalBest > 0
     ? `Best ${chargeSummary.personalBest} pts`
-    : '30 seconds, go fast';
+    : '30 seconds a round';
 
   const pastRounds = (archive ?? []).filter(e => !e.isToday).slice().reverse();
   const visiblePast = showAllRounds ? pastRounds : pastRounds.slice(0, 7);

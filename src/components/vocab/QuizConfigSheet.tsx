@@ -236,7 +236,7 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
             color: C.textPrim,
             lineHeight: 1,
           }}>
-            Configure Quiz
+            Set up quiz
           </h2>
           {onCancel && (
             <button
@@ -280,7 +280,7 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
                 letterSpacing: '0.08em', textTransform: 'uppercase',
                 color: C.textMuted,
               }}>
-                Timed Mode
+                Timed
               </p>
             </div>
             <AnimatedToggle
@@ -303,7 +303,7 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
                   letterSpacing: '0.08em', textTransform: 'uppercase',
                   color: C.textMuted, marginBottom: 10,
                 }}>
-                  Per Question
+                  Per question
                 </p>
                 <PillSelector<15 | 30 | 45 | 60>
                   options={TIMER_OPTIONS}
@@ -336,7 +336,7 @@ export default function QuizConfigSheet({ onStart, onCancel }: Props) {
             letterSpacing: '0.02em',
           }}
         >
-          Start Quiz · {config.questionCount} questions
+          Start quiz · {config.questionCount} questions
           {config.timed ? ` · ${timerLabel(config.secondsPerQuestion)}/Q` : ''}
         </button>
       </motion.div>

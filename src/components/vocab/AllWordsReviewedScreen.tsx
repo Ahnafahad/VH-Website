@@ -7,7 +7,7 @@
  * has status === 'complete' (all words reviewed).
  *
  * Design: ceremonial, editorial. Gold-dominant. Premium Celebration on mount.
- * CTAs: Review Card Decks (back to theme/letter lists) | Practice Mode → /vocab/practice  |  View Profile → /vocab/profile
+ * CTAs: Review flashcards (back to theme/letter lists) | Practice → /vocab/practice  |  View profile → /vocab/profile
  * Motion: rise-and-settle entrance, 40ms stagger.
  */
 
@@ -199,7 +199,7 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
             display:       'block',
           }}
         >
-          Lexicon Complete
+          Library complete
         </motion.span>
 
         {/* ── Heading ──────────────────────────────────────────────────── */}
@@ -216,7 +216,7 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
             textShadow:  '0 0 40px rgba(201,168,76,0.25)',
           }}
         >
-          All Words Reviewed
+          All words reviewed
         </motion.h1>
 
         {/* ── Separator ─────────────────────────────────────────────── */}
@@ -244,7 +244,7 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
             padding:    '0 8px',
           }}
         >
-          You&apos;ve completed the entire vocabulary bank.
+          You&apos;ve been through every word.
         </motion.p>
 
         {/* ── Stats row ───────────────────────────────────────────────── */}
@@ -415,12 +415,12 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
             letterSpacing: '0.02em',
           }}
         >
-          Review Card Decks
+          Review flashcards
           <ArrowRight size={15} strokeWidth={2} />
         </button>
         </motion.div>
 
-        {/* ── Primary CTA: Practice Mode ──────────────────────────────── */}
+        {/* ── Primary CTA: Practice ──────────────────────────────── */}
         <motion.div variants={itemV} style={{ width: '100%' }}>
         <button
           className="lx-press"
@@ -450,12 +450,12 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
             (e.currentTarget as HTMLButtonElement).style.background = 'linear-gradient(135deg, rgba(201,168,76,0.2) 0%, rgba(201,168,76,0.08) 100%)';
           }}
         >
-          Practice Mode
+          Practice
           <ArrowRight size={15} strokeWidth={2} />
         </button>
         </motion.div>
 
-        {/* ── Secondary CTA: View Profile ─────────────────────────────── */}
+        {/* ── Secondary CTA: View profile ─────────────────────────────── */}
         <motion.div variants={itemV} style={{ width: '100%' }}>
         <button
           className="lx-press"
@@ -486,7 +486,7 @@ export default function AllWordsReviewedScreen({ totalWords, masteredWords, tota
             (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-lx-text-secondary)';
           }}
         >
-          View Profile
+          View profile
         </button>
         </motion.div>
       </motion.div>

@@ -84,7 +84,7 @@ export default function StepWelcome({ userName, onNext }: Props) {
             maxWidth:   '22rem',
           }}
         >
-          Start with 100 words, completely free — upgrade anytime for the full 800+ library.
+          Start with 100 words, free. Upgrade any time for all 800+.
         </p>
       </motion.div>
 
@@ -103,7 +103,7 @@ export default function StepWelcome({ userName, onNext }: Props) {
             minHeight:  56,
           }}
         >
-          Let&apos;s get started
+          Get started
         </button>
       </motion.div>
 

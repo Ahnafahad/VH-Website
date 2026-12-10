@@ -68,7 +68,7 @@ export default function DeadlineBanner() {
             lineHeight: 1.3,
           }}
         >
-          Your target date has passed.
+          Your study deadline has passed.
         </p>
         <p
           style={{
@@ -80,7 +80,7 @@ export default function DeadlineBanner() {
             lineHeight: 1.45,
           }}
         >
-          Update your deadline to get back on track.
+          Choose a new date to reset your daily target.
         </p>
       </div>
 

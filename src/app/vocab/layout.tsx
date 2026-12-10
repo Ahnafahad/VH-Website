@@ -8,7 +8,7 @@ import LexiWrapGate from '@/components/vocab/wrap/LexiWrapGate';
 
 export const metadata: Metadata = {
   title: 'LexiCore — VH Vocabulary',
-  description: 'Master 800+ words through smart flashcards, AI-powered quizzes, and daily practice.',
+  description: 'Learn 800+ words with flashcards, quizzes and daily practice.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

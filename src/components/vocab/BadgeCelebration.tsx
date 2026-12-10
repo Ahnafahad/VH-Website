@@ -100,7 +100,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
       onClick={onDismiss}
       aria-modal="true"
       role="dialog"
-      aria-label={`Achievement unlocked: ${badge.name}`}
+      aria-label={`Badge earned: ${badge.name}`}
       style={{
         position:        'fixed',
         inset:           0,
@@ -226,7 +226,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             display:       'block',
           }}
         >
-          {ultimate ? '✦  Ultimate Achievement  ✦' : 'Achievement Unlocked'}
+          {ultimate ? 'Top badge' : 'Badge earned'}
         </motion.span>
 
         {/* ── Badge name ──────────────────────────────────────────────── */}
@@ -327,7 +327,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               btn.style.borderColor = `color-mix(in srgb, ${accent} 22%, transparent)`;
             }}
           >
-            Collect
+            Continue
           </button>
         </motion.div>
 

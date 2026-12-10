@@ -382,7 +382,7 @@ function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
           className="py-12 text-center text-sm"
           style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
-          No rankings yet. Be the first!
+          No rankings yet.
         </p>
       )}
     </div>
@@ -609,7 +609,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                     className="text-sm"
                     style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", maxWidth: 220 }}
                   >
-                    Complete a full week to claim your place in history.
+                    Finish a full week to appear here.
                   </p>
                 </div>
               ) : (

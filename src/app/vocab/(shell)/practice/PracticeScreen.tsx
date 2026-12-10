@@ -832,7 +832,7 @@ export default function PracticeScreen({ data, dueCount = 0 }: { data: PracticeP
               fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             }}
           >
-            <span style={{ fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 700 }}>Start Practice</span>
+            <span style={{ fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 700 }}>Start practice</span>
             <span style={{ fontSize: lxFs('var(--lx-fs-caption)'), fontWeight: 500, opacity: 0.75 }}>
               {!showCta
                 ? (activeTab === 'unit' ? 'Select at least one theme' : 'Select at least one letter')

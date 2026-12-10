@@ -12,7 +12,7 @@ const SERIF = "var(--font-lexi-word), Georgia, serif";
 type Tab = 'top' | 'lifetime';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'top',      label: 'Top Run' },
+  { id: 'top',      label: 'Top run' },
   { id: 'lifetime', label: 'Lifetime' },
 ];
 
@@ -176,13 +176,13 @@ export default function MiniLeaderboard({
 
       {!loading && failed && (
         <p className="text-center text-xs" style={{ color: 'var(--color-lx-text-muted)', fontFamily: SANS }}>
-          Leaderboard unavailable right now.
+          Couldn't load the leaderboard.
         </p>
       )}
 
       {!loading && !failed && rows.length === 0 && (
         <p className="py-4 text-center text-sm" style={{ color: 'var(--color-lx-text-muted)', fontFamily: SANS }}>
-          No scores yet. Be the first!
+          No scores yet.
         </p>
       )}
 
