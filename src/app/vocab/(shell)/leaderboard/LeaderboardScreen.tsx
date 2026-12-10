@@ -468,9 +468,9 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
   useEffect(() => {
     const el = tab === 'weekly' ? myWeeklyRef.current : myAllTimeRef.current;
     if (el) {
-      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 350);
+      setTimeout(() => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }), 350);
     }
-  }, [tab]);
+  }, [tab, reduced]);
 
   // Group Hall of Fame by sessionLabel
   const hallGroups = useMemo(() => {

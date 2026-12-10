@@ -179,8 +179,6 @@ function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disa
             color:      b.color,
             opacity:    disabled ? 0.5 : 1,
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
           }}
         >
           {b.icon}

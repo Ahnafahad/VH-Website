@@ -178,7 +178,7 @@ function Section({ title, content, diagram, diagramAlt }: {
           color:      open ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
           margin:     0,
           lineHeight: 1.3,
-          transition: 'color 0.18s',
+          transition: 'color var(--lx-dur-quick) var(--lx-ease-out)',
         }}>
           {title}
         </h2>
