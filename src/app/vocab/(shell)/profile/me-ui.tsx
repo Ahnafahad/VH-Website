@@ -122,10 +122,10 @@ const rowBase: CSSProperties = {
 export function IconTile({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span aria-hidden style={{
-      width: 36, height: 36, flexShrink: 0, borderRadius: 10, background: 'var(--color-lx-elevated)',
+      width: 24, height: 24, flexShrink: 0,
       display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-lx-text-secondary)',
     }}>
-      <Icon size={18} strokeWidth={1.6} />
+      <Icon size={20} strokeWidth={1.5} />
     </span>
   );
 }

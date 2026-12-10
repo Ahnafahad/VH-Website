@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { signOut } from 'next-auth/react';
-import { Pencil, Check, X as XIcon, Trophy, TrendingUp, Settings as SettingsIcon, HelpCircle, LogOut } from 'lucide-react';
+import { Pencil, Check, X as XIcon, Trophy, TrendingUp, Settings as SettingsIcon, HelpCircle } from 'lucide-react';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import AnimatedNumber from '@/components/vocab/AnimatedNumber';
@@ -230,9 +230,17 @@ export default function ProfileScreen({ data }: { data: ProfileData }) {
         </RowGroup>
 
         {/* ══ 4. SIGN OUT ═════════════════════════════════════════════════ */}
-        <RowGroup>
-          <NavRow first chevron={false} icon={LogOut} label="Sign out" onClick={() => setSignOutConfirm(true)} />
-        </RowGroup>
+        <button
+          type="button"
+          className="lx-press"
+          onClick={() => setSignOutConfirm(true)}
+          style={{
+            display: 'block', width: '100%', minHeight: 48, background: 'transparent', border: 'none', cursor: 'pointer',
+            fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 500, color: 'var(--color-lx-text-secondary)',
+          }}
+        >
+          Sign out
+        </button>
       </motion.div>
 
       <BadgeSheet badge={selectedBadge} onClose={() => setSelectedBadge(null)} />

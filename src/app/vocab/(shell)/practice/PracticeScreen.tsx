@@ -455,10 +455,10 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
           className="lx-press"
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '1rem 1rem',
+            minWidth: 56, minHeight: 56, padding: '0 0.5rem',
             background: 'none', border: 'none', cursor: 'pointer',
-            borderLeft: '1px solid var(--color-lx-border)',
           }}
+          aria-label={selectionState === 'all' ? `Deselect all themes in ${unit.name}` : `Select all themes in ${unit.name}`}
           title={selectionState === 'all' ? 'Deselect all themes in this unit' : 'Select all themes in this unit'}
         >
           <UnitCheckbox state={selectionState} />
@@ -832,18 +832,18 @@ export default function PracticeScreen({ data, dueCount = 0 }: { data: PracticeP
             disabled={!showCta}
             className="lx-action lx-action-primary"
             style={{
-              width: '100%', minHeight: 56, flexDirection: 'column', gap: 2, opacity: showCta ? 1 : 0.5,
+              width: '100%', minHeight: 56, flexDirection: 'column', gap: 2, opacity: showCta ? 1 : 0.4,
               fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
             }}
           >
             <span style={{ fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 700 }}>Start practice</span>
-            <span style={{ fontSize: lxFs('var(--lx-fs-caption)'), fontWeight: 500, opacity: 0.75 }}>
-              {!showCta
-                ? (activeTab === 'unit' ? 'Select at least one theme' : 'Select at least one letter')
-                : activeTab === 'unit'
+            {showCta && (
+              <span style={{ fontSize: lxFs('var(--lx-fs-caption)'), fontWeight: 500, opacity: 0.75 }}>
+                {activeTab === 'unit'
                   ? `${selected.size} theme${selected.size !== 1 ? 's' : ''} · up to ${Math.min(totalSelectedWords, 20)} questions`
                   : `${selectedLetters.size} letter${selectedLetters.size !== 1 ? 's' : ''} · up to ${Math.min(totalLetterWords, 20)} questions`}
-            </span>
+              </span>
+            )}
           </button>
         </div>
       </LearnSheet>

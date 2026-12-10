@@ -37,7 +37,7 @@ const NODE_CUR = 36;  // current node diameter
 const RAIL = 48;      // rail column width
 
 const STATUS_NOTE: Partial<Record<ThemeWithStatus['status'], string>> = {
-  flashcards_done: 'Cards done',
+  flashcards_done: 'In progress',
   quiz_pending:    'Quiz pending',
 };
 
@@ -101,7 +101,7 @@ export default function StudyScreen({ data, letterIndex, dueCount = 0 }: Props) 
           No units available yet. Check back soon.
         </p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col">
           {data.units.map(unit => (
             <UnitSection
               key={unit.id}
@@ -146,11 +146,14 @@ function UnitSection({
 
   return (
     <section
-      style={{
+      style={isOpen && !fullyLocked ? {
         background: 'var(--color-lx-surface)',
         border: '1px solid var(--color-lx-border)',
         borderRadius: 18,
         overflow: 'hidden',
+        margin: '6px 0',
+      } : {
+        borderBottom: '1px solid var(--color-lx-border)',
       }}
     >
       <button
@@ -276,11 +279,6 @@ function PathNode({
                   }),
           }}
         >
-          {isCurrent && (
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M4.5 2.5v9l7-4.5z" fill="var(--color-lx-on-action)" />
-            </svg>
-          )}
           {!isCurrent && done && <LexiIcon path="study/theme-completed.svg" size={14} color="var(--color-lx-success)" />}
           {!isCurrent && !done && theme.locked && <LexiIcon path="study/theme-locked.svg" size={12} color="var(--color-lx-text-muted)" />}
         </span>
