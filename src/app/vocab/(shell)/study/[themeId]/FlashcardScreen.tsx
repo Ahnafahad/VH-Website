@@ -407,7 +407,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
       <div className="flex items-center justify-between">
         <button
           onClick={() => router.back()}
-          className="lx-press flex h-10 w-10 items-center justify-center rounded-full"
+          className="lx-press flex h-11 w-11 items-center justify-center rounded-full"
           style={{ background: 'var(--color-lx-elevated)' }}
           aria-label="Go back"
         >
@@ -425,9 +425,10 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
           </p>
         </div>
 
-        <div style={{ width: 40 }} /> {/* spacer */}
+        <div style={{ width: 44 }} /> {/* spacer */}
       </div>
       {saveBanner}
+      <p role="status" className="sr-only">{flipped ? 'Definition shown. Rate yourself.' : `Card ${index + 1} of ${data.words.length}: ${word.word}`}</p>
 
       {/* ── Progress bar ────────────────────────────────── */}
       <div className="overflow-hidden rounded-full" style={{ height: 3, background: 'var(--color-lx-elevated)' }}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { tablistKeyDown } from '@/hooks/useTablistKeys';
 import { motion } from 'framer-motion';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import type { PracticePageData, PracticeUnitItem } from '@/lib/vocab/practice-data';
@@ -22,6 +23,8 @@ function TabSwitcher({ active, onChange }: { active: PracticeTab; onChange: (t: 
   return (
     <div
       role="tablist"
+      aria-label="Practice by"
+      onKeyDown={tablistKeyDown}
       style={{
         display: 'flex', gap: 0,
         borderBottom: '1px solid var(--color-lx-border)',
@@ -33,6 +36,7 @@ function TabSwitcher({ active, onChange }: { active: PracticeTab; onChange: (t: 
           key={tab}
           role="tab"
           aria-selected={active === tab}
+          tabIndex={active === tab ? 0 : -1}
           onClick={() => { fb.play('select'); onChange(tab); }}
           className="lx-press"
           style={{

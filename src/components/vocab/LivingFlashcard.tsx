@@ -154,6 +154,18 @@ export default function LivingFlashcard({
     prevPrefsKey.current = prefsKey;
   }, [prefsKey, reduce]);
 
+  // Keep keyboard focus on the visible face: the face that held it becomes hidden when the card flips.
+  const flipMounted = useRef(false);
+  useEffect(() => {
+    if (!flipMounted.current) { flipMounted.current = true; return; }
+    const active = document.activeElement;
+    const lost = !active || active === document.body
+      || frontRef.current?.contains(active) || backRef.current?.contains(active);
+    if (!lost) return;
+    const id = requestAnimationFrame(() => (isFlipped ? backRef.current : frontRef.current)?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(id);
+  }, [isFlipped]);
+
   return (
     <div className="relative w-full" style={{ perspective: '2000px', flex: 1 }}>
       {/* Swipe drag wrapper — only active once flipped */}
@@ -213,7 +225,8 @@ export default function LivingFlashcard({
             ref={frontRef}
             role="button"
             tabIndex={0}
-            aria-label="Reveal definition"
+            aria-label={`Reveal definition of ${word.word}`}
+            inert={reduce && isFlipped}
             onClick={!isFlipped ? onFlip : undefined}
             onKeyDown={!isFlipped ? (e) => {
               if (e.key === ' ' || e.key === 'Enter') {
@@ -287,7 +300,10 @@ export default function LivingFlashcard({
           {/* ── BACK ──────────────────────────────────── */}
           <motion.div
             ref={backRef}
-            aria-label="Definition revealed"
+            role="group"
+            tabIndex={-1}
+            inert={reduce && !isFlipped}
+            aria-label={`Definition of ${word.word}`}
             animate={{ opacity: reduce ? (isFlipped ? 1 : 0) : 1 }}
             transition={{ duration: reduce ? 0.12 : 0 }}
             style={{

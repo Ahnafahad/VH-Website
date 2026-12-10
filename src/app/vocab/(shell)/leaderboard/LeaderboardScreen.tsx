@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { tablistKeyDown } from '@/hooks/useTablistKeys';
 import { motion, Variants, useInView } from 'framer-motion';
 import type { LeaderboardData, LeaderEntry, AllTimeEntry, HallEntry } from '@/lib/vocab/leaderboard-data';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -516,6 +517,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
         <div
           role="tablist"
           aria-label="Leaderboard views"
+          onKeyDown={tablistKeyDown}
           className="flex gap-0 rounded-xl p-1 md:max-w-sm"
           style={{ background: 'var(--color-lx-elevated)' }}
         >
@@ -524,6 +526,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
+              tabIndex={tab === t.id ? 0 : -1}
               aria-controls={`lx-tabpanel-${t.id}`}
               id={`lx-tab-${t.id}`}
               onClick={() => { if (tab !== t.id) { fb.play('tap'); setTab(t.id); } }}

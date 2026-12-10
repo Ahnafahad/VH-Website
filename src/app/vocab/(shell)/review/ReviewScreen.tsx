@@ -368,7 +368,7 @@ function ReviewSession({ words, onExit }: { words: ReviewWord[]; onExit: () => v
         <button
           onClick={onExit}
           className="lx-press"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', alignItems: 'center', gap: 4 }}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', alignItems: 'center', gap: 4, minHeight: 44, minWidth: 44 }}
         >
           <ArrowLeft size={16} />
           <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)') }}>Review</span>
@@ -405,7 +405,7 @@ function ReviewSession({ words, onExit }: { words: ReviewWord[]; onExit: () => v
             role="button"
             tabIndex={0}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleFlip(); } }}
-            aria-label={flipped ? 'Card revealed' : 'Tap to reveal definition'}
+            aria-label={flipped ? `${current.word}, definition shown` : `Reveal definition of ${current.word}`}
             className="lx-press lx-press-lg"
             style={{
               background: C.surface, border: `1px solid ${C.border}`,

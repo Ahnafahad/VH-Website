@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { tablistKeyDown } from '@/hooks/useTablistKeys';
 import { motion } from 'framer-motion';
 import { SPRING } from '@/lib/vocab/motion';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -139,6 +140,7 @@ export default function MiniLeaderboard({
       <div
         role="tablist"
         aria-label="Leaderboard views"
+        onKeyDown={tablistKeyDown}
         className="flex gap-0 rounded-xl p-1 mb-3"
         style={{ background: 'var(--color-lx-elevated)' }}
       >
@@ -147,6 +149,7 @@ export default function MiniLeaderboard({
             key={t.id}
             role="tab"
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             aria-controls={`lx-mini-tabpanel-${t.id}`}
             id={`lx-mini-tab-${t.id}`}
             onClick={() => { if (tab !== t.id) { fb.play('tap'); setTab(t.id); } }}
