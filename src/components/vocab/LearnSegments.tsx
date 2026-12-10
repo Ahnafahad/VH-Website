@@ -89,7 +89,6 @@ export function LearnSegments({ active, dueCount = 0 }: { active: LearnSegment; 
             {s.label}
             {s.id === 'review' && dueCount > 0 && (
               <span
-                aria-label={`${dueCount} due`}
                 style={{
                   minWidth: 20, padding: '1px 6px', borderRadius: 99, textAlign: 'center',
                   fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 700, lineHeight: 1.5,
@@ -100,6 +99,7 @@ export function LearnSegments({ active, dueCount = 0 }: { active: LearnSegment; 
                 }}
               >
                 {dueCount}
+                <span className="sr-only"> due</span>
               </span>
             )}
           </Link>

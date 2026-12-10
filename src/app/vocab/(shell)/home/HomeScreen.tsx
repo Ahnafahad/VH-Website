@@ -21,6 +21,7 @@ import { dhakaHour } from '@/lib/vocab/dhaka-time';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { LMark } from '@/components/vocab/onboarding/L';
 import { lxFs } from '@/lib/vocab/ui';
+import { useLxDialog } from '@/hooks/useLxDialog';
 import { staggerDelay, riseIn, modalMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 
 const STREAK_SEEN_KEY = 'lx-streak-seen';
@@ -327,6 +328,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
 function ActivationWelcome({ firstName, reduce, onDone }: {
   firstName: string; reduce: boolean; onDone: () => void;
 }) {
+  const ref = useLxDialog<HTMLDivElement>(true, onDone);
   return (
     <motion.div
       {...scrimMotion}
@@ -340,8 +342,13 @@ function ActivationWelcome({ firstName, reduce, onDone }: {
     >
       <motion.div
         {...modalMotion(reduce)}
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Welcome"
+        tabIndex={-1}
         onClick={e => e.stopPropagation()}
-        className="flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl px-6 py-8 text-center"
+        className="flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl px-6 py-8 text-center outline-none"
         style={{ background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)' }}
       >
         <LMark size={44} />

@@ -19,8 +19,10 @@ export function useLxDialog<T extends HTMLElement>(open: boolean, onClose: () =>
       const f = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)];
       if (!f.length) return;
       const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      const at = document.activeElement;
+      // Focus on the panel itself (it is tabindex=-1) or outside it counts as the edge.
+      if (e.shiftKey && (at === first || at === el || !el.contains(at))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || !el.contains(at))) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); opener?.focus?.({ preventScroll: true }); };
