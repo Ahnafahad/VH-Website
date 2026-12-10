@@ -239,6 +239,7 @@ function RepairQuiz({ sessionPromise, onDone }: {
   const [index, setIndex]     = useState(0);
   const [picked, setPicked]   = useState<string | null>(null);
   const [result, setResult]   = useState<{ isCorrect: boolean; correctLetter: string; explanation: string } | null>(null);
+  const [answerError, setAnswerError] = useState(false);
   const correctRef = useRef(0);
   const reduce = useLxReducedMotion();
 
@@ -284,17 +285,25 @@ function RepairQuiz({ sessionPromise, onDone }: {
   async function choose(opt: QuizQuestion['options'][number]) {
     if (picked || !session) return;
     setPicked(opt.letter);
-    const res = await fetch('/api/vocab/quiz/answer', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        sessionId:  session.sessionId,
-        questionId: q.id,
-        ...(byLetter ? { selectedLetter: opt.letter } : { selectedWordId: opt.wordId }),
-      }),
-    });
-    const data = await res.json() as { isCorrect: boolean; correctLetter: string; explanation: string };
-    if (data.isCorrect) correctRef.current += 1;
-    setResult(data);
+    setAnswerError(false);
+    try {
+      const res = await fetch('/api/vocab/quiz/answer', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId:  session.sessionId,
+          questionId: q.id,
+          ...(byLetter ? { selectedLetter: opt.letter } : { selectedWordId: opt.wordId }),
+        }),
+      });
+      if (!res.ok) throw new Error('answer failed');
+      const data = await res.json() as { isCorrect: boolean; correctLetter: string; explanation: string };
+      if (data.isCorrect) correctRef.current += 1;
+      setResult(data);
+    } catch {
+      // A failed request must not leave every option disabled: let them pick again.
+      setPicked(null);
+      setAnswerError(true);
+    }
   }
 
   function next() {
@@ -352,6 +361,12 @@ function RepairQuiz({ sessionPromise, onDone }: {
           );
         })}
       </div>
+
+      {answerError && !result && (
+        <p role="alert" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.85rem'), color: 'var(--color-lx-danger)', margin: 0 }}>
+          Couldn&rsquo;t check that answer. Check your connection and tap it again.
+        </p>
+      )}
 
       {result && (
         <div className="mt-auto flex flex-col gap-4">
