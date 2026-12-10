@@ -13,6 +13,10 @@ import { T, SPRING, staggerDelay, riseIn, cardEnter, useLxReducedMotion } from '
 
 // ─── Medal colours ────────────────────────────────────────────────────────────
 
+const fmtPts = (n: number) => n >= 1_000_000
+  ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+  : n.toLocaleString();
+
 const MEDAL = {
   1: { ring: 'var(--color-lx-accent-gold)',   label: 'GOLD'   },
   2: { ring: 'var(--color-lx-accent-silver)', label: 'SILVER' },
@@ -116,7 +120,7 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         }}
       >
-        {points.toLocaleString()}
+        {fmtPts(points)}
       </span>
     </motion.button>
   );
@@ -195,7 +199,7 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
             className="shrink-0 tabular-nums text-sm font-semibold"
             style={{ color: HALL_COLORS[e.rank] ?? 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            {e.points.toLocaleString()} <span style={{ color: 'var(--color-lx-text-muted)', fontWeight: 400 }}>pts</span>
+            {fmtPts(e.points)} <span style={{ color: 'var(--color-lx-text-muted)', fontWeight: 400 }}>pts</span>
           </span>
         </div>
       ))}
