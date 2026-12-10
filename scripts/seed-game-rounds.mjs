@@ -1,6 +1,6 @@
 /**
  * seed-game-rounds.mjs
- * Seeds Word Hunt daily rounds from scripts/data/vocab-game-rounds/rounds-{a,b,c}.json
+ * Seeds Word Hunt daily rounds from scripts/data/vocab-game-rounds/rounds-{a,b,c,d}.json
  * into vocab_game_rounds. Upserts by round_date.
  *
  * Run (Windows PowerShell, from vh-website/):
@@ -27,7 +27,7 @@ const client = createClient({
 });
 
 const FIRST_DATE = '2026-07-19';
-const LAST_DATE  = '2027-01-01';
+const LAST_DATE  = '2027-03-31';
 
 const REQUIRED_STRING_FIELDS = [
   'date', 'word', 'intendedMeaning', 'definition', 'wordType', 'tone', 'topic',
@@ -40,7 +40,7 @@ function fail(msg) { console.error(`✗ ${msg}`); process.exitCode = 1; }
 // ── Load + merge ──────────────────────────────────────────────────────────────
 
 const rounds = [];
-for (const part of ['a', 'b', 'c']) {
+for (const part of ['a', 'b', 'c', 'd']) {
   const p = resolve(__dirname, 'data', 'vocab-game-rounds', `rounds-${part}.json`);
   if (!existsSync(p)) { fail(`missing file: ${p}`); continue; }
   const arr = JSON.parse(readFileSync(p, 'utf8'));
