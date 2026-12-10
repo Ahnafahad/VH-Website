@@ -169,7 +169,7 @@ function buildRows(data: HomeData): RowSpec[] {
       href: '/vocab/review?start=1',
     });
   }
-  rows.push({ key: 'hunt', title: 'Daily Word Hunt', hint: 'Play', href: '/vocab/games/word-hunt' });
+  rows.push({ key: 'hunt', title: 'Daily Word Hunt', href: '/vocab/games/word-hunt' });
   return rows.slice(0, 2);
 }
 

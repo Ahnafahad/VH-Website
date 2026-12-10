@@ -89,7 +89,7 @@ export function LearnSegments({ active, dueCount = 0 }: { active: LearnSegment; 
             }}
           >
             {s.label}
-            {s.id === 'review' && dueCount > 0 && (
+            {s.id === 'review' && active !== 'review' && dueCount > 0 && (
               <span
                 aria-label={`${dueCount} due`}
                 style={{

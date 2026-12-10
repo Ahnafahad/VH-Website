@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * Play tab: three calm cards. Each has a 3D cover, a title, one line of status
- * and one play button (crimson is reserved for play). Past Word Hunt rounds sit
+ * Play tab: one featured card (today's Word Hunt, the only crimson button) and
+ * two quiet rows. Each has a 3D cover, a title and one line of status. Past Word Hunt rounds sit
  * one tap down, collapsed.
  */
 
@@ -42,17 +42,19 @@ function formatRowDate(dateStr: string): { day: string; weekday: string } {
 // ─── One game card ────────────────────────────────────────────────────────────
 
 function GameCard({
-  index, cover, title, status, cta, onPlay,
+  index, cover, title, status, cta, onPlay, featured = false,
 }: {
-  index:  number;
-  cover:  string;
-  title:  string;
-  status: string;
-  cta:    string;
-  onPlay: () => void;
+  index:     number;
+  cover:     string;
+  title:     string;
+  status:    string;
+  cta:       string;
+  onPlay:    () => void;
+  featured?: boolean;
 }) {
   const reduced = useLxReducedMotion();
   const fb = useVocabFeedback();
+  const size = featured ? 92 : 56;
   return (
     <motion.button
       {...riseIn(reduced, staggerDelay(index))}
@@ -60,17 +62,21 @@ function GameCard({
       className="lx-press lx-press-lg"
       onClick={() => { fb.play('tap'); onPlay(); }}
       aria-label={`${title}. ${status}. ${cta}`}
-      style={{
+      style={featured ? {
         display: 'flex', alignItems: 'center', gap: 16, width: '100%', textAlign: 'left',
         padding: '16px 18px 16px 12px', cursor: 'pointer', font: 'inherit',
         background: 'var(--color-lx-surface)', border: '1px solid var(--color-lx-border)', borderRadius: 20,
+      } : {
+        display: 'flex', alignItems: 'center', gap: 14, width: '100%', textAlign: 'left', minHeight: 72,
+        padding: '8px 4px', cursor: 'pointer', font: 'inherit',
+        background: 'transparent', border: 'none', borderTop: '1px solid var(--color-lx-border)',
       }}
     >
-      <LexiRender name={cover} size={180} width={92} height={92} loading="eager" style={{ flexShrink: 0 }} />
+      <LexiRender name={cover} size={180} width={size} height={size} loading="eager" style={{ flexShrink: 0 }} />
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
         <span style={{
           fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, lineHeight: 1.1,
-          fontSize: lxFs('var(--lx-fs-heading)'), color: 'var(--color-lx-text-primary)',
+          fontSize: lxFs(featured ? 'var(--lx-fs-heading)' : 'var(--lx-fs-body)'), color: 'var(--color-lx-text-primary)',
         }}>
           {title}
         </span>
@@ -80,14 +86,19 @@ function GameCard({
         }}>
           {status}
         </span>
-        <span aria-hidden style={{
-          marginTop: 8, minHeight: 44, padding: '0 22px', display: 'inline-flex', alignItems: 'center',
-          borderRadius: 22, background: 'var(--color-lx-accent-red)', color: 'var(--color-lx-on-accent)',
-          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 650,
-        }}>
-          {cta}
-        </span>
+        {featured && (
+          <span aria-hidden style={{
+            marginTop: 8, minHeight: 44, padding: '0 22px', display: 'inline-flex', alignItems: 'center',
+            borderRadius: 22, background: 'var(--color-lx-accent-red)', color: 'var(--color-lx-on-accent)',
+            fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 650,
+          }}>
+            {cta}
+          </span>
+        )}
       </span>
+      {!featured && (
+        <ChevronRight size={18} strokeWidth={1.6} aria-hidden style={{ color: 'var(--color-lx-text-muted)', flexShrink: 0 }} />
+      )}
     </motion.button>
   );
 }
@@ -211,7 +222,7 @@ export default function GamesHubScreen() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <GameCard
-          index={0} cover="cover/word-hunt" title="Word Hunt"
+          index={0} featured cover="cover/word-hunt" title="Word Hunt"
           status={huntLine} cta={huntCta}
           onPlay={() => navigate('/vocab/games/word-hunt')}
         />
