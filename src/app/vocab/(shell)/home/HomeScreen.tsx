@@ -248,16 +248,17 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
       {/* Header: greeting and one compact streak/points chip */}
       <motion.div
         {...riseIn(reduced)}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
+        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
       >
-        <div style={{ minWidth: 0 }}>
+        <div style={{ minWidth: 0, flex: '1 1 9rem' }}>
           <p style={{ margin: '0 0 4px', fontFamily: UI_FONT, fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-muted)' }}>
             {greeting()}
           </p>
           <h1 style={{
             fontFamily: WORD_FONT, fontSize: lxFs('var(--lx-fs-display)'), lineHeight: 1, fontWeight: 700, fontStyle: 'italic',
             color: 'var(--color-lx-text-primary)', letterSpacing: '-0.01em', margin: 0,
-            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            overflow: 'hidden', overflowWrap: 'anywhere',
+            display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
           }}>
             {firstName}
           </h1>

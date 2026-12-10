@@ -248,7 +248,7 @@ function PathNode({
   const cta = theme.status === 'not_started' ? 'Start' : done ? 'Review' : 'Continue';
 
   return (
-    <li style={{ display: 'grid', gridTemplateColumns: `${RAIL}px 1fr`, alignItems: 'stretch' }}>
+    <li style={{ display: 'grid', gridTemplateColumns: `${RAIL}px minmax(0, 1fr)`, alignItems: 'stretch' }}>
       {/* Rail: connector above, node, connector below */}
       <div aria-hidden style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {hasPrev && (
@@ -294,7 +294,7 @@ function PathNode({
           onClick={() => { if (!theme.locked) { fb.play('tap'); onOpen(); } }}
           className="lx-press lx-press-lg"
           style={{
-            width: '100%', minHeight: isCurrent ? 64 : 60, display: 'flex', alignItems: 'center', gap: 12,
+            width: '100%', minHeight: isCurrent ? 64 : 60, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12,
             padding: isCurrent ? '0.75rem 0.75rem 0.75rem 1rem' : '0.5rem 0.5rem 0.5rem 1rem',
             textAlign: 'left', cursor: theme.locked ? 'default' : 'pointer',
             borderRadius: 14,
@@ -304,10 +304,10 @@ function PathNode({
             opacity: theme.locked ? 0.45 : 1,
           }}
         >
-          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ flex: '1 1 8rem', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span
               style={{
-                fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), lineHeight: 1.3,
+                fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), lineHeight: 1.3, overflowWrap: 'break-word', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical',
                 fontWeight: isCurrent ? 700 : 600,
                 color: done || isCurrent ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
               }}

@@ -102,6 +102,7 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
             color:      'var(--color-lx-text-primary)',
             maxWidth:   '100%',
             overflow:   'hidden',
+            overflowWrap: 'anywhere',
             display:    '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
@@ -121,7 +122,9 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
           color:      isMe ? 'var(--color-lx-text-primary)' : m.ring,
         }}
       >
-        {points.toLocaleString()}
+        {points >= 1_000_000
+          ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(points)
+          : points.toLocaleString()}
         <span
           className="ml-1 text-xs font-normal"
           style={{ color: 'var(--color-lx-text-muted)' }}
