@@ -28,9 +28,10 @@ Tool quirk: in this sandbox, big heredocs in Bash were sometimes refused; use th
 - SRS steps and per-exam deadline cap now in flashcard rate, practice rate and quiz answer (`srs/advance.ts`).
 - Per-user zones: Word Hunt guess/revise, home weekly count, wrap activity buckets (offset), check-streaks cron.
 - UI (all flagged): email-OTP form on sign-in (`NEXT_PUBLIC_LEXICORE_EMAIL_OTP`), leaderboard segment switcher + nickname (multi-exam flag), enrichment block on the card back, offline hub `/vocab/offline` (download, offline study, sync) with `NEXT_PUBLIC_LEXICORE_OFFLINE`, shell-level outbox flush, SW background-sync message and offline shell cache rule.
+- Upgrade page `/vocab/upgrade` (flag LEXICORE_MULTI_EXAM, 404 when off; old UpgradeModal flow untouched): plans and providers from payments/config.ts (regional provider plus Stripe if enabled), states loading/error/already-unlimited/return (success polls for the webhook). Not exercised in a browser.
 
 ## Next
-- Upgrade page UI for payments; run E2E on a live server; ai_tokens_used for other LLM call sites.
+- Run E2E on a live server; ai_tokens_used for other LLM call sites.
 - Verify on real devices: offline shell caching (`/vocab/offline` must be visited once online), Background Sync (not on iOS), Apple form_post cookies.
 - Exam context for `isUnlimited` in quota routes (scoped entitlements count globally there); remaining security Lows L2, L3, L5.
 - Client flags to set with the server flags: NEXT_PUBLIC_LEXICORE_EMAIL_OTP, NEXT_PUBLIC_LEXICORE_OFFLINE. Not exercised in a browser here (tsc/eslint/unit tests only).
