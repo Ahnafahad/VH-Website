@@ -11,7 +11,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronRight, SlidersHorizontal, X } from 'lucide-react';
-import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { lxFs, LX_Z, SANS, SERIF } from '@/lib/vocab/ui';
 import { useLxDialog } from '@/hooks/useLxDialog';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -19,8 +19,6 @@ import { sheetMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion
 import type { LetterSummary } from '@/lib/vocab/letter-data';
 import SyllabusFilterRow from '@/components/vocab/SyllabusFilterRow';
 
-const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
-const SERIF = "var(--font-lexi-word), Georgia, serif";
 
 export type LearnSegment = 'path' | 'review' | 'practice';
 
@@ -134,7 +132,7 @@ function SheetBody({
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
       style={{
         position: 'fixed', inset: 0, zIndex: LX_Z.sheet,
-        background: 'rgb(8 8 7 / 0.6)',
+        background: 'var(--color-lx-scrim)',
         display: 'flex', alignItems: 'flex-end',
       }}
     >

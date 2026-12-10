@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { motion, Variants, useInView } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import type { LeaderboardData, LeaderEntry, AllTimeEntry, HallEntry } from '@/lib/vocab/leaderboard-data';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import PublicProfileSheet from '@/components/vocab/PublicProfileSheet';
@@ -150,7 +150,6 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
   // rank movement indicator
   const moved = prevRank != null && prevRank !== rank;
   const movedUp = moved && prevRank > rank;
-  const movedDown = moved && prevRank < rank;
   return (
     <motion.button
       ref={rowRef}

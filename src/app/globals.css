@@ -27,6 +27,7 @@
   /* LexiCore Design Tokens */
   --color-lx-base:              #0E0E0D;
   --color-lx-surface:           #191817;
+  --color-lx-scrim:             rgb(8 8 7 / 0.65);
   --color-lx-elevated:          #242321;
   --color-lx-accent-red:        #C4303E;
   --color-lx-accent-gold:       #D9A441;

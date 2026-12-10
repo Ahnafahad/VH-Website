@@ -14,12 +14,11 @@ import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 import { LexiBadge } from '@/components/vocab/LexiAsset';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { useLxDialog } from '@/hooks/useLxDialog';
-import { lxFs, LX_Z } from '@/lib/vocab/ui';
+import { lxFs, LX_Z, SANS, SERIF } from '@/lib/vocab/ui';
 import { riseIn, scrimMotion, sheetMotion, useLxReducedMotion } from '@/lib/vocab/motion';
 import type { BadgeRow } from './profile-data';
 
-export const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
-export const SERIF = "var(--font-lexi-word), Georgia, serif";
+export { SANS, SERIF };
 
 export const ME_HOME = '/vocab/profile';
 
@@ -226,7 +225,7 @@ export function BottomSheet({
           <motion.div
             {...scrimMotion}
             onClick={onClose}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(7,7,9,0.7)', zIndex: LX_Z.modal }}
+            style={{ position: 'fixed', inset: 0, background: 'var(--color-lx-scrim)', zIndex: LX_Z.modal }}
           />
           <motion.div
             ref={ref}

@@ -6,7 +6,7 @@ import { getLetterIndex }   from '@/lib/vocab/letter-data';
 import { db, users }        from '@/lib/db';
 import { eq }               from 'drizzle-orm';
 import StudyScreen          from './StudyScreen';
-import { getDueCount }      from '../review/due-count';
+import { getDueCount }      from '@/lib/vocab/due-count';
 
 export default async function StudyPage() {
   const session = await getServerSession(authOptions);
