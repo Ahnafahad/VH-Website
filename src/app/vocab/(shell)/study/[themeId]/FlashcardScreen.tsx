@@ -68,13 +68,13 @@ function SessionComplete({
           <h2
             style={{
               fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize: lxFs('2rem'),
+              fontSize: lxFs('var(--lx-fs-display)'),
               fontWeight: 700,
               fontStyle: 'italic',
               color: 'var(--color-lx-text-primary)',
             }}
           >
-            Deck Complete
+            Deck complete
           </h2>
           <p className="text-sm" style={{ color: 'var(--color-lx-text-secondary)' }}>
             {themeName}
@@ -97,7 +97,7 @@ function SessionComplete({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('2rem'), fontWeight: 700, color: 'var(--color-lx-text-primary)' }}>
+            <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, color: 'var(--color-lx-text-primary)' }}>
               {pct}%
             </span>
           </div>
@@ -109,7 +109,7 @@ function SessionComplete({
           className="flex w-full gap-3"
         >
           {[
-            { label: 'Got It',   count: gotIt,  color: 'var(--color-lx-success)' },
+            { label: 'Got it',   count: gotIt,  color: 'var(--color-lx-success)' },
             { label: 'Unsure',   count: unsure, color: 'var(--color-lx-warning)' },
             { label: 'Missed',   count: missed, color: 'var(--color-lx-danger)' },
           ].map(s => (
@@ -117,7 +117,7 @@ function SessionComplete({
               className="flex flex-1 flex-col items-center gap-1 rounded-xl py-3"
               style={{ background: 'var(--color-lx-surface)', border: '1px solid var(--color-lx-border)' }}
             >
-              <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('1.75rem'), fontWeight: 700, color: s.color }}>
+              <span style={{ fontFamily: "var(--font-lexi-word), Georgia, serif", fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, color: s.color }}>
                 {s.count}
               </span>
               <span className="text-xs" style={{ color: 'var(--color-lx-text-muted)' }}>{s.label}</span>
@@ -135,14 +135,14 @@ function SessionComplete({
             className="lx-press flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-semibold"
             style={{ background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            Take the Quiz →
+            Start quiz
           </button>
           <button
             onClick={onReview}
             className="lx-press flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-medium"
             style={{ background: 'var(--color-lx-elevated)', color: 'var(--color-lx-text-secondary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            <RotateCcw size={15} /> Review Again
+            <RotateCcw size={15} /> Review again
           </button>
         </motion.div>
       </div>
@@ -155,7 +155,7 @@ function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disa
   const btns: { rating: Rating; label: string; icon: React.ReactNode; color: string; bg: string }[] = [
     { rating: 'missed_it', label: 'Missed',  icon: <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />, color: 'var(--color-lx-danger)', bg: 'color-mix(in srgb, var(--color-lx-danger) 12%, var(--color-lx-surface))' },
     { rating: 'unsure',    label: 'Unsure',  icon: <LexiArtwork path="flashcards/unsure.svg" width={28} height={28} />, color: 'var(--color-lx-warning)', bg: 'rgba(243,156,18,0.12)' },
-    { rating: 'got_it',    label: 'Got It',  icon: <LexiArtwork path="flashcards/got-it.svg" width={28} height={28} />, color: 'var(--color-lx-success)', bg: 'rgba(46,204,113,0.12)' },
+    { rating: 'got_it',    label: 'Got it',  icon: <LexiArtwork path="flashcards/got-it.svg" width={28} height={28} />, color: 'var(--color-lx-success)', bg: 'rgba(46,204,113,0.12)' },
   ];
 
   return (
@@ -179,8 +179,6 @@ function RatingButtons({ onRate, disabled }: { onRate: (r: Rating) => void; disa
             color:      b.color,
             opacity:    disabled ? 0.5 : 1,
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
           }}
         >
           {b.icon}
@@ -199,6 +197,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
   const reduce      = useLxReducedMotion();
   // Ratings whose save failed. Retried only when the user taps Retry (flashcard rate is not safe to replay).
   const [unsaved, setUnsaved]   = useState<{ url: string; body: Record<string, unknown> }[]>([]);
+  const [expired, setExpired] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
   const [index,     setIndex]     = useState(data.currentIndex);
@@ -310,6 +309,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
       postWithRetry('/api/vocab/practice/rate', body)
         .then(async r => {
           if (await limitKindOf(r)) { setLimitHit(true); return; }
+          if (r.status === 401) setExpired(true);
           if (!r.ok) throw new Error('rate failed');
         })
         .catch(() => setUnsaved(u => [...u, { url: '/api/vocab/practice/rate', body }]));
@@ -323,6 +323,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(async (res) => {
         if (await limitKindOf(res)) { setLimitHit(true); return true; }
+        if (res.status === 401) setExpired(true);
         if (!res.ok) throw new Error('rate failed');
         if (body.isLast) {
           const d = await res.json() as { earnedBadges?: { id: string; name: string; description: string; category: 'short_term' | 'mid_term' | 'long_term' | 'ultimate' }[] };
@@ -353,11 +354,14 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
   };
 
   const saveBanner = unsaved.length > 0 && (
-    <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-danger)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.8125rem'), fontWeight: 500 }}>
-      {unsaved.length === 1 ? "Couldn't save 1 rating." : `Couldn't save ${unsaved.length} ratings.`}{' '}
+    <p role="alert" style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(88px + env(safe-area-inset-bottom))', zIndex: 60, margin: 0, padding: '0.6rem 0.9rem', borderRadius: 12, textAlign: 'center', background: 'var(--color-lx-elevated)', border: '1px solid var(--color-lx-border)', color: 'var(--color-lx-danger)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 500 }}>
+      {expired
+        ? <>You were signed out, so {unsaved.length === 1 ? '1 rating' : `${unsaved.length} ratings`} didn&apos;t save.{' '}
+            <a href={`/auth/signin?callbackUrl=${encodeURIComponent(window.location.pathname)}`} style={{ color: 'var(--color-lx-danger)', textDecoration: 'underline' }}>Sign in again</a></>
+        : <>{unsaved.length === 1 ? "Couldn't save 1 rating." : `Couldn't save ${unsaved.length} ratings.`}{' '}
       <button onClick={() => void retryUnsaved()} disabled={retrying} style={{ color: 'var(--color-lx-danger)', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
-        {retrying ? 'Retrying…' : 'Retry'}
-      </button>
+        {retrying ? 'Trying again…' : 'Try again'}
+      </button></>}
     </p>
   );
 
@@ -407,7 +411,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
       <div className="flex items-center justify-between">
         <button
           onClick={() => router.back()}
-          className="lx-press flex h-10 w-10 items-center justify-center rounded-full"
+          className="lx-press flex h-11 w-11 items-center justify-center rounded-full"
           style={{ background: 'var(--color-lx-elevated)' }}
           aria-label="Go back"
         >
@@ -425,9 +429,10 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
           </p>
         </div>
 
-        <div style={{ width: 40 }} /> {/* spacer */}
+        <div style={{ width: 44 }} /> {/* spacer */}
       </div>
       {saveBanner}
+      <p role="status" className="sr-only">{flipped ? 'Definition shown. Rate yourself.' : `Card ${index + 1} of ${data.words.length}: ${word.word}`}</p>
 
       {/* ── Progress bar ────────────────────────────────── */}
       <div className="overflow-hidden rounded-full" style={{ height: 3, background: 'var(--color-lx-elevated)' }}>
@@ -467,7 +472,7 @@ export default function FlashcardScreen({ data, onTakeQuiz }: { data: FlashcardS
             className="text-center text-xs"
             style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            Tap the card to reveal — then rate yourself
+            Tap the card to see the definition, then rate it
           </motion.p>
         )}
       </div>

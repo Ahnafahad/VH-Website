@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronDown, GraduationCap } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import DemoModal from './DemoModal';
 import { LexiArtwork } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { SubHeader } from '../profile/me-ui';
 import { T, riseIn, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Section data ─────────────────────────────────────────────────────────────
@@ -91,7 +91,7 @@ You study theme by theme. Once you've completed flashcards for a theme, a quiz u
   },
   {
     title: 'Letters (A–Z)',
-    content: `The "By Letter" tab lets you browse and practice words alphabetically.
+    content: `In Learn, open Practice and choose By Letter to work through words alphabetically.
 
 Each letter card shows how many words start with that letter, and your mastery percentage for those words.
 
@@ -128,7 +128,7 @@ Stronger mastery ratings earn more points. Consistent daily activity earns strea
 • Long-term — deep mastery milestones (e.g. The 800 Club, Review Legend)
 • Ultimate — rare achievements for exceptional performance (Word Sovereign, Immortal)
 
-Visit your Profile to see all badges, your progress toward each, and the dates you earned them.`,
+Open Me to see all badges, your progress toward each, and the dates you earned them.`,
   },
   {
     title: 'Free plan and unlimited access',
@@ -173,12 +173,12 @@ function Section({ title, content, diagram, diagramAlt }: {
       >
         <h2 style={{
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-          fontSize:   lxFs('1.05rem'),
+          fontSize:   lxFs('var(--lx-fs-title)'),
           fontWeight: 600,
           color:      open ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
           margin:     0,
           lineHeight: 1.3,
-          transition: 'color 0.18s',
+          transition: 'color var(--lx-dur-quick) var(--lx-ease-out)',
         }}>
           {title}
         </h2>
@@ -202,7 +202,7 @@ function Section({ title, content, diagram, diagramAlt }: {
                   marginBottom:   '1rem',
                   padding:        '0.75rem 0',
                   borderRadius:   12,
-                  background:     'rgba(255,255,255,0.025)',
+                  background:     'var(--color-lx-surface)',
                 }}>
                   <LexiArtwork
                     path={diagram}
@@ -213,7 +213,7 @@ function Section({ title, content, diagram, diagramAlt }: {
                     style={{
                       maxWidth:  280,
                       width:     '100%',
-                      opacity:   0.85,
+                      
                     }}
                   />
                 </div>
@@ -224,7 +224,7 @@ function Section({ title, content, diagram, diagramAlt }: {
                   key={i}
                   style={{
                     fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                    fontSize:   lxFs('0.82rem'),
+                    fontSize:   lxFs('var(--lx-fs-small)'),
                     color:      'var(--color-lx-text-secondary)',
                     lineHeight: 1.75,
                     margin:     i > 0 ? '0.75rem 0 0' : 0,
@@ -244,134 +244,40 @@ function Section({ title, content, diagram, diagramAlt }: {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export default function HelpScreen() {
-  const router = useRouter();
   const [tourOpen, setTourOpen] = useState(false);
   const reduced = useLxReducedMotion();
 
   return (
-    <div className="px-5 pt-10 pb-16 md:px-8 md:pt-12 md:max-w-2xl md:mx-auto md:w-full">
-      {/* Header */}
-      <div style={{ marginBottom: '2rem' }}>
-        <button
-          className="lx-press"
-          onClick={() => router.back()}
-          style={{
-            display:        'flex',
-            alignItems:     'center',
-            gap:            6,
-            background:     'none',
-            border:         'none',
-            cursor:         'pointer',
-            fontFamily:     "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:       lxFs('0.7rem'),
-            fontWeight:     500,
-            letterSpacing:  '0.1em',
-            textTransform:  'uppercase',
-            color:          'var(--color-lx-text-muted)',
-            marginBottom:   '1.5rem',
-            padding:        0,
-          }}
-        >
-          <ChevronLeft size={14} />
-          Back
-        </button>
-
-        <motion.div {...riseIn(reduced)}>
-          <p style={{
-            fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:      lxFs('0.58rem'),
-            fontWeight:    600,
-            letterSpacing: '0.2em',
-            textTransform: 'uppercase',
-            color:         'var(--color-lx-text-secondary)',
-            marginBottom:  8,
-          }}>
-            Help & Guides
-          </p>
-          <h1 style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('clamp(2rem, 5vw, 2.75rem)'),
-            fontWeight: 700,
-            fontStyle:  'italic',
-            color:      'var(--color-lx-text-primary)',
-            lineHeight: 1,
-            margin:     '0 0 8px',
-          }}>
-            How LexiCore works
-          </h1>
-          <p style={{
-            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:   lxFs('0.78rem'),
-            color:      'var(--color-lx-text-muted)',
-            margin:     0,
-            lineHeight: 1.6,
-          }}>
-            Everything you need to know about flashcards, quizzes, SRS, and badges.
-          </p>
-        </motion.div>
-      </div>
-
-      {/* Divider */}
-      <motion.div
-        initial={{ scaleX: 0, originX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ ...T.base, delay: 0.08 }}
-        style={{ height: 1, background: 'var(--color-lx-border)', marginBottom: '0.5rem' }}
-      />
-
-      {/* Tour hero */}
-      <div
-        className="mb-6 flex items-center gap-4 rounded-2xl p-5"
+    <div className="px-5 pt-6 pb-16 md:px-8 md:pt-10 md:max-w-2xl md:mx-auto md:w-full">
+      <SubHeader title="Help" />
+      <motion.p
+        {...riseIn(reduced)}
         style={{
-          background: 'var(--color-lx-surface)',
-          border: '1px solid var(--color-lx-border)',
+          fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
+          fontSize:   lxFs('var(--lx-fs-small)'),
+          color:      'var(--color-lx-text-muted)',
+          margin:     '0 0 12px',
+          lineHeight: 1.6,
         }}
       >
-        <div
-          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full"
-          style={{
-            background: 'var(--color-lx-elevated)',
-            color: 'var(--color-lx-text-secondary)',
-          }}
-        >
-          <GraduationCap size={20} />
-        </div>
-        <div className="flex flex-1 flex-col gap-1">
-          <span
-            style={{
-              fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize: lxFs('1.05rem'),
-              fontWeight: 600,
-              fontStyle: 'italic',
-              color: 'var(--color-lx-text-primary)',
-            }}
-          >
-            Want a guided tour?
-          </span>
-          <span
-            style={{
-              fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-              fontSize: lxFs('0.68rem'),
-              color: 'var(--color-lx-text-muted)',
-            }}
-          >
-            Revisit the app walkthrough
-          </span>
-        </div>
+        How flashcards, quizzes, reviews and badges work. Learn holds your path, reviews and practice. Play has the games. Me has your leaderboard, progress, settings and this help page.
+      </motion.p>
+
+      {/* Tour: one quiet row */}
+      <div className="mb-4 flex items-center justify-between gap-3" style={{ minHeight: 44 }}>
+        <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'), color: 'var(--color-lx-text-secondary)' }}>
+          New here? See the app walkthrough.
+        </span>
         <button
           onClick={() => setTourOpen(true)}
-          className="lx-press flex-shrink-0 rounded-lg px-4 py-2"
+          className="lx-press flex-shrink-0"
           style={{
-            background: 'var(--color-lx-action)',
-            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize: lxFs('0.72rem'),
-            fontWeight: 600,
-            color: 'var(--color-lx-on-action)',
-            border: 'none',
-            cursor: 'pointer',
+            minHeight: 44, padding: '0 4px', background: 'transparent', border: 'none', cursor: 'pointer',
+            fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-small)'),
+            fontWeight: 600, color: 'var(--color-lx-text-primary)', textDecoration: 'underline', textUnderlineOffset: 3,
           }}
         >
-          Take the Tour
+          Take the tour
         </button>
       </div>
 
@@ -395,7 +301,7 @@ export default function HelpScreen() {
       <p
         style={{
           fontFamily:  "var(--font-lexi-word), Georgia, serif",
-          fontSize:    lxFs('0.88rem'),
+          fontSize:    lxFs('var(--lx-fs-body)'),
           fontStyle:   'italic',
           color:       'var(--color-lx-text-muted)',
           marginTop:   '2.5rem',

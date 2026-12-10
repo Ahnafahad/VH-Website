@@ -45,14 +45,14 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        setErrorMsg((body as { error?: string }).error ?? 'We couldn’t send your request. Check your connection and try again.');
+        setErrorMsg((body as { error?: string }).error ?? 'Couldn’t send your request. Check your connection and try again.');
         setState('error');
         return;
       }
 
       setState('success');
     } catch {
-      setErrorMsg('Network error. Please check your connection and try again.');
+      setErrorMsg('Couldn’t connect. Check your connection and try again.');
       setState('error');
     }
   };
@@ -165,7 +165,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                   lineHeight:   1.2,
                 }}
               >
-                Request Sent
+                Request sent
               </h3>
 
               <p
@@ -291,7 +291,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                     marginBottom:  '6px',
                   }}
                 >
-                  WhatsApp Number <span style={{ color: 'var(--color-lx-danger)' }}>*</span>
+                  WhatsApp number <span style={{ color: 'var(--color-lx-danger)' }}>*</span>
                 </label>
                 <input
                   id="lx-whatsapp"
@@ -338,7 +338,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                 <textarea
                   id="lx-message"
                   rows={3}
-                  placeholder="Tell us a bit about yourself or your goals..."
+                  placeholder="Tell us about your goals (optional)"
                   value={message}
                   onChange={e => setMessage(e.target.value)}
                   disabled={state === 'submitting'}
@@ -426,7 +426,7 @@ export default function AccessRequestSheet({ title, subtitle, onClose }: Props) 
                 ) : (
                   <>
                     <Send size={14} strokeWidth={2} />
-                    Send Request
+                    Send request
                   </>
                 )}
               </button>

@@ -17,61 +17,9 @@ import { motion } from 'framer-motion';
 import type { EarnedBadge } from '@/lib/vocab/badges/checker';
 import Burst from '@/components/vocab/motion/Burst';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
-import {
-  Star,
-  Flame,
-  Shield,
-  Target,
-  BookOpen,
-  Crosshair,
-  Zap,
-  Layers,
-  TrendingUp,
-  Calendar,
-  RefreshCw,
-  Compass,
-  Database,
-  Brain,
-  Trophy,
-  Award,
-  CheckCircle2,
-  Crown,
-  Cpu,
-  Sparkles,
-  Infinity as InfinityIcon,
-  type LucideIcon,
-} from 'lucide-react';
+import { LexiBadge } from '@/components/vocab/LexiAsset';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
 import { DUR, EASE, T, riseIn, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
-
-// ─── Badge → icon mapping ─────────────────────────────────────────────────────
-
-const BADGE_ICONS: Record<string, LucideIcon> = {
-  first_step:          Star,
-  quiz_starter:        BookOpen,
-  on_a_roll:           Flame,
-  perfectionist:       Target,
-  week_warrior:        Shield,
-  sharp_shooter:       Crosshair,
-  unit_slayer:         Zap,
-  analogy_apprentice:  Layers,
-  halfway_there:       TrendingUp,
-  streak_keeper:       Calendar,
-  review_regular:      RefreshCw,
-  speed_demon:         Zap,
-  leaderboard_climber: TrendingUp,
-  vocab_explorer:      Compass,
-  the_800_club:        Database,
-  analogy_master:      Brain,
-  unit_conqueror:      Trophy,
-  review_legend:       Award,
-  completionist:       CheckCircle2,
-  leaderboard_legend:  Crown,
-  question_machine:    Cpu,
-  flawless_run:        Sparkles,
-  word_sovereign:      Crown,
-  immortal:            InfinityIcon,
-};
 
 // ─── Colour helpers ───────────────────────────────────────────────────────────
 
@@ -105,7 +53,6 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
 
   const ultimate   = badge.category === 'ultimate';
   const accent     = accentFor(badge.category);
-  const Icon       = BADGE_ICONS[badge.id] ?? Star;
   const dismissMs  = ultimate ? 6000 : 4000;
 
   // ── SSR guard ──────────────────────────────────────────────────────────────
@@ -153,7 +100,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
       onClick={onDismiss}
       aria-modal="true"
       role="dialog"
-      aria-label={`Achievement unlocked: ${badge.name}`}
+      aria-label={`Badge earned: ${badge.name}`}
       style={{
         position:        'fixed',
         inset:           0,
@@ -226,59 +173,27 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             marginBottom: 30,
           }}
         >
-          {/* Conic-gradient ring (static) */}
-          <div
-            aria-hidden
-            style={{
-              position:     'absolute',
-              inset:        0,
-              borderRadius: '50%',
-              background:   ultimate
-                ? `conic-gradient(from 0deg, var(--color-lx-accent-gold), color-mix(in srgb, var(--color-lx-accent-gold) 70%, white) 40%, transparent 55%, transparent 65%, color-mix(in srgb, var(--color-lx-accent-gold) 50%, transparent), var(--color-lx-accent-gold))`
-                : `conic-gradient(from 0deg, ${accent}, color-mix(in srgb, ${accent} 70%, white), transparent 42%, transparent 58%, color-mix(in srgb, ${accent} 50%, transparent), ${accent})`,
-            }}
+          {/* 3D-1: pre-rendered medallion, struck in the badge's tier metal (obsidian for ultimate) */}
+          <LexiBadge
+            badgeId={badge.id}
+            size={128}
+            alt=""
+            loading="eager"
+            style={{ filter: `drop-shadow(0 6px 18px color-mix(in srgb, ${accent} 22%, transparent))` }}
           />
-
-          {/* Ambient glow ring */}
-          <div
-            aria-hidden
-            style={{
-              position:     'absolute',
-              inset:        '3px',
-              borderRadius: '50%',
-              boxShadow:    `0 0 28px color-mix(in srgb, ${accent} 33%, transparent), 0 0 10px color-mix(in srgb, ${accent} 21%, transparent)`,
-              pointerEvents:'none',
-            }}
-          />
-
-          {/* Inner dark circle */}
-          <div
-            style={{
-              position:       'absolute',
-              inset:          '5px',
-              borderRadius:   '50%',
-              background:     'radial-gradient(circle at 36% 34%, var(--color-lx-elevated), var(--color-lx-base))',
-              display:        'flex',
-              alignItems:     'center',
-              justifyContent: 'center',
-              border:         `1px solid color-mix(in srgb, ${accent} 16%, transparent)`,
-            }}
-          >
-            <Icon
-              size={ultimate ? 44 : 38}
-              color={accent}
-              strokeWidth={1.4}
-              style={{ filter: `drop-shadow(0 0 7px color-mix(in srgb, ${accent} 53%, transparent))` }}
-            />
-          </div>
 
           {/* One gold sheen across the medallion at 300ms (clipped to the circle) */}
           {!reduced && (
             <div
               aria-hidden
               style={{
-                position: 'absolute', inset: 0, borderRadius: '50%',
+                position: 'absolute', inset: 0,
                 overflow: 'hidden', pointerEvents: 'none',
+                WebkitMaskImage: `url("/lexicore-assets/3d/badge/${badge.id}@2x.webp")`,
+                maskImage: `url("/lexicore-assets/3d/badge/${badge.id}@2x.webp")`,
+                WebkitMaskSize: 'contain', maskSize: 'contain',
+                WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center', maskPosition: 'center',
               }}
             >
               <motion.i
@@ -311,7 +226,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
             display:       'block',
           }}
         >
-          {ultimate ? '✦  Ultimate Achievement  ✦' : 'Achievement Unlocked'}
+          {ultimate ? 'Top badge' : 'Badge earned'}
         </motion.span>
 
         {/* ── Badge name ──────────────────────────────────────────────── */}
@@ -412,7 +327,7 @@ export default function BadgeCelebration({ badge, onDismiss }: Props) {
               btn.style.borderColor = `color-mix(in srgb, ${accent} 22%, transparent)`;
             }}
           >
-            Collect
+            Continue
           </button>
         </motion.div>
 

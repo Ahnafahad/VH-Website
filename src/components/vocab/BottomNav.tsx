@@ -5,104 +5,58 @@ import { usePathname } from 'next/navigation';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import { useSafeNavigate } from '@/hooks/useSafeNavigate';
 import { LexiIcon } from '@/components/vocab/LexiAsset';
-
-const TABS = [
-  { id: 'home',        href: '/vocab/home',        icon: 'navigation/home.svg',        label: 'Home' },
-  { id: 'study',       href: '/vocab/study',       icon: 'navigation/study.svg',       label: 'Study' },
-  { id: 'practice',    href: '/vocab/practice',    icon: 'navigation/practice.svg',    label: 'Practice' },
-  { id: 'leaderboard', href: '/vocab/leaderboard', icon: 'navigation/leaderboard.svg', label: 'Board' },
-  { id: 'games',       href: '/vocab/games',       icon: 'navigation/games.svg',       label: 'Games' },
-] as const;
+import { NAV_TABS, activeTabId } from '@/components/vocab/nav-tabs';
 
 export default function BottomNav() {
   const pathname  = usePathname();
   const fb        = useVocabFeedback();
   const { watch } = useSafeNavigate();
 
-  // /vocab/review is the due-review flow reached from Study's Review tab.
-  const active = pathname.startsWith('/vocab/review') ? 'study' : TABS.find(t => pathname.startsWith(t.href))?.id ?? 'home';
-
-  const activeIndex = TABS.findIndex(t => t.id === active);
+  const active      = activeTabId(pathname);
+  const activeIndex = NAV_TABS.findIndex(t => t.id === active);
 
   // Quiz (incl. its generating state) and flashcard sessions are focused flows with their own exit.
   const studyTheme = pathname.match(/^\/vocab\/study\/([^/]+)$/)?.[1];
   if (pathname.endsWith('/quiz') || (studyTheme && studyTheme !== 'review')) return null;
 
-  // Word Charge is a fullscreen, timed game. Its wrong/help/pause overlays live
-  // inside the page's PageTransition stacking context, so a fixed nav (even at a
-  // lower z-index) still paints over their controls — tapping "Continue" hit the
-  // nav instead. The game has its own pause→exit and back-to-games controls, so
-  // drop the nav here entirely.
+  // Word Charge / Last Word are fullscreen timed games. Their overlays live inside the
+  // page's PageTransition stacking context, so a fixed nav would paint over their controls.
+  // They have their own pause/exit, so the nav is dropped entirely.
   if (pathname.startsWith('/vocab/games/word-charge') || pathname.startsWith('/vocab/games/last-word')) return null;
 
   return (
-    <nav
-      aria-label="Main navigation"
-      className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-[430px] md:hidden"
-      style={{
-        background:    'rgba(26, 26, 26, 0.85)',
-        backdropFilter:'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        borderTop:     '1px solid rgba(255,255,255,0.06)',
-        paddingBottom: 'env(safe-area-inset-bottom)',
-      }}
-    >
-      <div className="relative flex h-16 items-end pb-1">
-        {/* 2px active indicator: one element, slides by tab index on a CSS transform transition */}
+    <nav aria-label="Main navigation" className="lx-nav md:hidden">
+      <div className="lx-nav-row">
+        {/* One quiet indicator: a short bar that slides by tab index (transform only). */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-[2px]"
+          className="lx-nav-indicator"
           style={{
-            width: `${100 / TABS.length}%`,
+            width: `${100 / NAV_TABS.length}%`,
             transform: `translateX(${activeIndex * 100}%)`,
-            transition: 'transform var(--lx-dur-quick) var(--lx-ease-out)',
           }}
         >
-          <span className="absolute left-1/2 top-0 h-[2px] w-8 -translate-x-1/2 rounded-b-full" style={{ background: 'var(--color-lx-indicator)' }} />
+          <span />
         </span>
-        {TABS.map(tab => {
-          const isActive = active === tab.id;
 
+        {NAV_TABS.map(tab => {
+          const isActive = active === tab.id;
           return (
             <Link
               key={tab.id}
               href={tab.href}
               prefetch={true}
-              aria-label={tab.label}
               aria-current={isActive ? 'page' : undefined}
-              // min-w-[44px] min-h-[52px] satisfies the ≥44px tap-target requirement
-              className="lx-press relative flex flex-1 flex-col items-center justify-end gap-1 min-w-[44px] min-h-[52px] pb-1"
+              data-active={isActive || undefined}
+              className="lx-tab lx-press"
               onClick={() => {
                 fb.play('tap');
-                // Watchdog: if the soft navigation stalls (hung RSC fetch),
-                // fall back to a hard navigation after a few seconds.
+                // Watchdog: hard-navigate if the soft navigation stalls on a hung RSC fetch.
                 watch(tab.href);
               }}
             >
-              {/* Icon */}
-              <div className="relative z-10 flex items-center justify-center">
-                <LexiIcon
-                  path={tab.icon}
-                  size={22}
-                  color={isActive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)'}
-                  style={{
-                    filter: 'none',
-                    transition: 'background-color var(--lx-dur-quick) var(--lx-ease-out)',
-                  }}
-                />
-              </div>
-
-              {/* Label */}
-              <span
-                className="relative z-10 text-[10px] font-medium tracking-wide"
-                style={{
-                  fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                  color: isActive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {tab.label}
-              </span>
+              <LexiIcon path={tab.icon} size={24} color="currentColor" />
+              <span className="lx-tab-label">{tab.label}</span>
             </Link>
           );
         })}

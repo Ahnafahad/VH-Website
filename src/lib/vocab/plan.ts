@@ -10,14 +10,13 @@
 import { db, users, userAccess, vocabUserProgress, lexicoreClaims, lexicoreDailyUsage } from '@/lib/db';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import { isStaffRole } from '@/lib/auth/roles';
+import { PAID_UNTIL } from './plan-constants';
 
 export const FREE_CARDS_PER_DAY   = 20;
 export const FREE_QUIZZES_PER_DAY = 2;
 export const PLAN_PRICE_BDT       = 200;
 export const BKASH_NUMBER         = '01915424939';
-/** Paid access ends 5 Dec 2026, 23:59:59 Dhaka. */
-export const PAID_UNTIL           = new Date('2026-12-05T23:59:59+06:00');
-export const PAID_UNTIL_TEXT      = '5 December 2026';
+export { PAID_UNTIL, PAID_UNTIL_TEXT, upgradesOpen } from './plan-constants';
 export const OWNER_EMAIL          = 'ahnaf816@gmail.com';
 /** Discount codes → price in BDT. */
 export const PROMO_CODES: Record<string, number> = { MAGNUS100: 100, SADAF100: 100 };

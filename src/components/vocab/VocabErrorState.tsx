@@ -2,7 +2,7 @@
 
 import { Home, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiRender } from '@/components/vocab/LexiAsset';
 
 interface VocabErrorStateProps {
   title?: string;
@@ -21,7 +21,7 @@ export function VocabErrorState({
 
   return (
     <main className="lx-error-state" aria-labelledby="lx-error-title">
-      <LexiArtwork path="states/server-error.webp" width={132} height={132} />
+      <LexiRender name="empty/error" size={160} width={132} height={132} />
       <h1 id="lx-error-title" className="lx-word">{title}</h1>
       <p>{description}</p>
       <div className="lx-error-actions">

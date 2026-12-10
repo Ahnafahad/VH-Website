@@ -44,7 +44,7 @@ export default function SlideScoring({ onNext, stepLabel }: Props) {
       icon={<Trophy size={22} />}
       label="Motivation"
       title="Scoring & Rewards"
-      description="Every action earns points that feed the leaderboard. Unlock badges for milestones — streaks, perfect quizzes, unit completions. Compete with classmates preparing for the same exam."
+      description="Every action earns points that feed the leaderboard. Unlock badges for milestones — streaks, perfect quizzes, unit completions. Compete with classmates preparing for the same exam. Find the leaderboard under Me."
       subtext="Students on the leaderboard study 2x more consistently than those who study alone. Your ranking resets weekly — everyone gets a fresh start."
       ctaLabel="Next"
       ctaDisabled={!allTapped}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { tablistKeyDown } from '@/hooks/useTablistKeys';
 import { motion } from 'framer-motion';
 import { SPRING } from '@/lib/vocab/motion';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
@@ -12,7 +13,7 @@ const SERIF = "var(--font-lexi-word), Georgia, serif";
 type Tab = 'top' | 'lifetime';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'top',      label: 'Top Run' },
+  { id: 'top',      label: 'Top run' },
   { id: 'lifetime', label: 'Lifetime' },
 ];
 
@@ -139,6 +140,7 @@ export default function MiniLeaderboard({
       <div
         role="tablist"
         aria-label="Leaderboard views"
+        onKeyDown={tablistKeyDown}
         className="flex gap-0 rounded-xl p-1 mb-3"
         style={{ background: 'var(--color-lx-elevated)' }}
       >
@@ -147,6 +149,7 @@ export default function MiniLeaderboard({
             key={t.id}
             role="tab"
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             aria-controls={`lx-mini-tabpanel-${t.id}`}
             id={`lx-mini-tab-${t.id}`}
             onClick={() => { if (tab !== t.id) { fb.play('tap'); setTab(t.id); } }}
@@ -176,13 +179,13 @@ export default function MiniLeaderboard({
 
       {!loading && failed && (
         <p className="text-center text-xs" style={{ color: 'var(--color-lx-text-muted)', fontFamily: SANS }}>
-          Leaderboard unavailable right now.
+          Couldn't load the leaderboard.
         </p>
       )}
 
       {!loading && !failed && rows.length === 0 && (
         <p className="py-4 text-center text-sm" style={{ color: 'var(--color-lx-text-muted)', fontFamily: SANS }}>
-          No scores yet. Be the first!
+          No scores yet.
         </p>
       )}
 

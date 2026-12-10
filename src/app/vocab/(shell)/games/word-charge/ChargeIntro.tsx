@@ -324,7 +324,7 @@ export default function ChargeIntro({ onDone, onSkip, reduce, asOverlay }: Props
                 color: 'var(--color-lx-on-accent)', cursor: 'pointer', minHeight: 48,
               }}
             >
-              Try it →
+              Try it
             </button>
           </motion.div>
         )}

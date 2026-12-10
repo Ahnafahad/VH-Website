@@ -1,41 +1,26 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { motion, Variants, useInView } from 'framer-motion';
+import { tablistKeyDown } from '@/hooks/useTablistKeys';
+import { motion, useInView } from 'framer-motion';
 import type { LeaderboardData, LeaderEntry, AllTimeEntry, HallEntry } from '@/lib/vocab/leaderboard-data';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import PublicProfileSheet from '@/components/vocab/PublicProfileSheet';
-import { LexiArtwork, LexiIcon } from '@/components/vocab/LexiAsset';
+import { LexiIcon, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
+import { SubHeader } from '../profile/me-ui';
 import { T, SPRING, staggerDelay, riseIn, cardEnter, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Medal colours ────────────────────────────────────────────────────────────
 
+const fmtPts = (n: number) => n >= 1_000_000
+  ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+  : n.toLocaleString();
+
 const MEDAL = {
-  1: {
-    ring:      'rgba(244,168,40,0.9)',
-    glow:      '0 0 20px rgba(244,168,40,0.45), 0 0 48px rgba(244,168,40,0.15)',
-    border:    '1px solid rgba(244,168,40,0.4)',
-    bg:        'linear-gradient(145deg, rgba(244,168,40,0.13) 0%, rgba(244,168,40,0.04) 100%)',
-    numeral:   'I',
-    label:     'GOLD',
-  },
-  2: {
-    ring:      'rgba(192,192,192,0.9)',
-    glow:      '0 0 20px rgba(192,192,192,0.35), 0 0 48px rgba(192,192,192,0.10)',
-    border:    '1px solid rgba(192,192,192,0.3)',
-    bg:        'linear-gradient(145deg, rgba(192,192,192,0.10) 0%, rgba(192,192,192,0.03) 100%)',
-    numeral:   'II',
-    label:     'SILVER',
-  },
-  3: {
-    ring:      'rgba(205,127,50,0.9)',
-    glow:      '0 0 18px rgba(205,127,50,0.35), 0 0 40px rgba(205,127,50,0.10)',
-    border:    '1px solid rgba(205,127,50,0.3)',
-    bg:        'linear-gradient(145deg, rgba(205,127,50,0.10) 0%, rgba(205,127,50,0.03) 100%)',
-    numeral:   'III',
-    label:     'BRONZE',
-  },
+  1: { ring: 'var(--color-lx-accent-gold)',   label: 'GOLD'   },
+  2: { ring: 'var(--color-lx-accent-silver)', label: 'SILVER' },
+  3: { ring: 'var(--color-lx-accent-bronze)', label: 'BRONZE' },
 } as const;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -49,130 +34,7 @@ function initials(name: string): string {
     .join('');
 }
 
-// ─── Podium card (top 3) ──────────────────────────────────────────────────────
-
-interface PodiumCardProps {
-  rank:     1 | 2 | 3;
-  name:     string;
-  points:   number;
-  isMe:     boolean;
-  delay:    number;
-  label:    string;
-  onSelect?: () => void;
-}
-
-function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: PodiumCardProps) {
-  const m = MEDAL[rank];
-  return (
-    <motion.button
-      type="button"
-      onClick={onSelect}
-      aria-label={`View ${name}'s distinctions`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ ...T.quick, delay }}
-      className="lx-press lx-press-lg relative flex flex-col items-center gap-3 rounded-2xl px-4 py-5 overflow-hidden"
-      style={{
-        background: isMe
-          ? 'var(--color-lx-elevated)'
-          : m.bg,
-        border:     isMe ? '1px solid var(--color-lx-text-primary)' : m.border,
-        boxShadow:  isMe ? 'none' : m.glow,
-        flex:       1,
-        minWidth:   0,
-        width:      '100%',
-        textAlign:  'left',
-        cursor:     'pointer',
-        font:       'inherit',
-      }}
-    >
-      {/* Watermark numeral */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-1 -top-1 select-none font-serif leading-none"
-        style={{
-          fontFamily: "var(--font-lexi-word), Georgia, serif",
-          fontSize:   lxFs('5.5rem'),
-          fontWeight: 700,
-          fontStyle:  'italic',
-          color:      isMe ? 'var(--color-lx-border)' : `${m.ring.replace('0.9)', '0.08)')}`,
-          lineHeight: 1,
-        }}
-      >
-        {m.numeral}
-      </span>
-
-      {/* Avatar — the place medal (star + ribbon) is the emblem; no initials
-          overlaid on top of it (the name sits directly below). */}
-      <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center">
-        <LexiArtwork
-          path={`leaderboard/${rank === 1 ? 'first' : rank === 2 ? 'second' : 'third'}-place.svg`}
-          width={64}
-          height={64}
-          alt={`${MEDAL[rank].label} medal`}
-        />
-      </div>
-
-      {/* Medal label */}
-      <span
-        className="relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-widest"
-        style={{
-          background: isMe ? 'var(--color-lx-elevated)' : `${m.ring.replace('0.9)', '0.15)')}`,
-          color:      isMe ? 'var(--color-lx-text-primary)' : m.ring,
-          fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-        }}
-      >
-        {isMe ? 'YOU' : label}
-      </span>
-
-      {/* Name — reserve 2 lines so single- and two-line names keep the
-          points row aligned across all three podium cards */}
-      <div
-        className="relative z-10 flex items-center justify-center"
-        style={{ minHeight: '2.6em', width: '100%' }}
-      >
-        <p
-          className="text-center leading-tight"
-          style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('1.05rem'),
-            fontWeight: 600,
-            fontStyle:  'italic',
-            color:      'var(--color-lx-text-primary)',
-            maxWidth:   '100%',
-            overflow:   'hidden',
-            display:    '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-          }}
-        >
-          {name}
-        </p>
-      </div>
-
-      {/* Points */}
-      <p
-        className="relative z-10 tabular-nums"
-        style={{
-          fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-          fontSize:   lxFs('0.95rem'),
-          fontWeight: 700,
-          color:      isMe ? 'var(--color-lx-text-primary)' : m.ring,
-        }}
-      >
-        {points.toLocaleString()}
-        <span
-          className="ml-1 text-xs font-normal"
-          style={{ color: 'var(--color-lx-text-muted)' }}
-        >
-          pts
-        </span>
-      </p>
-    </motion.button>
-  );
-}
-
-// ─── Row (rank 4+) ────────────────────────────────────────────────────────────
+// ─── Row ────────────────────────────────────────────────────────────
 
 interface RowProps {
   rank:       number;
@@ -189,7 +51,6 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
   // rank movement indicator
   const moved = prevRank != null && prevRank !== rank;
   const movedUp = moved && prevRank > rank;
-  const movedDown = moved && prevRank < rank;
   return (
     <motion.button
       ref={rowRef}
@@ -199,13 +60,11 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ ...T.quick, delay }}
-      className="lx-press lx-press-lg flex items-center gap-3 rounded-xl px-4 py-3"
+      className="lx-press lx-press-lg flex items-center gap-3 px-3 py-3"
       style={{
-        background:  isMe ? 'var(--color-lx-elevated)' : 'var(--color-lx-surface)',
-        borderLeft:  isMe ? '3px solid var(--color-lx-text-primary)' : '3px solid transparent',
-        border:      isMe
-          ? '1px solid var(--color-lx-border)'
-          : '1px solid var(--color-lx-border)',
+        background:  isMe ? 'var(--color-lx-elevated)' : 'transparent',
+        borderBottom: '1px solid var(--color-lx-border)',
+        minHeight:  56,
         width:      '100%',
         textAlign:  'left',
         cursor:     'pointer',
@@ -215,7 +74,7 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
       <span
         className="w-7 shrink-0 text-center text-sm font-semibold tabular-nums"
         style={{
-          color:      'var(--color-lx-text-muted)',
+          color:      MEDAL[rank as 1 | 2 | 3]?.ring ?? 'var(--color-lx-text-muted)',
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         }}
       >
@@ -228,7 +87,7 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
           background:  'var(--color-lx-elevated)',
           color:       isMe ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
           fontFamily:  "var(--font-lexi-word), Georgia, serif",
-          fontSize:    lxFs('0.95rem'),
+          fontSize:    lxFs('var(--lx-fs-body)'),
           fontStyle:   'italic',
         }}
       >
@@ -254,22 +113,14 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
         />
       )}
 
-      {/* Current-user marker */}
-      {isMe && (
-        <LexiArtwork
-          path="leaderboard/current-user.svg" width={16} height={16}
-          alt="You"
-        />
-      )}
-
       <span
         className="shrink-0 tabular-nums text-sm font-semibold"
         style={{
-          color:      'var(--color-lx-accent-gold)',
+          color:      'var(--color-lx-text-secondary)',
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         }}
       >
-        {points.toLocaleString()}
+        {fmtPts(points)}
       </span>
     </motion.button>
   );
@@ -284,8 +135,8 @@ interface SessionGroupProps {
 
 const HALL_COLORS: Record<number, string> = {
   1: 'var(--color-lx-accent-gold)',
-  2: '#C0C0C0',
-  3: '#CD7F32',
+  2: 'var(--color-lx-accent-silver)',
+  3: 'var(--color-lx-accent-bronze)',
 };
 
 function SessionGroup({ label, entries }: SessionGroupProps) {
@@ -331,7 +182,7 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
             style={{
               color:      HALL_COLORS[e.rank] ?? 'var(--color-lx-text-muted)',
               fontFamily: "var(--font-lexi-word), Georgia, serif",
-              fontSize:   lxFs('1.1rem'),
+              fontSize:   lxFs('var(--lx-fs-title)'),
               fontStyle:  'italic',
               minWidth:   18,
             }}
@@ -340,7 +191,7 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
           </span>
           <p
             className="min-w-0 flex-1 truncate font-medium"
-            style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('0.875rem') }}
+            style={{ color: 'var(--color-lx-text-primary)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs('var(--lx-fs-body)') }}
           >
             {e.displayName}
           </p>
@@ -348,7 +199,7 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
             className="shrink-0 tabular-nums text-sm font-semibold"
             style={{ color: HALL_COLORS[e.rank] ?? 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
           >
-            {e.points.toLocaleString()} <span style={{ color: 'var(--color-lx-text-muted)', fontWeight: 400 }}>pts</span>
+            {fmtPts(e.points)} <span style={{ color: 'var(--color-lx-text-muted)', fontWeight: 400 }}>pts</span>
           </span>
         </div>
       ))}
@@ -360,10 +211,10 @@ function SessionGroup({ label, entries }: SessionGroupProps) {
 
 type Tab = 'weekly' | 'alltime' | 'hall';
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'weekly',  label: 'This Week',    icon: 'leaderboard/weekly.svg'       },
-  { id: 'alltime', label: 'All-Time',     icon: 'leaderboard/all-time.svg'     },
-  { id: 'hall',    label: 'Hall of Fame', icon: 'leaderboard/hall-of-fame.svg' },
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'weekly',  label: 'This Week' },
+  { id: 'alltime', label: 'All-Time' },
+  { id: 'hall',    label: 'Hall of Fame' },
 ];
 
 // ─── Leaderboard list ─────────────────────────────────────────────────────────
@@ -376,51 +227,11 @@ interface ListProps {
 }
 
 function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
-  const top3 = entries.filter(e => e.rank <= 3) as (LeaderEntry | AllTimeEntry)[];
-  const rest = entries.filter(e => e.rank > 3);
-
-  return (
+    return (
     <div className="flex flex-col gap-4">
-      {/* Podium */}
-      {top3.length > 0 && (
-        <div className="relative">
-          <div className="flex gap-2.5 relative z-10">
-            {top3.map((e, i) => (
-              <PodiumCard
-                key={e.userId}
-                rank={e.rank as 1 | 2 | 3}
-                name={e.displayName}
-                points={getPoints(e)}
-                isMe={e.isMe}
-                delay={staggerDelay(i)}
-                label={MEDAL[e.rank as 1 | 2 | 3]?.label ?? ''}
-                onSelect={onSelect ? () => onSelect(e.userId) : undefined}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Divider */}
-      {rest.length > 0 && (
-        <div
-          className="flex items-center gap-3"
-          aria-hidden
-        >
-          <div className="h-px flex-1" style={{ background: 'var(--color-lx-border)' }} />
-          <span
-            className="text-xs uppercase tracking-widest"
-            style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-          >
-            Ranking
-          </span>
-          <div className="h-px flex-1" style={{ background: 'var(--color-lx-border)' }} />
-        </div>
-      )}
-
-      {/* Rank 4+ */}
-      <div className="flex flex-col gap-1.5">
-        {rest.map((e, i) => (
+      {/* Ranks: one divided list */}
+      <div className="flex flex-col">
+        {entries.map((e, i) => (
           <Row
             key={e.userId}
             rank={e.rank}
@@ -439,7 +250,7 @@ function LeaderList({ entries, getPoints, myRowRef, onSelect }: ListProps) {
           className="py-12 text-center text-sm"
           style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
         >
-          No rankings yet. Be the first!
+          No rankings yet.
         </p>
       )}
     </div>
@@ -476,7 +287,7 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
         <p
           style={{
             fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('1.5rem'),
+            fontSize:   lxFs('var(--lx-fs-heading)'),
             fontWeight: 700,
             color:      'var(--color-lx-text-primary)',
             lineHeight: 1.1,
@@ -496,9 +307,9 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
           className="tabular-nums"
           style={{
             fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-            fontSize:   lxFs('1rem'),
+            fontSize:   lxFs('var(--lx-fs-body)'),
             fontWeight: 700,
-            color:      'var(--color-lx-accent-gold)',
+            color:      'var(--color-lx-text-primary)',
           }}
         >
           {points.toLocaleString()}
@@ -524,9 +335,9 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
   useEffect(() => {
     const el = tab === 'weekly' ? myWeeklyRef.current : myAllTimeRef.current;
     if (el) {
-      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 350);
+      setTimeout(() => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }), 350);
     }
-  }, [tab]);
+  }, [tab, reduced]);
 
   // Group Hall of Fame by sessionLabel
   const hallGroups = useMemo(() => {
@@ -544,44 +355,18 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
   const activeLabel  = tab === 'weekly' ? 'This Week' : 'All-Time';
 
   return (
-    <div className="relative flex flex-col pb-8 pt-10 md:pt-12 md:max-w-2xl md:mx-auto md:w-full">
+    <div className="relative flex flex-col pb-16 pt-6 md:pt-10 md:max-w-2xl md:mx-auto md:w-full">
 
-      {/* Ambient gradient */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-12 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full blur-3xl"
-      />
-
-      {/* Header */}
-      <motion.div
-        {...riseIn(reduced)}
-        className="relative px-5 mb-6 md:px-8"
-      >
-        <p
-          className="mb-1 text-xs font-medium uppercase tracking-widest"
-          style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif" }}
-        >
-          Rankings
-        </p>
-        <h1
-          style={{
-            fontFamily: "var(--font-lexi-word), Georgia, serif",
-            fontSize:   lxFs('clamp(2.2rem, 8vw, 2.6rem)'),
-            fontWeight: 700,
-            fontStyle:  'italic',
-            lineHeight: 1.05,
-            color:      'var(--color-lx-text-primary)',
-          }}
-        >
-          Leaderboard
-        </h1>
-      </motion.div>
+      <div className="px-5 md:px-8">
+        <SubHeader title="Leaderboard" />
+      </div>
 
       {/* Tabs */}
       <div className="relative px-5 mb-4 md:px-8">
         <div
           role="tablist"
           aria-label="Leaderboard views"
+          onKeyDown={tablistKeyDown}
           className="flex gap-0 rounded-xl p-1 md:max-w-sm"
           style={{ background: 'var(--color-lx-elevated)' }}
         >
@@ -590,6 +375,7 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
+              tabIndex={tab === t.id ? 0 : -1}
               aria-controls={`lx-tabpanel-${t.id}`}
               id={`lx-tab-${t.id}`}
               onClick={() => { if (tab !== t.id) { fb.play('tap'); setTab(t.id); } }}
@@ -611,12 +397,6 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                 />
               )}
               <span className="relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <LexiArtwork
-                  path={t.icon}
-                  width={13}
-                  height={13}
-                  style={tab === t.id ? undefined : { filter: 'grayscale(1)', opacity: 0.6 }}
-                />
                 {t.label}
               </span>
             </button>
@@ -624,8 +404,8 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
         </div>
       </div>
 
-      {/* My rank banner (weekly/alltime only) */}
-      {tab !== 'hall' && (
+      {/* My rank banner: only when your own row is not in the visible list */}
+      {tab !== 'hall' && !(activeRank && activeRank <= (tab === 'weekly' ? data.weekly.length : data.allTime.length)) && (
         <div className="px-5 mb-4 md:px-8 md:max-w-2xl md:w-full">
           <MyBanner
             rank={activeRank}
@@ -671,14 +451,14 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                   {/* TODO: drop-in illustration hook */}
 
                   <div aria-hidden>
-                    <LexiArtwork path="leaderboard/hall-of-fame-empty.webp" width={116} height={116} />
+                    <LexiRender name="podium/hall-of-fame-plaque" size={200} width={150} height={150} />
                   </div>
 
                   {/* Title */}
                   <h2
                     style={{
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
-                      fontSize: lxFs('1.6rem'),
+                      fontSize: lxFs('var(--lx-fs-heading)'),
                       fontWeight: 700,
                       fontStyle: 'italic',
                       color: 'var(--color-lx-text-primary)',
@@ -693,13 +473,18 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
                     className="text-sm"
                     style={{ color: 'var(--color-lx-text-muted)', fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", maxWidth: 220 }}
                   >
-                    Complete a full week to claim your place in history.
+                    Finish a full week to appear here.
                   </p>
                 </div>
               ) : (
-                hallGroups.map(g => (
-                  <SessionGroup key={g.label} label={g.label} entries={g.entries} />
-                ))
+                <>
+                  <div aria-hidden className="flex justify-center">
+                    <LexiRender name="podium/hall-of-fame-plaque" size={200} width={120} height={120} />
+                  </div>
+                  {hallGroups.map(g => (
+                    <SessionGroup key={g.label} label={g.label} entries={g.entries} />
+                  ))}
+                </>
               )}
             </div>
           )}

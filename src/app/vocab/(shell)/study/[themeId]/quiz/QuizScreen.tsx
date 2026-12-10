@@ -22,7 +22,7 @@ import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vo
 import { trackFeature } from '@/lib/analytics/tracker';
 import { RETENTION_EVENTS, trackRetention } from '@/lib/vocab/retention-events';
 import { shareLexiCore } from '@/lib/vocab/native-share';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
 
@@ -466,21 +466,13 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             path="quiz/summary-ring.svg" width={140} height={140}
             style={{ position: 'absolute', inset: 0, opacity: 0.12, flexShrink: 0 }}
           />
-          {/* perfect-score for 100%, otherwise pass/try-again watermark */}
-          {scorePct === 100 ? (
-            <LexiArtwork
-              path="quiz/perfect-score.svg" width={52} height={52}
-              alt="Perfect score"
-              style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 3, marginTop: -22 }}
-            />
-          ) : (
-            <LexiArtwork
-              path={passed ? 'quiz/pass.svg' : 'quiz/try-again.svg'}
-              width={140}
-              height={140}
-              style={{ position: 'absolute', inset: 0, opacity: 0.28, flexShrink: 0 }}
-            />
-          )}
+          {/* pass / try-again watermark */}
+          <LexiArtwork
+            path={passed ? 'quiz/pass.svg' : 'quiz/try-again.svg'}
+            width={140}
+            height={140}
+            style={{ position: 'absolute', inset: 0, opacity: 0.28, flexShrink: 0 }}
+          />
           <svg width={140} height={140} style={{ transform: 'rotate(-90deg)', position: 'relative', zIndex: 1 }}>
             <circle cx={70} cy={70} r={54} fill="none" strokeWidth={9} stroke={C.elevated} />
             <circle
@@ -493,21 +485,19 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
               style={{ filter: `drop-shadow(0 0 6px ${ringColor}60)` }}
             />
           </svg>
-          {/* Score label — hidden behind perfect-score icon when 100% */}
-          {scorePct !== 100 && (
-            <div style={{
-              position: 'absolute', inset: 0,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-              zIndex: 2,
-            }}>
-              <span style={{ fontFamily: SERIF, fontSize: lxFs('2.1rem'), fontWeight: 700, lineHeight: 1, color: C.textPrim }}>
-                <AnimatedNumber value={scorePct} />%
-              </span>
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), color: C.textMuted, marginTop: 2, letterSpacing: '0.06em' }}>
-                SCORE
-              </span>
-            </div>
-          )}
+          {/* Score label */}
+          <div style={{
+            position: 'absolute', inset: 0,
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            zIndex: 2,
+          }}>
+            <span style={{ fontFamily: SERIF, fontSize: lxFs('2.1rem'), fontWeight: 700, lineHeight: 1, color: C.textPrim }}>
+              <AnimatedNumber value={scorePct} />%
+            </span>
+            <span style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), color: C.textMuted, marginTop: 2, letterSpacing: '0.06em' }}>
+              SCORE
+            </span>
+          </div>
           {/* Results burst (S6): strong score only, ≤12 particles, centred on the ring */}
           <Burst trigger={scorePct >= 80 ? 'results' : null} count={12} />
         </div>
@@ -516,10 +506,24 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
         {/* One celebration at a time: the ≥80% Burst replaces it. */}
         {passed && scorePct < 80 && <Celebration active intensity="full" anchor={{ x: 0.5, y: 0.32 }} />}
 
+        {/* 3D-4: quiz seal, strong scores only (80% solid, 90% strong, 100% perfect) */}
+        {scorePct >= 80 && (
+          <motion.div {...riseIn(reduced)} style={{ marginBottom: '-0.25rem' }}>
+            <LexiRender
+              name={`seal/${scorePct === 100 ? 'perfect' : scorePct >= 90 ? 'strong' : 'solid'}`}
+              size={112}
+              width={96}
+              height={96}
+              alt={scorePct === 100 ? 'Perfect recall seal' : scorePct >= 90 ? 'Strong recall seal' : 'Solid recall seal'}
+              loading="eager"
+            />
+          </motion.div>
+        )}
+
         {/* Verdict */}
         <motion.div style={{ textAlign: 'center' }} {...riseIn(reduced)}>
           <h2 style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, fontStyle: 'italic', color: passed ? C.success : C.textPrim, lineHeight: 1.1 }}>
-            {passed ? 'Passed!' : 'Keep going!'}
+            {passed ? 'Passed' : 'Not passed yet'}
           </h2>
           <p style={{ fontFamily: SANS, fontSize: lxFs('0.8125rem'), color: C.textSec, marginTop: '0.3rem' }}>
             {correctAnswers} of {totalQuestions} correct · pass threshold {passThreshold}%
@@ -599,7 +603,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
           }}
         >
-          <Share2 size={15} /> Share this milestone
+          <Share2 size={15} /> Share result
         </button>
       </motion.div>
 
@@ -607,7 +611,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
       {questions.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
           <p style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), color: C.textMuted, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '0.25rem' }}>
-            Review <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>· tap any row to see breakdown</span>
+            Review <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>· tap a row for details</span>
           </p>
 
           <motion.div {...riseIn(reduced, staggerDelay(3))} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -792,7 +796,7 @@ function TimerBar({ secondsLeft, totalSeconds }: { secondsLeft: number; totalSec
           color,
           fontVariantNumeric: 'tabular-nums',
           letterSpacing: '0.02em',
-          transition: 'color 0.4s',
+          transition: 'color var(--lx-dur-base) var(--lx-ease-out)',
         }}>
           {secondsLeft}s
         </span>
@@ -811,7 +815,7 @@ function TimerBar({ secondsLeft, totalSeconds }: { secondsLeft: number; totalSec
             borderRadius: 2,
             background: color,
             transformOrigin: 'left center',
-            transition: `background 0.4s`,
+            transition: 'background var(--lx-dur-base) var(--lx-ease-out)',
             boxShadow: `0 0 6px ${color}60`,
           }}
         />
@@ -1038,7 +1042,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
       });
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [currentIdx, phase, timedMode, secsPerQ]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentIdx, phase, timedMode, secsPerQ]);
 
   // When timer hits 0 and still idle/selected — force submit whatever the
   // student has (typed text, selection, or the first option) as the answer.
@@ -1098,7 +1102,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           setSubmitting(false);
         }, 1400);
       } catch {
-        setSubmitError("Couldn't save — check your connection and try again.");
+        setSubmitError("Couldn't save. Check your connection and try again.");
         setSubmitting(false);
       }
     };
@@ -1202,7 +1206,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
       // Network hiccup or dead connection — the answer was never recorded.
       // Surface it instead of silently reverting to "Submit Answer" with no
       // explanation, which reads to the student as the app just doing nothing.
-      setSubmitError("Couldn't submit — check your connection and try again.");
+      setSubmitError("Couldn't submit. Check your connection and try again.");
       setSubmitting(false);
     }
   }, [sessionId, current, submitting, answerPhase, typedValue, advanceAfterReveal, fb]);
@@ -1514,7 +1518,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
             flexShrink: 0,
           }}
         >
-          {submitting ? 'Checking…' : 'Submit Answer'}
+          {submitting ? 'Checking…' : 'Submit answer'}
           {!submitting && <IconConfirm />}
         </button>
       )}
@@ -1522,7 +1526,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
         <p role="alert" style={{ marginTop: '0.5rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: C.danger, textAlign: 'center' }}>
           {unsaved.length === 1 ? "1 answer didn't save." : `${unsaved.length} answers didn't save.`}{' '}
           <button onClick={() => void retryUnsaved()} disabled={savingRetry} className="lx-press" style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
-            {savingRetry ? 'Retrying…' : 'Retry'}
+            {savingRetry ? 'Trying again…' : 'Try again'}
           </button>
         </p>
       )}

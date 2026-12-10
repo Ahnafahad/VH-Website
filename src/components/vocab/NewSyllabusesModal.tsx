@@ -92,7 +92,7 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
                 margin:     0,
               }}
             >
-              New syllabuses are here
+              New syllabuses added
             </h2>
             <p
               style={{
@@ -102,7 +102,7 @@ export default function NewSyllabusesModal({ syllabuses, onDone }: {
                 lineHeight: 1.5,
               }}
             >
-              Pick any you want to study for — you can change this later from Study or Practice.
+              Pick any you are studying for. You can change this later in Learn.
             </p>
           </div>
 

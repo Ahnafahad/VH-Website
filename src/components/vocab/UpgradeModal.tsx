@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import type { LimitKind } from '@/lib/vocab/limit';
+import { upgradesOpen } from '@/lib/vocab/plan-constants';
 import { LX_Z } from '@/lib/vocab/ui';
 import { useLxDialog } from '@/hooks/useLxDialog';
 import { sheetMotion, scrimMotion, useLxReducedMotion } from '@/lib/vocab/motion';
@@ -30,10 +31,11 @@ const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
 /** The one "free plan limit / upgrade" prompt, used by every gated flashcard and quiz call site. */
 export default function UpgradeModal({ kind, onClose }: Props) {
   const title = kind === 'cards'
-    ? "You've used today's free flashcards (20/day)"
+    ? "You've used your 20 free flashcards for today"
     : kind === 'quizzes'
-      ? "You've used today's free quizzes (2/day)"
+      ? "You've used your 2 free quizzes for today"
       : 'Get unlimited LexiCore';
+  const open = upgradesOpen();
   const reduced = useLxReducedMotion();
   const dialogRef = useLxDialog<HTMLDivElement>(true, onClose);
 
@@ -75,10 +77,12 @@ export default function UpgradeModal({ kind, onClose }: Props) {
           {title}
         </h2>
         <p style={{ fontFamily: SANS, fontSize: '0.78rem', color: C.textSec, lineHeight: 1.65, margin: '0 0 20px' }}>
-          Upgrade for ৳200 — unlimited flashcards and quizzes until 5 Dec.
+          {open
+            ? 'Upgrade for ৳200 — unlimited flashcards and quizzes until 5 Dec.'
+            : 'Your limit resets at midnight, Dhaka time. Upgrades are closed for now.'}
         </p>
 
-        <Link
+        {open && <Link
           className="lx-press"
           href="/lexicore/upgrade"
           style={{
@@ -88,7 +92,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
           }}
         >
           Upgrade for ৳200
-        </Link>
+        </Link>}
         <Link
           className="lx-press"
           href="/vocab/home"
@@ -97,7 +101,7 @@ export default function UpgradeModal({ kind, onClose }: Props) {
             color: C.textSec, fontFamily: SANS, fontSize: '0.8rem', fontWeight: 600, textDecoration: 'none',
           }}
         >
-          Come back tomorrow
+          {open ? 'Come back tomorrow' : 'Back to Home'}
         </Link>
       </motion.div>
     </AnimatePresence>

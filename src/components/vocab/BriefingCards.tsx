@@ -110,8 +110,10 @@ function BriefingCardRow({ card, delay }: { card: BriefingCardData; delay: numbe
           color:        'var(--color-lx-text-primary)',
           margin:       0,
           overflow:     'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace:   'nowrap',
+          overflowWrap: 'anywhere',
+          display:      '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
         }}>
           {card.title}
         </p>
@@ -121,8 +123,10 @@ function BriefingCardRow({ card, delay }: { card: BriefingCardData; delay: numbe
           color:        'var(--color-lx-text-muted)',
           margin:       '2px 0 0',
           overflow:     'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace:   'nowrap',
+          overflowWrap: 'anywhere',
+          display:      '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
         }}>
           {card.subtitle}
         </p>

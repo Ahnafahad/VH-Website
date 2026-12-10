@@ -169,7 +169,7 @@ function ErrorBody({ onRetry }: { onRetry: () => void }) {
         color:      'var(--color-lx-text-muted)',
         margin:     '0 0 20px',
       }}>
-        Something went wrong. Please try again.
+        Check your connection and try again.
       </p>
       <button
         className="lx-press"
@@ -192,7 +192,7 @@ function ErrorBody({ onRetry }: { onRetry: () => void }) {
         }}
       >
         <RefreshCw size={13} />
-        Retry
+        Try again
       </button>
     </div>
   );
@@ -261,12 +261,12 @@ function ProfileBody({ profile }: { profile: PublicProfile }) {
         marginBottom: 28,
       }}>
         <div style={{ flex: 1, minWidth: 0, padding: '14px 12px', borderRight: '1px solid var(--color-lx-border)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={ledgerLabel}>Total Points</span>
+          <span style={ledgerLabel}>Total points</span>
           <span style={ledgerNumeral}>{profile.totalPoints.toLocaleString()}</span>
         </div>
 
         <div style={{ flex: 1, minWidth: 0, padding: '14px 12px', borderRight: '1px solid var(--color-lx-border)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={ledgerLabel}>Words Mastered</span>
+          <span style={ledgerLabel}>Words mastered</span>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, minWidth: 0 }}>
             <span style={ledgerNumeral}>{profile.wordsMastered.toLocaleString()}</span>
             <span style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", fontSize: lxFs(11), color: 'var(--color-lx-text-muted)' }}>
@@ -276,7 +276,7 @@ function ProfileBody({ profile }: { profile: PublicProfile }) {
         </div>
 
         <div style={{ flex: 1, minWidth: 0, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={ledgerLabel}>Best Streak</span>
+          <span style={ledgerLabel}>Best streak</span>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, minWidth: 0 }}>
             {profile.longestStreak > 0 && (
               <svg width="13" height="13" viewBox="0 0 24 24" fill="#F4A828" style={{ marginBottom: 2 }} aria-hidden="true">

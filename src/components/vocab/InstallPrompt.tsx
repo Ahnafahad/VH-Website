@@ -154,7 +154,7 @@ export default function InstallPrompt() {
             }}>
               {state === 'ios'
                 ? 'Tap Share → Add to Home Screen'
-                : 'Full-screen app, no browser chrome'}
+                : 'Opens full screen, like an app'}
             </p>
           </div>
 

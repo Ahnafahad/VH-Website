@@ -3,14 +3,17 @@
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import Celebration from '@/components/vocab/Celebration';
 import UpgradeModal from '@/components/vocab/UpgradeModal';
 import { limitKindOf } from '@/lib/vocab/limit';
-import { LexiArtwork } from '@/components/vocab/LexiAsset';
+import { LexiArtwork, LexiRender } from '@/components/vocab/LexiAsset';
 import { lxFs } from '@/lib/vocab/ui';
 import { postWithRetry } from '@/lib/vocab/post-with-retry';
+import type { ReviewWord as ReviewDataWord } from '@/lib/vocab/review-data';
+import { LearnHeader, LearnSegments } from '@/components/vocab/LearnSegments';
+import { CtaRow, ReviewWordRow } from '../study/ReviewTab';
 import { T, cardEnter, riseIn, staggerDelay, useLxReducedMotion } from '@/lib/vocab/motion';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -28,8 +31,10 @@ interface ReviewWord {
 }
 
 interface Props {
-  words:     ReviewWord[];
-  dueCount:  number;
+  words:      ReviewWord[];   // the session queue (capped)
+  dueCount:   number;         // total due, may exceed the queue
+  weakWords:  ReviewDataWord[];
+  autoStart?: boolean;
 }
 
 // ─── CSS tokens ───────────────────────────────────────────────────────────────
@@ -49,36 +54,6 @@ const C = {
 
 const SERIF = "var(--font-lexi-word), Georgia, serif";
 const SANS  = "var(--font-lexi-ui), system-ui, sans-serif";
-
-// ─── SRS due-state config (overdue > due-now > due-later) ────────────────────
-
-function DueStateIcon({ masteryScore }: { masteryScore: number }) {
-  // masteryScore: higher = more overdue. 0 = not yet due/due later.
-  if (masteryScore >= 0.7) {
-    return <LexiArtwork path="review/overdue.svg" width={14} height={14} alt="Overdue" />;
-  }
-  if (masteryScore >= 0.4) {
-    return <LexiArtwork path="review/due-now.svg" width={14} height={14} alt="Due now" />;
-  }
-  return <LexiArtwork path="review/due-later.svg" width={14} height={14} alt="Due later" />;
-}
-
-// ─── Mastery level badge ──────────────────────────────────────────────────────
-
-const LEVEL_COLORS: Record<string, string> = {
-  new:      'rgba(180,180,180,0.2)',
-  learning: 'var(--color-lx-mastery-learning)',
-  familiar: 'color-mix(in srgb, var(--color-lx-mastery-familiar) 20%, transparent)',
-  strong:   'color-mix(in srgb, var(--color-lx-mastery-strong) 20%, transparent)',
-  mastered: 'var(--color-lx-elevated)',
-};
-const LEVEL_TEXT: Record<string, string> = {
-  new:      'rgba(180,180,180,0.9)',
-  learning: 'var(--color-lx-accent-gold)',
-  familiar: 'var(--color-lx-mastery-familiar)',
-  strong:   'var(--color-lx-mastery-strong)',
-  mastered: 'var(--color-lx-text-primary)',
-};
 
 // ─── Completion screen ────────────────────────────────────────────────────────
 
@@ -129,13 +104,13 @@ function ReviewComplete({
       <div>
         <motion.h2
           {...riseIn(reduced)}
-          style={{ fontFamily: SERIF, fontSize: lxFs('2.4rem'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, lineHeight: 1 }}
+          style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, lineHeight: 1 }}
         >
-          Caught up!
+          All caught up
         </motion.h2>
         <motion.p
           {...riseIn(reduced, staggerDelay(1))}
-          style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec, marginTop: '0.5rem' }}
+          style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textSec, marginTop: '0.5rem' }}
         >
           {total} word{total !== 1 ? 's' : ''} reviewed
         </motion.p>
@@ -153,16 +128,16 @@ function ReviewComplete({
           background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.2)',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
         }}>
-          <span style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, color: C.success }}>{gotCount}</span>
-          <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, letterSpacing: '0.06em' }}>KNOWN</span>
+          <span style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, color: C.success }}>{gotCount}</span>
+          <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, letterSpacing: '0.06em' }}>KNOWN</span>
         </div>
         <div style={{
           flex: 1, padding: '1rem', borderRadius: 14,
           background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
         }}>
-          <span style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, color: 'var(--color-lx-danger)' }}>{missedCount}</span>
-          <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, letterSpacing: '0.06em' }}>MISSED</span>
+          <span style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-display)'), fontWeight: 700, color: 'var(--color-lx-danger)' }}>{missedCount}</span>
+          <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, letterSpacing: '0.06em' }}>MISSED</span>
         </div>
       </motion.div>
 
@@ -173,7 +148,7 @@ function ReviewComplete({
         style={{
           width: '100%', padding: '1rem',
           background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', border: 'none', borderRadius: 16,
-          fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600, cursor: 'pointer',
+          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600, cursor: 'pointer',
         }}
       >
         Back to Home
@@ -185,62 +160,128 @@ function ReviewComplete({
         className="lx-press"
         style={{
           background: 'none', border: 'none', cursor: 'pointer',
-          fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec,
+          fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textSec,
         }}
       >
-        Continue studying →
+        Continue studying
       </button>
     </motion.div>
   );
 }
 
-// ─── Empty state ──────────────────────────────────────────────────────────────
+// ─── Hub: due count, one button, weak words tucked away ───────────────────────
 
-function NoReviews({ onBack }: { onBack: () => void }) {
+function ReviewHub({
+  dueCount, weakWords, canStart, onStart,
+}: {
+  dueCount: number;
+  weakWords: ReviewDataWord[];
+  canStart: boolean;
+  onStart: () => void;
+}) {
   const reduced = useLxReducedMotion();
+  const fb = useVocabFeedback();
+  const [weakOpen, setWeakOpen] = useState(false);
+  const minutes = Math.max(1, Math.round((Math.min(dueCount, 30) * 18) / 60));
+
   return (
-    <motion.div
-      {...riseIn(reduced)}
-      style={{
-        minHeight: 'calc(100dvh - 72px)',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        padding: '2rem 1.5rem', gap: '1.25rem', textAlign: 'center',
-      }}
+    <div
+      className="flex flex-col gap-5 px-5 pb-8 md:px-8 md:pt-14 md:max-w-2xl md:w-full md:mx-auto"
+      style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}
     >
-      {/* srs-orbit: interval/empty-queue visual framing the main artwork */}
-      <div style={{ position: 'relative', width: 128, height: 128 }}>
-        <LexiArtwork
-          path="review/srs-orbit.svg" width={128} height={128}
-          style={{ position: 'absolute', inset: 0, opacity: 0.15, flexShrink: 0 }}
-        />
-        <LexiArtwork path="review/all-caught-up.webp" width={128} height={128} style={{ position: 'relative', zIndex: 1 }} />
-      </div>
-      <div>
-        <h2 style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim }}>
-          All caught up
-        </h2>
-        <p style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textSec, marginTop: '0.4rem' }}>
-          No words due for review right now.
-        </p>
-      </div>
-      <button
-        onClick={onBack}
-        className="lx-press"
+      <LearnHeader />
+      <LearnSegments active="review" dueCount={dueCount} />
+
+      <motion.section
+        {...riseIn(reduced)}
         style={{
-          fontFamily: SANS, fontSize: lxFs('0.875rem'), color: 'var(--color-lx-text-primary)',
-          background: 'none', border: 'none', cursor: 'pointer',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
+          gap: '0.5rem', padding: '2rem 1.5rem 1.5rem',
+          background: C.surface, border: `1px solid ${C.border}`, borderRadius: 24,
         }}
       >
-        ← Go back
-      </button>
-    </motion.div>
+        {canStart ? (
+          <>
+            <span
+              style={{
+                fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-figure)'), fontWeight: 700, lineHeight: 1,
+                color: C.textPrim, fontVariantNumeric: 'lining-nums tabular-nums', fontFeatureSettings: '"lnum" 1',
+              }}
+            >
+              {dueCount}
+            </span>
+            <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), color: C.textPrim, margin: 0, fontWeight: 600 }}>
+              {dueCount === 1 ? 'word due for review' : 'words due for review'}
+            </p>
+            <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), color: C.textSec, margin: 0 }}>
+              About {minutes} min
+            </p>
+            <button
+              type="button"
+              onClick={() => { fb.play('tap'); onStart(); }}
+              className="lx-action lx-action-primary"
+              style={{ width: '100%', minHeight: 52, marginTop: '1.25rem', fontWeight: 650, fontSize: lxFs('var(--lx-fs-body)') }}
+            >
+              Review now
+            </button>
+          </>
+        ) : (
+          <>
+            <LexiRender name="empty/all-caught-up" size={160} width={112} height={112} />
+            <h2 style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700, fontStyle: 'italic', color: C.textPrim, margin: '0.5rem 0 0' }}>
+              All caught up
+            </h2>
+            <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), color: C.textSec, margin: 0 }}>
+              Nothing is due right now. Your next words come up tomorrow.
+            </p>
+          </>
+        )}
+      </motion.section>
+
+      {weakWords.length > 0 && (
+        <section>
+          <button
+            type="button"
+            onClick={() => { fb.play('select'); setWeakOpen(o => !o); }}
+            aria-expanded={weakOpen}
+            aria-controls="weak-words-panel"
+            className="lx-press lx-press-lg"
+            style={{
+              width: '100%', minHeight: 64, display: 'flex', alignItems: 'center', gap: 12,
+              padding: '0.75rem 1rem', textAlign: 'left', cursor: 'pointer',
+              background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16,
+              color: C.textPrim,
+            }}
+          >
+            <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600 }}>Weak words</span>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: C.textSec }}>
+                {weakWords.length} {weakWords.length === 1 ? 'word' : 'words'} you keep missing
+              </span>
+            </span>
+            <motion.span aria-hidden animate={{ rotate: weakOpen ? 180 : 0 }} transition={T.quick} style={{ display: 'flex', color: C.textMuted }}>
+              <ChevronDown size={18} />
+            </motion.span>
+          </button>
+          {weakOpen && (
+            <motion.div
+              id="weak-words-panel"
+              {...riseIn(reduced)}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}
+            >
+              <CtaRow wordIds={weakWords.map(w => w.wordId)} count={weakWords.length} />
+              {weakWords.map(w => <ReviewWordRow key={w.wordId} w={w} variant="weak" />)}
+            </motion.div>
+          )}
+        </section>
+      )}
+    </div>
   );
 }
 
 // ─── Main ReviewScreen ────────────────────────────────────────────────────────
 
-export default function ReviewScreen({ words, dueCount }: Props) {
+function ReviewSession({ words, onExit }: { words: ReviewWord[]; onExit: () => void }) {
   const router          = useRouter();
   const fb              = useVocabFeedback();
   const reduced         = useLxReducedMotion();
@@ -297,9 +338,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
       setIdx(i => i + 1);
       setFlipped(false);
     }
-  }, [current, idx, words.length, submitting]);
-
-  if (words.length === 0) return <NoReviews onBack={() => router.back()} />;
+  }, [current, idx, words.length, submitting, fb]);
 
   if (done) {
     return (
@@ -327,19 +366,16 @@ export default function ReviewScreen({ words, dueCount }: Props) {
       {/* ── Header ──────────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.875rem' }}>
         <button
-          onClick={() => router.back()}
+          onClick={onExit}
           className="lx-press"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', alignItems: 'center', gap: 4 }}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textSec, display: 'flex', alignItems: 'center', gap: 4, minHeight: 44, minWidth: 44 }}
         >
           <ArrowLeft size={16} />
-          <span style={{ fontFamily: SANS, fontSize: lxFs('0.8125rem') }}>Review</span>
+          <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)') }}>Review</span>
         </button>
 
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontFamily: SANS, fontSize: lxFs('0.75rem'), color: C.textMuted, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
-            SRS Review
-          </p>
-          <p style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), fontWeight: 600, color: C.textPrim }}>
+          <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-body)'), fontWeight: 600, color: C.textPrim }}>
             {idx + 1} <span style={{ color: C.textMuted, fontWeight: 400 }}>/ {words.length}</span>
           </p>
         </div>
@@ -352,7 +388,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
         <motion.div
           animate={{ scaleX: progress / 100 }}
           transition={T.base}
-          style={{ height: '100%', borderRadius: 4, originX: 0, background: C.gold, boxShadow: '0 0 6px rgba(244,168,40,0.5)' }}
+          style={{ height: '100%', borderRadius: 4, originX: 0, background: C.gold }}
         />
       </div>
 
@@ -369,7 +405,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
             role="button"
             tabIndex={0}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleFlip(); } }}
-            aria-label={flipped ? 'Card revealed' : 'Tap to reveal definition'}
+            aria-label={flipped ? `${current.word}, definition shown` : `Reveal definition of ${current.word}`}
             className="lx-press lx-press-lg"
             style={{
               background: C.surface, border: `1px solid ${C.border}`,
@@ -379,36 +415,15 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '0.75rem',
             }}
           >
-            {/* ambient glow */}
-            <div aria-hidden style={{
-              position: 'absolute', top: '-40%', right: '-10%',
-              width: '60%', height: '120%',
-              background: 'radial-gradient(circle, rgba(244,168,40,0.07) 0%, transparent 70%)',
-              filter: 'blur(20px)',
-              pointerEvents: 'none',
-            }} />
-
-            {/* Level badge + due-state icon */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{
-                fontFamily: SANS, fontSize: lxFs('0.65rem'), fontWeight: 700,
-                letterSpacing: '0.1em', textTransform: 'uppercase',
-                padding: '0.2rem 0.6rem', borderRadius: 20,
-                background: LEVEL_COLORS[current.masteryLevel] ?? 'rgba(180,180,180,0.15)',
-                color: LEVEL_TEXT[current.masteryLevel] ?? C.textMuted,
-              }}>
-                {current.masteryLevel}
-              </span>
-              <DueStateIcon masteryScore={current.masteryScore} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, fontStyle: 'italic' }}>
-                {current.partOfSpeech}
-              </span>
-            </div>
+            {/* Part of speech: the only label before the answer */}
+            <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-caption)'), color: C.textMuted, fontStyle: 'italic' }}>
+              {current.partOfSpeech}
+            </span>
 
             {/* Word */}
             <h2 style={{
               fontFamily: SERIF,
-              fontSize: lxFs('clamp(2rem, 7vw, 2.8rem)'),
+              fontSize: lxFs('var(--lx-fs-display)'),
               fontWeight: 700,
               color: C.textPrim,
               lineHeight: 1,
@@ -419,7 +434,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
 
             {/* Tap hint */}
             {!flipped && (
-              <p style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, marginTop: 'auto' }}>
+              <p style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), color: C.textMuted, marginTop: 'auto' }}>
                 Tap to reveal definition
               </p>
             )}
@@ -436,12 +451,12 @@ export default function ReviewScreen({ words, dueCount }: Props) {
                   display: 'flex', flexDirection: 'column', gap: '0.75rem',
                 }}
               >
-                <p style={{ fontFamily: SERIF, fontSize: lxFs('1.1rem'), color: C.textPrim, lineHeight: 1.6 }}>
+                <p style={{ fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-title)'), color: C.textPrim, lineHeight: 1.6 }}>
                   {current.definition}
                 </p>
                 {current.exampleSentence && (
                   <p style={{
-                    fontFamily: SERIF, fontSize: lxFs('0.9375rem'), fontStyle: 'italic',
+                    fontFamily: SERIF, fontSize: lxFs('var(--lx-fs-body)'), fontStyle: 'italic',
                     color: C.textSec, lineHeight: 1.65,
                     borderLeft: `2px solid ${C.border}`,
                     paddingLeft: '0.75rem',
@@ -465,7 +480,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               className="lx-press lx-press-lg"
               onClick={() => handleRate('missed_it')}
               disabled={submitting}
-              aria-label="Missed it"
+              aria-label="Missed"
               style={{
                 flex: 1, padding: '0.875rem 0.5rem', minHeight: 44,
                 background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
@@ -475,7 +490,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               }}
             >
               <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: 'var(--color-lx-danger)', letterSpacing: '0.04em' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 600, color: 'var(--color-lx-danger)', letterSpacing: '0.04em' }}>
                 Missed
               </span>
             </button>
@@ -495,7 +510,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               }}
             >
               <LexiArtwork path="flashcards/unsure.svg" width={28} height={28} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: C.gold, letterSpacing: '0.04em' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 600, color: C.gold, letterSpacing: '0.04em' }}>
                 Unsure
               </span>
             </button>
@@ -515,17 +530,41 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               }}
             >
               <LexiArtwork path="flashcards/got-it.svg" width={28} height={28} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: C.success, letterSpacing: '0.04em' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('var(--lx-fs-micro)'), fontWeight: 600, color: C.success, letterSpacing: '0.04em' }}>
                 Got it
               </span>
             </button>
           </motion.div>
       )}
       {saveFailed && (
-        <p role="alert" style={{ marginTop: '0.75rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: 'var(--color-lx-danger)', textAlign: 'center' }}>
+        <p role="alert" style={{ marginTop: '0.75rem', fontFamily: SANS, fontSize: lxFs('var(--lx-fs-small)'), fontWeight: 500, color: 'var(--color-lx-danger)', textAlign: 'center' }}>
           Couldn&apos;t save — check your connection and tap a rating again.
         </p>
       )}
     </div>
+  );
+}
+
+// ─── Entry ────────────────────────────────────────────────────────────────────
+
+export default function ReviewScreen({ words, dueCount, weakWords, autoStart = false }: Props) {
+  const router = useRouter();
+  const [started, setStarted] = useState(autoStart && words.length > 0);
+
+  if (started) {
+    return (
+      <ReviewSession
+        words={words}
+        onExit={() => { setStarted(false); router.refresh(); }}
+      />
+    );
+  }
+  return (
+    <ReviewHub
+      dueCount={dueCount}
+      weakWords={weakWords}
+      canStart={words.length > 0}
+      onStart={() => setStarted(true)}
+    />
   );
 }

@@ -1,0 +1,1505 @@
+[
+ {
+  "name": "badge/first_step",
+  "budget": 60000,
+  "1x": 3328,
+  "2x": 6860,
+  "3x": 10834,
+  "q": 84,
+  "avif3x": 6503
+ },
+ {
+  "name": "badge/first_step-locked",
+  "budget": 60000,
+  "1x": 2724,
+  "2x": 4968,
+  "3x": 7462,
+  "q": 84,
+  "avif3x": 4376
+ },
+ {
+  "name": "badge/quiz_starter",
+  "budget": 60000,
+  "1x": 3414,
+  "2x": 7288,
+  "3x": 11368,
+  "q": 84,
+  "avif3x": 6859
+ },
+ {
+  "name": "badge/quiz_starter-locked",
+  "budget": 60000,
+  "1x": 2806,
+  "2x": 5256,
+  "3x": 7898,
+  "q": 84,
+  "avif3x": 4617
+ },
+ {
+  "name": "badge/on_a_roll",
+  "budget": 60000,
+  "1x": 3734,
+  "2x": 8294,
+  "3x": 13714,
+  "q": 84,
+  "avif3x": 9300
+ },
+ {
+  "name": "badge/on_a_roll-locked",
+  "budget": 60000,
+  "1x": 3144,
+  "2x": 6422,
+  "3x": 9992,
+  "q": 84,
+  "avif3x": 6528
+ },
+ {
+  "name": "badge/perfectionist",
+  "budget": 60000,
+  "1x": 3720,
+  "2x": 8328,
+  "3x": 13736,
+  "q": 84,
+  "avif3x": 8374
+ },
+ {
+  "name": "badge/perfectionist-locked",
+  "budget": 60000,
+  "1x": 3150,
+  "2x": 6300,
+  "3x": 9394,
+  "q": 84,
+  "avif3x": 5470
+ },
+ {
+  "name": "badge/week_warrior",
+  "budget": 60000,
+  "1x": 2562,
+  "2x": 5106,
+  "3x": 8408,
+  "q": 84,
+  "avif3x": 4507
+ },
+ {
+  "name": "badge/week_warrior-locked",
+  "budget": 60000,
+  "1x": 2352,
+  "2x": 4552,
+  "3x": 7032,
+  "q": 84,
+  "avif3x": 3706
+ },
+ {
+  "name": "badge/sharp_shooter",
+  "budget": 60000,
+  "1x": 3380,
+  "2x": 6874,
+  "3x": 10584,
+  "q": 84,
+  "avif3x": 6137
+ },
+ {
+  "name": "badge/sharp_shooter-locked",
+  "budget": 60000,
+  "1x": 2938,
+  "2x": 5554,
+  "3x": 8238,
+  "q": 84,
+  "avif3x": 4871
+ },
+ {
+  "name": "badge/unit_slayer",
+  "budget": 60000,
+  "1x": 2660,
+  "2x": 4966,
+  "3x": 8140,
+  "q": 84,
+  "avif3x": 4604
+ },
+ {
+  "name": "badge/unit_slayer-locked",
+  "budget": 60000,
+  "1x": 2478,
+  "2x": 4532,
+  "3x": 7024,
+  "q": 84,
+  "avif3x": 4042
+ },
+ {
+  "name": "badge/analogy_apprentice",
+  "budget": 60000,
+  "1x": 3260,
+  "2x": 6382,
+  "3x": 9854,
+  "q": 84,
+  "avif3x": 5770
+ },
+ {
+  "name": "badge/analogy_apprentice-locked",
+  "budget": 60000,
+  "1x": 2868,
+  "2x": 5128,
+  "3x": 7718,
+  "q": 84,
+  "avif3x": 4591
+ },
+ {
+  "name": "badge/halfway_there",
+  "budget": 60000,
+  "1x": 3342,
+  "2x": 6932,
+  "3x": 10776,
+  "q": 84,
+  "avif3x": 6042
+ },
+ {
+  "name": "badge/halfway_there-locked",
+  "budget": 60000,
+  "1x": 2952,
+  "2x": 5596,
+  "3x": 8346,
+  "q": 84,
+  "avif3x": 4767
+ },
+ {
+  "name": "badge/streak_keeper",
+  "budget": 60000,
+  "1x": 2776,
+  "2x": 5322,
+  "3x": 8796,
+  "q": 84,
+  "avif3x": 5215
+ },
+ {
+  "name": "badge/streak_keeper-locked",
+  "budget": 60000,
+  "1x": 2662,
+  "2x": 4806,
+  "3x": 7356,
+  "q": 84,
+  "avif3x": 4297
+ },
+ {
+  "name": "badge/review_regular",
+  "budget": 60000,
+  "1x": 3264,
+  "2x": 6536,
+  "3x": 10202,
+  "q": 84,
+  "avif3x": 5806
+ },
+ {
+  "name": "badge/review_regular-locked",
+  "budget": 60000,
+  "1x": 2862,
+  "2x": 5202,
+  "3x": 7842,
+  "q": 84,
+  "avif3x": 4602
+ },
+ {
+  "name": "badge/speed_demon",
+  "budget": 60000,
+  "1x": 3142,
+  "2x": 6276,
+  "3x": 10298,
+  "q": 84,
+  "avif3x": 6290
+ },
+ {
+  "name": "badge/speed_demon-locked",
+  "budget": 60000,
+  "1x": 2964,
+  "2x": 5720,
+  "3x": 8738,
+  "q": 84,
+  "avif3x": 5143
+ },
+ {
+  "name": "badge/leaderboard_climber",
+  "budget": 60000,
+  "1x": 2586,
+  "2x": 5044,
+  "3x": 8442,
+  "q": 84,
+  "avif3x": 4364
+ },
+ {
+  "name": "badge/leaderboard_climber-locked",
+  "budget": 60000,
+  "1x": 2368,
+  "2x": 4544,
+  "3x": 7122,
+  "q": 84,
+  "avif3x": 3674
+ },
+ {
+  "name": "badge/vocab_explorer",
+  "budget": 60000,
+  "1x": 3426,
+  "2x": 7158,
+  "3x": 11132,
+  "q": 84,
+  "avif3x": 6132
+ },
+ {
+  "name": "badge/vocab_explorer-locked",
+  "budget": 60000,
+  "1x": 3000,
+  "2x": 5712,
+  "3x": 8716,
+  "q": 84,
+  "avif3x": 4897
+ },
+ {
+  "name": "badge/vocab_game_explorer",
+  "budget": 60000,
+  "1x": 3516,
+  "2x": 7480,
+  "3x": 12252,
+  "q": 84,
+  "avif3x": 8176
+ },
+ {
+  "name": "badge/vocab_game_explorer-locked",
+  "budget": 60000,
+  "1x": 3250,
+  "2x": 6498,
+  "3x": 10110,
+  "q": 84,
+  "avif3x": 6540
+ },
+ {
+  "name": "badge/the_800_club",
+  "budget": 60000,
+  "1x": 3692,
+  "2x": 7910,
+  "3x": 12964,
+  "q": 84,
+  "avif3x": 8608
+ },
+ {
+  "name": "badge/the_800_club-locked",
+  "budget": 60000,
+  "1x": 3058,
+  "2x": 5936,
+  "3x": 9058,
+  "q": 84,
+  "avif3x": 5654
+ },
+ {
+  "name": "badge/analogy_master",
+  "budget": 60000,
+  "1x": 3422,
+  "2x": 6942,
+  "3x": 11602,
+  "q": 84,
+  "avif3x": 7946
+ },
+ {
+  "name": "badge/analogy_master-locked",
+  "budget": 60000,
+  "1x": 2900,
+  "2x": 5384,
+  "3x": 8308,
+  "q": 84,
+  "avif3x": 5040
+ },
+ {
+  "name": "badge/unit_conqueror",
+  "budget": 60000,
+  "1x": 2942,
+  "2x": 5770,
+  "3x": 9396,
+  "q": 84,
+  "avif3x": 5357
+ },
+ {
+  "name": "badge/unit_conqueror-locked",
+  "budget": 60000,
+  "1x": 2258,
+  "2x": 4328,
+  "3x": 6736,
+  "q": 84,
+  "avif3x": 3529
+ },
+ {
+  "name": "badge/review_legend",
+  "budget": 60000,
+  "1x": 4310,
+  "2x": 9514,
+  "3x": 16044,
+  "q": 84,
+  "avif3x": 11889
+ },
+ {
+  "name": "badge/review_legend-locked",
+  "budget": 60000,
+  "1x": 3574,
+  "2x": 7178,
+  "3x": 11382,
+  "q": 84,
+  "avif3x": 7466
+ },
+ {
+  "name": "badge/completionist",
+  "budget": 60000,
+  "1x": 4046,
+  "2x": 8964,
+  "3x": 15186,
+  "q": 84,
+  "avif3x": 11095
+ },
+ {
+  "name": "badge/completionist-locked",
+  "budget": 60000,
+  "1x": 3346,
+  "2x": 6788,
+  "3x": 10576,
+  "q": 84,
+  "avif3x": 7026
+ },
+ {
+  "name": "badge/leaderboard_legend",
+  "budget": 60000,
+  "1x": 3804,
+  "2x": 8202,
+  "3x": 13380,
+  "q": 84,
+  "avif3x": 8662
+ },
+ {
+  "name": "badge/leaderboard_legend-locked",
+  "budget": 60000,
+  "1x": 2984,
+  "2x": 5838,
+  "3x": 8924,
+  "q": 84,
+  "avif3x": 5313
+ },
+ {
+  "name": "badge/vocab_game_builder",
+  "budget": 60000,
+  "1x": 2908,
+  "2x": 5778,
+  "3x": 9338,
+  "q": 84,
+  "avif3x": 5499
+ },
+ {
+  "name": "badge/vocab_game_builder-locked",
+  "budget": 60000,
+  "1x": 2284,
+  "2x": 4358,
+  "3x": 6784,
+  "q": 84,
+  "avif3x": 3600
+ },
+ {
+  "name": "badge/vocab_game_master",
+  "budget": 60000,
+  "1x": 3762,
+  "2x": 8260,
+  "3x": 13304,
+  "q": 84,
+  "avif3x": 8493
+ },
+ {
+  "name": "badge/vocab_game_master-locked",
+  "budget": 60000,
+  "1x": 2974,
+  "2x": 5828,
+  "3x": 8754,
+  "q": 84,
+  "avif3x": 5211
+ },
+ {
+  "name": "badge/question_machine",
+  "budget": 60000,
+  "1x": 3762,
+  "2x": 7796,
+  "3x": 12786,
+  "q": 84,
+  "avif3x": 7531
+ },
+ {
+  "name": "badge/question_machine-locked",
+  "budget": 60000,
+  "1x": 2986,
+  "2x": 5674,
+  "3x": 8846,
+  "q": 84,
+  "avif3x": 5356
+ },
+ {
+  "name": "badge/flawless_run",
+  "budget": 60000,
+  "1x": 2918,
+  "2x": 6068,
+  "3x": 9810,
+  "q": 84,
+  "avif3x": 5232
+ },
+ {
+  "name": "badge/flawless_run-locked",
+  "budget": 60000,
+  "1x": 2294,
+  "2x": 4424,
+  "3x": 6996,
+  "q": 84,
+  "avif3x": 3739
+ },
+ {
+  "name": "badge/word_sovereign",
+  "budget": 60000,
+  "1x": 4112,
+  "2x": 9240,
+  "3x": 15002,
+  "q": 84,
+  "avif3x": 9597
+ },
+ {
+  "name": "badge/word_sovereign-locked",
+  "budget": 60000,
+  "1x": 3390,
+  "2x": 6844,
+  "3x": 10728,
+  "q": 84,
+  "avif3x": 6795
+ },
+ {
+  "name": "badge/immortal",
+  "budget": 60000,
+  "1x": 3308,
+  "2x": 6690,
+  "3x": 10642,
+  "q": 84,
+  "avif3x": 5859
+ },
+ {
+  "name": "badge/immortal-locked",
+  "budget": 60000,
+  "1x": 2844,
+  "2x": 5332,
+  "3x": 8014,
+  "q": 84,
+  "avif3x": 4620
+ },
+ {
+  "name": "hero/onboarding-book",
+  "budget": 60000,
+  "1x": 4372,
+  "2x": 9986,
+  "3x": 16260,
+  "q": 84,
+  "avif3x": 5968
+ },
+ {
+  "name": "seal/solid",
+  "budget": 60000,
+  "1x": 4274,
+  "2x": 10492,
+  "3x": 17770,
+  "q": 84,
+  "avif3x": 12332
+ },
+ {
+  "name": "seal/strong",
+  "budget": 60000,
+  "1x": 4170,
+  "2x": 10132,
+  "3x": 16680,
+  "q": 84,
+  "avif3x": 11255
+ },
+ {
+  "name": "seal/perfect",
+  "budget": 60000,
+  "1x": 4474,
+  "2x": 10638,
+  "3x": 17820,
+  "q": 84,
+  "avif3x": 13002
+ },
+ {
+  "name": "ember/streak-3",
+  "budget": 60000,
+  "1x": 4572,
+  "2x": 11592,
+  "3x": 19402,
+  "q": 84,
+  "avif3x": 10407
+ },
+ {
+  "name": "ember/streak-7",
+  "budget": 60000,
+  "1x": 4984,
+  "2x": 12768,
+  "3x": 21964,
+  "q": 84,
+  "avif3x": 11897
+ },
+ {
+  "name": "ember/streak-30",
+  "budget": 60000,
+  "1x": 5064,
+  "2x": 12914,
+  "3x": 21904,
+  "q": 84,
+  "avif3x": 12485
+ },
+ {
+  "name": "ember/streak-100",
+  "budget": 60000,
+  "1x": 5614,
+  "2x": 14442,
+  "3x": 25404,
+  "q": 84,
+  "avif3x": 15351
+ },
+ {
+  "name": "win/word-hunt-key",
+  "budget": 60000,
+  "1x": 6138,
+  "2x": 14404,
+  "3x": 22964,
+  "q": 84,
+  "avif3x": 14996
+ },
+ {
+  "name": "podium/podium",
+  "budget": 60000,
+  "1x": 6970,
+  "2x": 15758,
+  "3x": 25174,
+  "q": 84,
+  "avif3x": 10688
+ },
+ {
+  "name": "podium/hall-of-fame-plaque",
+  "budget": 60000,
+  "1x": 5772,
+  "2x": 13568,
+  "3x": 22466,
+  "q": 84,
+  "avif3x": 11736
+ },
+ {
+  "name": "cover/word-hunt",
+  "budget": 60000,
+  "1x": 5554,
+  "2x": 12188,
+  "3x": 22164,
+  "q": 84,
+  "avif3x": 9459
+ },
+ {
+  "name": "cover/word-charge",
+  "budget": 60000,
+  "1x": 10176,
+  "2x": 28800,
+  "3x": 54158,
+  "q": 84,
+  "avif3x": 49319
+ },
+ {
+  "name": "cover/last-word",
+  "budget": 60000,
+  "1x": 6410,
+  "2x": 14218,
+  "3x": 23404,
+  "q": 84,
+  "avif3x": 11652
+ },
+ {
+  "name": "empty/all-caught-up",
+  "budget": 60000,
+  "1x": 4284,
+  "2x": 9438,
+  "3x": 14384,
+  "q": 84,
+  "avif3x": 6366
+ },
+ {
+  "name": "empty/nothing-due",
+  "budget": 60000,
+  "1x": 7202,
+  "2x": 15688,
+  "3x": 25442,
+  "q": 84,
+  "avif3x": 12508
+ },
+ {
+  "name": "empty/offline",
+  "budget": 60000,
+  "1x": 7954,
+  "2x": 19052,
+  "3x": 31226,
+  "q": 84,
+  "avif3x": 20567
+ },
+ {
+  "name": "empty/error",
+  "budget": 60000,
+  "1x": 6384,
+  "2x": 14428,
+  "3x": 23626,
+  "q": 84,
+  "avif3x": 11652
+ },
+ {
+  "name": "empty/no-results",
+  "budget": 60000,
+  "1x": 3522,
+  "2x": 7688,
+  "3x": 12372,
+  "q": 84,
+  "avif3x": 5882
+ },
+ {
+  "name": "empty/locked",
+  "budget": 60000,
+  "1x": 5256,
+  "2x": 11244,
+  "3x": 17076,
+  "q": 84,
+  "avif3x": 7984
+ },
+ {
+  "name": "badges/first-quiz",
+  "budget": 20000,
+  "1x": 1696,
+  "2x": 3420,
+  "3x": 5280,
+  "q": 84,
+  "avif3x": 3731
+ },
+ {
+  "name": "badges/first-recall",
+  "budget": 20000,
+  "1x": 1678,
+  "2x": 3384,
+  "3x": 5140,
+  "q": 84,
+  "avif3x": 3665
+ },
+ {
+  "name": "badges/first-word",
+  "budget": 20000,
+  "1x": 1652,
+  "2x": 3248,
+  "3x": 4940,
+  "q": 84,
+  "avif3x": 3486
+ },
+ {
+  "name": "badges/full-lexicon",
+  "budget": 20000,
+  "1x": 3256,
+  "2x": 7072,
+  "3x": 11430,
+  "q": 84,
+  "avif3x": 8875
+ },
+ {
+  "name": "badges/hall-of-fame",
+  "budget": 20000,
+  "1x": 1852,
+  "2x": 3944,
+  "3x": 6104,
+  "q": 84,
+  "avif3x": 4606
+ },
+ {
+  "name": "badges/perfect-quiz",
+  "budget": 20000,
+  "1x": 1872,
+  "2x": 3796,
+  "3x": 5928,
+  "q": 84,
+  "avif3x": 4476
+ },
+ {
+  "name": "badges/practice-specialist",
+  "budget": 20000,
+  "1x": 1558,
+  "2x": 3102,
+  "3x": 4754,
+  "q": 84,
+  "avif3x": 3240
+ },
+ {
+  "name": "badges/review-guardian",
+  "budget": 20000,
+  "1x": 1300,
+  "2x": 2540,
+  "3x": 3648,
+  "q": 84,
+  "avif3x": 2267
+ },
+ {
+  "name": "badges/streak-3",
+  "budget": 20000,
+  "1x": 1690,
+  "2x": 3344,
+  "3x": 5038,
+  "q": 84,
+  "avif3x": 3569
+ },
+ {
+  "name": "badges/streak-7",
+  "budget": 20000,
+  "1x": 1558,
+  "2x": 3012,
+  "3x": 4470,
+  "q": 84,
+  "avif3x": 2966
+ },
+ {
+  "name": "badges/streak-14",
+  "budget": 20000,
+  "1x": 1750,
+  "2x": 3426,
+  "3x": 5192,
+  "q": 84,
+  "avif3x": 3770
+ },
+ {
+  "name": "badges/weekly-champion",
+  "budget": 20000,
+  "1x": 1976,
+  "2x": 4216,
+  "3x": 6640,
+  "q": 84,
+  "avif3x": 5752
+ },
+ {
+  "name": "badges/weekly-points",
+  "budget": 20000,
+  "1x": 1632,
+  "2x": 3308,
+  "3x": 5070,
+  "q": 84,
+  "avif3x": 3280
+ },
+ {
+  "name": "badges/word-charge-specialist",
+  "budget": 20000,
+  "1x": 1618,
+  "2x": 3004,
+  "3x": 4638,
+  "q": 84,
+  "avif3x": 3604
+ },
+ {
+  "name": "badges/word-hunt-winner",
+  "budget": 20000,
+  "1x": 1862,
+  "2x": 3870,
+  "3x": 6066,
+  "q": 84,
+  "avif3x": 4574
+ },
+ {
+  "name": "core/recall-pulse",
+  "budget": 20000,
+  "1x": 1870,
+  "2x": 3950,
+  "3x": 6202,
+  "q": 84,
+  "avif3x": 4404
+ },
+ {
+  "name": "flashcards/got-it",
+  "budget": 20000,
+  "1x": 1736,
+  "2x": 3306,
+  "3x": 4968,
+  "q": 84,
+  "avif3x": 3603
+ },
+ {
+  "name": "flashcards/missed",
+  "budget": 20000,
+  "1x": 1794,
+  "2x": 3528,
+  "3x": 5202,
+  "q": 84,
+  "avif3x": 3759
+ },
+ {
+  "name": "flashcards/unsure",
+  "budget": 20000,
+  "1x": 1672,
+  "2x": 3304,
+  "3x": 4858,
+  "q": 84,
+  "avif3x": 3292
+ },
+ {
+  "name": "flashcards/pronunciation",
+  "budget": 20000,
+  "1x": 1774,
+  "2x": 3520,
+  "3x": 5322,
+  "q": 84,
+  "avif3x": 3874
+ },
+ {
+  "name": "flashcards/session-complete",
+  "budget": 20000,
+  "1x": 4100,
+  "2x": 8880,
+  "3x": 14440,
+  "q": 84,
+  "avif3x": 10427
+ },
+ {
+  "name": "games/completed",
+  "budget": 20000,
+  "1x": 1684,
+  "2x": 3306,
+  "3x": 4908,
+  "q": 84,
+  "avif3x": 3603
+ },
+ {
+  "name": "games/daily-challenges",
+  "budget": 20000,
+  "1x": 1808,
+  "2x": 3666,
+  "3x": 5600,
+  "q": 84,
+  "avif3x": 4127
+ },
+ {
+  "name": "games/past-rounds",
+  "budget": 20000,
+  "1x": 1574,
+  "2x": 3074,
+  "3x": 4588,
+  "q": 84,
+  "avif3x": 2972
+ },
+ {
+  "name": "games/quick-play",
+  "budget": 20000,
+  "1x": 1618,
+  "2x": 3004,
+  "3x": 4638,
+  "q": 84,
+  "avif3x": 3604
+ },
+ {
+  "name": "games/unavailable",
+  "budget": 20000,
+  "1x": 1406,
+  "2x": 2570,
+  "3x": 3546,
+  "q": 84,
+  "avif3x": 2333
+ },
+ {
+  "name": "games/word-charge/charge-empty",
+  "budget": 20000,
+  "1x": 1820,
+  "2x": 3820,
+  "3x": 5922,
+  "q": 84,
+  "avif3x": 4247
+ },
+ {
+  "name": "games/word-charge/charge-low",
+  "budget": 20000,
+  "1x": 1806,
+  "2x": 3744,
+  "3x": 5810,
+  "q": 84,
+  "avif3x": 4173
+ },
+ {
+  "name": "games/word-charge/charge-medium",
+  "budget": 20000,
+  "1x": 1812,
+  "2x": 3774,
+  "3x": 5842,
+  "q": 84,
+  "avif3x": 4261
+ },
+ {
+  "name": "games/word-charge/charge-high",
+  "budget": 20000,
+  "1x": 1818,
+  "2x": 3788,
+  "3x": 5892,
+  "q": 84,
+  "avif3x": 4291
+ },
+ {
+  "name": "games/word-charge/charge-full",
+  "budget": 20000,
+  "1x": 1818,
+  "2x": 3816,
+  "3x": 5886,
+  "q": 84,
+  "avif3x": 4295
+ },
+ {
+  "name": "games/word-charge/combo",
+  "budget": 20000,
+  "1x": 1702,
+  "2x": 3304,
+  "3x": 5050,
+  "q": 84,
+  "avif3x": 3946
+ },
+ {
+  "name": "games/word-charge/insignia",
+  "budget": 20000,
+  "1x": 1618,
+  "2x": 3004,
+  "3x": 4638,
+  "q": 84,
+  "avif3x": 3604
+ },
+ {
+  "name": "games/word-charge/result-weak",
+  "budget": 20000,
+  "1x": 2244,
+  "2x": 4762,
+  "3x": 7510,
+  "q": 84,
+  "avif3x": 4530
+ },
+ {
+  "name": "games/word-charge/result-good",
+  "budget": 20000,
+  "1x": 1888,
+  "2x": 3828,
+  "3x": 5794,
+  "q": 84,
+  "avif3x": 3276
+ },
+ {
+  "name": "games/word-charge/result-excellent",
+  "budget": 20000,
+  "1x": 2220,
+  "2x": 4482,
+  "3x": 6936,
+  "q": 84,
+  "avif3x": 4395
+ },
+ {
+  "name": "games/word-charge/result-perfect",
+  "budget": 20000,
+  "1x": 2170,
+  "2x": 4660,
+  "3x": 7372,
+  "q": 84,
+  "avif3x": 4589
+ },
+ {
+  "name": "games/word-charge/time-pressure",
+  "budget": 20000,
+  "1x": 1862,
+  "2x": 3764,
+  "3x": 5760,
+  "q": 84,
+  "avif3x": 4150
+ },
+ {
+  "name": "games/word-hunt/archive-thumbnail",
+  "budget": 20000,
+  "1x": 1494,
+  "2x": 2924,
+  "3x": 4372,
+  "q": 84,
+  "avif3x": 2908
+ },
+ {
+  "name": "games/word-hunt/attempt-correct",
+  "budget": 20000,
+  "1x": 1736,
+  "2x": 3306,
+  "3x": 4968,
+  "q": 84,
+  "avif3x": 3603
+ },
+ {
+  "name": "games/word-hunt/attempt-failed",
+  "budget": 20000,
+  "1x": 1794,
+  "2x": 3528,
+  "3x": 5202,
+  "q": 84,
+  "avif3x": 3759
+ },
+ {
+  "name": "games/word-hunt/attempt-unused",
+  "budget": 20000,
+  "1x": 1394,
+  "2x": 2644,
+  "3x": 3780,
+  "q": 84,
+  "avif3x": 2375
+ },
+ {
+  "name": "games/word-hunt/attempt-used",
+  "budget": 20000,
+  "1x": 1804,
+  "2x": 3702,
+  "3x": 5710,
+  "q": 84,
+  "avif3x": 4099
+ },
+ {
+  "name": "games/word-hunt/clue-categories",
+  "budget": 20000,
+  "1x": 1546,
+  "2x": 3008,
+  "3x": 4470,
+  "q": 84,
+  "avif3x": 2953
+ },
+ {
+  "name": "games/word-hunt/daily-streak",
+  "budget": 20000,
+  "1x": 1840,
+  "2x": 3788,
+  "3x": 5878,
+  "q": 84,
+  "avif3x": 4184
+ },
+ {
+  "name": "games/word-hunt/guess-history",
+  "budget": 20000,
+  "1x": 1580,
+  "2x": 3092,
+  "3x": 4654,
+  "q": 84,
+  "avif3x": 3091
+ },
+ {
+  "name": "games/word-hunt/hidden-word",
+  "budget": 20000,
+  "1x": 1766,
+  "2x": 3598,
+  "3x": 5482,
+  "q": 84,
+  "avif3x": 3938
+ },
+ {
+  "name": "games/word-hunt/insignia",
+  "budget": 20000,
+  "1x": 1652,
+  "2x": 3176,
+  "3x": 4894,
+  "q": 84,
+  "avif3x": 3776
+ },
+ {
+  "name": "help/flashcard-flow",
+  "budget": 20000,
+  "1x": 1572,
+  "2x": 3058,
+  "3x": 4574,
+  "q": 84,
+  "avif3x": 3049
+ },
+ {
+  "name": "help/learn-recall-review-master",
+  "budget": 20000,
+  "1x": 1726,
+  "2x": 3370,
+  "3x": 5080,
+  "q": 84,
+  "avif3x": 3776
+ },
+ {
+  "name": "help/mastery-stages",
+  "budget": 20000,
+  "1x": 1606,
+  "2x": 3052,
+  "3x": 4458,
+  "q": 84,
+  "avif3x": 2942
+ },
+ {
+  "name": "help/points-earned",
+  "budget": 20000,
+  "1x": 1798,
+  "2x": 3700,
+  "3x": 5728,
+  "q": 84,
+  "avif3x": 4139
+ },
+ {
+  "name": "help/quiz-flow",
+  "budget": 20000,
+  "1x": 1652,
+  "2x": 3294,
+  "3x": 4966,
+  "q": 84,
+  "avif3x": 3354
+ },
+ {
+  "name": "help/spaced-repetition",
+  "budget": 20000,
+  "1x": 1686,
+  "2x": 3376,
+  "3x": 5078,
+  "q": 84,
+  "avif3x": 3322
+ },
+ {
+  "name": "help/streaks-daily-goals",
+  "budget": 20000,
+  "1x": 1840,
+  "2x": 3788,
+  "3x": 5878,
+  "q": 84,
+  "avif3x": 4184
+ },
+ {
+  "name": "home/due-review-mark",
+  "budget": 20000,
+  "1x": 1852,
+  "2x": 3798,
+  "3x": 5734,
+  "q": 84,
+  "avif3x": 4053
+ },
+ {
+  "name": "home/goal-complete",
+  "budget": 20000,
+  "1x": 1864,
+  "2x": 3846,
+  "3x": 5838,
+  "q": 84,
+  "avif3x": 4117
+ },
+ {
+  "name": "home/streak-ember",
+  "budget": 20000,
+  "1x": 1818,
+  "2x": 3520,
+  "3x": 5242,
+  "q": 84,
+  "avif3x": 3807
+ },
+ {
+  "name": "home/study-deadline",
+  "budget": 20000,
+  "1x": 1834,
+  "2x": 3574,
+  "3x": 5396,
+  "q": 84,
+  "avif3x": 3940
+ },
+ {
+  "name": "home/weekly-challenge",
+  "budget": 20000,
+  "1x": 1558,
+  "2x": 2898,
+  "3x": 4438,
+  "q": 84,
+  "avif3x": 3314
+ },
+ {
+  "name": "home/weekly-points-seal",
+  "budget": 20000,
+  "1x": 1948,
+  "2x": 4002,
+  "3x": 6328,
+  "q": 84,
+  "avif3x": 5462
+ },
+ {
+  "name": "leaderboard/all-time",
+  "budget": 20000,
+  "1x": 1776,
+  "2x": 3532,
+  "3x": 5304,
+  "q": 84,
+  "avif3x": 3904
+ },
+ {
+  "name": "leaderboard/current-user",
+  "budget": 20000,
+  "1x": 1590,
+  "2x": 3072,
+  "3x": 4534,
+  "q": 84,
+  "avif3x": 2957
+ },
+ {
+  "name": "leaderboard/first-place",
+  "budget": 20000,
+  "1x": 2332,
+  "2x": 5046,
+  "3x": 7838,
+  "q": 84,
+  "avif3x": 5140
+ },
+ {
+  "name": "leaderboard/second-place",
+  "budget": 20000,
+  "1x": 2118,
+  "2x": 4470,
+  "3x": 6930,
+  "q": 84,
+  "avif3x": 4337
+ },
+ {
+  "name": "leaderboard/third-place",
+  "budget": 20000,
+  "1x": 2258,
+  "2x": 4992,
+  "3x": 7780,
+  "q": 84,
+  "avif3x": 5129
+ },
+ {
+  "name": "leaderboard/hall-of-fame",
+  "budget": 20000,
+  "1x": 1462,
+  "2x": 3048,
+  "3x": 4520,
+  "q": 84,
+  "avif3x": 3167
+ },
+ {
+  "name": "leaderboard/weekly",
+  "budget": 20000,
+  "1x": 1578,
+  "2x": 3080,
+  "3x": 4650,
+  "q": 84,
+  "avif3x": 3025
+ },
+ {
+  "name": "practice/exam-mode",
+  "budget": 20000,
+  "1x": 1460,
+  "2x": 2738,
+  "3x": 4026,
+  "q": 84,
+  "avif3x": 2830
+ },
+ {
+  "name": "practice/exam-mode-locked",
+  "budget": 20000,
+  "1x": 1408,
+  "2x": 2636,
+  "3x": 3628,
+  "q": 84,
+  "avif3x": 2337
+ },
+ {
+  "name": "practice/start-accent",
+  "budget": 20000,
+  "1x": 1698,
+  "2x": 3290,
+  "3x": 4912,
+  "q": 84,
+  "avif3x": 3576
+ },
+ {
+  "name": "profile/appearance",
+  "budget": 20000,
+  "1x": 1510,
+  "2x": 3032,
+  "3x": 4492,
+  "q": 84,
+  "avif3x": 2927
+ },
+ {
+  "name": "profile/danger-zone",
+  "budget": 20000,
+  "1x": 1800,
+  "2x": 3442,
+  "3x": 5118,
+  "q": 84,
+  "avif3x": 3734
+ },
+ {
+  "name": "profile/distinctions",
+  "budget": 20000,
+  "1x": 1810,
+  "2x": 3606,
+  "3x": 5542,
+  "q": 84,
+  "avif3x": 3999
+ },
+ {
+  "name": "profile/lexicon",
+  "budget": 20000,
+  "1x": 1652,
+  "2x": 3248,
+  "3x": 4940,
+  "q": 84,
+  "avif3x": 3486
+ },
+ {
+  "name": "profile/sign-out",
+  "budget": 20000,
+  "1x": 1528,
+  "2x": 2988,
+  "3x": 4426,
+  "q": 84,
+  "avif3x": 2927
+ },
+ {
+  "name": "profile/statistics",
+  "budget": 20000,
+  "1x": 1518,
+  "2x": 2964,
+  "3x": 4408,
+  "q": 84,
+  "avif3x": 2897
+ },
+ {
+  "name": "quiz/correct",
+  "budget": 20000,
+  "1x": 1736,
+  "2x": 3306,
+  "3x": 4968,
+  "q": 84,
+  "avif3x": 3603
+ },
+ {
+  "name": "quiz/incorrect",
+  "budget": 20000,
+  "1x": 1794,
+  "2x": 3528,
+  "3x": 5202,
+  "q": 84,
+  "avif3x": 3759
+ },
+ {
+  "name": "quiz/pass",
+  "budget": 20000,
+  "1x": 6288,
+  "2x": 14096,
+  "3x": 19342,
+  "q": 78,
+  "avif3x": 14585
+ },
+ {
+  "name": "quiz/perfect-score",
+  "budget": 20000,
+  "1x": 2420,
+  "2x": 5210,
+  "3x": 8182,
+  "q": 84,
+  "avif3x": 5587
+ },
+ {
+  "name": "quiz/points-earned",
+  "budget": 20000,
+  "1x": 1798,
+  "2x": 3700,
+  "3x": 5728,
+  "q": 84,
+  "avif3x": 4139
+ },
+ {
+  "name": "quiz/selected",
+  "budget": 20000,
+  "1x": 1520,
+  "2x": 2936,
+  "3x": 4384,
+  "q": 84,
+  "avif3x": 2845
+ },
+ {
+  "name": "quiz/timer",
+  "budget": 20000,
+  "1x": 1630,
+  "2x": 3234,
+  "3x": 4940,
+  "q": 84,
+  "avif3x": 3259
+ },
+ {
+  "name": "quiz/timer-urgent",
+  "budget": 20000,
+  "1x": 1862,
+  "2x": 3744,
+  "3x": 5702,
+  "q": 84,
+  "avif3x": 4123
+ },
+ {
+  "name": "quiz/try-again",
+  "budget": 20000,
+  "1x": 4368,
+  "2x": 9484,
+  "3x": 14258,
+  "q": 84,
+  "avif3x": 7001
+ },
+ {
+  "name": "review/due-later",
+  "budget": 20000,
+  "1x": 1666,
+  "2x": 3358,
+  "3x": 5060,
+  "q": 84,
+  "avif3x": 3190
+ },
+ {
+  "name": "review/due-now",
+  "budget": 20000,
+  "1x": 1852,
+  "2x": 3798,
+  "3x": 5734,
+  "q": 84,
+  "avif3x": 4053
+ },
+ {
+  "name": "review/overdue",
+  "budget": 20000,
+  "1x": 1846,
+  "2x": 3742,
+  "3x": 5668,
+  "q": 84,
+  "avif3x": 4073
+ },
+ {
+  "name": "review/srs-orbit",
+  "budget": 20000,
+  "1x": 3372,
+  "2x": 6832,
+  "3x": 10470,
+  "q": 84,
+  "avif3x": 5623
+ },
+ {
+  "name": "states/update-available",
+  "budget": 20000,
+  "1x": 1618,
+  "2x": 3046,
+  "3x": 4520,
+  "q": 84,
+  "avif3x": 2937
+ },
+ {
+  "name": "study/review-due",
+  "budget": 20000,
+  "1x": 1852,
+  "2x": 3798,
+  "3x": 5734,
+  "q": 84,
+  "avif3x": 4053
+ },
+ {
+  "name": "study/unit-marker",
+  "budget": 20000,
+  "1x": 1410,
+  "2x": 2562,
+  "3x": 3896,
+  "q": 84,
+  "avif3x": 2668
+ }
+]

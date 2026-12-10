@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } f
 import { signIn } from 'next-auth/react';
 import LivingFlashcard, { type LivingCardWord } from '@/components/vocab/LivingFlashcard';
 import LSays from '@/components/vocab/onboarding/L';
+import { LexiRender } from '@/components/vocab/LexiAsset';
 import { Fade, PrimaryButton, CardStyleChips } from '@/components/vocab/onboarding/ui';
 import { DEFAULT_CARD_PREFS, type CardPrefs } from '@/lib/vocab/card-prefs';
 import { readDraft, clearDraft, writeDraft, draftToParam, draftFromParam, type DiagnosticAnswer, type OnboardingDraft } from '@/lib/vocab/onboarding/state';
@@ -26,7 +27,7 @@ const DIAGNOSTIC_BASE_SECONDS = 30;
 const DIAGNOSTIC_MAX_SECONDS  = 60;
 const WRONG_CAP               = 5;
 
-export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: LivingCardWord | null; resume?: string; from?: string }) {
+export default function WelcomeFlow({ demoWord, resume, from, signedIn = false }: { demoWord: LivingCardWord | null; resume?: string; from?: string; signedIn?: boolean }) {
   const reduce = useLxReducedMotion();
   // Arrived from the Facebook app's "Open in browser" link: the game result came
   // with them, so skip straight to sign-in.
@@ -59,12 +60,16 @@ export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: Livi
   // Fetch the diagnostic pool as soon as the thesis is on screen, so the
   // diagnostic run never waits on the network.
   const [pool, setPool] = useState<Record<number, DiagnosticWord[]> | null>(null);
+  const [poolFailed, setPoolFailed] = useState(false);
+  const [poolAttempt, setPoolAttempt] = useState(0);
   useEffect(() => {
+    setPoolFailed(false);
+    const fail = () => { lxStep('pool_failed'); setPoolFailed(true); };
     fetch('/api/vocab/onboarding/diagnostic')
       .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d?.pool) setPool(d.pool); else lxStep('pool_failed'); })
-      .catch(() => lxStep('pool_failed'));
-  }, []);
+      .then(d => { if (d?.pool) setPool(d.pool); else fail(); })
+      .catch(fail);
+  }, [poolAttempt]);
 
   // Funnel tracking: one event per stage, plus where they were when they left.
   const stageAt = useRef(Date.now());
@@ -120,7 +125,7 @@ export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: Livi
 
           {stage === 'diagnostic' && (
             <Fade key="diagnostic" reduce={reduce}>
-              <Diagnostic pool={pool} onDone={finishDiagnostic} />
+              <Diagnostic pool={pool} failed={poolFailed} onRetry={() => setPoolAttempt(a => a + 1)} onDone={finishDiagnostic} />
             </Fade>
           )}
 
@@ -132,7 +137,7 @@ export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: Livi
 
           {stage === 'auth' && (
             <Fade key="auth" reduce={reduce}>
-              <AuthStage weakCount={weakWordIds.length} draft={{ prefs, answers, weakWordIds }} onRestart={restart} />
+              <AuthStage weakCount={weakWordIds.length} draft={{ prefs, answers, weakWordIds }} onRestart={restart} signedIn={signedIn} />
             </Fade>
           )}
         </AnimatePresence>
@@ -150,6 +155,8 @@ export default function WelcomeFlow({ demoWord, resume, from }: { demoWord: Livi
 function Thesis({ onNext }: { onNext: () => void }) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-8 py-10">
+      {/* 3D-3: the lexicon, a pre-rendered book; above the fold so it loads eagerly */}
+      <LexiRender name="hero/onboarding-book" size={200} width={140} height={140} loading="eager" style={{ marginBottom: '-1rem' }} />
       <h1 style={{
         fontFamily: "var(--font-lexi-word), Georgia, serif",
         fontSize: lxFs('clamp(2.1rem, 10vw, 3.4rem)'),
@@ -166,8 +173,17 @@ function Thesis({ onNext }: { onNext: () => void }) {
         Let&rsquo;s see the difference,
       </LSays>
 
-      <div className="mt-auto">
+      <div className="mt-auto flex flex-col gap-2">
         <PrimaryButton onClick={onNext}>Show me</PrimaryButton>
+        {/* Returning users (expired session, new device) must not replay the whole game to reach sign-in. */}
+        <button
+          type="button"
+          onClick={() => { lxStep('returning_signin'); signIn('google', { callbackUrl: '/vocab' }); }}
+          className="lx-press text-center text-sm underline"
+          style={{ minHeight: 44, fontFamily: 'var(--font-lexi-ui), system-ui, sans-serif', color: 'var(--color-lx-text-secondary)' }}
+        >
+          Already have an account? Sign in
+        </button>
       </div>
     </div>
   );
@@ -234,9 +250,11 @@ function CardStage({
 /* ─── 3. the diagnostic read ─────────────────────────────── */
 
 function Diagnostic({
-  pool, onDone,
+  pool, failed, onRetry, onDone,
 }: {
   pool: Record<number, DiagnosticWord[]> | null;
+  failed: boolean;
+  onRetry: () => void;
   onDone: (answers: DiagnosticAnswer[]) => void;
 }) {
   const [tier, setTier]       = useState(1); // start easy
@@ -306,6 +324,23 @@ function Diagnostic({
     if (correct) { popId.current += 1; setPop({ id: popId.current }); }
   }
 
+  if (!pool && failed) {
+    // The word pool never arrived (offline / server error): offer a retry or a way past it.
+    return (
+      <div className="flex flex-1 flex-col justify-center gap-6">
+        <LSays>I couldn&rsquo;t load the words. Check your connection.</LSays>
+        <PrimaryButton onClick={onRetry}>Try again</PrimaryButton>
+        <button
+          type="button"
+          onClick={() => finish([])}
+          className="lx-press text-center text-sm underline"
+          style={{ minHeight: 44, fontFamily: 'var(--font-lexi-ui), system-ui, sans-serif', color: 'var(--color-lx-text-secondary)' }}
+        >
+          Skip this step
+        </button>
+      </div>
+    );
+  }
   if (!pool || !current) {
     return (
       <div className="flex flex-1 flex-col justify-center">
@@ -636,8 +671,18 @@ function ReadMetric({ value, label, tone }: { value: number; label: string; tone
 
 const IN_APP_RE = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger/i;
 
-function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: OnboardingDraft; onRestart: () => void }) {
+function AuthStage({ weakCount, draft, onRestart, signedIn }: { weakCount: number; draft: OnboardingDraft; onRestart: () => void; signedIn: boolean }) {
   const [busy, setBusy] = useState(false);
+  const [signInError, setSignInError] = useState(false);
+  const startGoogle = (extra?: { inApp: true }) => {
+    setBusy(true); setSignInError(false);
+    lxStep('google_click', extra);
+    // Already signed in on the main site: no second Google round-trip, go straight on.
+    if (signedIn) { location.href = '/vocab/onboarding'; return; }
+    // signIn() rejects when the network is down; without this the button stayed disabled forever.
+    Promise.resolve(signIn('google', { callbackUrl: '/vocab/onboarding' }))
+      .catch(() => { setBusy(false); setSignInError(true); });
+  };
   // Back button can restore this page from cache mid-"Opening Google…": re-enable.
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
@@ -682,7 +727,7 @@ function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: 
           {copied ? 'Link copied. Paste it in your browser.' : 'Or copy the link'}
         </button>
         <button
-          onClick={() => { lxStep('google_click', { inApp: true }); signIn('google', { callbackUrl: '/vocab/onboarding' }); }}
+          onClick={() => startGoogle({ inApp: true })}
           className="lx-press text-center text-xs" style={{ ...ui, color: 'var(--color-lx-text-muted)' }}
         >
           Try Google here anyway
@@ -701,7 +746,7 @@ function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: 
       </LSays>
 
       <button
-        onClick={() => { setBusy(true); lxStep('google_click'); signIn('google', { callbackUrl: '/vocab/onboarding' }); }}
+        onClick={() => startGoogle()}
         disabled={busy}
         className="lx-press flex w-full items-center justify-center gap-3 rounded-2xl py-4 text-base font-semibold"
         style={{
@@ -713,11 +758,17 @@ function AuthStage({ weakCount, draft, onRestart }: { weakCount: number; draft: 
         }}
       >
         <GoogleMark />
-        {busy ? 'Opening Google…' : 'Continue with Google'}
+        {busy ? 'Opening Google…' : signedIn ? 'Continue' : 'Continue with Google'}
       </button>
 
+      {signInError && (
+        <p role="alert" className="text-center text-sm" style={{ fontFamily: 'var(--font-lexi-ui), system-ui, sans-serif', color: 'var(--color-lx-danger)', margin: 0 }}>
+          Couldn&rsquo;t reach Google. Check your connection and try again.
+        </p>
+      )}
+
       <p className="text-center text-xs" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", color: 'var(--color-lx-text-muted)' }}>
-        Save your progress and card preferences.
+        Use a Gmail account. Your progress and card style are saved.
       </p>
       {startOver}
     </div>

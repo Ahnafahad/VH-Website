@@ -88,7 +88,7 @@ export default function WordHuntScreen({ date }: { date?: string }) {
   const [shaking, setShaking] = useState(false);
 
   const [phase, setPhase]           = useState<Phase>('loading');
-  const [errorMsg, setErrorMsg]     = useState('Something went wrong loading this round.');
+  const [errorMsg, setErrorMsg]     = useState('Couldn’t load this round. Try again.');
   const [gameState, setGameState]   = useState<GameStateResponse | null>(null);
 
   // Input / revise state
@@ -110,10 +110,10 @@ export default function WordHuntScreen({ date }: { date?: string }) {
     fetch(url)
       .then(async r => {
         if (r.status === 404) throw new Error('There’s no round for this date yet.');
-        if (r.status === 403) throw new Error('This round isn’t available yet — check back on the day.');
+        if (r.status === 403) throw new Error('This round isn’t available yet. Check back on the day.');
         if (!r.ok) {
           const body = await r.json().catch(() => null) as { error?: string } | null;
-          throw new Error(body?.error ?? 'Something went wrong loading this round.');
+          throw new Error(body?.error ?? 'Couldn’t load this round. Try again.');
         }
         return r.json() as Promise<GameStateResponse>;
       })
@@ -178,7 +178,7 @@ export default function WordHuntScreen({ date }: { date?: string }) {
       const body = await res.json().catch(() => null);
 
       if (!res.ok) {
-        const message = (body as { error?: string } | null)?.error ?? 'Something went wrong — please try again.';
+        const message = (body as { error?: string } | null)?.error ?? 'Couldn’t submit that. Try again.';
         setSubmitError({ kind: res.status === 503 ? 'judge-retry' : 'inline', message });
         setSubmitting(false);
         return;
@@ -208,7 +208,7 @@ export default function WordHuntScreen({ date }: { date?: string }) {
       }
       setSubmitting(false);
     } catch {
-      setSubmitError({ kind: 'inline', message: 'Network error — please try again.' });
+      setSubmitError({ kind: 'inline', message: 'Couldn’t connect. Check your connection and try again.' });
       setSubmitting(false);
     }
   };
@@ -326,7 +326,7 @@ export default function WordHuntScreen({ date }: { date?: string }) {
                   }}>
                     {submitError.kind === 'judge-retry' ? <RotateCcw size={13} color="var(--color-lx-danger)" /> : <AlertTriangle size={13} color="var(--color-lx-danger)" />}
                     <p style={{ fontFamily: SANS, fontSize: lxFs('0.76rem'), color: 'var(--color-lx-danger)', margin: 0, flex: 1 }}>
-                      {submitError.kind === 'judge-retry' ? 'Could not evaluate — try again' : submitError.message}
+                      {submitError.kind === 'judge-retry' ? 'Couldn’t check that. Try again.' : submitError.message}
                     </p>
                   </div>
                 </motion.div>

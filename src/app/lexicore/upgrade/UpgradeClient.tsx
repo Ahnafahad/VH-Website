@@ -11,6 +11,7 @@ interface Plan {
   promoCode: string | null;
   bkashNumber: string;
   paidUntilText: string;
+  upgradesOpen: boolean;
   claim: Claim | null;
 }
 
@@ -81,9 +82,9 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
     try {
       const res = await fetch('/api/vocab/plan');
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? 'Could not load');
+      if (!res.ok) throw new Error(body.error ?? 'Couldn’t load your plan. Try again.');
       setPlan(body as Plan);
-    } catch (e) { setLoadError(e instanceof Error ? e.message : 'Could not load'); }
+    } catch (e) { setLoadError(e instanceof Error ? e.message : 'Couldn’t load your plan. Try again.'); }
   }, []);
   useEffect(() => { if (signedIn) void load(); }, [signedIn, load]);
 
@@ -91,12 +92,12 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
     return (
       <Shell>
         <h1 style={{ fontFamily: SERIF, fontSize: '2rem', fontStyle: 'italic', fontWeight: 700, margin: '2rem 0 10px' }}>Upgrade LexiCore</h1>
-        <p style={{ fontSize: '0.85rem', color: C.textSec, lineHeight: 1.65, margin: '0 0 20px' }}>Sign in first so we can attach the upgrade to your account.</p>
+        <p style={{ fontSize: '0.85rem', color: C.textSec, lineHeight: 1.65, margin: '0 0 20px' }}>Sign in so we can add the upgrade to your account.</p>
         <button style={btnStyle} onClick={() => signIn('google', { callbackUrl: '/lexicore/upgrade' })}>Continue with Google</button>
       </Shell>
     );
   }
-  if (loadError) return <Message title="Something went wrong" body={loadError} href="/vocab/home" cta="Back to LexiCore" />;
+  if (loadError) return <Message title="Couldn’t load this page" body={loadError} href="/vocab/home" cta="Back to LexiCore" />;
   if (!plan) return <Shell><p style={{ color: C.textMuted, fontSize: '0.85rem', marginTop: '3rem' }}>Loading…</p></Shell>;
 
   const claim = plan.claim;
@@ -105,7 +106,19 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
     return <Message title="You now have unlimited access" body={`Unlimited flashcards and quizzes until ${plan.paidUntilText}.`} href="/vocab/home" cta="Go to LexiCore" />;
   }
   if (claim?.status === 'held') {
-    return <Message title="We got your claim" body="Access opens once we confirm the payment." href="/vocab/home" cta="Back to LexiCore" />;
+    return <Message title="We have your payment details" body="Access opens once we confirm the payment." href="/vocab/home" cta="Back to LexiCore" />;
+  }
+
+  if (!plan.upgradesOpen) {
+    // Paid upgrades are closed (client decision pending). Do not show a payment form that can only fail.
+    return (
+      <Message
+        title="Upgrades are closed for now"
+        body="Free LexiCore still gives you 20 flashcards and 2 quizzes every day. Your limit resets at midnight, Dhaka time."
+        href="/vocab/home"
+        cta="Back to LexiCore"
+      />
+    );
   }
 
   const pickFile = (f: File | null) => {
@@ -137,7 +150,7 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
           if (!put.ok) throw new Error('upload failed');
           screenshotKey = p.key;
         } catch {
-          setNote('The screenshot did not upload, so we sent your claim without it.');
+          setNote('The screenshot didn’t upload, so we sent your details without it.');
         }
       }
       const res = await fetch('/api/vocab/plan/claim', {
@@ -145,10 +158,10 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
         body: JSON.stringify({ trxId: trxId.trim(), senderNumber: sender.trim() || undefined, screenshotKey, promoCode: plan.promoCode ?? undefined }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? 'Could not submit your claim');
+      if (!res.ok) throw new Error(body.error ?? 'Couldn’t send your payment details. Try again.');
       setPlan(body as Plan);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not submit your claim');
+      setError(err instanceof Error ? err.message : 'Couldn’t send your payment details. Try again.');
     } finally { setBusy(false); }
   };
 
@@ -156,7 +169,7 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
     setCodeError('');
     const res = await fetch(`/api/vocab/plan?code=${encodeURIComponent(codeInput.trim())}`);
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) { setCodeError(body.error ?? 'That code is not valid.'); return; }
+    if (!res.ok) { setCodeError(body.error ?? 'That code isn’t valid.'); return; }
     setPlan(body as Plan);
   };
 
@@ -173,9 +186,9 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
 
       {claim?.status === 'rejected' && (
         <Card>
-          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-lx-danger)', fontWeight: 600 }}>Your last claim was not accepted.</p>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-lx-danger)', fontWeight: 600 }}>We couldn’t confirm your last payment.</p>
           {claim.note && <p style={{ margin: '6px 0 0', fontSize: '0.78rem', color: C.textSec }}>{claim.note}</p>}
-          <p style={{ margin: '6px 0 0', fontSize: '0.78rem', color: C.textMuted }}>You can send a new claim below.</p>
+          <p style={{ margin: '6px 0 0', fontSize: '0.78rem', color: C.textMuted }}>Send the details again below.</p>
         </Card>
       )}
 
@@ -224,7 +237,7 @@ export default function UpgradeClient({ signedIn }: { signedIn: boolean }) {
         {error && <p role="alert" style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-lx-danger)' }}>{error}</p>}
         {note && <p style={{ margin: 0, fontSize: '0.75rem', color: C.textMuted }}>{note}</p>}
         <button type="submit" disabled={busy || !trxId.trim()} style={{ ...btnStyle, opacity: busy || !trxId.trim() ? 0.6 : 1 }}>
-          {busy ? 'Sending…' : 'Submit payment'}
+          {busy ? 'Sending…' : 'Send payment details'}
         </button>
       </form>
     </Shell>
