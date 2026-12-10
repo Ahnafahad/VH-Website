@@ -412,7 +412,7 @@ textarea::placeholder {
   to   { opacity: 1; }
 }
 .lx-page-enter {
-  animation: lx-page-in 0.22s ease-out both;
+  animation: lx-page-in var(--lx-dur-quick) var(--lx-ease-out) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .lx-page-enter { animation: none; }
@@ -1405,8 +1405,8 @@ html[data-lx-motion="reduced"] .lx-root *, html[data-lx-motion="reduced"] .lx-ro
 }
 
 /* C1b, physical press: sinks 1px, scales to .97 and shades under the finger, springs back on release. */
-.lx-press { transition: transform 260ms var(--lx-ease-release), filter var(--lx-dur-press) var(--lx-ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.lx-press:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(.97); filter: brightness(.9); transition-duration: var(--lx-dur-press); transition-timing-function: var(--lx-ease-out); }
+.lx-press { transition: transform 260ms var(--lx-ease-release), opacity var(--lx-dur-press) var(--lx-ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.lx-press:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(.97); opacity: .88; transition-duration: var(--lx-dur-press); transition-timing-function: var(--lx-ease-out); }
 .lx-press-lg:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(.98); }
 
 @keyframes lx-stamp     { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.02); } }
@@ -1437,11 +1437,11 @@ html[data-lx-motion="reduced"] .lx-root *, html[data-lx-motion="reduced"] .lx-ro
 
 /* Reduced motion: OS setting, or LexiCore's own toggle (which wins when set explicitly). */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-lx-motion="full"]) .lx-press:active:not(:disabled) { transform: none; filter: none; opacity: .85; }
+  html:not([data-lx-motion="full"]) .lx-press:active:not(:disabled) { transform: none; opacity: .85; }
   html:not([data-lx-motion="full"]) :is(.lx-anim-stamp, .lx-anim-shake, .lx-anim-pop, .lx-ring, .lx-burst > i) { animation: none; }
   html:not([data-lx-motion="full"]) :is(.lx-anim-pop-in, .lx-anim-rise-in) { animation: lx-fade-in 120ms ease-out both; }
 }
-html[data-lx-motion="reduced"] .lx-press:active:not(:disabled) { transform: none; filter: none; opacity: .85; }
+html[data-lx-motion="reduced"] .lx-press:active:not(:disabled) { transform: none; opacity: .85; }
 html[data-lx-motion="reduced"] :is(.lx-anim-stamp, .lx-anim-shake, .lx-anim-pop, .lx-ring, .lx-burst > i) { animation: none !important; }
 @keyframes lx-fade-in { from { opacity: 0; } to { opacity: 1; } }
 

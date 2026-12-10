@@ -164,7 +164,7 @@ function LetterCard({ summary, selected, onToggle }: LetterCardProps) {
         fontFamily: "var(--font-lexi-word), Georgia, serif",
         fontSize: lxFs('var(--lx-fs-heading)'), fontWeight: 700,
         color: 'var(--color-lx-text-primary)',
-        lineHeight: 1, transition: 'color 0.18s',
+        lineHeight: 1, transition: 'color var(--lx-dur-quick) var(--lx-ease-out)',
       }}>
         {summary.letter}
       </span>
@@ -368,7 +368,7 @@ function UnitAccordionCard({ unit, expanded, onToggleExpand, selected, onToggleT
         background: selectionState !== 'none'
           ? 'rgba(212,175,55,0.03)'
           : 'var(--color-lx-surface)',
-        transition: 'border-color 0.2s, background 0.2s',
+        transition: 'border-color var(--lx-dur-quick) var(--lx-ease-out), background var(--lx-dur-quick) var(--lx-ease-out)',
       }}
     >
       {/* ── Unit header ── */}

@@ -796,7 +796,7 @@ function TimerBar({ secondsLeft, totalSeconds }: { secondsLeft: number; totalSec
           color,
           fontVariantNumeric: 'tabular-nums',
           letterSpacing: '0.02em',
-          transition: 'color 0.4s',
+          transition: 'color var(--lx-dur-base) var(--lx-ease-out)',
         }}>
           {secondsLeft}s
         </span>
@@ -815,7 +815,7 @@ function TimerBar({ secondsLeft, totalSeconds }: { secondsLeft: number; totalSec
             borderRadius: 2,
             background: color,
             transformOrigin: 'left center',
-            transition: `background 0.4s`,
+            transition: 'background var(--lx-dur-base) var(--lx-ease-out)',
             boxShadow: `0 0 6px ${color}60`,
           }}
         />
