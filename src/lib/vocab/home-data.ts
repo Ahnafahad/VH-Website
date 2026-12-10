@@ -3,11 +3,10 @@ import {
   vocabFlashcardSessions, vocabThemes, vocabQuizSessions, vocabQuizAnswers, vocabWords,
   vocabSyllabuses, vocabUserSyllabuses, vocabWordAltDefinitions, vocabWordContrasts,
 } from '@/lib/db';
-import { eq, and, lte, gte, gt, count, sql, inArray, isNotNull, min } from 'drizzle-orm';
+import { eq, and, lte, gt, count, sql, inArray, isNotNull, min } from 'drizzle-orm';
 import { FREE_WORD_POOL, PAID_WORD_POOL } from './constants';
 import { unstable_cache } from 'next/cache';
 import { VocabCacheTag } from './cache-keys';
-import { dhakaWeekStart } from './dhaka-time';
 import { sortByBriefingPriority, computeRequiredPace, computeRepeatOffenders, isResumeStale, type BriefingKind } from './briefing';
 import type { WordPriorityInput } from './priority-score';
 import { getSyllabusCatalogVersion } from './syllabus-prompt';
@@ -26,7 +25,7 @@ export interface HomeRecommendation {
   outcome:         string;
 }
 
-export interface MasteryBreakdown {
+interface MasteryBreakdown {
   new:      number;
   learning: number;
   familiar: number;
@@ -45,9 +44,6 @@ export interface HomeData {
   userName:         string;
   streakDays:       number;
   totalPoints:      number;
-  weeklyPoints:     number;
-  weeklyRecallCount: number;
-  weeklyRecallTarget: number;
   dueWordsCount:    number;
   dailyTarget:      number;
   goalProgress:     number;        // 0–100 percentage of today's target reviewed
@@ -55,7 +51,6 @@ export interface HomeData {
   lastStudyUnit:    string | null; // e.g. "Unit 3 · Theme 2"
   phase:            number;
   sessions:         SessionsData;
-  masteryBreakdown: MasteryBreakdown;
   hasPaidAccess:    boolean;       // LexiCore unlimited (src/lib/vocab/plan.ts isUnlimited)
   recommendation:   HomeRecommendation;
   /** ISO timestamp of the earliest future SRS review date, or null. Used to schedule local notifications. */
@@ -91,14 +86,6 @@ async function _getHomeData(email: string): Promise<HomeData | null> {
   // A progress row can exist before onboarding (e.g. full-access batch grants
   // insert one when an admin adds the student) — that's still a first visit.
   if (!progress || !progress.onboardingComplete) return null;
-
-  const [weeklyRecall] = await db.select({ value: count() })
-    .from(vocabQuizAnswers)
-    .where(and(
-      eq(vocabQuizAnswers.userId, user.id),
-      eq(vocabQuizAnswers.isCorrect, true),
-      gte(vocabQuizAnswers.answeredAt, dhakaWeekStart()),
-    ));
 
   const now = new Date();
 
@@ -406,9 +393,6 @@ async function _getHomeData(email: string): Promise<HomeData | null> {
     userName:         user.name,
     streakDays:       progress.streakDays,
     totalPoints:      progress.totalPoints,
-    weeklyPoints:     progress.weeklyPoints,
-    weeklyRecallCount: weeklyRecall?.value ?? 0,
-    weeklyRecallTarget: 25,
     dueWordsCount,
     dailyTarget:      dynamicDailyTarget,
     goalProgress,
@@ -416,7 +400,6 @@ async function _getHomeData(email: string): Promise<HomeData | null> {
     lastStudyUnit:    lastSession[0]?.themeName ?? null,
     phase:            progress.phase,
     sessions,
-    masteryBreakdown: breakdown,
     hasPaidAccess,
     recommendation,
     nextDueIso,
