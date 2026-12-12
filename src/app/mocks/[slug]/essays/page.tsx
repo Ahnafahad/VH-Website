@@ -45,8 +45,10 @@ export default function MockEssaysPage({ params }: { params: Promise<{ slug: str
   }, [slug]);
   useEffect(() => { void load(); }, [load]);
 
+  // After the deadline an unsubmitted part shows as 'missed', so only parts sent back for a rescan stay open:
+  // those can be uploaded again at any time (the server allows it too).
   const openEssays = detail?.essays.filter(e => e.status === 'open' || e.status === 'rejected') ?? [];
-  const canUpload = !!detail && !detail.series.deadlinePassed && openEssays.length > 0;
+  const canUpload = !!detail && openEssays.length > 0;
 
   return (
     <main className="min-h-screen bg-exam-base text-exam-ink">
@@ -56,7 +58,11 @@ export default function MockEssaysPage({ params }: { params: Promise<{ slug: str
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-exam-ink mt-3 mb-2">{mock ? `${mock.title}: essays` : 'Essays'}</h1>
           {detail && (
             <p className="text-sm text-exam-ink-muted">
-              {detail.series.deadlinePassed ? 'Uploads closed ' : 'Upload by '}{fmt(detail.series.deadline)}. Write on the answer sheet, then scan or photograph every page.
+              {detail.series.deadlinePassed
+                ? openEssays.length > 0
+                  ? 'Some of your pages were sent back. Upload a clear scan or photo of each part marked below.'
+                  : `Uploads closed ${fmt(detail.series.deadline)}.`
+                : `Upload by ${fmt(detail.series.deadline)}. Write on the answer sheet, then scan or photograph every page.`}
             </p>
           )}
         </div>
@@ -107,9 +113,6 @@ export default function MockEssaysPage({ params }: { params: Promise<{ slug: str
 
         {detail && !canUpload && openEssays.length === 0 && (
           <p className="text-sm text-exam-ink-muted">All your essays are in. <Link href={`/essays/${detail.series.id}`} className="text-exam-gold underline">Open them in Essays</Link> to see marks once published.</p>
-        )}
-        {detail && detail.series.deadlinePassed && openEssays.length > 0 && (
-          <p className="text-sm text-exam-ink-muted">The upload deadline has passed. Message us on WhatsApp if you need help.</p>
         )}
       </div>
     </main>
