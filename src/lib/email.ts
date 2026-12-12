@@ -1,6 +1,21 @@
-import { Resend } from 'resend';
+import { Resend, type CreateBatchOptions, type CreateEmailOptions, type CreateEmailRequestOptions } from 'resend';
+import { rateLimited } from '@/lib/email-rate-limit';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const client = new Resend(process.env.RESEND_API_KEY);
+
+// Every Resend call in this file goes through rateLimited(), so a burst
+// (a series publishing its results, a cron run) stays under Resend's limit
+// and a 429 is retried instead of the email being dropped.
+const resend = {
+  emails: {
+    send: (payload: CreateEmailOptions, options?: CreateEmailRequestOptions) =>
+      rateLimited(() => client.emails.send(payload, options)),
+    cancel: (id: string) => rateLimited(() => client.emails.cancel(id)),
+  },
+  batch: {
+    send: (payload: CreateBatchOptions) => rateLimited(() => client.batch.send(payload)),
+  },
+};
 
 // Admin email addresses to notify
 const ADMIN_EMAILS = [
