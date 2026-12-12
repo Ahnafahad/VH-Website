@@ -121,7 +121,7 @@ function fromFbsBank(b) {
   const byId = arr => Object.fromEntries((arr ?? []).map(x => [x.id, x]));
   return {
     mock: { slug: b.mock.slug, title: b.mock.title, family: b.mock.family },
-    papers: b.exam.papers.map(({ durationSourceId, ...p }) => p),
+    papers: b.exam.papers.map(p => { const c = { ...p }; delete c.durationSourceId; return c; }),
     sectionOrder: sections.filter(s => s.paper === 'P1').map(s => s.id),
     sections,
     stimuli: byId(b.stimuli),

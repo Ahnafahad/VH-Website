@@ -2366,7 +2366,9 @@
         else if (!s.compulsory) { const m = p1.find(x => x.subject === s.subject); t = m ? Idx.taken.has(m.id) : true; }
         Idx.secTaken.set(s.id, t);
       });
-      Idx.outOf = p1.filter(s => Idx.taken.has(s.id)).reduce((n, s) => n + (s.count || 0), 0);
+      // No attempt (staff preview): every section is open, but the paper is still marked out of P1's 60.
+      const p1Marks = (d.papers || []).find(p => p.id === 'P1')?.candidateMarks;
+      Idx.outOf = !takenIn && p1Marks ? p1Marks : p1.filter(s => Idx.taken.has(s.id)).reduce((n, s) => n + (s.count || 0), 0);
 
       // Word-card matcher: whole-word match of library words against a question's text
       Idx.words = Object.values(d.library.words).filter(w => w && w.word).map(w => ({
