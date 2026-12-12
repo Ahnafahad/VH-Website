@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS · Contact sheet S (layouts, horizon, nav)</title>
+<style>
+@font-face{font-family:Fraunces;src:url(../../../src/app/fonts/fraunces.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Geist;src:url(../../../src/app/fonts/geist.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:JBM;src:url(../../../src/app/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800}
+:root{
+  --bg:#1A0507; --ink:#FAF5EF; --ink2:rgba(250,245,239,.72); --mute:rgba(250,245,239,.52);
+  --beige:#D4B094; --rule:rgba(212,176,148,.16); --red:#760F13; --redh:#9A1B20; --ok:#7DDFA3;
+  --serif:Fraunces,Georgia,serif; --sans:Geist,system-ui,sans-serif; --mono:JBM,ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{background:#0E0304;color:var(--ink);font-family:var(--sans);padding:40px 32px 80px}
+h1{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.01em}
+.lede{color:var(--mute);margin:6px 0 36px;font-size:14px;max-width:70ch}
+h2{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--beige);font-size:20px;margin:48px 0 18px;display:flex;gap:12px;align-items:center}
+h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.tile{width:390px}
+.cap{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.id{font-family:var(--mono);font-size:13px;background:var(--beige);color:var(--bg);padding:2px 7px;border-radius:4px;font-weight:700}
+.star{color:#F4C46A}
+.idea{font-size:13px;color:var(--ink2)}
+.skill{font-size:11px;color:var(--mute);margin-top:8px;font-family:var(--mono)}
+.phone{width:390px;height:780px;background:var(--bg);border-radius:28px;outline:1px solid rgba(212,176,148,.22);overflow:hidden;position:relative}
+.phone.short{height:auto}
+.scroll{padding:18px 18px 90px}
+/* shared atoms */
+.eyebrow{font-family:var(--serif);font-style:italic;color:var(--beige);font-size:13px;display:flex;gap:10px;align-items:center;margin:22px 0 10px}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--rule)}
+.meta{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.greet{font-family:var(--serif);font-size:30px;line-height:1.05;letter-spacing:-.015em;font-weight:500}
+.card{border:1px solid var(--rule);border-radius:14px;padding:14px;background:rgba(250,245,239,.025)}
+.cls-sub{font-size:11px;color:var(--beige);text-transform:lowercase}
+.cls-title{font-family:var(--serif);font-size:20px;line-height:1.15;margin:3px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--red);color:var(--ink);font-weight:600;font-size:14px;border:0}
+.btn.ghost{background:transparent;border:1px solid rgba(212,176,148,.35);color:var(--beige)}
+.li{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--rule);gap:12px}
+.li b{font-weight:500;font-size:14px}
+.li .meta{white-space:nowrap}
+.due{font-family:var(--mono);font-size:11px;color:#F0B27A}
+.strip{display:flex;justify-content:space-between;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 2px}
+.strip div{font-family:var(--serif);font-size:22px}
+.strip small{display:block;font-family:var(--sans);font-size:11px;color:var(--mute);margin-top:2px}
+.dots{display:flex;gap:14px;margin-top:12px}
+.dots span{font-family:var(--mono);font-size:10px;color:var(--mute);text-align:center;width:22px}
+.dots span i{display:block;width:6px;height:6px;border-radius:50%;margin:5px auto 0;border:1px solid var(--mute)}
+.dots span.c i{background:var(--beige);border-color:var(--beige)}
+.dots span.t{color:var(--ink)}
+.ribbon{display:flex;gap:10px;align-items:center;font-size:13px;padding:10px 12px;border-radius:10px;background:rgba(212,176,148,.08);color:var(--ink);margin-top:14px}
+.ribbon .pin{color:var(--beige);font-family:var(--mono);font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{border:1px solid var(--rule);border-radius:12px;padding:12px;min-height:72px}
+.tool b{font-family:var(--serif);font-weight:500;font-size:16px;display:block}
+.tool span{font-size:11px;color:var(--mute)}
+.chips{display:flex;gap:6px;overflow:hidden;margin:14px -18px 0;padding:0 18px}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);display:inline-flex;align-items:center;font-size:13px;color:var(--ink2)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.tabs{display:flex;background:rgba(250,245,239,.05);border-radius:12px;padding:4px;margin-top:16px}
+.tabs span{flex:1;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:13px;color:var(--mute)}
+.tabs span.on{background:var(--ink);color:var(--bg);font-weight:600}
+.bbar{position:absolute;left:0;right:0;bottom:0;height:70px;background:rgba(26,5,7,.96);border-top:1px solid var(--rule);display:flex}
+.bbar span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--mute)}
+.bbar span svg{width:22px;height:22px}
+.bbar span.on{color:var(--ink)}
+.bbar span.on::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--beige);position:absolute;margin-top:-44px}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:var(--rule)}
+.tl .ev{position:relative;padding:8px 0 14px}
+.tl .ev::before{content:"";position:absolute;left:-20px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--beige)}
+.tl .ev.now::before{background:var(--beige)}
+.tl .when{font-family:var(--mono);font-size:11px;color:var(--beige)}
+.tl .what{font-size:15px;margin-top:2px}
+.band{height:180px;position:relative;overflow:hidden;border-radius:14px;margin:0 -4px}
+.band canvas{position:absolute;inset:0;width:100%;height:100%}
+.band .over{position:absolute;left:0;bottom:0;right:0;padding:28px 14px 12px;background:linear-gradient(to top,rgba(26,5,7,.92) 40%,rgba(26,5,7,0))}
+.poster{position:absolute;inset:0}
+.note{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.5}
+.cmp{display:flex;gap:28px;flex-wrap:wrap}
+</style>
+<script type="importmap">{"imports":{"three":"../../../node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+
+<h1>LMS student dashboard · contact sheet S</h1>
+<p class="lede">Pick by ID. Sample student "Tahmid", IBA. Same content in every tile, only the structure changes. All tiles at 390 px (phone first). ⭐ = my pick. Nothing here is production code.</p>
+
+<!-- ============ LAYOUTS ============ -->
+<h2>Layout · what comes first</h2>
+<div class="row">
+
+<!-- L1 -->
+<div class="tile">
+  <div class="cap"><span class="id">L1</span><span class="star">⭐</span><span class="idea">Three zones: <b>Now</b> → <b>Progress</b> → <b>Explore</b>. Next class is on screen one.</span></div>
+  <div class="phone"><div class="scroll">
+    <div class="band" id="l1band"><div class="poster" data-poster="h1"></div>
+      <div class="over"><div class="meta">Sun 13 Dec · ID VH-0142</div><div class="greet">Good morning, Tahmid.</div></div></div>
+    <div class="chips"><span class="chip on">Today</span><span class="chip">Classes</span><span class="chip">Results</span><span class="chip">Attendance</span><span class="chip">Progress</span></div>
+    <div class="eyebrow">now</div>
+    <div class="card">
+      <div class="cls-sub">analytical · today 7:30 pm</div>
+      <div class="cls-title">Seating Arrangements</div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="meta">starts in 2h 59m</span><span class="btn ghost">Opens 15 min before</span></div>
+      <div class="dots"><span class="t c">S<i></i></span><span class="c">M<i></i></span><span>T<i></i></span><span class="c">W<i></i></span><span class="c">T<i></i></span><span>F<i></i></span><span class="c">S<i></i></span></div>
+    </div>
+    <div class="ribbon"><span class="pin">PINNED</span>Friday's class moves to 9 PM.</div>
+    <div class="li" style="margin-top:6px"><b>Algebra Problem Set 7</b><span class="due">due Tue</span></div>
+    <div class="li"><b>Reading Passage Practice</b><span class="due">due Thu</span></div>
+    <div class="eyebrow">progress</div>
+    <div class="strip"><div>88%<small>attendance</small></div><div>#14<small>of 86 · Mock 5</small></div><div>4<small>day streak</small></div></div>
+    <div class="li"><b>▶ Resume: Inequalities</b><span class="meta">40%</span></div>
+    <div class="eyebrow">explore</div>
+    <div class="grid2"><div class="tool"><b>LexiCore</b><span>1,840 pts</span></div><div class="tool"><b>Book a session</b><span>1-on-1</span></div></div>
+  </div></div>
+  <div class="skill">critique-information-density → impeccable distill · phone ≈ 2,000 px (now 4,600)</div>
+</div>
+
+<!-- L2 -->
+<div class="tile">
+  <div class="cap"><span class="id">L2</span><span class="idea">Agenda: everything with a time on one timeline, newest first. Progress sits below.</span></div>
+  <div class="phone"><div class="scroll">
+    <div class="meta">Sun 13 Dec</div><div class="greet" style="font-size:26px">Good morning, Tahmid.</div>
+    <div class="eyebrow">your week</div>
+    <div class="tl">
+      <div class="ev now"><div class="when">TODAY 7:30 PM · in 2h 59m</div><div class="what">Analytical: Seating Arrangements</div><div style="margin-top:8px"><span class="btn ghost">Opens 15 min before</span></div></div>
+      <div class="ev"><div class="when">TUE 15 DEC</div><div class="what">Homework due · Algebra Set 7</div></div>
+      <div class="ev"><div class="when">THU 17 DEC</div><div class="what">Homework due · Reading Passage</div></div>
+      <div class="ev"><div class="when">THU 17 DEC</div><div class="what">IBA Mock 6 opens</div></div>
+      <div class="ev"><div class="when">FRI 18 DEC · 9:00 PM</div><div class="what">Class moved (was 7:30)</div></div>
+    </div>
+    <div class="eyebrow">how you're doing</div>
+    <div class="strip"><div>88%<small>attendance</small></div><div>#14<small>of 86</small></div><div>4<small>streak</small></div></div>
+  </div></div>
+  <div class="skill">impeccable distill (merge by time) · best when students ask "what's this week?"</div>
+</div>
+
+<!-- L3 -->
+<div class="tile">
+  <div class="cap"><span class="id">L3</span><span class="idea">Tabs: Today / Progress / Tools. Only one view at a time; shortest page.</span></div>
+  <div class="phone"><div class="scroll">
+    <div class="meta">Sun 13 Dec</div><div class="greet" style="font-size:26px">Good morning, Tahmid.</div>
+    <div class="tabs"><span class="on">Today</span><span>Progress</span><span>Tools</span></div>
+    <div class="card" style="margin-top:16px">
+      <div class="cls-sub">analytical · today 7:30 pm</div>
+      <div class="cls-title">Seating Arrangements</div>
+      <span class="meta">starts in 2h 59m</span>
+    </div>
+    <div class="eyebrow">due soon</div>
+    <div class="li"><b>Algebra Problem Set 7</b><span class="due">due Tue</span></div>
+    <div class="li"><b>Reading Passage Practice</b><span class="due">due Thu</span></div>
+    <div class="eyebrow">announcements</div>
+    <div class="li"><b>Friday's class moves to 9 PM</b><span class="meta">11 Dec</span></div>
+  </div></div>
+  <div class="skill">impeccable distill (progressive disclosure) · risk: results hidden behind a tap</div>
+</div>
+</div>
+
+<!-- ============ HORIZON ============ -->
+<h2>Horizon · the one 3D moment (live, Three.js)</h2>
+<p class="lede" style="margin-top:-6px">Sits behind the greeting. Data: week progress = 9 of 14 tasks (classes attended + homework done). Today = Sunday. On reduced motion, slow phones or data saver, the still poster (below each scene) shows instead. Motion: a slow drift (8–12 s loops), and one ease-out rise when the page opens (900 ms). Nothing loops fast.</p>
+<div class="row">
+  <div class="tile">
+    <div class="cap"><span class="id">H1</span><span class="star">⭐</span><span class="idea">Horizon + sun. Sun height = week progress. 7 day ticks on the line; class days glow.</span></div>
+    <div class="band" id="h1"><div class="over"><div class="greet" style="font-size:24px">Good morning, Tahmid.</div><div class="meta">this week · 9 of 14 done</div></div></div>
+    <div class="band" style="margin-top:10px;height:90px"><div class="poster" data-poster="h1"></div><div class="over"><span class="meta">poster (no WebGL / reduced motion)</span></div></div>
+    <div class="skill">threejs · brand line "Beyond the Horizons"</div>
+  </div>
+  <div class="tile">
+    <div class="cap"><span class="id">H2</span><span class="idea">Week ridge. 7 low hills; each hill's height = work done that day.</span></div>
+    <div class="band" id="h2"><div class="over"><div class="greet" style="font-size:24px">Good morning, Tahmid.</div><div class="meta">this week · 9 of 14 done</div></div></div>
+    <div class="band" style="margin-top:10px;height:90px"><div class="poster" data-poster="h2"></div><div class="over"><span class="meta">poster</span></div></div>
+    <div class="skill">threejs · most literal data, least atmosphere</div>
+  </div>
+  <div class="tile">
+    <div class="cap"><span class="id">H3</span><span class="idea">Particle field. Points gather into a horizon line as the week fills.</span></div>
+    <div class="band" id="h3"><div class="over"><div class="greet" style="font-size:24px">Good morning, Tahmid.</div><div class="meta">this week · 9 of 14 done</div></div></div>
+    <div class="band" style="margin-top:10px;height:90px"><div class="poster" data-poster="h3"></div><div class="over"><span class="meta">poster</span></div></div>
+    <div class="skill">threejs · most "alive", heaviest on cheap phones</div>
+  </div>
+</div>
+
+<!-- ============ NAV ============ -->
+<h2>Navigation · reaching Attendance & Progress (now two 36 px icons)</h2>
+<div class="row">
+  <div class="tile">
+    <div class="cap"><span class="id">N1</span><span class="star">⭐</span><span class="idea">Labelled chip row under the greeting. Scrolls sideways. Works on phone and desktop.</span></div>
+    <div class="phone short"><div class="scroll" style="padding-bottom:22px">
+      <div class="greet" style="font-size:24px">Good morning, Tahmid.</div>
+      <div class="chips"><span class="chip on">Today</span><span class="chip">Classes</span><span class="chip">Results</span><span class="chip">Attendance</span><span class="chip">Progress</span></div>
+    </div></div>
+    <div class="note">Every target ≥ 44 px tall in build (36 px shown is the visual pill; padding makes the hit area). No new nav system to maintain.</div>
+    <div class="skill">happy-path-audit #2 · better-accessibility</div>
+  </div>
+  <div class="tile">
+    <div class="cap"><span class="id">N2</span><span class="idea">Bottom bar on phone (Today, Classes, Results, Me). Desktop keeps the top nav.</span></div>
+    <div class="phone" style="height:260px"><div class="scroll">
+      <div class="greet" style="font-size:24px">Good morning, Tahmid.</div>
+      <div class="meta" style="margin-top:6px">…dashboard…</div></div>
+      <div class="bbar">
+        <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Classes</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</span>
+      </div>
+    </div>
+    <div class="note">Feels most like an app (good in the Android build). Costs: a new shared shell for all /dashboard pages, and it clashes with the site's floating top nav.</div>
+    <div class="skill">mobile-native · responsive-design</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+const BEIGE=0xD4B094, BG=0x1A0507, CREAM=0xFAF5EF;
+const progress=9/14, classDays=[1,1,0,1,1,0,1], today=0, done=[2,1,0,2,2,0,2];
+
+/* posters: static SVG, painted first */
+const posters={
+ h1:`<svg viewBox="0 0 390 180" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><radialGradient id="g" cx="50%" cy="${100-progress*60}%" r="55%"><stop offset="0" stop-color="#D4B094" stop-opacity=".55"/><stop offset=".35" stop-color="#760F13" stop-opacity=".35"/><stop offset="1" stop-color="#1A0507" stop-opacity="0"/></radialGradient></defs><rect width="390" height="180" fill="#1A0507"/><rect width="390" height="180" fill="url(#g)"/><circle cx="195" cy="${150-progress*90}" r="16" fill="#F3DCC4"/><rect y="118" width="390" height="62" fill="#1A0507"/><line x1="0" y1="118" x2="390" y2="118" stroke="#D4B094" stroke-opacity=".6"/></svg>`,
+ h2:`<svg viewBox="0 0 390 180" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="390" height="180" fill="#1A0507"/>${done.map((d,i)=>`<path d="M${i*55-20} 180 Q ${i*55+28} ${150-d*28} ${i*55+76} 180Z" fill="#D4B094" fill-opacity="${.08+d*.09}"/>`).join('')}</svg>`,
+ h3:`<svg viewBox="0 0 390 180" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="390" height="180" fill="#1A0507"/>${Array.from({length:140},(_,i)=>{const x=(i*37)%390,s=i/140<progress;const y=s?118+((i*13)%7-3):((i*53)%170);return `<circle cx="${x}" cy="${y}" r="1.3" fill="#D4B094" fill-opacity="${s?.8:.25}"/>`}).join('')}</svg>`
+};
+document.querySelectorAll('[data-poster]').forEach(el=>el.innerHTML=posters[el.dataset.poster]);
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mount(el,build){
+  const w=el.clientWidth,h=el.clientHeight;
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,1.5)); r.setSize(w,h); r.setClearColor(BG);
+  el.prepend(r.domElement);
+  const scene=new THREE.Scene(); scene.fog=new THREE.Fog(BG,6,22);
+  const cam=new THREE.PerspectiveCamera(35,w/h,.1,100); cam.position.set(0,1.2,8); cam.lookAt(0,.9,0);
+  const tick=build(scene,cam);
+  const t0=performance.now();
+  (function loop(){const t=(performance.now()-t0)/1000; tick(reduce?99:t); r.render(scene,cam); if(!reduce) requestAnimationFrame(loop);})();
+}
+const ease=t=>1-Math.pow(1-Math.min(t,1),3);
+
+/* H1 horizon + sun */
+mount(document.getElementById('h1'),(s)=>{
+  const sunMat=new THREE.MeshBasicMaterial({color:0xF3DCC4,fog:false});
+  const sun=new THREE.Mesh(new THREE.CircleGeometry(.42,48),sunMat); s.add(sun);
+  const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(212,176,148,.85)');gr.addColorStop(.4,'rgba(118,15,19,.45)');gr.addColorStop(1,'rgba(26,5,7,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,fog:false})); glow.scale.set(7,7,1); s.add(glow);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,20),new THREE.MeshBasicMaterial({color:BG})); ground.rotation.x=-Math.PI/2; ground.position.y=0; s.add(ground);
+  const line=new THREE.Mesh(new THREE.PlaneGeometry(40,.02),new THREE.MeshBasicMaterial({color:BEIGE,transparent:true,opacity:.7,fog:false})); line.position.set(0,.01,-2); s.add(line);
+  const ticks=classDays.map((c,i)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(c?.06:.035,16),new THREE.MeshBasicMaterial({color:c?BEIGE:0x6b4a40,transparent:true}));m.position.set(-2.4+i*.8,.12,-2);s.add(m);return m;});
+  return t=>{
+    const y=-.3+ease(t/0.9)*(.2+progress*1.8);
+    sun.position.set(.9+Math.sin(t*.08)*.05,y,-6); glow.position.copy(sun.position); glow.position.z-=.1;
+    glow.material.opacity=.85+Math.sin(t*.6)*.08;
+    ticks[today].scale.setScalar(1+Math.max(0,1-Math.abs(t-1.2))*.8);
+  };
+});
+
+/* H2 week ridge */
+mount(document.getElementById('h2'),(s,cam)=>{
+  cam.position.set(0,2.6,8); cam.lookAt(0,1.1,0);
+  const geo=new THREE.PlaneGeometry(14,6,140,40); geo.rotateX(-Math.PI/2);
+  const base=geo.attributes.position.array.slice();
+  const mat=new THREE.MeshBasicMaterial({color:BEIGE,wireframe:true,transparent:true,opacity:.35});
+  const mesh=new THREE.Mesh(geo,mat); s.add(mesh);
+  return t=>{
+    const k=ease(t/0.9), p=geo.attributes.position.array;
+    for(let i=0;i<p.length;i+=3){const x=base[i],z=base[i+2];let h=0;
+      done.forEach((d,j)=>{const cx=-4.8+j*1.6;h+=d*.32*Math.exp(-((x-cx)**2)/.5-((z+.5)**2)/2.5)});
+      p[i+1]=h*k+Math.sin(x*.8+t*.3)*.03;}
+    geo.attributes.position.needsUpdate=true;
+  };
+});
+
+/* H3 particles */
+mount(document.getElementById('h3'),(s)=>{
+  const N=900,pos=new Float32Array(N*3),from=new Float32Array(N*3),to=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const x=(Math.random()-.5)*12;from.set([x,Math.random()*3.2-.4,(Math.random()-.5)*4],i*3);
+    const settled=i/N<progress;to.set(settled?[x,Math.random()*.06,-2+Math.random()*.2]:[x,Math.random()*3.2-.4,(Math.random()-.5)*4],i*3);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({color:BEIGE,size:.035,transparent:true,opacity:.8})); s.add(pts);
+  return t=>{const k=ease(t/1.6);for(let i=0;i<N*3;i++){pos[i]=from[i]+(to[i]-from[i])*k;}
+    for(let i=0;i<N;i++){pos[i*3+1]+=Math.sin(t*.5+i)*.01;} g.attributes.position.needsUpdate=true;};
+});
+
+/* L1 band uses the poster only (keeps the layout tile static) */
+</script>
+</body>
+</html>
