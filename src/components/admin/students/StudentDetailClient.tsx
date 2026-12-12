@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import PageRelatedLinks from '@/components/admin/PageRelatedLinks';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import {
   ArrowLeft,
@@ -486,6 +487,8 @@ export default function StudentDetailClient({ detail }: StudentDetailClientProps
         </div>
         <WhatsAppButton whatsapp={profile.whatsapp} message={whatsappMessage} />
       </motion.div>
+
+      <PageRelatedLinks inline />
 
       {/* At-risk banner */}
       {detail.atRisk?.atRisk && (

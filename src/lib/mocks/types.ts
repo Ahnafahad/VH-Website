@@ -82,8 +82,11 @@ export interface MockLeaderboardRow { rank: number; name: string; mcq: number; e
 export interface MockAdminLeaderboardRow extends MockLeaderboardRow {
   studentId: string | null;
   userId: number;
-  /** Written part: every script marked, some still waiting to be marked/sent back, or nothing handed in. */
-  written: 'marked' | 'pending' | 'none';
+  /** Written part: every essay they sit is graded / a script waits to be marked / some graded or sent back but
+   *  not all / nothing handed in. See lib/mocks/written-status.ts. */
+  written: 'marked' | 'pending' | 'incomplete' | 'none';
+  /** What this student's written part is out of (an elective Pre-Mock sitter writes only their subjects' essays). */
+  writtenMax: number;
 }
 export interface MockAdminLeaderboard {
   id: number;
@@ -95,7 +98,7 @@ export interface MockAdminLeaderboard {
   outOf: number;
   notRanked: number;
   mcqMax: number;
-  /** 0 when no essay series is linked. */
+  /** Highest written maximum any ranked student has; 0 when no essay series is linked. */
   writtenMax: number;
   resultsPublishedAt: number | null;
   /** The linked Part 2 essay series (null = written marks are not counted in the total). */

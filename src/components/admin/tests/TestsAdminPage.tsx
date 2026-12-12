@@ -51,7 +51,6 @@ import {
   type AdminTest, type AdminWindow,
 } from './TestPanels';
 import TestMovePanel from './TestMovePanel';
-import RelatedLinks from '../lms/RelatedLinks';
 
 export const FONT_MONO = "var(--font-math-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace";
 
@@ -382,11 +381,6 @@ export default function TestsAdminPage({ isAdmin }: { isAdmin: boolean }) {
           <RefreshCw size={15} style={loading ? { animation: 'spin 1s linear infinite' } : {}} />
         </button>
       </div>
-
-      <RelatedLinks links={[
-        { href: '/admin/mocks', label: 'Mocks: results & publishing' },
-        { href: '/admin/essays', label: 'Mark written scripts' },
-      ]} />
 
       {newCatOpen && (
         <form onSubmit={addCategory} style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>

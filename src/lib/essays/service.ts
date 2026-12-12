@@ -25,6 +25,7 @@ import {
   essayPages,
   essaySeries,
   essaySubmissions,
+  tests,
   users,
   type EssaySeries,
   type EssaySubmission,
@@ -123,9 +124,17 @@ export function parseSeriesInput(raw: unknown): SeriesInput {
   return { title, prompt, essayDate, essays: checked.essays, product: o.product, batch, deadline };
 }
 
+/** Series id → the mock whose written part (Part 2) it is, so staff can jump to the combined results. */
+async function mocksBySeries(): Promise<Map<number, { id: number; title: string }>> {
+  const rows = await db.select({ id: tests.id, title: tests.title, seriesId: tests.essaySeriesId })
+    .from(tests).where(eq(tests.isMock, true));
+  return new Map(rows.filter(r => r.seriesId != null).map(r => [r.seriesId as number, { id: r.id, title: r.title }]));
+}
+
 export async function listSeriesForStaff() {
   await sweepAutoPublish();
   const series = await db.select().from(essaySeries).orderBy(desc(essaySeries.createdAt));
+  const mocks = await mocksBySeries();
   const counts = await db
     .select({
       seriesId: essaySubmissions.seriesId,
@@ -151,6 +160,7 @@ export async function listSeriesForStaff() {
       status: s.status,
       publishedAt: s.publishedAt?.toISOString() ?? null,
       counts: { ...c, total: c.submitted + c.graded + c.rejected },
+      mock: mocks.get(s.id) ?? null,
     };
   });
 }
@@ -773,6 +783,7 @@ export async function getSeriesScripts(seriesId: number, viewer: UserWithProduct
   const graded = subs.filter(x => x.sub.status === 'graded').map(x => x.sub);
   return {
     series: seriesDetailDTO(s),
+    mock: (await mocksBySeries()).get(s.id) ?? null,
     essays,
     scripts,
     missing,

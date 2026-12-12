@@ -1,14 +1,19 @@
+'use client';
+
 /**
  * "Related" strip for the exam pages (Tests, Mocks, mock results, Essays, essay
  * marking, analytics). Each page names the few pages a person most often goes to
  * next, so nobody has to go back to the sidebar to get from one to another.
  * One link can be marked primary (the next step); a count shows how much is
- * waiting there. Plain links, no client state: safe in Server and Client components.
+ * waiting there. Links the viewer can't open (role, or a page hidden from this instructor) are dropped
+ * using the admin layout's scope (AdminNavScope), so a page's own deep links follow the same rules.
  */
 
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { BORDER, MUTED, R_PILL, RED, SLATE, SURFACE, T_SM, T_XS } from './tokens';
+import { useAdminNavScope } from '../AdminNavScope';
+import { canOpen } from '../related-nav';
 
 export interface RelatedLink {
   href: string;
@@ -20,7 +25,8 @@ export interface RelatedLink {
 }
 
 export default function RelatedLinks({ links, label = 'Go to' }: { links: (RelatedLink | false | null | undefined)[]; label?: string }) {
-  const shown = links.filter((l): l is RelatedLink => !!l);
+  const scope = useAdminNavScope();
+  const shown = links.filter((l): l is RelatedLink => !!l && (!scope || canOpen(l, scope.role, scope.hidden)));
   if (shown.length === 0) return null;
   return (
     <nav aria-label="Related pages" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', margin: '0 0 16px' }}>

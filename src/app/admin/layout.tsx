@@ -8,6 +8,8 @@ import AdminMotionConfig from '@/components/admin/AdminMotionConfig';
 import { AdminProductProvider } from '@/components/admin/AdminProductContext';
 import { getUserByEmail } from '@/lib/db-access-control';
 import InstructorPageGuard from '@/components/admin/super/security/InstructorPageGuard';
+import PageRelatedLinks from '@/components/admin/PageRelatedLinks';
+import { AdminNavScopeProvider } from '@/components/admin/AdminNavScope';
 import { getInstructorHidden, isPathHidden, hiddenPrefixes, INSTRUCTOR_HOME } from '@/lib/super/security/permissions';
 
 export default async function AdminLayout({
@@ -92,7 +94,11 @@ export default async function AdminLayout({
             </p>
           )}
           {hiddenForInstructor.length > 0 && <InstructorPageGuard prefixes={hiddenForInstructor} home={INSTRUCTOR_HOME} />}
-          {children}
+          {/* Contextual "Go to" links for this page (components/admin/related-nav.ts) */}
+          <AdminNavScopeProvider value={{ role: staffRole, hidden: hiddenForInstructor }}>
+            <PageRelatedLinks />
+            {children}
+          </AdminNavScopeProvider>
         </div>
       </main>
     </div>

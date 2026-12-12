@@ -7,10 +7,10 @@
 
 import { db } from '@/lib/db';
 import {
-  tests, testWindows, testAttempts, mockSolutions, essaySeries, essaySubmissions, users, userAccess,
+  tests, testWindows, testAttempts, testSections, mockSolutions, essaySeries, essaySubmissions, users, userAccess,
   type Test, type UserWithProducts,
 } from '@/lib/db/schema';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { canAccessTest, canPractiseMocks, isTestStaff } from '@/lib/tests/access';
 import { effectiveWindowState, resultsVisible } from '@/lib/tests/windows';
 import { applyWindowOverrides, applyEssayDeadlineOverrides } from '@/lib/tests/window-overrides';
@@ -21,6 +21,8 @@ import { parseEssays, partLabel } from '@/lib/essays/prompts';
 import { resolveFileUrl } from '@/lib/storage/r2';
 import { computeMissedChances } from './missed-chances';
 import { getEssayGate } from './electives';
+import { writtenStatus } from './written-status';
+import { essayIndexesForSections, parseChosenSections } from '@/lib/tests/diagnostic';
 import { mockPhase, practiceState, solutionsOpen } from './state';
 import type {
   MockAdminEntry, MockAdminLeaderboard, MockAdminLeaderboardRow, MockAdminOverview, MockEssayLine, MockLeaderboardRow, MockListEntry,
@@ -191,7 +193,7 @@ async function buildLeaderboard(test: Test, viewer: Pick<UserWithProducts, 'id'>
       online: a.resultSource !== 'omr',
     });
     all.push({
-      rank: r.rank, name: person?.name ?? 'Student', studentId: person?.studentId ?? null, userId: a.userId, written: 'none',
+      rank: r.rank, name: person?.name ?? 'Student', studentId: person?.studentId ?? null, userId: a.userId, written: 'none', writtenMax: 0,
       mcq: a.totalScore ?? 0, essay: essayTotals.get(a.userId) ?? 0, total: r.totalScore,
       online: a.resultSource !== 'omr',
     });
@@ -298,17 +300,25 @@ export async function getMockAdminLeaderboard(testId: number): Promise<MockAdmin
       .where(and(eq(testAttempts.testId, testId), eq(testAttempts.status, 'submitted'), eq(testAttempts.omrStatus, 'rejected'))),
     test.essaySeriesId ? db.select().from(essaySeries).where(eq(essaySeries.id, test.essaySeriesId)).get() : Promise.resolve(undefined),
     test.essaySeriesId
-      ? db.select({ userId: essaySubmissions.userId, status: essaySubmissions.status }).from(essaySubmissions)
-          .where(eq(essaySubmissions.seriesId, test.essaySeriesId))
-      : Promise.resolve([] as { userId: number; status: string }[]),
+      ? db.select({ userId: essaySubmissions.userId, essayIndex: essaySubmissions.essayIndex, status: essaySubmissions.status })
+          .from(essaySubmissions).where(eq(essaySubmissions.seriesId, test.essaySeriesId))
+      : Promise.resolve([] as { userId: number; essayIndex: number; status: string }[]),
   ]);
 
-  // Per student: any script still waiting (submitted) = pending; else any graded = marked; else none.
-  const written = new Map<number, MockAdminLeaderboardRow['written']>();
-  for (const s of subs) {
-    if (s.status === 'submitted') written.set(s.userId, 'pending');
-    else if (s.status === 'graded' && written.get(s.userId) !== 'pending') written.set(s.userId, 'marked');
+  // Which essays each student sits: all of them, or (elective Pre-Mock) only those for their chosen subjects,
+  // the same rule as the student view (getEssayGate). One query for everyone instead of a gate per student.
+  const prompts = series ? parseEssays(series) : [];
+  const allIdx = prompts.map((_, i) => i + 1);
+  let essaysFor: (userId: number) => number[] = () => allIdx;
+  if (series && test.electiveCount != null) {
+    const [sections, picks] = await Promise.all([
+      db.select({ id: testSections.id }).from(testSections).where(eq(testSections.testId, test.id)).orderBy(asc(testSections.order)),
+      db.select({ userId: testAttempts.userId, chosen: testAttempts.chosenSections }).from(testAttempts).where(eq(testAttempts.testId, test.id)),
+    ]);
+    const byUser = new Map(picks.filter(p => p.chosen).map(p => [p.userId, essayIndexesForSections(sections.map(x => x.id), parseChosenSections(p.chosen))]));
+    essaysFor = (userId: number) => byUser.get(userId) ?? allIdx;
   }
+  const maxFor = (idx: number[]) => idx.reduce((sum, i) => sum + (prompts[i - 1]?.max ?? 0), 0);
   const count = (status: string) => subs.filter(s => s.status === status).length;
 
   return {
@@ -316,13 +326,20 @@ export async function getMockAdminLeaderboard(testId: number): Promise<MockAdmin
     isPreMock: isPreMock(test),
     outOf: board.outOf, notRanked: rejected.length,
     mcqMax: test.totalMarks,
-    writtenMax: series ? parseEssays(series).reduce((sum, e) => sum + e.max, 0) : 0,
+    writtenMax: board.all.length ? Math.max(...board.all.map(r => maxFor(essaysFor(r.userId)))) : maxFor(allIdx),
     resultsPublishedAt: test.resultsPublishedAt?.getTime() ?? null,
     essay: series ? {
       id: series.id, title: series.title, publishedAt: series.publishedAt?.getTime() ?? null,
       submitted: count('submitted'), graded: count('graded'), rejected: count('rejected'),
     } : null,
-    rows: board.all.map(r => ({ ...r, written: written.get(r.userId) ?? 'none' })),
+    rows: board.all.map(r => {
+      const idx = essaysFor(r.userId);
+      return {
+        ...r,
+        writtenMax: series ? maxFor(idx) : 0,
+        written: series ? writtenStatus(idx, subs.filter(s => s.userId === r.userId)) : 'none',
+      };
+    }),
   };
 }
 

@@ -38,6 +38,7 @@ import {
 import TestAnalytics from './TestAnalytics';
 import TestMovePanel from './TestMovePanel';
 import RelatedLinks from '../lms/RelatedLinks';
+import PageRelatedLinks from '../PageRelatedLinks';
 import { FONT_MONO } from './TestsAdminPage';
 
 const TABS = DETAIL_TABS;
@@ -232,15 +233,16 @@ export default function TestDetailPage({
         </button>
       </div>
 
-      {test.isMock && (
-        <div style={{ marginTop: 14 }}>
+      {/* One strip only: a mock gets its own deep links, any other test the usual next stops. */}
+      <div style={{ marginTop: 14 }}>
+        {test.isMock ? (
           <RelatedLinks label="This mock" links={[
             { href: `/admin/mocks/${test.id}`, label: 'Results & ranking (MCQ + written)', primary: true },
             test.essaySeriesId != null && { href: `/admin/essays/${test.essaySeriesId}/mark`, label: 'Mark written scripts' },
-            { href: '/admin/mocks', label: 'All mocks' },
+            { href: `/admin/mocks#mock-${test.id}`, label: 'Publish & settings' },
           ]} />
-        </div>
-      )}
+        ) : <PageRelatedLinks inline />}
+      </div>
 
       {moveOpen && (
         <div style={{ marginTop: 12, maxWidth: 560 }}>

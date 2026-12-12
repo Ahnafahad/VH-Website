@@ -74,7 +74,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: '/admin/homework',           label: 'Homework',      roles: ALL, badge: 'homework' },
       { href: '/admin/tests',              label: 'Tests & marks', roles: ALL },
       { href: '/admin/mocks',              label: 'Mocks',         roles: ALL },
-      { href: '/admin/essays',             label: 'Essays',        roles: ALL, badge: 'essays' },
+      { href: '/admin/essays',             label: 'Essay marking', roles: ALL, badge: 'essays' },
       { href: '/admin/printdesk',          label: 'PrintDesk',     roles: ALL },
       { href: '/admin/announcements-feed', label: 'Feed',          roles: ALL },
       { href: '/admin/words',              label: 'Word Bank',     roles: ADMINS },
