@@ -30,6 +30,8 @@ type Uploaded = { key: string; width: number; height: number };
 type Page = PageSource & { essay: number | null; uploaded?: Uploaded };
 type Stored = Omit<Page, 'previewUrl'>;
 type Busy = null | { label: string; pct?: number };
+/** The exact JPEGs that will be uploaded, keyed by page id, shown on the review screen. */
+type Final = { url: string; blob: Blob; width: number; height: number };
 
 const MAX_PAGES_PER_ESSAY = 30;
 
@@ -74,7 +76,10 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
   const [photoTo, setPhotoTo] = useState<number>(targets[0]?.essayIndex ?? 1);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [review, setReview] = useState<Record<string, Final> | null>(null);
+  const [checked, setChecked] = useState(false);
+  const retakeId = useRef<string | null>(null);
+  const retakeRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const pdfRef = useRef<HTMLInputElement>(null);
@@ -171,8 +176,58 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
   const tooMany = targets.find(t => count(t.essayIndex) > MAX_PAGES_PER_ESSAY);
   const unassigned = pages.filter(p => p.essay === null).length;
 
+  const closeReview = () => {
+    if (review) Object.values(review).forEach(f => URL.revokeObjectURL(f.url));
+    setReview(null);
+    setChecked(false);
+  };
+
+  const renderFinal = async (p: Page): Promise<Final> => {
+    const f = await finalJpeg(p);
+    return { ...f, url: URL.createObjectURL(f.blob) };
+  };
+
+  /** Builds the exact upload files so the student checks what instructors will see. */
+  const openReview = async () => {
+    setError(null);
+    const todo = pages.filter(p => p.essay !== null);
+    const out: Record<string, Final> = {};
+    try {
+      for (let i = 0; i < todo.length; i++) {
+        setBusy({ label: `Preparing page ${i + 1} of ${todo.length} for review…`, pct: (i / todo.length) * 100 });
+        out[todo[i].id] = await renderFinal(todo[i]);
+      }
+      setReview(out);
+      setChecked(false);
+    } catch {
+      Object.values(out).forEach(f => URL.revokeObjectURL(f.url));
+      setError('Could not prepare the pages for review. Try again.');
+    }
+    setBusy(null);
+  };
+
+  const onRetake = async (files: FileList | null) => {
+    const id = retakeId.current;
+    const file = files?.[0];
+    if (!id || !file || !review) return;
+    setBusy({ label: 'Preparing the new photo…' });
+    try {
+      const made = await createPageSource(await decodeImageFile(file), { autoCrop: true, enhance: true });
+      const old = pagesRef.current.find(p => p.id === id)!;
+      const next: Page = { ...made, essay: old.essay };
+      const fin = await renderFinal(next);
+      URL.revokeObjectURL(old.previewUrl);
+      URL.revokeObjectURL(review[id].url);
+      setPages(prev => prev.map(p => (p.id === id ? next : p)));
+      setReview(r => { const copy = { ...r }; delete copy[id]; copy[next.id] = fin; return copy; });
+      setChecked(false); // a new photo needs a fresh look
+    } catch {
+      setError('That photo could not be read. Try again.');
+    }
+    setBusy(null);
+  };
+
   const submit = async () => {
-    setConfirming(false);
     setError(null);
     const todo = pagesRef.current.filter(p => p.essay !== null);
     let done = todo.filter(p => p.uploaded).length;
@@ -181,7 +236,8 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
         if (p.uploaded) continue;
         const label = targets.find(t => t.essayIndex === p.essay)?.label ?? 'page';
         setBusy({ label: `Uploading ${label}, page ${done + 1} of ${todo.length}…`, pct: (done / todo.length) * 100 });
-        const { blob, width, height } = await finalJpeg(p);
+        // the very file the student approved on the review screen
+        const { blob, width, height } = review?.[p.id] ?? await finalJpeg(p);
         const uploaded = await withRetry(async () => {
           const presign = await fetch(`/api/essays/${seriesId}/upload`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -212,6 +268,7 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
       await clearDraft(seriesId);
       pagesRef.current.forEach(p => URL.revokeObjectURL(p.previewUrl));
       setPages([]);
+      closeReview();
       setBusy(null);
       onSubmitted();
     } catch (e) {
@@ -315,26 +372,63 @@ export default function MockEssayUploader({ seriesId, targets, onSubmitted }: Pr
           <button
             className="mt-6 w-full rounded-xl bg-exam-maroon py-4 text-base font-bold text-white hover:bg-exam-maroon-bright disabled:opacity-50"
             disabled={!!busy || missing.length > 0 || !!tooMany}
-            onClick={() => setConfirming(true)}
+            onClick={openReview}
           >
             {missing.length > 0
               ? `Add pages for ${missing.map(t => t.label).join(', ')}`
-              : `Submit ${ready.map(t => `${t.label} (${count(t.essayIndex)})`).join(' · ')}`}
+              : `Review and submit ${ready.map(t => `${t.label} (${count(t.essayIndex)})`).join(' · ')}`}
           </button>
         </>
       )}
 
-      {confirming && (
-        <div className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4" onClick={() => setConfirming(false)}>
-          <div className="w-full max-w-sm rounded-2xl border border-exam-border bg-exam-surface p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="font-serif text-xl text-exam-ink mb-2">Submit these essays?</h3>
-            <ul className="text-sm text-exam-ink-muted mb-3">
-              {ready.map(t => <li key={t.essayIndex}>{t.label}: {count(t.essayIndex)} page{count(t.essayIndex) === 1 ? '' : 's'}</li>)}
-            </ul>
-            <p className="text-sm text-exam-ink-muted mb-5"><strong className="text-exam-ink">Submissions are final</strong>: you can&apos;t change or add pages afterwards.</p>
-            <div className="flex gap-3">
-              <button className="flex-1 rounded-lg border border-exam-border py-3 text-sm text-exam-ink" onClick={() => setConfirming(false)}>Go back</button>
-              <button className="flex-1 rounded-lg bg-exam-maroon py-3 text-sm font-bold text-white" onClick={submit}>Submit</button>
+      {review && (
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-exam-base">
+          <input ref={retakeRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { void onRetake(e.target.files); e.target.value = ''; }} />
+          <div className="max-w-2xl mx-auto px-4 pb-10" style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}>
+            <h3 className="font-serif text-2xl font-semibold text-exam-ink">Check your pages</h3>
+            <p className="mt-2 text-sm text-exam-ink-muted">
+              These are the exact images your instructor will mark. Make sure every page is sharp, complete and the right way up.
+              If you can&apos;t read a line easily, neither can we: retake it. Pages we can&apos;t read can&apos;t get marks.
+            </p>
+            <p className="mt-2 text-xs text-exam-ink-faint">
+              For a good photo: daylight or a bright room, phone held flat above the page, the whole page in the frame, no shadow over the writing.
+            </p>
+
+            {targets.map(t => {
+              const list = pages.filter(p => p.essay === t.essayIndex && review[p.id]);
+              return (
+                <section key={t.essayIndex} className="mt-8">
+                  <h4 className="font-serif text-xl font-semibold text-exam-ink">{t.label} <span className="text-sm font-normal text-exam-ink-muted">· {list.length} page{list.length === 1 ? '' : 's'}</span></h4>
+                  {list.map((p, n) => (
+                    <figure key={p.id} className="mt-4 rounded-xl border border-exam-border bg-exam-surface overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={review[p.id].url} alt={`${t.label}, page ${n + 1}`} className="w-full h-auto bg-white" />
+                      <figcaption className="flex items-center justify-between gap-3 border-t border-exam-border px-4 py-3">
+                        <span className="text-sm text-exam-ink">Page {n + 1}</span>
+                        <button
+                          className="inline-flex items-center gap-2 rounded-lg border border-exam-border px-3 py-2 text-sm font-semibold text-exam-ink hover:border-exam-gold/60 disabled:opacity-50"
+                          disabled={!!busy}
+                          onClick={() => { retakeId.current = p.id; retakeRef.current?.click(); }}
+                        >
+                          <Camera className="w-4 h-4 text-exam-gold" /> Retake
+                        </button>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </section>
+              );
+            })}
+
+            {busy && <p className="mt-6 flex items-center gap-2 text-sm text-exam-ink"><Loader2 className="w-4 h-4 animate-spin" /> {busy.label}</p>}
+            {error && <p role="alert" className="mt-6 text-sm text-exam-danger">{error}</p>}
+
+            <label className="mt-8 flex items-start gap-3 rounded-xl border border-exam-border bg-exam-elevated p-4 text-sm text-exam-ink">
+              <input type="checkbox" className="mt-0.5 h-5 w-5 accent-exam-maroon" checked={checked} onChange={e => setChecked(e.target.checked)} />
+              <span>I have checked every page above. They are readable and under the right {targets.length > 1 ? 'part' : 'essay'}. I understand <strong>submissions are final</strong>.</span>
+            </label>
+            <div className="mt-4 flex gap-3">
+              <button className="flex-1 rounded-lg border border-exam-border py-3 text-sm text-exam-ink disabled:opacity-50" disabled={!!busy} onClick={closeReview}>Go back</button>
+              <button className="flex-1 rounded-lg bg-exam-maroon py-3 text-sm font-bold text-white hover:bg-exam-maroon-bright disabled:opacity-50" disabled={!checked || !!busy} onClick={submit}>Submit</button>
             </div>
           </div>
         </div>
