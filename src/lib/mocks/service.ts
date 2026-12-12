@@ -29,6 +29,9 @@ import type {
 
 const LEADERBOARD_SIZE = 10;
 
+/** A Pre-Mock is the elective-subject paper (or one titled so); everything else is a full Mock. */
+const isPreMock = (t: Pick<Test, 'electiveCount' | 'title'>) => t.electiveCount != null || /\bpre[\s-]?mocks?\b/i.test(t.title);
+
 /** Slugs that have a solution sheet loaded (id-only query: the JSON stays out of list pages). */
 async function slugsWithSolutions(): Promise<Set<string>> {
   return new Set((await db.select({ s: mockSolutions.testSlug }).from(mockSolutions)).map(r => r.s));
@@ -188,7 +191,7 @@ async function buildLeaderboard(test: Test, viewer: Pick<UserWithProducts, 'id'>
       online: a.resultSource !== 'omr',
     });
     all.push({
-      rank: r.rank, name: person?.name ?? 'Student', studentId: person?.studentId ?? null,
+      rank: r.rank, name: person?.name ?? 'Student', studentId: person?.studentId ?? null, userId: a.userId, written: 'none',
       mcq: a.totalScore ?? 0, essay: essayTotals.get(a.userId) ?? 0, total: r.totalScore,
       online: a.resultSource !== 'omr',
     });
@@ -289,10 +292,38 @@ export async function getMockAdminLeaderboard(testId: number): Promise<MockAdmin
   const test = await db.select().from(tests).where(eq(tests.id, testId)).get();
   if (!test || !test.isMock) return null;
   const essayTotals = test.essaySeriesId ? await essayTotalsByUser(test.essaySeriesId) : new Map<number, number>();
-  const board = await buildLeaderboard(test, null, essayTotals);
-  const rejected = await db.select({ id: testAttempts.id }).from(testAttempts)
-    .where(and(eq(testAttempts.testId, testId), eq(testAttempts.status, 'submitted'), eq(testAttempts.omrStatus, 'rejected')));
-  return { title: test.title, outOf: board.outOf, notRanked: rejected.length, rows: board.all };
+  const [board, rejected, series, subs] = await Promise.all([
+    buildLeaderboard(test, null, essayTotals),
+    db.select({ id: testAttempts.id }).from(testAttempts)
+      .where(and(eq(testAttempts.testId, testId), eq(testAttempts.status, 'submitted'), eq(testAttempts.omrStatus, 'rejected'))),
+    test.essaySeriesId ? db.select().from(essaySeries).where(eq(essaySeries.id, test.essaySeriesId)).get() : Promise.resolve(undefined),
+    test.essaySeriesId
+      ? db.select({ userId: essaySubmissions.userId, status: essaySubmissions.status }).from(essaySubmissions)
+          .where(eq(essaySubmissions.seriesId, test.essaySeriesId))
+      : Promise.resolve([] as { userId: number; status: string }[]),
+  ]);
+
+  // Per student: any script still waiting (submitted) = pending; else any graded = marked; else none.
+  const written = new Map<number, MockAdminLeaderboardRow['written']>();
+  for (const s of subs) {
+    if (s.status === 'submitted') written.set(s.userId, 'pending');
+    else if (s.status === 'graded' && written.get(s.userId) !== 'pending') written.set(s.userId, 'marked');
+  }
+  const count = (status: string) => subs.filter(s => s.status === status).length;
+
+  return {
+    id: test.id, slug: test.slug, bucket: test.bucket, title: test.title, examCode: test.examCode,
+    isPreMock: isPreMock(test),
+    outOf: board.outOf, notRanked: rejected.length,
+    mcqMax: test.totalMarks,
+    writtenMax: series ? parseEssays(series).reduce((sum, e) => sum + e.max, 0) : 0,
+    resultsPublishedAt: test.resultsPublishedAt?.getTime() ?? null,
+    essay: series ? {
+      id: series.id, title: series.title, publishedAt: series.publishedAt?.getTime() ?? null,
+      submitted: count('submitted'), graded: count('graded'), rejected: count('rejected'),
+    } : null,
+    rows: board.all.map(r => ({ ...r, written: written.get(r.userId) ?? 'none' })),
+  };
 }
 
 /** Everyone's combined (MCQ + essay) rank for a mock: used for the "your final rank is out" emails. */
@@ -342,6 +373,7 @@ export async function getMockAdminOverview(): Promise<MockAdminOverview> {
       mocks.push({
         id: t.id, slug: t.slug, bucket: t.bucket, title: t.title, status: t.status,
         examCode: t.examCode, mockBatch: t.mockBatch, essaySeriesId: t.essaySeriesId,
+        isPreMock: isPreMock(t),
         hasSolution: !!t.solutionPdfKey,
         resultsPublishedAt: t.resultsPublishedAt?.getTime() ?? null,
         totalQuestions: t.totalQuestions, totalMarks: t.totalMarks,

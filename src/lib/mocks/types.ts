@@ -79,8 +79,29 @@ export interface MockEssayLine {
 export interface MockLeaderboardRow { rank: number; name: string; mcq: number; essay: number; total: number; online: boolean }
 
 /** Staff view: a leaderboard row plus the student ID it is matched on. */
-export interface MockAdminLeaderboardRow extends MockLeaderboardRow { studentId: string | null }
-export interface MockAdminLeaderboard { title: string; outOf: number; notRanked: number; rows: MockAdminLeaderboardRow[] }
+export interface MockAdminLeaderboardRow extends MockLeaderboardRow {
+  studentId: string | null;
+  userId: number;
+  /** Written part: every script marked, some still waiting to be marked/sent back, or nothing handed in. */
+  written: 'marked' | 'pending' | 'none';
+}
+export interface MockAdminLeaderboard {
+  id: number;
+  slug: string;
+  bucket: string;
+  title: string;
+  examCode: string | null;
+  isPreMock: boolean;
+  outOf: number;
+  notRanked: number;
+  mcqMax: number;
+  /** 0 when no essay series is linked. */
+  writtenMax: number;
+  resultsPublishedAt: number | null;
+  /** The linked Part 2 essay series (null = written marks are not counted in the total). */
+  essay: { id: number; title: string; publishedAt: number | null; submitted: number; graded: number; rejected: number } | null;
+  rows: MockAdminLeaderboardRow[];
+}
 
 export type MockResult =
   | { phase: 'locked'; title: string }
@@ -117,6 +138,8 @@ export interface MockAdminEntry {
   examCode: string | null;
   mockBatch: string | null;
   essaySeriesId: number | null;
+  /** Elective-subject Pre-Mock (or titled one): listed under Pre Mocks. */
+  isPreMock: boolean;
   hasSolution: boolean;
   resultsPublishedAt: number | null;
   totalQuestions: number;

@@ -6,7 +6,8 @@
  * one); each expands to dense, hairline-ruled test rows carrying the detail
  * inline. Move tests with "Move to…" or tick several and move them together.
  * Everything per-test (windows, attempts, analytics, settings, answer key) lives
- * on /admin/tests/[id] (TestDetailPage).
+ * on /admin/tests/[id] (TestDetailPage). Mocks and Pre-Mocks without a category file
+ * themselves under Mocks / Pre Mocks (lib/tests/library.ts:autoCategory).
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -44,12 +45,13 @@ import {
   WARN,
 } from '../lms/tokens';
 import { SPIN_CSS } from '../lms/lms-shared';
-import { CATEGORY_MAX_LENGTH, groupByCategory, inferCategory, normalizeCategory, pickWindow, UNSORTED } from '@/lib/tests/library';
+import { CATEGORY_MAX_LENGTH, effectiveCategory, groupByCategory, inferCategory, normalizeCategory, pickWindow, UNSORTED } from '@/lib/tests/library';
 import {
   Badge, C, SANS, Spinner, Toast, fmtDate, useToast,
   type AdminTest, type AdminWindow,
 } from './TestPanels';
 import TestMovePanel from './TestMovePanel';
+import RelatedLinks from '../lms/RelatedLinks';
 
 export const FONT_MONO = "var(--font-math-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace";
 
@@ -149,6 +151,9 @@ function TestTableRow({
       <td style={TD}><KeyState keyed={test.answerKey.keyed} total={test.answerKey.total} /></td>
       <td style={{ ...TD, whiteSpace: 'nowrap' }}>
         <div style={{ display: 'flex', gap: 6 }}>
+          {test.isMock && (
+            <Link href={`/admin/mocks/${test.id}`} className="lms-btn lms-btn-ghost" style={{ ...action, color: RED, borderColor: RED }}>Results &amp; ranking</Link>
+          )}
           <Link href={`/admin/tests/${test.id}`} className="lms-btn lms-btn-ghost" style={action}>Open page</Link>
           <button type="button" className="lms-btn lms-btn-ghost" aria-expanded={moving} onClick={onToggleMove} style={action}>
             Move to…
@@ -195,7 +200,11 @@ export default function TestsAdminPage({ isAdmin }: { isAdmin: boolean }) {
 
   useEffect(() => { load(); }, [load]);
 
-  const bucketTests = useMemo(() => (tests ?? []).filter(t => t.bucket === bucket), [tests, bucket]);
+  // Shown under its effective category: mocks and pre-mocks file themselves (see library.autoCategory).
+  const bucketTests = useMemo(
+    () => (tests ?? []).filter(t => t.bucket === bucket).map(t => ({ ...t, category: effectiveCategory(t) })),
+    [tests, bucket],
+  );
   const q = search.trim().toLowerCase();
   const filtered = useMemo(() => bucketTests.filter(t => {
     if (filter !== 'all' && t.status !== filter) return false;
@@ -343,7 +352,7 @@ export default function TestsAdminPage({ isAdmin }: { isAdmin: boolean }) {
             </span>
           </div>
           <p style={{ margin: 0, fontSize: T_BASE, color: C.textSec }}>
-            Sorted into categories you choose. Open a test for its windows, attempts, analytics and settings.
+            Sorted into categories you choose; mocks and pre-mocks file themselves. Open a test for its windows, attempts, analytics and settings.
           </p>
         </div>
         {sortable.length > 0 && (
@@ -373,6 +382,11 @@ export default function TestsAdminPage({ isAdmin }: { isAdmin: boolean }) {
           <RefreshCw size={15} style={loading ? { animation: 'spin 1s linear infinite' } : {}} />
         </button>
       </div>
+
+      <RelatedLinks links={[
+        { href: '/admin/mocks', label: 'Mocks: results & publishing' },
+        { href: '/admin/essays', label: 'Mark written scripts' },
+      ]} />
 
       {newCatOpen && (
         <form onSubmit={addCategory} style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>

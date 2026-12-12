@@ -29,8 +29,14 @@ export function normalizeCategory(raw: string | null | undefined): string | null
  * "Week N ..." tests are the vocabulary quizzes; everything else is named after its
  * subject. Returns null when nothing matches, so the test stays Unsorted.
  */
+export const PRE_MOCKS = 'Pre Mocks';
+export const MOCKS = 'Mocks';
+const PRE_MOCK_RE = /\bpre[\s-]?mocks?\b/i;
+
 const CATEGORY_RULES: [RegExp, string][] = [
   [/^\s*week\s*\d+/i, 'Vocabulary Quizzes'],
+  [PRE_MOCK_RE, PRE_MOCKS],
+  [/\bmocks?\b/i, MOCKS],
   [/vocab/i, 'Vocabulary Quizzes'],
   [/english|reading|comprehension|grammar/i, 'English Tests'],
   [/analytical|logic|puzzle/i, 'Analytical Tests'],
@@ -40,12 +46,28 @@ const CATEGORY_RULES: [RegExp, string][] = [
   [/economics/i, 'Economics Tests'],
   [/finance/i, 'Finance Tests'],
   [/diagnostic/i, 'Diagnostics'],
-  [/mock/i, 'Mock Tests'],
 ];
 
 export function inferCategory(title: string): string | null {
   for (const [re, category] of CATEGORY_RULES) if (re.test(title)) return category;
   return null;
+}
+
+/**
+ * Where an uncategorised exam files itself without anyone sorting it: a test flagged as a
+ * mock (or titled "Pre-Mock …"/"Mock …") goes to Pre Mocks or Mocks; an elective-subject
+ * mock is a Pre-Mock (same rule as lib/mocks/service.ts:isPreMock). Everything else stays
+ * Unsorted until staff move it. A category staff chose always wins.
+ */
+export function autoCategory(t: { title: string; isMock?: boolean; electiveCount?: number | null }): string | null {
+  if (PRE_MOCK_RE.test(t.title) || (t.isMock && t.electiveCount != null)) return PRE_MOCKS;
+  if (t.isMock || /\bmocks?\b/i.test(t.title)) return MOCKS;
+  return null;
+}
+
+/** The category a test is shown under: its own, else the automatic mock filing. */
+export function effectiveCategory(t: { title: string; category: string | null; isMock?: boolean; electiveCount?: number | null }): string | null {
+  return normalizeCategory(t.category) ?? autoCategory(t);
 }
 
 export interface CategoryGroup<T> {

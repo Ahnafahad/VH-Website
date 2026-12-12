@@ -115,6 +115,12 @@ export interface AdminTest {
   createdAt: number;
   /** User-chosen library category; null = "Unsorted". */
   category: string | null;
+  /** Shown on /mocks with its own results page (/admin/mocks/[id]). */
+  isMock: boolean;
+  /** Elective-subject paper; on a mock this makes it a Pre-Mock. */
+  electiveCount: number | null;
+  /** Mock Part 2: the linked essay series, if any. */
+  essaySeriesId: number | null;
   windows: AdminWindow[];
   attemptCounts: { inProgress: number; submitted: number; banned: number };
   /** Score stats over submitted attempts (null when nobody has submitted). */
