@@ -1,6 +1,7 @@
 /**
  * GET /mocks/[slug]/solutions: the interactive solution sheet. Signed-in + canAccessTest + released
- * (solutionsOpen; staff always). The template is lib/mocks/solution-sheet/sheet.html; the content lives in
+ * (solutionsOpen; staff always). The template is lib/mocks/solution-sheet/sheet.html (IBA) or fbs-sheet.html
+ * (FBS: data.format 'fbs', electives + written part); the content lives in
  * the mock_solutions table and is inlined here with the viewer's answers and the cohort's stats.
  */
 
@@ -56,7 +57,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   }).catch(err => console.error('[mocks/solutions] open log failed', err));
 
   const json = JSON.stringify(data).replace(/</g, '\\u003c'); // also covers </script>, <!--
-  const sheet = (await readFile(path.join(process.cwd(), 'src/lib/mocks/solution-sheet/sheet.html'), 'utf-8'))
+  const template = data.format === 'fbs' ? 'fbs-sheet.html' : 'sheet.html';
+  const sheet = (await readFile(path.join(process.cwd(), 'src/lib/mocks/solution-sheet', template), 'utf-8'))
     .replace('<script src="data.js"></script>', () => `<script>window.SOLN_DATA=${json}</script>`)
     .replace('BTH Mock 1 — </span>', () => `${esc(test.title)} — </span>`)
     .replaceAll('src="refs/', 'src="/solution-sheet/')
