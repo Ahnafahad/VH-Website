@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BarChart3, Copy, NotebookPen, Pencil, Plus } from 'lucide-react';
+import { Copy, NotebookPen, Pencil, Plus } from 'lucide-react';
 import {
   BG, BORDER, ConfirmDialog, EmptyState, GhostBtn, MUTED, OK, OK_BG, PageHeader, PrimaryBtn, R_LG, R_PILL, RED, SLATE, SPIN_CSS, SURFACE,
   T_SM, T_XS, Toast, WARN, WARN_BG, fmtDhaka,
 } from '@/components/admin/lms/lms-shared';
+import { useAdminNavScope } from '@/components/admin/AdminNavScope';
+import { canOpen } from '@/components/admin/related-nav';
 import SeriesEditor, { type SeriesFormValue } from '@/components/admin/essays/SeriesEditor';
 import type { EssayPrompt } from '@/lib/essays/prompts';
 
@@ -23,6 +25,8 @@ interface SeriesRow {
   status: string;
   publishedAt: string | null;
   counts: { submitted: number; graded: number; rejected: number; total: number };
+  /** The mock this series is the written part of, if any. */
+  mock: { id: number; title: string } | null;
 }
 
 const PRODUCT_LABEL: Record<string, string> = { iba: 'IBA', fbs: 'FBS', fbs_detailed: 'FBS Detailed' };
@@ -40,6 +44,8 @@ function StatePill({ s }: { s: SeriesRow }) {
 }
 
 export default function EssaysAdminPage() {
+  const scope = useAdminNavScope();
+  const canSeeMocks = !scope || canOpen({ href: '/admin/mocks' }, scope.role, scope.hidden);
   const [rows, setRows] = useState<SeriesRow[] | null>(null);
   const [editing, setEditing] = useState<SeriesFormValue | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -90,11 +96,10 @@ export default function EssaysAdminPage() {
     <div style={{ maxWidth: 1040 }}>
       <style>{SPIN_CSS}</style>
       <PageHeader
-        title="Essays"
-        subtitle="Handwritten essay series — students upload photos of their scripts, you mark them page by page."
+        title="Essay marking"
+        subtitle="Mark handwritten scripts here, including the written part of every mock. Students upload photos; you mark them page by page."
         action={
           <div style={{ display: 'flex', gap: 8 }}>
-            <Link href="/admin/essays/analytics" style={{ textDecoration: 'none' }}><GhostBtn><BarChart3 size={14} aria-hidden /> Analytics</GhostBtn></Link>
             <PrimaryBtn onClick={() => { setEditing(null); setEditorOpen(true); }}><Plus size={14} aria-hidden /> New series</PrimaryBtn>
           </div>
         }
@@ -117,12 +122,19 @@ export default function EssaysAdminPage() {
                       <Link href={`/admin/essays/${s.id}`} style={{ fontSize: 16, fontWeight: 700, color: SLATE, textDecoration: 'none' }}>{s.title}</Link>
                       <StatePill s={s} />
                     </div>
+                    {s.mock && canSeeMocks && (
+                      <Link href={`/admin/mocks/${s.mock.id}`} style={{ display: 'inline-block', marginTop: 4, fontSize: T_SM, fontWeight: 600, color: RED, textDecoration: 'none' }}>
+                        Written part of {s.mock.title} · see combined MCQ + written ranking →
+                      </Link>
+                    )}
                     <p style={{ margin: '4px 0 0', fontSize: T_SM, color: MUTED }}>
                       {PRODUCT_LABEL[s.product] ?? s.product} · {s.batch ?? 'All batches'} · {s.essayCount} essay{s.essayCount > 1 ? 's' : ''} ({s.essays.map(e => e.max).join(' + ')}) · {s.totalMarks} marks · deadline {fmtDhaka(new Date(s.deadline).getTime())}
                     </p>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <Link href={`/admin/essays/${s.id}/mark`} style={{ textDecoration: 'none' }}><PrimaryBtn small>Mark</PrimaryBtn></Link>
+                    <Link href={`/admin/essays/${s.id}/mark`} style={{ textDecoration: 'none' }}>
+                      <PrimaryBtn small>{s.counts.submitted > 0 ? `Mark ${s.counts.submitted} script${s.counts.submitted === 1 ? '' : 's'}` : 'Open marking'}</PrimaryBtn>
+                    </Link>
                     <Link href={`/admin/essays/${s.id}`} style={{ textDecoration: 'none' }}><GhostBtn small>Scripts</GhostBtn></Link>
                     <GhostBtn small onClick={() => openEdit(s.id)}><Pencil size={12} aria-hidden /> Edit</GhostBtn>
                     <GhostBtn small onClick={() => duplicate(s.id)}><Copy size={12} aria-hidden /> Duplicate</GhostBtn>

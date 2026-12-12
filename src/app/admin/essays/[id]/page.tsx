@@ -2,6 +2,7 @@
 
 import { use, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import RelatedLinks from '@/components/admin/lms/RelatedLinks';
 import { ArrowLeft, Download, FileDown, Lock, Star, Users } from 'lucide-react';
 import {
   BG, BORDER, FieldSelect, GhostBtn, INFO, INFO_BG, MUTED, Modal, OK, OK_BG, PrimaryBtn, R_LG, R_PILL, RED, SLATE, SPIN_CSS, SURFACE,
@@ -39,6 +40,8 @@ interface Data {
     id: number; title: string; prompt: string; essayDate: string | null; essayCount: number; essays: EssayPrompt[];
     totalMarks: number; product: string; batch: string | null; deadline: string; status: string; publishedAt: string | null;
   };
+  /** The mock this series is the written part of, if any. */
+  mock: { id: number; title: string } | null;
   scripts: ScriptRow[];
   missing: { userId: number; name: string; email: string; missingEssays: number[] }[];
   audienceSize: number;
@@ -165,6 +168,12 @@ export default function SeriesScriptsPage({ params }: { params: Promise<{ id: st
           <Link href={`/admin/essays/${s.id}/mark`} style={{ textDecoration: 'none' }}><PrimaryBtn>Start marking</PrimaryBtn></Link>
         </div>
       </div>
+
+      <RelatedLinks links={[
+        data.mock && { href: `/admin/mocks/${data.mock.id}`, label: `${data.mock.title}: combined MCQ + written ranking`, primary: true },
+        { href: '/admin/essays/analytics', label: 'Essay analytics' },
+        { href: '/admin/essays', label: 'All essay series' },
+      ]} />
 
       {!s.publishedAt && (
         <div style={{ ...tile, background: INFO_BG, borderColor: `${INFO}33`, color: INFO, fontSize: T_SM, marginBottom: 16 }}>

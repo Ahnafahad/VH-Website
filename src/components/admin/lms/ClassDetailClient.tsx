@@ -7,6 +7,7 @@
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
+import PageRelatedLinks from '@/components/admin/PageRelatedLinks';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -602,6 +603,7 @@ export default function ClassDetailClient({
       </div>
 
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px 0', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ marginBottom: -16 }}><PageRelatedLinks inline /></div>
         {/* ── Session Info ───────────────────────────────────────────────────── */}
         <section style={{ ...cardStyle, padding: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>

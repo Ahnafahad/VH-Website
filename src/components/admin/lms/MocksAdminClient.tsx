@@ -2,17 +2,16 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
 import { ClipboardCheck } from 'lucide-react';
-import { isAdminRole } from '@/lib/auth/roles';
 import {
   SPIN_CSS, PageHeader, EmptyState, PrimaryBtn, GhostBtn, DangerBtn, FieldLabel, FieldInput, FieldSelect,
   ConfirmDialog, Toast, fmtDhaka,
-  RED, SLATE, BORDER, MUTED, BG, SURFACE, SURFACE_ALT, OK, OK_BG, WARN, WARN_BG, R_LG, R_MD, R_PILL, SHADOW_SM,
+  RED, SLATE, BORDER, MUTED, T_BASE, BG, SURFACE, SURFACE_ALT, OK, OK_BG, WARN, WARN_BG, R_LG, R_MD, R_PILL, SHADOW_SM,
 } from './lms-shared';
 import MockRegistrationsPanel from './MockRegistrationsPanel';
 import { uploadToR2 } from '@/lib/lms/upload-client';
-import type { MockAdminEntry, MockAdminLeaderboard, MockAdminOverview } from '@/lib/mocks/types';
+import type { MockAdminEntry, MockAdminOverview } from '@/lib/mocks/types';
+import RelatedLinks from './RelatedLinks';
 
 interface OmrReport {
   applied: boolean; expectedLength: number; total: number; matched: number; created: number; overwritten: number;
@@ -103,76 +102,6 @@ function OmrImport({ mock, onDone, toast }: { mock: MockAdminEntry; onDone: () =
   );
 }
 
-const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, ''));
-const th: React.CSSProperties = {
-  textAlign: 'left', padding: '6px 8px', borderBottom: `1px solid ${BORDER}`, fontSize: 11, fontWeight: 700,
-  color: MUTED, textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap',
-};
-const td: React.CSSProperties = {
-  padding: '6px 8px', borderBottom: `1px solid ${BORDER}`, fontSize: 13, color: SLATE,
-  fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
-};
-
-function Leaderboard({ mock, toast }: { mock: MockAdminEntry; toast: (m: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [board, setBoard] = useState<MockAdminLeaderboard | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const load = async () => {
-    setBusy(true);
-    try { setBoard(await api<MockAdminLeaderboard>(`/api/admin/mocks/${mock.id}/leaderboard`)); }
-    catch (e) { toast(e instanceof Error ? e.message : 'Could not load the leaderboard'); }
-    setBusy(false);
-  };
-
-  const toggle = () => {
-    if (!open && !board) void load();
-    setOpen(!open);
-  };
-
-  return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <p style={{ ...sub, margin: 0 }}>Combined leaderboard</p>
-        <GhostBtn small onClick={toggle}>{open ? 'Hide' : 'View leaderboard'}</GhostBtn>
-        {open && <GhostBtn small disabled={busy} onClick={load}>Refresh</GhostBtn>}
-      </div>
-      {open && board && (
-        <div style={{ marginTop: 10 }}>
-          <p style={{ margin: '0 0 8px', fontSize: 12, color: MUTED }}>
-            {board.outOf} ranked (MCQ + marked essays)
-            {board.notRanked > 0 && ` · ${board.notRanked} rejected paper${board.notRanked === 1 ? '' : 's'} not ranked`}
-          </p>
-          {board.rows.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: MUTED }}>No submitted results yet.</p>
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>{['Rank', 'Name', 'Student ID', 'MCQ', 'Essays', 'Total', 'Source'].map(h => <th key={h} style={th}>{h}</th>)}</tr>
-                </thead>
-                <tbody>
-                  {board.rows.map(r => (
-                    <tr key={`${r.rank}-${r.studentId ?? r.name}`}>
-                      <td style={td}>{r.rank}</td>
-                      <td style={td}>{r.name}</td>
-                      <td style={td}>{r.studentId ?? '—'}</td>
-                      <td style={td}>{num(r.mcq)}</td>
-                      <td style={td}>{num(r.essay)}</td>
-                      <td style={{ ...td, fontWeight: 700 }}>{num(r.total)}</td>
-                      <td style={td}>{r.online ? 'Online' : 'Paper'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function MockCard({ mock, series, reload, toast }: {
   mock: MockAdminEntry; series: MockAdminOverview['essaySeries']; reload: () => void; toast: (m: string) => void;
 }) {
@@ -228,7 +157,7 @@ function MockCard({ mock, series, reload, toast }: {
   ].filter(Boolean) as string[];
 
   return (
-    <section style={{ ...panel, display: 'grid', gap: 22 }}>
+    <section id={`mock-${mock.id}`} style={{ ...panel, display: 'grid', gap: 22, scrollMarginTop: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 18, color: SLATE }}>{mock.title}</h2>
@@ -239,6 +168,18 @@ function MockCard({ mock, series, reload, toast }: {
         <span style={published ? pill(OK_BG, OK) : pill(WARN_BG, WARN)}>
           {published ? `Results published ${fmtDhaka(mock.resultsPublishedAt!, { dateStyle: 'medium' })}` : 'Results hidden'}
         </span>
+      </div>
+
+      <div style={{ marginBottom: -10 }}>
+        <RelatedLinks label="This mock" links={[
+          { href: `/admin/mocks/${mock.id}`, label: 'Results & ranking (MCQ + written)', primary: true },
+          mock.essaySeriesId != null && {
+            href: `/admin/essays/${mock.essaySeriesId}/mark`, label: 'Mark written scripts',
+            hint: essayPending > 0 ? `${essayPending} waiting` : undefined,
+          },
+          { href: `/admin/tests/${mock.id}`, label: 'Test console' },
+          { href: `/mocks/${mock.slug}/results`, label: "Student's view" },
+        ]} />
       </div>
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -259,7 +200,6 @@ function MockCard({ mock, series, reload, toast }: {
             {w.durationMinutes ? ` · ${w.durationMinutes} min` : ''}
           </div>
         ))}
-        <Link href={`/admin/tests/${mock.id}`} style={{ fontSize: 12, color: RED }}>Open the test console: edit windows, answer keys, who has submitted, per-student results, analytics →</Link>
       </div>
 
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))' }}>
@@ -278,7 +218,7 @@ function MockCard({ mock, series, reload, toast }: {
       {mock.essay && (
         <p style={{ margin: 0, fontSize: 13, color: SLATE }}>
           Essays · {mock.essay.title}: {mock.essay.submitted} to mark · {mock.essay.graded} marked · {mock.essay.rejected} sent back.{' '}
-          <Link href="/admin/essays" style={{ color: RED }}>Open marking →</Link>
+          <Link href={`/admin/essays/${mock.essaySeriesId}/mark`} style={{ color: RED }}>Mark scripts →</Link>
         </p>
       )}
 
@@ -291,8 +231,6 @@ function MockCard({ mock, series, reload, toast }: {
         <input type="file" accept="application/pdf" disabled={uploading} onChange={e => uploadSolution(e.target.files?.[0])} aria-label="Solutions PDF" />
         {uploading && <span style={{ fontSize: 12, color: MUTED }}> uploading…</span>}
       </div>
-
-      <Leaderboard mock={mock} toast={toast} />
 
       <div style={{ background: BG, border: `1px solid ${BORDER}`, borderRadius: R_MD, padding: 14 }}>
         <p style={sub}>Publish</p>
@@ -320,7 +258,6 @@ function MockCard({ mock, series, reload, toast }: {
 }
 
 export default function MocksAdminClient() {
-  const { data: session } = useSession();
   const [data, setData] = useState<MockAdminOverview | null>(null);
   const [error, setError] = useState('');
   const [toast, setToast] = useState<string | null>(null);
@@ -361,12 +298,7 @@ export default function MocksAdminClient() {
       <style>{SPIN_CSS}</style>
       <PageHeader
         title="Mocks"
-        subtitle="Full-length exams: MCQ sections plus essays. Typed/online entries show as provisional; scanned OMR sheets are official."
-        action={isAdminRole(session?.user.role) ? (
-          <Link href="/admin/mocks/reports" style={{ ...pill(SURFACE_ALT, SLATE), border: `1px solid ${BORDER}` }}>
-            Mock Reports
-          </Link>
-        ) : undefined}
+        subtitle="Full-length exams: MCQ sections plus essays. Open a mock's Results & ranking for the combined MCQ + written totals. Typed/online entries are provisional; scanned OMR sheets are official."
       />
       {error && <p style={{ color: RED, fontSize: 13 }}>{error}</p>}
 
@@ -375,7 +307,16 @@ export default function MocksAdminClient() {
         {data && data.mocks.length === 0 && (
           <EmptyState icon={ClipboardCheck} message="No mocks yet. Import the paper as a test, then turn it into a mock below." />
         )}
-        {data?.mocks.map(m => <MockCard key={m.id} mock={m} series={data.essaySeries} reload={load} toast={setToast} />)}
+        {data && ([['Pre Mocks', data.mocks.filter(m => m.isPreMock)], ['Mocks', data.mocks.filter(m => !m.isPreMock)]] as const)
+          .filter(([, list]) => list.length > 0)
+          .map(([label, list]) => (
+            <div key={label} style={{ display: 'grid', gap: 18 }}>
+              <h2 style={{ margin: '6px 0 -6px', fontSize: T_BASE, fontWeight: 700, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                {label} · {list.length}
+              </h2>
+              {list.map(m => <MockCard key={m.id} mock={m} series={data.essaySeries} reload={load} toast={setToast} />)}
+            </div>
+          ))}
 
         {data && (
           <section style={panel}>

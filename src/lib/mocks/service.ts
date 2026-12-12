@@ -7,10 +7,10 @@
 
 import { db } from '@/lib/db';
 import {
-  tests, testWindows, testAttempts, mockSolutions, essaySeries, essaySubmissions, users, userAccess,
+  tests, testWindows, testAttempts, testSections, mockSolutions, essaySeries, essaySubmissions, users, userAccess,
   type Test, type UserWithProducts,
 } from '@/lib/db/schema';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { canAccessTest, canPractiseMocks, isTestStaff } from '@/lib/tests/access';
 import { effectiveWindowState, resultsVisible } from '@/lib/tests/windows';
 import { applyWindowOverrides, applyEssayDeadlineOverrides } from '@/lib/tests/window-overrides';
@@ -21,6 +21,8 @@ import { parseEssays, partLabel } from '@/lib/essays/prompts';
 import { resolveFileUrl } from '@/lib/storage/r2';
 import { computeMissedChances } from './missed-chances';
 import { getEssayGate } from './electives';
+import { writtenStatus } from './written-status';
+import { essayIndexesForSections, parseChosenSections } from '@/lib/tests/diagnostic';
 import { mockPhase, practiceState, solutionsOpen } from './state';
 import type {
   MockAdminEntry, MockAdminLeaderboard, MockAdminLeaderboardRow, MockAdminOverview, MockEssayLine, MockLeaderboardRow, MockListEntry,
@@ -28,6 +30,9 @@ import type {
 } from './types';
 
 const LEADERBOARD_SIZE = 10;
+
+/** A Pre-Mock is the elective-subject paper (or one titled so); everything else is a full Mock. */
+const isPreMock = (t: Pick<Test, 'electiveCount' | 'title'>) => t.electiveCount != null || /\bpre[\s-]?mocks?\b/i.test(t.title);
 
 /** Slugs that have a solution sheet loaded (id-only query: the JSON stays out of list pages). */
 async function slugsWithSolutions(): Promise<Set<string>> {
@@ -188,7 +193,7 @@ async function buildLeaderboard(test: Test, viewer: Pick<UserWithProducts, 'id'>
       online: a.resultSource !== 'omr',
     });
     all.push({
-      rank: r.rank, name: person?.name ?? 'Student', studentId: person?.studentId ?? null,
+      rank: r.rank, name: person?.name ?? 'Student', studentId: person?.studentId ?? null, userId: a.userId, written: 'none', writtenMax: 0,
       mcq: a.totalScore ?? 0, essay: essayTotals.get(a.userId) ?? 0, total: r.totalScore,
       online: a.resultSource !== 'omr',
     });
@@ -289,10 +294,53 @@ export async function getMockAdminLeaderboard(testId: number): Promise<MockAdmin
   const test = await db.select().from(tests).where(eq(tests.id, testId)).get();
   if (!test || !test.isMock) return null;
   const essayTotals = test.essaySeriesId ? await essayTotalsByUser(test.essaySeriesId) : new Map<number, number>();
-  const board = await buildLeaderboard(test, null, essayTotals);
-  const rejected = await db.select({ id: testAttempts.id }).from(testAttempts)
-    .where(and(eq(testAttempts.testId, testId), eq(testAttempts.status, 'submitted'), eq(testAttempts.omrStatus, 'rejected')));
-  return { title: test.title, outOf: board.outOf, notRanked: rejected.length, rows: board.all };
+  const [board, rejected, series, subs] = await Promise.all([
+    buildLeaderboard(test, null, essayTotals),
+    db.select({ id: testAttempts.id }).from(testAttempts)
+      .where(and(eq(testAttempts.testId, testId), eq(testAttempts.status, 'submitted'), eq(testAttempts.omrStatus, 'rejected'))),
+    test.essaySeriesId ? db.select().from(essaySeries).where(eq(essaySeries.id, test.essaySeriesId)).get() : Promise.resolve(undefined),
+    test.essaySeriesId
+      ? db.select({ userId: essaySubmissions.userId, essayIndex: essaySubmissions.essayIndex, status: essaySubmissions.status })
+          .from(essaySubmissions).where(eq(essaySubmissions.seriesId, test.essaySeriesId))
+      : Promise.resolve([] as { userId: number; essayIndex: number; status: string }[]),
+  ]);
+
+  // Which essays each student sits: all of them, or (elective Pre-Mock) only those for their chosen subjects,
+  // the same rule as the student view (getEssayGate). One query for everyone instead of a gate per student.
+  const prompts = series ? parseEssays(series) : [];
+  const allIdx = prompts.map((_, i) => i + 1);
+  let essaysFor: (userId: number) => number[] = () => allIdx;
+  if (series && test.electiveCount != null) {
+    const [sections, picks] = await Promise.all([
+      db.select({ id: testSections.id }).from(testSections).where(eq(testSections.testId, test.id)).orderBy(asc(testSections.order)),
+      db.select({ userId: testAttempts.userId, chosen: testAttempts.chosenSections }).from(testAttempts).where(eq(testAttempts.testId, test.id)),
+    ]);
+    const byUser = new Map(picks.filter(p => p.chosen).map(p => [p.userId, essayIndexesForSections(sections.map(x => x.id), parseChosenSections(p.chosen))]));
+    essaysFor = (userId: number) => byUser.get(userId) ?? allIdx;
+  }
+  const maxFor = (idx: number[]) => idx.reduce((sum, i) => sum + (prompts[i - 1]?.max ?? 0), 0);
+  const count = (status: string) => subs.filter(s => s.status === status).length;
+
+  return {
+    id: test.id, slug: test.slug, bucket: test.bucket, title: test.title, examCode: test.examCode,
+    isPreMock: isPreMock(test),
+    outOf: board.outOf, notRanked: rejected.length,
+    mcqMax: test.totalMarks,
+    writtenMax: board.all.length ? Math.max(...board.all.map(r => maxFor(essaysFor(r.userId)))) : maxFor(allIdx),
+    resultsPublishedAt: test.resultsPublishedAt?.getTime() ?? null,
+    essay: series ? {
+      id: series.id, title: series.title, publishedAt: series.publishedAt?.getTime() ?? null,
+      submitted: count('submitted'), graded: count('graded'), rejected: count('rejected'),
+    } : null,
+    rows: board.all.map(r => {
+      const idx = essaysFor(r.userId);
+      return {
+        ...r,
+        writtenMax: series ? maxFor(idx) : 0,
+        written: series ? writtenStatus(idx, subs.filter(s => s.userId === r.userId)) : 'none',
+      };
+    }),
+  };
 }
 
 /** Everyone's combined (MCQ + essay) rank for a mock: used for the "your final rank is out" emails. */
@@ -342,6 +390,7 @@ export async function getMockAdminOverview(): Promise<MockAdminOverview> {
       mocks.push({
         id: t.id, slug: t.slug, bucket: t.bucket, title: t.title, status: t.status,
         examCode: t.examCode, mockBatch: t.mockBatch, essaySeriesId: t.essaySeriesId,
+        isPreMock: isPreMock(t),
         hasSolution: !!t.solutionPdfKey,
         resultsPublishedAt: t.resultsPublishedAt?.getTime() ?? null,
         totalQuestions: t.totalQuestions, totalMarks: t.totalMarks,

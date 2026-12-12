@@ -40,6 +40,9 @@ export async function GET() {
         return {
         ...summary,
         category: t.category ?? null,
+        isMock: t.isMock,
+        electiveCount: t.electiveCount ?? null,
+        essaySeriesId: t.essaySeriesId ?? null,
         id: t.id,
         slug: t.slug,
         title: t.title,

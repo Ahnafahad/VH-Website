@@ -29,7 +29,7 @@ import {
   T_2XL,
 } from '../lms/tokens';
 import { SPIN_CSS } from '../lms/lms-shared';
-import { PASS_PERCENT, UNSORTED, type Histogram } from '@/lib/tests/library';
+import { PASS_PERCENT, UNSORTED, effectiveCategory, type Histogram } from '@/lib/tests/library';
 import { DETAIL_TABS, type DetailTab } from '@/lib/tests/detail-tabs';
 import {
   AnswerKeyEditor, AttemptsTable, Badge, C, SANS, SectionTitle, Spinner, TestSettings, Toast,
@@ -37,6 +37,8 @@ import {
 } from './TestPanels';
 import TestAnalytics from './TestAnalytics';
 import TestMovePanel from './TestMovePanel';
+import RelatedLinks from '../lms/RelatedLinks';
+import PageRelatedLinks from '../PageRelatedLinks';
 import { FONT_MONO } from './TestsAdminPage';
 
 const TABS = DETAIL_TABS;
@@ -204,7 +206,7 @@ export default function TestDetailPage({
       <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', fontSize: T_SM, color: MUTED, marginBottom: 8 }}>
         <Link href="/admin/tests" style={link}>Tests</Link>
         <ChevronRight size={12} aria-hidden />
-        <Link href="/admin/tests" style={link}>{test.category ?? UNSORTED}</Link>
+        <Link href="/admin/tests" style={link}>{effectiveCategory(test) ?? UNSORTED}</Link>
         <ChevronRight size={12} aria-hidden />
         <span aria-current="page" style={{ color: SLATE }}>{test.title}</span>
       </nav>
@@ -229,6 +231,17 @@ export default function TestDetailPage({
         >
           Move to…
         </button>
+      </div>
+
+      {/* One strip only: a mock gets its own deep links, any other test the usual next stops. */}
+      <div style={{ marginTop: 14 }}>
+        {test.isMock ? (
+          <RelatedLinks label="This mock" links={[
+            { href: `/admin/mocks/${test.id}`, label: 'Results & ranking (MCQ + written)', primary: true },
+            test.essaySeriesId != null && { href: `/admin/essays/${test.essaySeriesId}/mark`, label: 'Mark written scripts' },
+            { href: `/admin/mocks#mock-${test.id}`, label: 'Publish & settings' },
+          ]} />
+        ) : <PageRelatedLinks inline />}
       </div>
 
       {moveOpen && (

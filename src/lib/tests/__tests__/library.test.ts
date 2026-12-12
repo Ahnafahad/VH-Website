@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  autoCategory,
+  effectiveCategory,
   UNSORTED,
   buildHistogram,
   computeScoreStats,
@@ -120,6 +122,23 @@ describe('pickWindow', () => {
   });
 });
 
+describe('autoCategory / effectiveCategory', () => {
+  it('files flagged mocks and mock-titled tests without a stored category', () => {
+    expect(autoCategory({ title: 'IBA Paper 9001', isMock: true })).toBe('Mocks');
+    expect(autoCategory({ title: 'FBS Pre-Mock 1', isMock: true })).toBe('Pre Mocks');
+    expect(autoCategory({ title: 'Mock 2' })).toBe('Mocks');
+    expect(autoCategory({ title: 'FBS Paper A', isMock: true, electiveCount: 2 })).toBe('Pre Mocks');
+    expect(autoCategory({ title: 'FBS Diagnostic', electiveCount: 2 })).toBeNull();
+    expect(autoCategory({ title: 'English Test 2' })).toBeNull();
+    expect(autoCategory({ title: 'Week 4 — Mockery' })).toBeNull();
+  });
+  it('keeps a category staff chose', () => {
+    expect(effectiveCategory({ title: 'Mock 1', category: 'Archive 2025', isMock: true })).toBe('Archive 2025');
+    expect(effectiveCategory({ title: 'Mock 1', category: null, isMock: true })).toBe('Mocks');
+    expect(effectiveCategory({ title: 'Untitled', category: null })).toBeNull();
+  });
+});
+
 describe('inferCategory', () => {
   it('puts every "Week N" test in Vocabulary Quizzes, whatever the topic words say', () => {
     expect(inferCategory('Week 1 — Power, Hierarchy & Legitimacy + Dissent, Ideology & Conspiracy')).toBe('Vocabulary Quizzes');
@@ -134,7 +153,13 @@ describe('inferCategory', () => {
     expect(inferCategory('Accounting Test 1')).toBe('Accounting Tests');
     expect(inferCategory('Business Studies Test 1')).toBe('Business Studies Tests');
     expect(inferCategory('FBS Diagnostic — Assessment 1')).toBe('Diagnostics');
-    expect(inferCategory('IBA Mock Test 4')).toBe('Mock Tests');
+    expect(inferCategory('IBA Mock Test 4')).toBe('Mocks');
+  });
+  it('files pre-mocks and mocks ahead of their subject words', () => {
+    expect(inferCategory('FBS Pre-Mock 1')).toBe('Pre Mocks');
+    expect(inferCategory('Pre Mock 2 — English')).toBe('Pre Mocks');
+    expect(inferCategory('Mock 1 — Mathematics')).toBe('Mocks');
+    expect(inferCategory('Week 4 — Hypocrisy, Doubt & Mockery')).toBe('Vocabulary Quizzes');
   });
   it('returns null when nothing matches', () => {
     expect(inferCategory('Untitled paper')).toBeNull();
