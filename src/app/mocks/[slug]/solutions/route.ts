@@ -46,7 +46,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   const windows = await applyWindowOverrides(user.id, found.windows);
   if (!isTestStaff(user) && !solutionsOpen(test, windows)) return waitPage(slug);
 
-  const data = await buildSolutionSheetData(test, user.id, user.name ?? 'Student');
+  // Staff get the instructor view (class stats + names) unless they switch to ?view=student.
+  const staff = isTestStaff(user);
+  const instructor = staff && req.nextUrl.searchParams.get('view') !== 'student';
+  const data = await buildSolutionSheetData(test, user.id, user.name ?? 'Student', instructor);
   if (!data) return html('Solutions for this mock are not available yet.', 404);
 
   // One row per served sheet: per-mock open counts and unique openers come from this.
@@ -64,6 +67,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     .replaceAll('src="refs/', 'src="/solution-sheet/')
     .replaceAll('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/', '/solution-sheet/katex/') // CSP allows only self-hosted scripts
     .replace('<div class="header-actions">', () =>
-      `<div class="header-actions"><a class="btn-pill" href="/mocks/${esc(slug)}/results" style="text-decoration:none">&larr; Results</a>`);
+      `<div class="header-actions">${instructor
+        ? `<a class="btn-pill" href="/admin/mocks" style="text-decoration:none">&larr; Mocks</a>`
+        : `<a class="btn-pill" href="/mocks/${esc(slug)}/results" style="text-decoration:none">&larr; Results</a>`}${staff
+        ? `<a class="btn-pill" href="/mocks/${esc(slug)}/solutions${instructor ? '?view=student' : ''}" style="text-decoration:none">${instructor ? 'Student view' : 'Instructor view'}</a>`
+        : ''}`)
+    // Static, data-free; turns the sheet into the instructor view using SOLN_DATA.staff.
+    .replace('</body>', () => `${instructor ? '<script src="/solution-sheet/instructor.js"></script>' : ''}</body>`);
   return html(sheet);
 }

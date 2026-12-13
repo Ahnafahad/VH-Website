@@ -178,6 +178,7 @@ function MockCard({ mock, series, reload, toast }: {
             hint: essayPending > 0 ? `${essayPending} waiting` : undefined,
           },
           { href: `/admin/tests/${mock.id}`, label: 'Test console' },
+          { href: `/mocks/${mock.slug}/solutions`, label: 'Solutions & class stats' },
           { href: `/mocks/${mock.slug}/results`, label: "Student's view" },
         ]} />
       </div>

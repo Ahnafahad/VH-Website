@@ -7,17 +7,27 @@
  */
 
 import { db } from '@/lib/db';
-import { mockSolutions, testAnswers, testAttempts, testQuestions, testSections } from '@/lib/db/schema';
+import {
+  essayPages, essaySeries, essaySubmissions, mockSolutions, testAnswers, testAttempts, testQuestions, testSections, users,
+} from '@/lib/db/schema';
+import { parseEssays } from '@/lib/essays/prompts';
+import { mcqStats, writtenStats, type Script, type Sitter } from '@/lib/mocks/instructor-stats';
 import { parseChosenSections } from '@/lib/tests/diagnostic';
 import { and, eq, inArray } from 'drizzle-orm';
 
-export async function buildSolutionSheetData(test: { id: number; slug: string }, userId: number, name: string) {
+/** `instructor` adds `staff` (class counts and student names): the caller must have checked the viewer is staff. */
+export async function buildSolutionSheetData(
+  test: { id: number; slug: string; essaySeriesId?: number | null; totalMarks?: number },
+  userId: number,
+  name: string,
+  instructor = false,
+) {
   const row = await db.select().from(mockSolutions).where(eq(mockSolutions.testSlug, test.slug)).get();
   if (!row) return null;
 
   const data = JSON.parse(row.data) as {
     format?: 'fbs'; sectionOrder?: string[]; sections?: { id: string; paper?: string; compulsory?: boolean }[];
-    questions: { id: string; section?: string; correctKey: string | null; imageUrl?: string | null }[];
+    questions: { id: string; section?: string; kind?: string; format?: string; correctKey: string | null; imageUrl?: string | null }[];
   };
   const order = data.sectionOrder ?? ['L', 'M', 'A'];
 
@@ -35,7 +45,7 @@ export async function buildSolutionSheetData(test: { id: number; slug: string },
     .filter(a => a.omrStatus !== 'rejected');
   const mineRow = await db.select({ id: testAttempts.id, chosenSections: testAttempts.chosenSections }).from(testAttempts)
     .where(and(eq(testAttempts.testId, test.id), eq(testAttempts.userId, userId))).get();
-  const mine = mineRow?.id;
+  const mine = instructor ? undefined : mineRow?.id; // the instructor view has no "my answers"
   const attemptIds = [...new Set([...attempts.map(a => a.id), ...(mine ? [mine] : [])])];
   const answers = attemptIds.length
     ? await db.select().from(testAnswers).where(inArray(testAnswers.attemptId, attemptIds))
@@ -94,12 +104,50 @@ export async function buildSolutionSheetData(test: { id: number; slug: string },
     };
   }
 
-  const mySections = mineRow ? takenBy(mineRow) : null;
+  const mySections = mineRow && !instructor ? takenBy(mineRow) : null;
+  const staff = instructor ? await buildStaffData() : null;
   const sectionTitles = Object.fromEntries(secs.map(s => [order[s.order - 1], s.title]));
   return {
     ...data,
     student: { name, answers: myAnswers, ...(data.format === 'fbs' ? { taken: mySections ? [...mySections] : null } : {}) },
     cohort: { attempts: n, q },
     ...(data.format === 'fbs' ? { sectionTitles } : {}),
+    ...(staff ? { staff } : {}),
   };
+
+  async function buildStaffData() {
+    const series = test.essaySeriesId
+      ? await db.select().from(essaySeries).where(eq(essaySeries.id, test.essaySeriesId)).get()
+      : undefined;
+    const subs = series ? await db.select().from(essaySubmissions).where(eq(essaySubmissions.seriesId, series.id)) : [];
+    const ids = [...new Set([...attempts.map(a => a.userId), ...subs.map(s => s.userId)])];
+    const names = new Map(ids.length
+      ? (await db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, ids))).map(u => [u.id, u.name])
+      : []);
+    const nameOf = (id: number) => names.get(id) || `Student ${id}`;
+
+    const picks = new Map<number, Map<string, string>>();
+    for (const a of answers) {
+      const qid = qidOf.get(a.questionId);
+      if (qid && a.selectedKey) picks.set(a.attemptId, (picks.get(a.attemptId) ?? new Map()).set(qid, a.selectedKey));
+    }
+    const sitters: Sitter[] = attempts.map((a, i) => ({ name: nameOf(a.userId), taken: taken[i], answers: picks.get(a.id) ?? new Map() }));
+    const scripts: Script[] = subs.map(s => ({
+      essayIndex: s.essayIndex, status: s.status, total: s.total, name: nameOf(s.userId),
+      items: (JSON.parse(s.marks || '{}') as { items?: number[] }).items ?? null,
+    }));
+    const sheetWritten = data!.questions
+      .filter(x => x.format === 'written')
+      .map(x => ({ id: x.id, section: x.section ?? x.id.replace(/\d+$/, ''), kind: x.kind ?? '' }));
+    const scores = attempts.map(a => a.totalScore).filter((x): x is number => x !== null);
+
+    return {
+      students: attempts.length,
+      avgScore: scores.length ? Math.round((scores.reduce((x, y) => x + y, 0) / scores.length) * 10) / 10 : null,
+      maxScore: test.totalMarks,
+      q: mcqStats(mcqs.map(m => ({ id: m.id, key: m.correctKey, section: sectionOfQ.get(m.id)! })), sitters),
+      hasWritten: !!series,
+      ...writtenStats(series ? parseEssays(series) : [], sheetWritten, scripts),
+    };
+  }
 }
