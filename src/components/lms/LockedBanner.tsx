@@ -3,6 +3,7 @@
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { ACCENT, ACCENT_08, ACCENT_30, INK, INK_64 } from '@/components/lms/tokens';
 
 export default function LockedBanner() {
   return (
@@ -12,7 +13,7 @@ export default function LockedBanner() {
       transition={{ type: 'spring' as const, stiffness: 280, damping: 26 }}
       className="relative overflow-hidden rounded-lg p-6 sm:p-8 mb-10"
       style={{
-        border: '1px solid rgba(212,176,148,0.30)',
+        border: `1px solid ${ACCENT_30}`,
       }}
     >
       {/* Oversized Fraunces "VH" watermark */}
@@ -21,7 +22,7 @@ export default function LockedBanner() {
         aria-hidden
         style={{
           fontSize: 'clamp(80px, 15vw, 140px)',
-          color: 'rgba(212,176,148,0.08)',
+          color: ACCENT_08,
           letterSpacing: '-0.04em',
         }}
       >
@@ -32,13 +33,13 @@ export default function LockedBanner() {
         <div className="flex-1 min-w-0">
           <h2
             className="font-heading font-medium text-xl mb-2"
-            style={{ color: '#FAF5EF', letterSpacing: '-0.01em' }}
+            style={{ color: INK, letterSpacing: '-0.01em' }}
           >
             LMS access not activated
           </h2>
           <p
             className="text-base leading-relaxed max-w-xl"
-            style={{ color: 'rgba(250,245,239,0.64)' }}
+            style={{ color: INK_64 }}
           >
             Your account doesn&apos;t have an LMS product yet. Register for an IBA programme to
             unlock live classes, homework, recordings, and more.
@@ -49,7 +50,7 @@ export default function LockedBanner() {
           <Link
             href="/registration"
             className="inline-flex items-center gap-1.5 text-sm font-medium transition-all"
-            style={{ color: '#D4B094' }}
+            style={{ color: ACCENT }}
             onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
             onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
           >

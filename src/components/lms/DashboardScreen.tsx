@@ -19,6 +19,7 @@ import ClassHistoryTile from './ClassHistoryTile';
 import GamesStrip from './GamesStrip';
 import SubjectsStrip from './SubjectsStrip';
 import DashboardLeaderboardWidget from './DashboardLeaderboardWidget';
+import { ACCENT, ACCENT_08, ACCENT_24, INK_64, PAGE_BG, RULE_16 } from '@/components/lms/tokens';
 
 interface Props {
   data: DashboardData | { hasAccess: false };
@@ -94,7 +95,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
   const momentum = d?.momentum ?? emptyMomentum;
 
   return (
-    <main className="min-h-screen" style={{ backgroundColor: '#1A0507' }}>
+    <main className="min-h-screen" style={{ backgroundColor: PAGE_BG }}>
       <div
         className="max-w-6xl mx-auto px-4 sm:px-6 pb-24"
         style={{ paddingTop: 'max(6rem, calc(6rem + env(safe-area-inset-top)))' }}
@@ -112,7 +113,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
               href="/dashboard/attendance"
               aria-label="My Attendance"
               className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors"
-              style={{ color: 'rgba(250,245,239,0.64)' }}
+              style={{ color: INK_64 }}
             >
               <CalendarCheck className="w-5 h-5" strokeWidth={1.5} />
             </Link>
@@ -122,7 +123,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
               href="/dashboard/progress"
               aria-label="My Progress"
               className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors"
-              style={{ color: 'rgba(250,245,239,0.64)' }}
+              style={{ color: INK_64 }}
             >
               <Gauge className="w-5 h-5" strokeWidth={1.5} />
             </Link>
@@ -131,7 +132,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
             href="/settings"
             aria-label="Settings"
             className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors"
-            style={{ color: 'rgba(250,245,239,0.64)' }}
+            style={{ color: INK_64 }}
           >
             <Settings className="w-5 h-5" strokeWidth={1.5} />
           </Link>
@@ -148,9 +149,9 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
                   href={`/dashboard?product=${p}`}
                   className="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
                   style={{
-                    border: `1px solid ${active ? '#D4B094' : 'rgba(212,176,148,0.24)'}`,
-                    color: active ? '#D4B094' : 'rgba(250,245,239,0.64)',
-                    backgroundColor: active ? 'rgba(212,176,148,0.08)' : 'transparent',
+                    border: `1px solid ${active ? ACCENT : ACCENT_24}`,
+                    color: active ? ACCENT : INK_64,
+                    backgroundColor: active ? ACCENT_08 : 'transparent',
                   }}
                 >
                   {PRODUCT_LABELS[p]}
@@ -198,11 +199,11 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
                 <div className="flex items-center gap-3 mb-5">
                   <span
                     className="font-heading italic text-sm flex-shrink-0"
-                    style={{ color: '#D4B094' }}
+                    style={{ color: ACCENT }}
                   >
                     next class
                   </span>
-                  <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+                  <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
                 </div>
                 <NextClassTile
                   nextClass={d?.nextClass ?? null}

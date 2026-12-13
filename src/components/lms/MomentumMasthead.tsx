@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Flame } from 'lucide-react';
 import type { DashboardMomentum } from '@/lib/lms/dashboard-data';
+import { ACCENT, INK, INK_28, INK_50, INK_64 } from '@/components/lms/tokens';
 
 interface Props {
   userName: string;
@@ -110,7 +111,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
           {timeData.date && (
             <p
               className="text-sm"
-              style={{ color: 'rgba(250,245,239,0.64)', fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
+              style={{ color: INK_64, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
             >
               {timeData.date}
             </p>
@@ -118,11 +119,11 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
           {studentId && (
             <>
               {timeData.date && (
-                <span className="text-sm" style={{ color: 'rgba(250,245,239,0.28)' }}>·</span>
+                <span className="text-sm" style={{ color: INK_28 }}>·</span>
               )}
               <span
                 className="text-sm"
-                style={{ color: 'rgba(250,245,239,0.5)', fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.02em' }}
+                style={{ color: INK_50, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.02em' }}
               >
                 ID {studentId}
               </span>
@@ -142,7 +143,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
       {/* Attention digest */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {digestItems.length === 0 && !hasAccess ? (
-          <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+          <p className="text-base" style={{ color: INK_64 }}>
             All caught up.
           </p>
         ) : null}
@@ -151,21 +152,21 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
           <span key={item.id} className="flex items-center gap-2">
             <span
               className="inline-block w-1.5 h-1.5 rounded-full flex-shrink-0"
-              style={{ backgroundColor: '#D4B094' }}
+              style={{ backgroundColor: ACCENT }}
             />
             <a
               href={item.anchor}
               onClick={(e) => handleAnchorClick(e, item.anchor)}
               className="text-base transition-colors"
-              style={{ color: 'rgba(250,245,239,0.64)' }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#FAF5EF')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(250,245,239,0.64)')}
+              style={{ color: INK_64 }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = INK)}
+              onMouseLeave={(e) => (e.currentTarget.style.color = INK_64)}
             >
               <span
                 style={{
                   fontFamily: 'var(--font-math-mono)',
                   fontVariantNumeric: 'tabular-nums',
-                  color: '#FAF5EF',
+                  color: INK,
                 }}
               >
                 {item.label.match(/^\d+/)?.[0]}
@@ -180,15 +181,15 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
           <span className="flex items-center gap-1.5">
             <Flame
               className="w-4 h-4 flex-shrink-0"
-              style={{ color: '#D4B094' }}
+              style={{ color: ACCENT }}
               strokeWidth={1.5}
             />
-            <span className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+            <span className="text-base" style={{ color: INK_64 }}>
               <span
                 style={{
                   fontFamily: 'var(--font-math-mono)',
                   fontVariantNumeric: 'tabular-nums',
-                  color: '#FAF5EF',
+                  color: INK,
                 }}
               >
                 {momentum.streakDays}
@@ -199,7 +200,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
         )}
 
         {digestItems.length === 0 && !hasStreak && hasAccess && (
-          <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+          <p className="text-base" style={{ color: INK_64 }}>
             All caught up.
           </p>
         )}

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { formatDhaka } from '@/lib/lms/time';
+import { ACCENT, ACCENT_50, ACCENT_HOVER, DANGER, INK, INK_40, INK_64, OK, PAGE_BG, PAGE_BG_92, RULE_16, SURFACE, SURFACE_03 } from '@/components/lms/tokens';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -79,15 +80,11 @@ interface Props {
 
 // ─── Design tokens (shared with DashboardScreen / NextClassTile / etc.) ───────
 
-const INK       = '#FAF5EF';
-const INK_64    = 'rgba(250,245,239,0.64)';
-const INK_40    = 'rgba(250,245,239,0.40)';
-const TAN       = '#D4B094';
-const TAN_HOVER = '#c9a07e';
-const HAIRLINE  = 'rgba(212,176,148,0.16)';
-const SURFACE   = 'rgba(250,245,239,0.04)';
-const GREEN     = '#7DDFA3';
-const RED       = '#FF8A8F';
+const TAN       = ACCENT;
+const TAN_HOVER = ACCENT_HOVER;
+const HAIRLINE  = RULE_16;
+const GREEN     = OK;
+const RED       = DANGER;
 
 // ─── Status / subject labels — text-only, no filled pills ─────────────────────
 
@@ -205,11 +202,11 @@ export default function ClassDetailStudentClient({
   };
 
   return (
-    <div className="min-h-screen pb-16 pt-24 sm:pt-28" style={{ backgroundColor: '#1A0507' }}>
+    <div className="min-h-screen pb-16 pt-24 sm:pt-28" style={{ backgroundColor: PAGE_BG }}>
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div
         className="sticky top-24 sm:top-28 z-10 backdrop-blur-sm"
-        style={{ backgroundColor: 'rgba(26,5,7,0.92)', borderBottom: `1px solid ${HAIRLINE}` }}
+        style={{ backgroundColor: PAGE_BG_92, borderBottom: `1px solid ${HAIRLINE}` }}
       >
         <div className="max-w-xl mx-auto px-4 py-4 flex items-center gap-3">
           <Link
@@ -303,7 +300,7 @@ export default function ClassDetailStudentClient({
             <Link
               href={`/dashboard/classes/${classSession.id}/recording`}
               className="flex items-center justify-center gap-2 w-full font-medium rounded-md transition-opacity hover:opacity-90"
-              style={{ minHeight: '44px', backgroundColor: TAN, color: '#1A0507', padding: '0 1.5rem' }}
+              style={{ minHeight: '44px', backgroundColor: TAN, color: PAGE_BG, padding: '0 1.5rem' }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = TAN_HOVER; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = TAN; }}
             >
@@ -452,8 +449,8 @@ export default function ClassDetailStudentClient({
                 rows={2}
                 maxLength={2000}
                 className="flex-1 text-sm rounded-xl px-3 py-2 resize-none focus:outline-none transition-colors"
-                style={{ color: INK, backgroundColor: 'rgba(250,245,239,0.03)', border: `1px solid ${HAIRLINE}` }}
-                onFocus={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(212,176,148,0.5)'; }}
+                style={{ color: INK, backgroundColor: SURFACE_03, border: `1px solid ${HAIRLINE}` }}
+                onFocus={(e) => { (e.currentTarget as HTMLElement).style.borderColor = ACCENT_50; }}
                 onBlur={(e) => { (e.currentTarget as HTMLElement).style.borderColor = HAIRLINE; }}
               />
               <motion.button
@@ -461,7 +458,7 @@ export default function ClassDetailStudentClient({
                 disabled={postingQuestion || !questionText.trim()}
                 whileTap={!postingQuestion ? { scale: 0.93 } : {}}
                 className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed self-end transition-opacity hover:opacity-90"
-                style={{ backgroundColor: TAN, color: '#1A0507' }}
+                style={{ backgroundColor: TAN, color: PAGE_BG }}
                 aria-label="Post question"
               >
                 {postingQuestion ? (

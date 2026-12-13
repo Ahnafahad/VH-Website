@@ -33,6 +33,7 @@ import type {
 import { trackFeature } from '@/lib/analytics/tracker';
 import type { SerializedDrawing, SerializedHighlight, SerializedMaterial } from '@/app/dashboard/materials/[id]/page';
 import DrawingLayer, { type Stroke } from './DrawingLayer';
+import { BRAND_RED, HIGHLIGHT_BLUE, HIGHLIGHT_GREEN, HIGHLIGHT_PINK, HIGHLIGHT_YELLOW, PAGE_BG, PEN_BLUE, PEN_BLUE_DEEP, PEN_GREEN, PEN_GREEN_DEEP, PEN_PINK, PEN_YELLOW } from '@/components/lms/tokens';
 
 // ─── Lazy-load pdf highlighter (needs window) ─────────────────────────────────
 
@@ -57,17 +58,17 @@ export interface AppHighlight extends Highlight {
 }
 
 const COLOR_MAP: Record<string, string> = {
-  yellow: 'rgba(255, 213, 0, 0.35)',
-  green:  'rgba(34, 197, 94, 0.30)',
-  blue:   'rgba(59, 130, 246, 0.30)',
-  pink:   'rgba(236, 72, 153, 0.30)',
+  yellow: HIGHLIGHT_YELLOW,
+  green:  HIGHLIGHT_GREEN,
+  blue:   HIGHLIGHT_BLUE,
+  pink:   HIGHLIGHT_PINK,
 };
 
 const COLOR_SWATCH: Record<string, string> = {
-  yellow: '#FFD500',
-  green:  '#22C55E',
-  blue:   '#3B82F6',
-  pink:   '#EC4899',
+  yellow: PEN_YELLOW,
+  green:  PEN_GREEN,
+  blue:   PEN_BLUE,
+  pink:   PEN_PINK,
 };
 
 interface Props {
@@ -80,10 +81,10 @@ interface Props {
 // ─── Pen tool config ──────────────────────────────────────────────────────────
 
 const PEN_COLORS: { id: string; hex: string; label: string }[] = [
-  { id: 'ink',   hex: '#1A0507', label: 'Ink' },
-  { id: 'red',   hex: '#760F13', label: 'Red' },
-  { id: 'blue',  hex: '#1D4ED8', label: 'Blue' },
-  { id: 'green', hex: '#15803D', label: 'Green' },
+  { id: 'ink',   hex: PAGE_BG, label: 'Ink' },
+  { id: 'red',   hex: BRAND_RED, label: 'Red' },
+  { id: 'blue',  hex: PEN_BLUE_DEEP, label: 'Blue' },
+  { id: 'green', hex: PEN_GREEN_DEEP, label: 'Green' },
 ];
 
 const PEN_SIZES = { thin: 2.5, thick: 6 } as const;
@@ -131,7 +132,7 @@ function SelectionTip({ onSave, onCancel }: SelectionTipProps) {
             onClick={() => setColor(c)}
             className="w-11 h-11 rounded-full border-2 flex items-center justify-center transition-colors hover:bg-[#FAF5EF]"
             style={{
-              borderColor: color === c ? '#1A0507' : 'transparent',
+              borderColor: color === c ? PAGE_BG : 'transparent',
             }}
             aria-label={c}
           >
@@ -205,7 +206,7 @@ function HighlightPopup({ highlight, onEdit, onDelete }: HighlightPopupProps) {
                 className="w-5 h-5 rounded-full border-2 transition-transform hover:scale-110"
                 style={{
                   backgroundColor: hex,
-                  borderColor: color === c ? '#1A0507' : 'transparent',
+                  borderColor: color === c ? PAGE_BG : 'transparent',
                 }}
               />
             ))}
@@ -817,7 +818,7 @@ export default function MaterialViewer({ material, initialHighlights, initialDra
                         key={c.id}
                         onClick={() => setPenColor(c.hex)}
                         className="w-9 h-9 rounded-full border-2 flex items-center justify-center transition-colors hover:bg-[#FAF5EF]"
-                        style={{ borderColor: penColor === c.hex ? '#1A0507' : 'transparent' }}
+                        style={{ borderColor: penColor === c.hex ? PAGE_BG : 'transparent' }}
                         aria-label={c.label}
                         aria-pressed={penColor === c.hex}
                       >

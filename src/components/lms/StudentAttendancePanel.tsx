@@ -1,4 +1,5 @@
 import type { StudentAttendanceProductSummary } from '@/lib/lms/attendance-summary';
+import { SLATE_FAINT, SLATE_INK, SLATE_MUTED, SLATE_RULE } from '@/components/lms/tokens';
 
 const PRODUCT_LABELS: Record<string, string> = {
   iba: 'IBA',
@@ -14,15 +15,15 @@ interface Props {
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <p style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#0F172A' }}>{value}</p>
-      <p style={{ margin: 0, fontSize: 11, color: '#6B7280' }}>{label}</p>
+      <p style={{ margin: 0, fontSize: 24, fontWeight: 700, color: SLATE_INK }}>{value}</p>
+      <p style={{ margin: 0, fontSize: 11, color: SLATE_MUTED }}>{label}</p>
     </div>
   );
 }
 
 export default function StudentAttendancePanel({ products, cap }: Props) {
   if (products.length === 0) {
-    return <p style={{ fontSize: 13, color: '#9CA3AF' }}>No course access yet.</p>;
+    return <p style={{ fontSize: 13, color: SLATE_FAINT }}>No course access yet.</p>;
   }
 
   return (
@@ -30,9 +31,9 @@ export default function StudentAttendancePanel({ products, cap }: Props) {
       {products.map((p) => (
         <div
           key={p.product}
-          style={{ border: '1px solid #E5E7EB', borderRadius: 10, padding: 16 }}
+          style={{ border: `1px solid ${SLATE_RULE}`, borderRadius: 10, padding: 16 }}
         >
-          <p style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 700, color: '#0F172A' }}>
+          <p style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 700, color: SLATE_INK }}>
             {PRODUCT_LABELS[p.product] ?? p.product}
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>

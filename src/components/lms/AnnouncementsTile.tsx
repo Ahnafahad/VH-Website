@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Pin, ChevronDown } from 'lucide-react';
 import type { DashboardAnnouncement } from '@/lib/lms/dashboard-data';
 import { formatDhaka } from '@/lib/lms/time';
+import { ACCENT, ACCENT_40, INK, INK_40, INK_64, RULE_16 } from '@/components/lms/tokens';
 
 interface Props {
   announcements: DashboardAnnouncement[];
@@ -24,11 +25,11 @@ export default function AnnouncementsTile({ announcements }: Props) {
       <div className="flex items-center gap-3 mb-5">
         <span
           className="font-heading italic text-sm flex-shrink-0"
-          style={{ color: '#D4B094' }}
+          style={{ color: ACCENT }}
         >
           announcements
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       <div className="flex flex-col">
@@ -38,7 +39,7 @@ export default function AnnouncementsTile({ announcements }: Props) {
           return (
             <div
               key={ann.id}
-              style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
+              style={{ borderBottom: `1px solid ${RULE_16}` }}
             >
               <button
                 onClick={() => setExpandedId(isExpanded ? null : ann.id)}
@@ -47,13 +48,13 @@ export default function AnnouncementsTile({ announcements }: Props) {
                 {ann.pinned && (
                   <Pin
                     className="w-3.5 h-3.5 flex-shrink-0 rotate-45"
-                    style={{ color: '#D4B094' }}
+                    style={{ color: ACCENT }}
                     strokeWidth={1.5}
                   />
                 )}
                 <span
                   className="flex-1 text-sm truncate"
-                  style={{ color: '#FAF5EF' }}
+                  style={{ color: INK }}
                 >
                   {ann.title}
                 </span>
@@ -62,7 +63,7 @@ export default function AnnouncementsTile({ announcements }: Props) {
                   style={{
                     fontFamily: 'var(--font-math-mono)',
                     fontVariantNumeric: 'tabular-nums',
-                    color: 'rgba(250,245,239,0.40)',
+                    color: INK_40,
                   }}
                 >
                   {formatDhaka(new Date(ann.createdAt), 'date')}
@@ -78,7 +79,7 @@ export default function AnnouncementsTile({ announcements }: Props) {
                 >
                   <ChevronDown
                     className="w-3.5 h-3.5"
-                    style={{ color: 'rgba(212,176,148,0.40)' }}
+                    style={{ color: ACCENT_40 }}
                     strokeWidth={1.5}
                   />
                 </motion.span>
@@ -104,11 +105,11 @@ export default function AnnouncementsTile({ announcements }: Props) {
                   >
                     <div
                       className="pb-4"
-                      style={{ borderTop: '1px solid rgba(212,176,148,0.16)', paddingTop: '0.5rem' }}
+                      style={{ borderTop: `1px solid ${RULE_16}`, paddingTop: '0.5rem' }}
                     >
                       <p
                         className="text-sm leading-relaxed whitespace-pre-line"
-                        style={{ color: 'rgba(250,245,239,0.64)' }}
+                        style={{ color: INK_64 }}
                       >
                         {ann.body}
                       </p>

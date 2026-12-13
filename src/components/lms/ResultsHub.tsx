@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { FlaskConical } from 'lucide-react';
 import type { DashboardResults, DashboardSectionScore } from '@/lib/lms/dashboard-data';
+import { ACCENT, INK, INK_40, INK_64, RULE_16 } from '@/components/lms/tokens';
 
 interface Props {
   results: DashboardResults;
@@ -36,8 +37,8 @@ function SectionBar({ section, prefersReduced }: { section: DashboardSectionScor
   }, [ratio, prefersReduced]);
 
   return (
-    <div className="flex items-center gap-3 py-2" style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}>
-      <span className="text-sm flex-1 min-w-0" style={{ color: 'rgba(250,245,239,0.64)' }}>
+    <div className="flex items-center gap-3 py-2" style={{ borderBottom: `1px solid ${RULE_16}` }}>
+      <span className="text-sm flex-1 min-w-0" style={{ color: INK_64 }}>
         {section.title}
       </span>
       <span
@@ -45,7 +46,7 @@ function SectionBar({ section, prefersReduced }: { section: DashboardSectionScor
         style={{
           fontFamily: 'var(--font-math-mono)',
           fontVariantNumeric: 'tabular-nums',
-          color: '#FAF5EF',
+          color: INK,
         }}
       >
         {section.score}/{section.maxScore}
@@ -53,13 +54,13 @@ function SectionBar({ section, prefersReduced }: { section: DashboardSectionScor
       {/* Track */}
       <div
         className="w-20 h-0.5 flex-shrink-0 rounded-full overflow-hidden"
-        style={{ backgroundColor: 'rgba(212,176,148,0.16)' }}
+        style={{ backgroundColor: RULE_16 }}
       >
         <div
           ref={barRef}
           className="h-full rounded-full origin-left"
           style={{
-            backgroundColor: '#D4B094',
+            backgroundColor: ACCENT,
             transform: 'scaleX(0)',
             transition: prefersReduced ? 'none' : 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)',
           }}
@@ -79,11 +80,11 @@ export default function ResultsHub({ results }: Props) {
       <div className="flex items-center gap-3 mb-5">
         <span
           className="font-heading italic text-sm flex-shrink-0"
-          style={{ color: '#D4B094' }}
+          style={{ color: ACCENT }}
         >
           results
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       {!latest ? (
@@ -91,16 +92,16 @@ export default function ResultsHub({ results }: Props) {
         <div className="flex flex-col items-start gap-2 py-4">
           <FlaskConical
             className="w-6 h-6"
-            style={{ color: 'rgba(250,245,239,0.40)' }}
+            style={{ color: INK_40 }}
             strokeWidth={1.25}
           />
-          <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+          <p className="text-base" style={{ color: INK_64 }}>
             No published results yet — your first mock is coming.
           </p>
           <Link
             href="/tests"
             className="text-sm transition-all"
-            style={{ color: '#D4B094' }}
+            style={{ color: ACCENT }}
             onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
             onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
           >
@@ -113,7 +114,7 @@ export default function ResultsHub({ results }: Props) {
           <div>
             <h3
               className="font-heading font-medium text-xl mb-1"
-              style={{ color: '#FAF5EF', letterSpacing: '-0.01em' }}
+              style={{ color: INK, letterSpacing: '-0.01em' }}
             >
               {latest.title}
             </h3>
@@ -122,16 +123,16 @@ export default function ResultsHub({ results }: Props) {
               style={{
                 fontFamily: 'var(--font-math-mono)',
                 fontVariantNumeric: 'tabular-nums',
-                color: 'rgba(250,245,239,0.64)',
+                color: INK_64,
               }}
             >
-              <span style={{ color: '#FAF5EF' }}>{latest.totalScore}/{latest.totalMarks}</span>
+              <span style={{ color: INK }}>{latest.totalScore}/{latest.totalMarks}</span>
               {' · '}rank{' '}
-              <span style={{ color: '#FAF5EF' }}>#{latest.rank}</span>
+              <span style={{ color: INK }}>#{latest.rank}</span>
               {' '}of{' '}
-              <span style={{ color: '#FAF5EF' }}>{latest.totalStudents}</span>
+              <span style={{ color: INK }}>{latest.totalStudents}</span>
               {' · '}
-              <span style={{ color: '#FAF5EF' }}>{latest.percentile}th</span> percentile
+              <span style={{ color: INK }}>{latest.percentile}th</span> percentile
             </p>
 
             {/* Section bars */}
@@ -152,13 +153,13 @@ export default function ResultsHub({ results }: Props) {
                   key={entry.testId}
                   href={`/tests/${entry.bucket}/${entry.slug}/results`}
                   className="flex items-center gap-3 py-2.5 transition-colors min-h-[44px]"
-                  style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#D4B094'; }}
+                  style={{ borderBottom: `1px solid ${RULE_16}` }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = ACCENT; }}
                   onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = ''; }}
                 >
                   <span
                     className="flex-1 text-sm min-w-0 truncate"
-                    style={{ color: '#FAF5EF' }}
+                    style={{ color: INK }}
                   >
                     {entry.title}
                   </span>
@@ -167,7 +168,7 @@ export default function ResultsHub({ results }: Props) {
                     style={{
                       fontFamily: 'var(--font-math-mono)',
                       fontVariantNumeric: 'tabular-nums',
-                      color: 'rgba(250,245,239,0.64)',
+                      color: INK_64,
                     }}
                   >
                     {formatDate(entry.submittedAt)}
@@ -177,14 +178,14 @@ export default function ResultsHub({ results }: Props) {
                     style={{
                       fontFamily: 'var(--font-math-mono)',
                       fontVariantNumeric: 'tabular-nums',
-                      color: '#FAF5EF',
+                      color: INK,
                     }}
                   >
                     {entry.totalScore}/{entry.totalMarks}
                   </span>
                   <span
                     className="text-sm flex-shrink-0"
-                    style={{ color: '#D4B094', fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
+                    style={{ color: ACCENT, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
                   >
                     #{entry.rank}
                   </span>
@@ -197,7 +198,7 @@ export default function ResultsHub({ results }: Props) {
           <Link
             href="/tests"
             className="text-sm w-fit transition-all"
-            style={{ color: '#D4B094' }}
+            style={{ color: ACCENT }}
             onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
             onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
           >

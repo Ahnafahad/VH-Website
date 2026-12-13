@@ -28,6 +28,7 @@ import Link from 'next/link';
 import { uploadToR2 } from '@/lib/lms/upload-client';
 import { formatDhaka } from '@/lib/lms/time';
 import { trackFeature } from '@/lib/analytics/tracker';
+import { BRAND_RED_DARK_06 } from '@/components/lms/tokens';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -179,7 +180,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
         <motion.section
           variants={cardV} initial="hidden" animate="visible"
           className="bg-white rounded-2xl border border-[#E8DDD5] p-5 space-y-3"
-          style={{ boxShadow: '0 1px 3px rgba(90,11,15,0.06)' }}
+          style={{ boxShadow: `0 1px 3px ${BRAND_RED_DARK_06}` }}
         >
           <div className="flex items-start gap-2 flex-wrap">
             <span className={`inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${subjectStyle.bg} ${subjectStyle.text} ${subjectStyle.border}`}>
@@ -235,7 +236,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
               key="reviewed"
               variants={cardV} initial="hidden" animate="visible" exit={{ opacity: 0, y: -8 }}
               className="bg-white rounded-2xl border border-[#E8DDD5] p-5 space-y-3"
-              style={{ boxShadow: '0 1px 3px rgba(90,11,15,0.06)' }}
+              style={{ boxShadow: `0 1px 3px ${BRAND_RED_DARK_06}` }}
             >
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-500" strokeWidth={1.5} />
@@ -286,7 +287,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
               key="submitted"
               variants={cardV} initial="hidden" animate="visible" exit={{ opacity: 0, y: -8 }}
               className="bg-white rounded-2xl border border-[#E8DDD5] p-5 space-y-3"
-              style={{ boxShadow: '0 1px 3px rgba(90,11,15,0.06)' }}
+              style={{ boxShadow: `0 1px 3px ${BRAND_RED_DARK_06}` }}
             >
               <div className="flex items-center gap-2">
                 {submission.mode === 'offline' ? (
@@ -337,7 +338,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
           <motion.section
             variants={cardV} initial="hidden" animate="visible"
             className="bg-white rounded-2xl border border-[#E8DDD5] p-5"
-            style={{ boxShadow: '0 1px 3px rgba(90,11,15,0.06)' }}
+            style={{ boxShadow: `0 1px 3px ${BRAND_RED_DARK_06}` }}
           >
             <Link
               href={`/dashboard/materials/${solutionMaterialId}`}
@@ -355,7 +356,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
             key="upload"
             variants={cardV} initial="hidden" animate="visible"
             className="bg-white rounded-2xl border border-[#E8DDD5] p-5 space-y-4"
-            style={{ boxShadow: '0 1px 3px rgba(90,11,15,0.06)' }}
+            style={{ boxShadow: `0 1px 3px ${BRAND_RED_DARK_06}` }}
           >
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-[#760F13]" strokeWidth={1.5} />

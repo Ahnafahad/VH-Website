@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
 import type { DashboardClassPulse, DashboardResults, DashboardGames } from '@/lib/lms/dashboard-data';
+import { INK_40, RULE_16 } from '@/components/lms/tokens';
 
 interface Props {
   classPulse: DashboardClassPulse;
@@ -64,7 +65,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
             style={{ letterSpacing: '-0.02em' }}
           >
             {display === '—' ? (
-              <span style={{ color: 'rgba(250,245,239,0.40)' }}>—</span>
+              <span style={{ color: INK_40 }}>—</span>
             ) : (
               display
             )}
@@ -72,7 +73,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
         ) : value === null ? (
           <span
             className="font-heading font-medium text-5xl sm:text-6xl leading-none"
-            style={{ color: 'rgba(250,245,239,0.40)', letterSpacing: '-0.02em' }}
+            style={{ color: INK_40, letterSpacing: '-0.02em' }}
           >
             —
           </span>
@@ -88,7 +89,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
         {secondary && (
           <span
             className="font-heading font-medium text-2xl sm:text-3xl leading-none"
-            style={{ color: 'rgba(250,245,239,0.40)', letterSpacing: '-0.01em' }}
+            style={{ color: INK_40, letterSpacing: '-0.01em' }}
           >
             {secondary}
           </span>
@@ -96,7 +97,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
       </div>
       <span
         className="text-xs lowercase"
-        style={{ color: 'rgba(250,245,239,0.40)' }}
+        style={{ color: INK_40 }}
       >
         {label}
       </span>
@@ -127,13 +128,13 @@ export default function StatBand({ classPulse, results, games }: Props) {
     <div
       className="w-full"
       style={{
-        borderTop: '1px solid rgba(212,176,148,0.16)',
-        borderBottom: '1px solid rgba(212,176,148,0.16)',
+        borderTop: `1px solid ${RULE_16}`,
+        borderBottom: `1px solid ${RULE_16}`,
       }}
     >
       <div className="grid grid-cols-2 lg:grid-cols-4">
         {/* Attendance */}
-        <div style={{ borderRight: '1px solid rgba(212,176,148,0.16)' }}>
+        <div style={{ borderRight: `1px solid ${RULE_16}` }}>
           <StatCell
             value={null}
             display={attendanceDisplay ?? '—'}
@@ -154,12 +155,12 @@ export default function StatBand({ classPulse, results, games }: Props) {
                 </span>
                 <span
                   className="font-heading font-medium text-2xl sm:text-3xl leading-none"
-                  style={{ color: 'rgba(250,245,239,0.40)', letterSpacing: '-0.01em' }}
+                  style={{ color: INK_40, letterSpacing: '-0.01em' }}
                 >
                   {rankSecondary}
                 </span>
               </div>
-              <span className="text-xs lowercase" style={{ color: 'rgba(250,245,239,0.40)' }}>
+              <span className="text-xs lowercase" style={{ color: INK_40 }}>
                 last test rank
               </span>
             </div>
@@ -172,8 +173,8 @@ export default function StatBand({ classPulse, results, games }: Props) {
         <div
           className="border-t lg:border-t-0"
           style={{
-            borderTop: '1px solid rgba(212,176,148,0.16)',
-            borderRight: '1px solid rgba(212,176,148,0.16)',
+            borderTop: `1px solid ${RULE_16}`,
+            borderRight: `1px solid ${RULE_16}`,
           }}
         >
           <StatCell value={streakValue} label="day streak" />
@@ -182,7 +183,7 @@ export default function StatBand({ classPulse, results, games }: Props) {
         {/* Lexicore points */}
         <div
           className="border-t lg:border-t-0"
-          style={{ borderTop: '1px solid rgba(212,176,148,0.16)' }}
+          style={{ borderTop: `1px solid ${RULE_16}` }}
         >
           <StatCell value={vocabPoints} label="lexicore points" />
         </div>

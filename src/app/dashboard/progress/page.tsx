@@ -7,6 +7,7 @@ import { getUserByEmail } from '@/lib/db-access-control';
 import { getStudentMetricsForUser } from '@/lib/students/student-metrics';
 import StudentMetricsPanel from '@/components/students/StudentMetricsPanel';
 import { BG, FONT_HEADING, SLATE, T_BASE, T_XL } from '@/components/admin/lms/tokens';
+import { INK_40, INK_64 } from '@/components/lms/tokens';
 
 export const metadata = { title: 'My Progress — VH' };
 
@@ -27,7 +28,7 @@ export default async function StudentProgressPage() {
       <div style={{ maxWidth: 900, margin: '0 auto' }}>
         <Link
           href="/dashboard"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: T_BASE, color: 'rgba(250,245,239,0.64)', fontWeight: 500, marginBottom: 16, textDecoration: 'none' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: T_BASE, color: INK_64, fontWeight: 500, marginBottom: 16, textDecoration: 'none' }}
         >
           <ArrowLeft size={14} aria-hidden /> Back to Dashboard
         </Link>
@@ -36,7 +37,7 @@ export default async function StudentProgressPage() {
         </h1>
         {full
           ? <StudentMetricsPanel metrics={full.testMetrics} lexicore={full.lexicore} />
-          : <p style={{ fontSize: T_BASE, color: 'rgba(250,245,239,0.40)' }}>No progress data available yet.</p>}
+          : <p style={{ fontSize: T_BASE, color: INK_40 }}>No progress data available yet.</p>}
       </div>
     </main>
   );

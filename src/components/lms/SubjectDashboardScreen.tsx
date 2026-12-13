@@ -11,6 +11,7 @@ import type { LucideProps } from 'lucide-react';
 import type { SubjectData, SubjectAssignment, SubjectTestSection } from '@/lib/lms/subject-data';
 import { SUBJECT_LABELS } from '@/lib/lms/subject-constants';
 import { formatDhaka } from '@/lib/lms/time';
+import { ACCENT, DANGER, INK, INK_40, INK_64, OK, PAGE_BG, RULE_16, SUBJECT_ACCOUNTING, SUBJECT_ANALYTICAL, SUBJECT_BUSINESS, SUBJECT_ECONOMICS, SUBJECT_ENGLISH, SUBJECT_MATH } from '@/components/lms/tokens';
 
 interface Props {
   data: SubjectData;
@@ -19,12 +20,12 @@ interface Props {
 // ─── Per-subject accent (small identity shift; base system unchanged) ────────
 
 const SUBJECT_ACCENT: Record<SubjectData['subject'], { color: string; icon: React.ComponentType<LucideProps> }> = {
-  english:    { color: '#8FAED1', icon: BookOpen },
-  math:       { color: '#8FCBB0', icon: Calculator },
-  analytical: { color: '#D4956E', icon: Waypoints },
-  accounting:       { color: '#D1B98F', icon: Receipt },
-  economics:        { color: '#B18FD1', icon: TrendingUp },
-  business_studies: { color: '#D18FA8', icon: Briefcase },
+  english:    { color: SUBJECT_ENGLISH, icon: BookOpen },
+  math:       { color: SUBJECT_MATH, icon: Calculator },
+  analytical: { color: SUBJECT_ANALYTICAL, icon: Waypoints },
+  accounting:       { color: SUBJECT_ACCOUNTING, icon: Receipt },
+  economics:        { color: SUBJECT_ECONOMICS, icon: TrendingUp },
+  business_studies: { color: SUBJECT_BUSINESS, icon: Briefcase },
 };
 
 const containerVariants: Variants = {
@@ -56,7 +57,7 @@ function SectionMarker({ label, accent }: { label: string; accent: string }) {
       <span className="font-heading italic text-sm flex-shrink-0" style={{ color: accent }}>
         {label}
       </span>
-      <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+      <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
     </div>
   );
 }
@@ -64,8 +65,8 @@ function SectionMarker({ label, accent }: { label: string; accent: string }) {
 function EmptyRow({ icon: Icon, message }: { icon: React.ComponentType<LucideProps>; message: string }) {
   return (
     <div className="flex flex-col items-start gap-2 py-4">
-      <Icon className="w-6 h-6" style={{ color: 'rgba(250,245,239,0.40)' }} strokeWidth={1.25} />
-      <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>{message}</p>
+      <Icon className="w-6 h-6" style={{ color: INK_40 }} strokeWidth={1.25} />
+      <p className="text-base" style={{ color: INK_64 }}>{message}</p>
     </div>
   );
 }
@@ -81,7 +82,7 @@ function UrgencyLabel({ dueAt }: { dueAt: number }) {
   const urgency = getDueUrgency(dueAt);
   if (urgency === 'overdue') {
     return (
-      <span className="flex items-center gap-1 text-xs" style={{ color: '#FF8A8F' }}>
+      <span className="flex items-center gap-1 text-xs" style={{ color: DANGER }}>
         <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.5} />
         overdue
       </span>
@@ -91,7 +92,7 @@ function UrgencyLabel({ dueAt }: { dueAt: number }) {
     <span
       className="text-xs"
       style={{
-        color: urgency === 'urgent' ? '#D4B094' : 'rgba(250,245,239,0.64)',
+        color: urgency === 'urgent' ? ACCENT : INK_64,
         fontFamily: 'var(--font-math-mono)',
         fontVariantNumeric: 'tabular-nums',
       }}
@@ -102,9 +103,9 @@ function UrgencyLabel({ dueAt }: { dueAt: number }) {
 }
 
 function StatusLabel({ status }: { status: string }) {
-  if (status === 'submitted') return <span className="text-xs lowercase" style={{ color: '#D4B094' }}>submitted</span>;
-  if (status === 'reviewed') return <span className="text-xs lowercase" style={{ color: '#7DDFA3' }}>reviewed</span>;
-  return <span className="text-xs lowercase" style={{ color: 'rgba(250,245,239,0.40)' }}>pending</span>;
+  if (status === 'submitted') return <span className="text-xs lowercase" style={{ color: ACCENT }}>submitted</span>;
+  if (status === 'reviewed') return <span className="text-xs lowercase" style={{ color: OK }}>reviewed</span>;
+  return <span className="text-xs lowercase" style={{ color: INK_40 }}>pending</span>;
 }
 
 function HomeworkRow({ a }: { a: SubjectAssignment }) {
@@ -113,10 +114,10 @@ function HomeworkRow({ a }: { a: SubjectAssignment }) {
     <Link
       href={`/dashboard/assignments/${a.id}`}
       className="flex items-center gap-3 py-3 min-h-[44px] transition-opacity hover:opacity-80"
-      style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
+      style={{ borderBottom: `1px solid ${RULE_16}` }}
     >
       <div className="flex-1 min-w-0">
-        <p className="text-sm truncate mb-1" style={{ color: '#FAF5EF' }}>{a.title}</p>
+        <p className="text-sm truncate mb-1" style={{ color: INK }}>{a.title}</p>
         <UrgencyLabel dueAt={a.dueAt} />
       </div>
       <StatusLabel status={subStatus} />
@@ -129,15 +130,15 @@ function MaterialRow({ id, title, type, blobUrl, fileSize }: { id: number; title
   const content = (
     <>
       {isPdf ? (
-        <FileText className="w-4 h-4 flex-shrink-0" style={{ color: 'rgba(250,245,239,0.40)' }} strokeWidth={1.5} />
+        <FileText className="w-4 h-4 flex-shrink-0" style={{ color: INK_40 }} strokeWidth={1.5} />
       ) : (
-        <Link2 className="w-4 h-4 flex-shrink-0" style={{ color: 'rgba(250,245,239,0.40)' }} strokeWidth={1.5} />
+        <Link2 className="w-4 h-4 flex-shrink-0" style={{ color: INK_40 }} strokeWidth={1.5} />
       )}
-      <span className="text-sm flex-1 min-w-0 truncate" style={{ color: '#FAF5EF' }}>{title}</span>
+      <span className="text-sm flex-1 min-w-0 truncate" style={{ color: INK }}>{title}</span>
       {fileSize != null && (
         <span
           className="text-xs flex-shrink-0"
-          style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: 'rgba(250,245,239,0.40)' }}
+          style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: INK_40 }}
         >
           {(fileSize / 1024 / 1024).toFixed(1)} MB
         </span>
@@ -146,7 +147,7 @@ function MaterialRow({ id, title, type, blobUrl, fileSize }: { id: number; title
   );
 
   const className = 'flex items-center gap-3 py-3 min-h-[44px] transition-opacity hover:opacity-80';
-  const style = { borderBottom: '1px solid rgba(212,176,148,0.16)' };
+  const style = { borderBottom: `1px solid ${RULE_16}` };
 
   return isPdf ? (
     <Link href={`/dashboard/materials/${id}`} className={className} style={style}>{content}</Link>
@@ -160,17 +161,17 @@ function TestSectionRow({ s }: { s: SubjectTestSection }) {
     <Link
       href={`/tests/${s.bucket}/${s.testSlug}/results`}
       className="flex items-center gap-3 py-3 min-h-[44px] transition-opacity hover:opacity-80"
-      style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
+      style={{ borderBottom: `1px solid ${RULE_16}` }}
     >
       <div className="flex-1 min-w-0">
-        <p className="text-sm truncate mb-1" style={{ color: '#FAF5EF' }}>{s.testTitle}</p>
-        <p className="text-xs" style={{ color: 'rgba(250,245,239,0.64)' }}>
+        <p className="text-sm truncate mb-1" style={{ color: INK }}>{s.testTitle}</p>
+        <p className="text-xs" style={{ color: INK_64 }}>
           {s.sectionTitle} · {formatDate(s.submittedAt)}
         </p>
       </div>
       <span
         className="text-sm flex-shrink-0"
-        style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: '#FAF5EF' }}
+        style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: INK }}
       >
         {s.score}/{s.maxScore}
       </span>
@@ -187,7 +188,7 @@ export default function SubjectDashboardScreen({ data }: Props) {
   const { color: accent, icon: SubjectIcon } = SUBJECT_ACCENT[subject];
 
   return (
-    <main className="min-h-screen" style={{ backgroundColor: '#1A0507' }}>
+    <main className="min-h-screen" style={{ backgroundColor: PAGE_BG }}>
       <div
         className="max-w-3xl mx-auto px-4 sm:px-6 pb-24"
         style={{ paddingTop: 'max(6rem, calc(6rem + env(safe-area-inset-top)))' }}
@@ -200,7 +201,7 @@ export default function SubjectDashboardScreen({ data }: Props) {
             <Link
               href="/dashboard"
               className="flex items-center gap-1.5 text-xs mb-6 min-h-11 w-fit transition-opacity hover:opacity-80"
-              style={{ color: 'rgba(250,245,239,0.64)' }}
+              style={{ color: INK_64 }}
             >
               <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
               Dashboard
@@ -209,7 +210,7 @@ export default function SubjectDashboardScreen({ data }: Props) {
               <SubjectIcon className="w-7 h-7 flex-shrink-0" style={{ color: accent }} strokeWidth={1.5} />
               <h1
                 className="font-heading font-medium text-3xl sm:text-4xl"
-                style={{ color: '#FAF5EF', letterSpacing: '-0.01em' }}
+                style={{ color: INK, letterSpacing: '-0.01em' }}
               >
                 {label}
               </h1>

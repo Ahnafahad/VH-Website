@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Play, FileText, BookOpen } from 'lucide-react';
 import type { DashboardClassPulse } from '@/lib/lms/dashboard-data';
+import { ACCENT, INK, INK_40, INK_64, RULE_16 } from '@/components/lms/tokens';
 
 interface Props {
   classPulse: DashboardClassPulse;
@@ -21,7 +22,7 @@ function RecordingChip({ status }: { status: string }) {
     return (
       <span
         className="text-xs flex-shrink-0"
-        style={{ color: '#D4B094', fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
+        style={{ color: ACCENT, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
       >
         recording
       </span>
@@ -31,7 +32,7 @@ function RecordingChip({ status }: { status: string }) {
     return (
       <span
         className="text-xs flex-shrink-0"
-        style={{ color: 'rgba(250,245,239,0.40)', fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
+        style={{ color: INK_40, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
       >
         processing
       </span>
@@ -49,22 +50,22 @@ export default function ClassHistoryTile({ classPulse }: Props) {
       <div className="flex items-center gap-3 mb-5">
         <span
           className="font-heading italic text-sm flex-shrink-0"
-          style={{ color: '#D4B094' }}
+          style={{ color: ACCENT }}
         >
           recent classes
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       {/* Attendance meta */}
       {completedCount > 0 && (
-        <p className="text-sm mb-4" style={{ color: 'rgba(250,245,239,0.64)' }}>
+        <p className="text-sm mb-4" style={{ color: INK_64 }}>
           attended{' '}
-          <span style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: '#FAF5EF' }}>
+          <span style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: INK }}>
             {attendedCount}
           </span>{' '}
           of{' '}
-          <span style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: '#FAF5EF' }}>
+          <span style={{ fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', color: INK }}>
             {completedCount}
           </span>{' '}
           classes
@@ -76,18 +77,18 @@ export default function ClassHistoryTile({ classPulse }: Props) {
         <Link
           href={`/dashboard/classes/${resumeTarget.sessionId}/recording`}
           className="flex flex-col gap-2 mb-5 pb-5"
-          style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
+          style={{ borderBottom: `1px solid ${RULE_16}` }}
         >
           <div className="flex items-center gap-2">
             <Play
               className="w-4 h-4 flex-shrink-0"
-              style={{ color: '#D4B094' }}
+              style={{ color: ACCENT }}
               strokeWidth={1.5}
               fill="currentColor"
             />
             <span
               className="text-base font-medium"
-              style={{ color: '#FAF5EF' }}
+              style={{ color: INK }}
             >
               Resume: {resumeTarget.title}
             </span>
@@ -95,12 +96,12 @@ export default function ClassHistoryTile({ classPulse }: Props) {
           {/* Progress bar */}
           <div
             className="h-0.5 w-full rounded-full overflow-hidden"
-            style={{ backgroundColor: 'rgba(212,176,148,0.16)' }}
+            style={{ backgroundColor: RULE_16 }}
           >
             <div
               className="h-full rounded-full"
               style={{
-                backgroundColor: '#D4B094',
+                backgroundColor: ACCENT,
                 width: `${resumeTarget.completedPercent}%`,
               }}
             />
@@ -113,10 +114,10 @@ export default function ClassHistoryTile({ classPulse }: Props) {
         <div className="flex flex-col items-start gap-2 py-4">
           <BookOpen
             className="w-6 h-6"
-            style={{ color: 'rgba(250,245,239,0.40)' }}
+            style={{ color: INK_40 }}
             strokeWidth={1.25}
           />
-          <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+          <p className="text-base" style={{ color: INK_64 }}>
             No completed classes yet.
           </p>
         </div>
@@ -125,7 +126,7 @@ export default function ClassHistoryTile({ classPulse }: Props) {
           {recentClasses.map((cls, i) => (
             <div
               key={cls.id}
-              style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
+              style={{ borderBottom: `1px solid ${RULE_16}` }}
             >
               {/* Main row */}
               <Link
@@ -135,13 +136,13 @@ export default function ClassHistoryTile({ classPulse }: Props) {
                 <div className="flex-1 min-w-0">
                   <span
                     className="text-xs block lowercase"
-                    style={{ color: 'rgba(250,245,239,0.40)' }}
+                    style={{ color: INK_40 }}
                   >
                     {cls.subject}{cls.classNumber != null ? ` · class ${cls.classNumber}` : ''}
                   </span>
                   <span
                     className="text-sm block truncate"
-                    style={{ color: '#FAF5EF' }}
+                    style={{ color: INK }}
                   >
                     {cls.title}
                   </span>
@@ -153,7 +154,7 @@ export default function ClassHistoryTile({ classPulse }: Props) {
                       style={{
                         fontFamily: 'var(--font-math-mono)',
                         fontVariantNumeric: 'tabular-nums',
-                        color: 'rgba(250,245,239,0.64)',
+                        color: INK_64,
                       }}
                     >
                       {cls.watch.completedPercent}%
@@ -165,7 +166,7 @@ export default function ClassHistoryTile({ classPulse }: Props) {
                     style={{
                       fontFamily: 'var(--font-math-mono)',
                       fontVariantNumeric: 'tabular-nums',
-                      color: 'rgba(250,245,239,0.64)',
+                      color: INK_64,
                     }}
                   >
                     {formatDate(cls.scheduledAt)}
@@ -184,18 +185,18 @@ export default function ClassHistoryTile({ classPulse }: Props) {
                     >
                       <FileText
                         className="w-3.5 h-3.5 flex-shrink-0"
-                        style={{ color: 'rgba(250,245,239,0.40)' }}
+                        style={{ color: INK_40 }}
                         strokeWidth={1.5}
                       />
                       <span
                         className="text-sm"
-                        style={{ color: 'rgba(250,245,239,0.64)' }}
+                        style={{ color: INK_64 }}
                       >
                         {mat.title}
                       </span>
                       <span
                         className="text-xs ml-1"
-                        style={{ color: 'rgba(250,245,239,0.40)' }}
+                        style={{ color: INK_40 }}
                       >
                         {mat.type === 'pdf' ? 'Open PDF' : mat.type === 'html' ? 'Open' : 'Open class'}
                       </span>

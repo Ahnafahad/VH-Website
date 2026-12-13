@@ -15,18 +15,14 @@ import { motion, AnimatePresence, useReducedMotion, Variants } from 'motion/reac
 import { ArrowLeft, ChevronLeft, ChevronRight, Play, FileText, CalendarDays } from 'lucide-react';
 import type { CalendarClass } from '@/lib/lms/all-classes';
 import type { UserProduct } from '@/lib/db/schema';
+import { ACCENT, ACCENT_08, ACCENT_10, ACCENT_50, INK, INK_24, INK_40, INK_64, OK, PAGE_BG, PAGE_BG_92, RULE_16, SURFACE } from '@/components/lms/tokens';
 
 // ─── Design tokens (shared with ClassDetailStudentClient) ─────────────────────
 
-const INK      = '#FAF5EF';
-const INK_64   = 'rgba(250,245,239,0.64)';
-const INK_40   = 'rgba(250,245,239,0.40)';
-const INK_24   = 'rgba(250,245,239,0.24)';
-const TAN      = '#D4B094';
-const TAN_16   = 'rgba(212,176,148,0.16)';
-const HAIRLINE = 'rgba(212,176,148,0.16)';
-const SURFACE  = 'rgba(250,245,239,0.04)';
-const GREEN    = '#7DDFA3';
+const TAN      = ACCENT;
+const TAN_16   = RULE_16;
+const HAIRLINE = RULE_16;
+const GREEN    = OK;
 
 const DHAKA_TZ = 'Asia/Dhaka';
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -85,7 +81,7 @@ function StatusDot({ status }: DotProps) {
     return <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: GREEN }} />;
   }
   if (status === 'completed') {
-    return <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'rgba(212,176,148,0.50)' }} />;
+    return <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: ACCENT_50 }} />;
   }
   return <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ border: `1px solid ${TAN}`, backgroundColor: 'transparent' }} />;
 }
@@ -168,11 +164,11 @@ export default function ClassesCalendarClient({ classes, products, activeProduct
   const isCurrentMonth = viewYear === today.year && viewMonth === today.month;
 
   return (
-    <div className="min-h-screen pb-16 pt-24 sm:pt-28" style={{ backgroundColor: '#1A0507' }}>
+    <div className="min-h-screen pb-16 pt-24 sm:pt-28" style={{ backgroundColor: PAGE_BG }}>
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div
         className="sticky top-24 sm:top-28 z-10 backdrop-blur-sm"
-        style={{ backgroundColor: 'rgba(26,5,7,0.92)', borderBottom: `1px solid ${HAIRLINE}` }}
+        style={{ backgroundColor: PAGE_BG_92, borderBottom: `1px solid ${HAIRLINE}` }}
       >
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
           <Link
@@ -197,7 +193,7 @@ export default function ClassesCalendarClient({ classes, products, activeProduct
                     style={{
                       border: `1px solid ${active ? TAN : TAN_16}`,
                       color: active ? TAN : INK_64,
-                      backgroundColor: active ? 'rgba(212,176,148,0.08)' : 'transparent',
+                      backgroundColor: active ? ACCENT_08 : 'transparent',
                     }}
                   >
                     {PRODUCT_LABELS[p]}
@@ -280,7 +276,7 @@ export default function ClassesCalendarClient({ classes, products, activeProduct
                   className="relative flex flex-col items-center gap-1 py-2 rounded-lg transition-colors"
                   style={{
                     minHeight: '48px',
-                    backgroundColor: isSelected ? 'rgba(212,176,148,0.10)' : 'transparent',
+                    backgroundColor: isSelected ? ACCENT_10 : 'transparent',
                     border: isSelected ? `1px solid ${TAN}` : isToday ? `1px solid ${TAN_16}` : '1px solid transparent',
                   }}
                 >
@@ -316,7 +312,7 @@ export default function ClassesCalendarClient({ classes, products, activeProduct
             <span className="text-xs" style={{ color: INK_40 }}>live</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'rgba(212,176,148,0.50)' }} />
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: ACCENT_50 }} />
             <span className="text-xs" style={{ color: INK_40 }}>completed</span>
           </div>
         </div>

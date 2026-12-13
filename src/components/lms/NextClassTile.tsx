@@ -7,6 +7,7 @@ import type { DashboardNextClass } from '@/lib/lms/dashboard-data';
 import { formatDhaka } from '@/lib/lms/time';
 import { JOIN_WINDOW_EARLY_MINUTES, JOIN_WINDOW_LATE_MINUTES } from '@/lib/lms/constants';
 import { trackFeature } from '@/lib/analytics/tracker';
+import { ACCENT, ACCENT_40, ACCENT_HOVER, DANGER, INK, INK_40, INK_64, OK, PAGE_BG, RULE_16, SURFACE } from '@/components/lms/tokens';
 
 interface Props {
   nextClass: DashboardNextClass | null;
@@ -72,14 +73,14 @@ function CountdownUnit({
         style={{
           fontFamily: 'var(--font-math-mono)',
           fontVariantNumeric: 'tabular-nums',
-          color: '#FAF5EF',
+          color: INK,
         }}
       >
         {String(value).padStart(2, '0')}
       </motion.span>
       <span
         className="text-xs mt-1 lowercase"
-        style={{ color: 'rgba(250,245,239,0.40)' }}
+        style={{ color: INK_40 }}
       >
         {label}
       </span>
@@ -163,10 +164,10 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
       <div className="flex flex-col items-start gap-2 py-4">
         <CalendarClock
           className="w-6 h-6"
-          style={{ color: 'rgba(250,245,239,0.40)' }}
+          style={{ color: INK_40 }}
           strokeWidth={1.25}
         />
-        <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+        <p className="text-base" style={{ color: INK_64 }}>
           No upcoming class scheduled.
         </p>
       </div>
@@ -183,8 +184,8 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
     <div
       className="rounded-xl p-6 flex flex-col gap-5"
       style={{
-        backgroundColor: 'rgba(250,245,239,0.04)',
-        border: '1px solid rgba(212,176,148,0.16)',
+        backgroundColor: SURFACE,
+        border: `1px solid ${RULE_16}`,
       }}
     >
       {/* Header */}
@@ -193,13 +194,13 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
           {/* Subject label */}
           <span
             className="text-xs lowercase mb-1 block"
-            style={{ color: '#D4B094' }}
+            style={{ color: ACCENT }}
           >
             {nextClass.subject}
           </span>
           <h2
             className="font-heading font-medium text-2xl leading-tight"
-            style={{ color: '#FAF5EF', letterSpacing: '-0.01em' }}
+            style={{ color: INK, letterSpacing: '-0.01em' }}
           >
             {nextClass.title}
           </h2>
@@ -209,7 +210,7 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
               style={{
                 fontFamily: 'var(--font-math-mono)',
                 fontVariantNumeric: 'tabular-nums',
-                color: 'rgba(250,245,239,0.64)',
+                color: INK_64,
               }}
             >
               {formatDhaka(scheduledDate, 'datetime')}
@@ -224,9 +225,9 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
               animate={prefersReduced ? {} : { opacity: [1, 0.4, 1] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               className="inline-flex w-2 h-2 rounded-full flex-shrink-0"
-              style={{ backgroundColor: '#7DDFA3' }}
+              style={{ backgroundColor: OK }}
             />
-            <span className="text-sm" style={{ color: '#7DDFA3' }}>
+            <span className="text-sm" style={{ color: OK }}>
               Live now
             </span>
           </div>
@@ -238,21 +239,21 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
         <CountdownUnit value={displayCountdown.d} label="days" prefersReduced={prefersReduced} />
         <span
           className="text-3xl -mt-4"
-          style={{ color: 'rgba(212,176,148,0.40)' }}
+          style={{ color: ACCENT_40 }}
         >
           :
         </span>
         <CountdownUnit value={displayCountdown.h} label="hrs" prefersReduced={prefersReduced} />
         <span
           className="text-3xl -mt-4"
-          style={{ color: 'rgba(212,176,148,0.40)' }}
+          style={{ color: ACCENT_40 }}
         >
           :
         </span>
         <CountdownUnit value={displayCountdown.m} label="min" prefersReduced={prefersReduced} />
         <span
           className="text-3xl -mt-4"
-          style={{ color: 'rgba(212,176,148,0.40)' }}
+          style={{ color: ACCENT_40 }}
         >
           :
         </span>
@@ -270,12 +271,12 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
             className="flex items-center justify-center gap-2 w-full font-medium rounded-md transition-opacity disabled:opacity-70 disabled:cursor-not-allowed"
             style={{
               minHeight: '44px',
-              backgroundColor: '#D4B094',
-              color: '#1A0507',
+              backgroundColor: ACCENT,
+              color: PAGE_BG,
               padding: '0 1.5rem',
             }}
-            onMouseEnter={(e) => { if (!joining) (e.currentTarget as HTMLElement).style.backgroundColor = '#c9a07e'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#D4B094'; }}
+            onMouseEnter={(e) => { if (!joining) (e.currentTarget as HTMLElement).style.backgroundColor = ACCENT_HOVER; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = ACCENT; }}
           >
             {joining ? (
               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />
@@ -288,7 +289,7 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
           {joinError && (
             <p
               className="mt-2 text-xs text-center leading-snug"
-              style={{ color: '#FF8A8F' }}
+              style={{ color: DANGER }}
             >
               {joinError}
             </p>
@@ -296,14 +297,14 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
           {attendanceNotice && (
             <p
               className="mt-2 text-xs text-center leading-snug"
-              style={{ color: '#D4B094' }}
+              style={{ color: ACCENT }}
             >
               {attendanceNotice}
             </p>
           )}
         </div>
       ) : (
-        <div className="flex items-center gap-2" style={{ color: 'rgba(250,245,239,0.40)' }}>
+        <div className="flex items-center gap-2" style={{ color: INK_40 }}>
           <Clock className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
           <span className="text-sm">
             Opens {JOIN_WINDOW_EARLY_MINUTES} min before class

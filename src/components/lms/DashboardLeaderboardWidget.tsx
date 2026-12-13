@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Trophy } from 'lucide-react';
 import type { RankedBoardEntry } from '@/lib/leaderboard/boards';
+import { ACCENT, ACCENT_24, INK, INK_40, INK_64, RULE_16 } from '@/components/lms/tokens';
 
 interface LeaderboardResponse {
   batch: { name: string } | null;
@@ -23,8 +24,8 @@ function Row({ entry, isMe }: { entry: RankedBoardEntry; isMe: boolean }) {
     <div
       className="flex items-center gap-3 py-2"
       style={{
-        borderBottom: '1px solid rgba(212,176,148,0.16)',
-        color: isMe ? '#D4B094' : undefined,
+        borderBottom: `1px solid ${RULE_16}`,
+        color: isMe ? ACCENT : undefined,
       }}
     >
       <span
@@ -32,14 +33,14 @@ function Row({ entry, isMe }: { entry: RankedBoardEntry; isMe: boolean }) {
         style={{
           fontFamily: 'var(--font-math-mono)',
           fontVariantNumeric: 'tabular-nums',
-          color: isMe ? '#D4B094' : 'rgba(250,245,239,0.40)',
+          color: isMe ? ACCENT : INK_40,
         }}
       >
         {entry.rank}
       </span>
       <span
         className="flex-1 min-w-0 truncate text-sm"
-        style={{ color: isMe ? '#D4B094' : '#FAF5EF', fontWeight: isMe ? 600 : 400 }}
+        style={{ color: isMe ? ACCENT : INK, fontWeight: isMe ? 600 : 400 }}
       >
         {entry.displayName}{isMe ? ' · you' : ''}
       </span>
@@ -48,7 +49,7 @@ function Row({ entry, isMe }: { entry: RankedBoardEntry; isMe: boolean }) {
         style={{
           fontFamily: 'var(--font-math-mono)',
           fontVariantNumeric: 'tabular-nums',
-          color: isMe ? '#D4B094' : 'rgba(250,245,239,0.64)',
+          color: isMe ? ACCENT : INK_64,
         }}
       >
         {entry.value.toLocaleString()}
@@ -98,15 +99,15 @@ export default function DashboardLeaderboardWidget({ userId, data: dataProp }: P
     <div>
       {/* Section marker */}
       <div className="flex items-center gap-3 mb-5">
-        <span className="font-heading italic text-sm flex-shrink-0" style={{ color: '#D4B094' }}>
+        <span className="font-heading italic text-sm flex-shrink-0" style={{ color: ACCENT }}>
           leaderboard
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       <div className="flex items-center gap-2 mb-3">
-        <Trophy className="w-4 h-4 flex-shrink-0" style={{ color: '#D4B094' }} strokeWidth={1.5} />
-        <p className="text-sm truncate" style={{ color: 'rgba(250,245,239,0.64)' }}>
+        <Trophy className="w-4 h-4 flex-shrink-0" style={{ color: ACCENT }} strokeWidth={1.5} />
+        <p className="text-sm truncate" style={{ color: INK_64 }}>
           {testTitle ?? 'Latest test'}
         </p>
       </div>
@@ -116,7 +117,7 @@ export default function DashboardLeaderboardWidget({ userId, data: dataProp }: P
           <Row key={entry.userId} entry={entry} isMe={entry.userId === userId} />
         ))}
         {myEntryOutsideTop5 && (
-          <div style={{ marginTop: 4, borderTop: '1px dashed rgba(212,176,148,0.24)' }}>
+          <div style={{ marginTop: 4, borderTop: `1px dashed ${ACCENT_24}` }}>
             <Row entry={myEntryOutsideTop5} isMe />
           </div>
         )}
@@ -125,7 +126,7 @@ export default function DashboardLeaderboardWidget({ userId, data: dataProp }: P
       <Link
         href="/dashboard/leaderboard"
         className="text-sm w-fit inline-block mt-4 transition-all"
-        style={{ color: '#D4B094' }}
+        style={{ color: ACCENT }}
         onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
         onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
       >

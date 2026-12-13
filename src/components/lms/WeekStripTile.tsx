@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import type { DashboardWeekClass } from '@/lib/lms/dashboard-data';
 import { formatDhaka } from '@/lib/lms/time';
+import { ACCENT, ACCENT_50, INK, INK_40, INK_60, INK_64, OK, RULE_16, SURFACE } from '@/components/lms/tokens';
 
 interface Props {
   weekClasses: DashboardWeekClass[];
@@ -47,7 +48,7 @@ function StatusDot({ status, isActive }: DotProps) {
     return (
       <span
         className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-        style={{ backgroundColor: 'rgba(250,245,239,0.60)' }}
+        style={{ backgroundColor: INK_60 }}
       />
     );
   }
@@ -55,7 +56,7 @@ function StatusDot({ status, isActive }: DotProps) {
     return (
       <span
         className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-        style={{ backgroundColor: '#7DDFA3' }}
+        style={{ backgroundColor: OK }}
       />
     );
   }
@@ -63,7 +64,7 @@ function StatusDot({ status, isActive }: DotProps) {
     return (
       <span
         className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-        style={{ backgroundColor: 'rgba(212,176,148,0.50)' }}
+        style={{ backgroundColor: ACCENT_50 }}
       />
     );
   }
@@ -71,7 +72,7 @@ function StatusDot({ status, isActive }: DotProps) {
   return (
     <span
       className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-      style={{ border: '1px solid #D4B094', backgroundColor: 'transparent' }}
+      style={{ border: `1px solid ${ACCENT}`, backgroundColor: 'transparent' }}
     />
   );
 }
@@ -97,15 +98,15 @@ export default function WeekStripTile({ weekClasses }: Props) {
       <div className="flex items-center gap-3 mb-4">
         <span
           className="font-heading italic text-sm flex-shrink-0"
-          style={{ color: '#D4B094' }}
+          style={{ color: ACCENT }}
         >
           this week
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
         <Link
           href="/dashboard/classes"
           className="text-xs flex-shrink-0 transition-opacity hover:opacity-70"
-          style={{ color: 'rgba(250,245,239,0.40)' }}
+          style={{ color: INK_40 }}
         >
           view all →
         </Link>
@@ -128,11 +129,11 @@ export default function WeekStripTile({ weekClasses }: Props) {
                 className="flex flex-col items-center gap-1.5 py-2 px-1 rounded-lg w-full transition-colors"
                 style={{
                   minHeight: '44px',
-                  color: isActive ? '#D4B094' : isToday ? '#FAF5EF' : 'rgba(250,245,239,0.40)',
+                  color: isActive ? ACCENT : isToday ? INK : INK_40,
                   backgroundColor: 'transparent',
                 }}
                 onMouseEnter={(e) => {
-                  if (!isActive) (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(250,245,239,0.04)';
+                  if (!isActive) (e.currentTarget as HTMLElement).style.backgroundColor = SURFACE;
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent';
@@ -162,7 +163,7 @@ export default function WeekStripTile({ weekClasses }: Props) {
                 <motion.div
                   layoutId={prefersReduced ? undefined : 'week-day-underline'}
                   className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full"
-                  style={{ backgroundColor: '#D4B094' }}
+                  style={{ backgroundColor: ACCENT }}
                 />
               )}
             </div>
@@ -186,17 +187,17 @@ export default function WeekStripTile({ weekClasses }: Props) {
           >
             <div
               className="pt-3 flex flex-col gap-1.5"
-              style={{ borderTop: '1px solid rgba(212,176,148,0.16)' }}
+              style={{ borderTop: `1px solid ${RULE_16}` }}
             >
               {activeDayClasses.length === 0 ? (
-                <p className="text-sm" style={{ color: 'rgba(250,245,239,0.40)' }}>
+                <p className="text-sm" style={{ color: INK_40 }}>
                   No classes on {DHAKA_DAY_LABELS[activeDay]}.
                 </p>
               ) : (
                 activeDayClasses.map((cls) => (
                   <div key={cls.id} className="flex items-center gap-2 text-sm">
                     <StatusDot status={cls.status} isActive={false} />
-                    <span className="flex-1 truncate" style={{ color: '#FAF5EF' }}>
+                    <span className="flex-1 truncate" style={{ color: INK }}>
                       {cls.title}
                     </span>
                     <span
@@ -204,7 +205,7 @@ export default function WeekStripTile({ weekClasses }: Props) {
                       style={{
                         fontFamily: 'var(--font-math-mono)',
                         fontVariantNumeric: 'tabular-nums',
-                        color: 'rgba(250,245,239,0.64)',
+                        color: INK_64,
                       }}
                     >
                       {formatDhaka(new Date(cls.scheduledAt), 'time')}

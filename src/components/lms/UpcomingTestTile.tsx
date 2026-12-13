@@ -6,6 +6,7 @@ import { FlaskConical, ChevronDown, ArrowRight, CheckCircle2 } from 'lucide-reac
 import Link from 'next/link';
 import type { DashboardUpcomingTest } from '@/lib/lms/dashboard-data';
 import { formatDhaka } from '@/lib/lms/time';
+import { ACCENT, ACCENT_40, INK, INK_40, INK_64, OK, RULE_16 } from '@/components/lms/tokens';
 
 interface Props {
   upcomingTests: DashboardUpcomingTest[];
@@ -14,10 +15,10 @@ interface Props {
 function WindowStateLabel({ state, opensAt }: { state: string; opensAt: number }) {
   if (state === 'open') {
     return (
-      <span className="flex items-center gap-1 text-xs" style={{ color: '#7DDFA3' }}>
+      <span className="flex items-center gap-1 text-xs" style={{ color: OK }}>
         <span
           className="inline-block w-1.5 h-1.5 rounded-full flex-shrink-0"
-          style={{ backgroundColor: '#7DDFA3' }}
+          style={{ backgroundColor: OK }}
         />
         open now
       </span>
@@ -28,7 +29,7 @@ function WindowStateLabel({ state, opensAt }: { state: string; opensAt: number }
       <span
         className="text-xs"
         style={{
-          color: 'rgba(250,245,239,0.64)',
+          color: INK_64,
           fontFamily: 'var(--font-math-mono)',
           fontVariantNumeric: 'tabular-nums',
         }}
@@ -38,7 +39,7 @@ function WindowStateLabel({ state, opensAt }: { state: string; opensAt: number }
     );
   }
   return (
-    <span className="text-xs lowercase" style={{ color: 'rgba(250,245,239,0.40)' }}>
+    <span className="text-xs lowercase" style={{ color: INK_40 }}>
       closed
     </span>
   );
@@ -54,21 +55,21 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
       <div className="flex items-center gap-3 mb-5">
         <span
           className="font-heading italic text-sm flex-shrink-0"
-          style={{ color: '#D4B094' }}
+          style={{ color: ACCENT }}
         >
           upcoming tests
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       {upcomingTests.length === 0 ? (
         <div className="flex flex-col items-start gap-2 py-4">
           <FlaskConical
             className="w-6 h-6"
-            style={{ color: 'rgba(250,245,239,0.40)' }}
+            style={{ color: INK_40 }}
             strokeWidth={1.25}
           />
-          <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+          <p className="text-base" style={{ color: INK_64 }}>
             No upcoming tests right now.
           </p>
         </div>
@@ -83,7 +84,7 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
             return (
               <div
                 key={t.id}
-                style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
+                style={{ borderBottom: `1px solid ${RULE_16}` }}
               >
                 <button
                   onClick={() => setExpandedId(isExpanded ? null : t.id)}
@@ -92,7 +93,7 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
                   <div className="flex-1 min-w-0">
                     <p
                       className="text-sm truncate mb-1"
-                      style={{ color: '#FAF5EF' }}
+                      style={{ color: INK }}
                     >
                       {t.title}
                     </p>
@@ -103,11 +104,11 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
                       {attempted && (
                         <span
                           className="flex items-center gap-1 text-xs"
-                          style={{ color: 'rgba(250,245,239,0.64)' }}
+                          style={{ color: INK_64 }}
                         >
                           <CheckCircle2
                             className="w-3 h-3"
-                            style={{ color: '#7DDFA3' }}
+                            style={{ color: OK }}
                             strokeWidth={2}
                           />
                           {t.myAttempt?.status}
@@ -126,7 +127,7 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
                   >
                     <ChevronDown
                       className="w-4 h-4"
-                      style={{ color: 'rgba(212,176,148,0.40)' }}
+                      style={{ color: ACCENT_40 }}
                       strokeWidth={1.5}
                     />
                   </motion.span>
@@ -152,12 +153,12 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
                     >
                       <div
                         className="pb-3 flex flex-col gap-2"
-                        style={{ borderTop: '1px solid rgba(212,176,148,0.16)', paddingTop: '0.5rem' }}
+                        style={{ borderTop: `1px solid ${RULE_16}`, paddingTop: '0.5rem' }}
                       >
                         {t.syllabus && (
                           <p
                             className="text-sm leading-relaxed whitespace-pre-line line-clamp-4"
-                            style={{ color: 'rgba(250,245,239,0.64)' }}
+                            style={{ color: INK_64 }}
                           >
                             {t.syllabus}
                           </p>
@@ -165,7 +166,7 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
                         <Link
                           href={`/tests/${t.bucket}/${t.slug}`}
                           className="flex items-center gap-1.5 text-sm w-fit transition-all"
-                          style={{ color: '#D4B094' }}
+                          style={{ color: ACCENT }}
                           onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
                           onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
                         >

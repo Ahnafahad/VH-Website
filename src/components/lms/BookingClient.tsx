@@ -17,6 +17,7 @@ import { SUBJECT_LABELS } from '@/lib/lms/subject-constants';
 import type { LmsSubject } from '@/lib/db/schema';
 import type { RequestView } from '@/lib/booking/service';
 import { dhakaLocalToEpoch, epochToDhakaLocal, fmtDhaka, fmtRange } from '@/lib/booking/dhaka';
+import { BRAND_RED_DARK_06 } from '@/components/lms/tokens';
 
 interface Props {
   initialRequests: RequestView[];
@@ -35,7 +36,7 @@ const HOUR = 3_600_000;
 const subjectLabel = (s: string) => SUBJECT_LABELS[s as LmsSubject] ?? s;
 
 const card = 'bg-white rounded-2xl border border-[#E8DDD5] overflow-hidden';
-const cardShadow = { boxShadow: '0 1px 3px rgba(90,11,15,0.06)' };
+const cardShadow = { boxShadow: `0 1px 3px ${BRAND_RED_DARK_06}` };
 const field = 'w-full rounded-lg border border-[#E1D4CB] bg-[#FAF5EF] px-3 py-2 text-sm text-[#1A0507] focus:outline-none focus:border-[#760F13]';
 const primaryBtn = 'inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#760F13] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50';
 const ghostBtn = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E1D4CB] px-3.5 py-2 text-xs font-semibold text-[#760F13] disabled:opacity-50';

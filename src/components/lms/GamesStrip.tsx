@@ -6,6 +6,7 @@ import { BookOpenText, Calculator, ClipboardCheck, ClipboardList, CalendarPlus, 
 import type { LucideProps } from 'lucide-react';
 import type { DashboardGames } from '@/lib/lms/dashboard-data';
 import type { UserProduct } from '@/lib/db/schema';
+import { ACCENT, INK, INK_40, INK_64, RULE_16, SURFACE } from '@/components/lms/tokens';
 
 interface Props {
   games: DashboardGames;
@@ -117,16 +118,16 @@ export default function GamesStrip({ games, products, showRedline = false, showP
       <div className="flex items-center gap-3 mb-5">
         <span
           className="font-heading italic text-sm flex-shrink-0"
-          style={{ color: '#D4B094' }}
+          style={{ color: ACCENT }}
         >
           study tools & support
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       <div
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-lg overflow-hidden"
-        style={{ border: '1px solid rgba(212,176,148,0.16)' }}
+        style={{ border: `1px solid ${RULE_16}` }}
       >
         {visibleBlocks.map((block, i) => {
           const Icon = block.icon;
@@ -139,25 +140,25 @@ export default function GamesStrip({ games, products, showRedline = false, showP
               whileTap={prefersReduced ? {} : { scale: 0.99 }}
               transition={{ type: 'spring' as const, stiffness: 400, damping: 28 }}
               style={{
-                borderRight: '1px solid rgba(212,176,148,0.16)',
-                borderBottom: i < visibleBlocks.length - 1 ? '1px solid rgba(212,176,148,0.16)' : undefined,
+                borderRight: `1px solid ${RULE_16}`,
+                borderBottom: i < visibleBlocks.length - 1 ? `1px solid ${RULE_16}` : undefined,
               }}
             >
               <Link
                 href={block.href}
                 className="flex flex-col gap-2 p-5 h-full transition-colors group"
                 style={{ minHeight: '44px' }}
-                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(250,245,239,0.04)'; }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = SURFACE; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = ''; }}
               >
                 <Icon
                   className="w-5 h-5 flex-shrink-0"
-                  style={{ color: '#D4B094' }}
+                  style={{ color: ACCENT }}
                   strokeWidth={1.5}
                 />
                 <span
                   className="font-heading text-lg leading-tight"
-                  style={{ color: '#FAF5EF', letterSpacing: '-0.01em' }}
+                  style={{ color: INK, letterSpacing: '-0.01em' }}
                 >
                   {block.name}
                 </span>
@@ -166,7 +167,7 @@ export default function GamesStrip({ games, products, showRedline = false, showP
                   style={{
                     fontFamily: 'var(--font-math-mono)',
                     fontVariantNumeric: 'tabular-nums',
-                    color: 'rgba(250,245,239,0.64)',
+                    color: INK_64,
                   }}
                 >
                   {statText}
@@ -177,7 +178,7 @@ export default function GamesStrip({ games, products, showRedline = false, showP
                     style={{
                       fontFamily: 'var(--font-math-mono)',
                       fontVariantNumeric: 'tabular-nums',
-                      color: 'rgba(250,245,239,0.40)',
+                      color: INK_40,
                     }}
                   >
                     {secondaryText}

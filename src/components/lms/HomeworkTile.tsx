@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import type { DashboardAssignment } from '@/lib/lms/dashboard-data';
 import { formatDhaka } from '@/lib/lms/time';
+import { ACCENT, DANGER, INK, INK_40, INK_64, OK, RULE_16 } from '@/components/lms/tokens';
 
 interface Props {
   assignments: DashboardAssignment[];
@@ -21,7 +22,7 @@ function UrgencyLabel({ dueAt }: { dueAt: number }) {
 
   if (urgency === 'overdue') {
     return (
-      <span className="flex items-center gap-1 text-xs" style={{ color: '#FF8A8F' }}>
+      <span className="flex items-center gap-1 text-xs" style={{ color: DANGER }}>
         <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.5} />
         overdue
       </span>
@@ -31,7 +32,7 @@ function UrgencyLabel({ dueAt }: { dueAt: number }) {
     return (
       <span
         className="text-xs"
-        style={{ color: '#D4B094', fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
+        style={{ color: ACCENT, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
       >
         due {formatDhaka(new Date(dueAt), 'datetime')} · due soon
       </span>
@@ -41,7 +42,7 @@ function UrgencyLabel({ dueAt }: { dueAt: number }) {
     <span
       className="text-xs"
       style={{
-        color: 'rgba(250,245,239,0.64)',
+        color: INK_64,
         fontFamily: 'var(--font-math-mono)',
         fontVariantNumeric: 'tabular-nums',
       }}
@@ -53,12 +54,12 @@ function UrgencyLabel({ dueAt }: { dueAt: number }) {
 
 function StatusLabel({ status }: { status: string }) {
   if (status === 'submitted') {
-    return <span className="text-xs lowercase" style={{ color: '#D4B094' }}>submitted</span>;
+    return <span className="text-xs lowercase" style={{ color: ACCENT }}>submitted</span>;
   }
   if (status === 'reviewed') {
-    return <span className="text-xs lowercase" style={{ color: '#7DDFA3' }}>reviewed</span>;
+    return <span className="text-xs lowercase" style={{ color: OK }}>reviewed</span>;
   }
-  return <span className="text-xs lowercase" style={{ color: 'rgba(250,245,239,0.40)' }}>pending</span>;
+  return <span className="text-xs lowercase" style={{ color: INK_40 }}>pending</span>;
 }
 
 export default function HomeworkTile({ assignments }: Props) {
@@ -68,21 +69,21 @@ export default function HomeworkTile({ assignments }: Props) {
       <div className="flex items-center gap-3 mb-5">
         <span
           className="font-heading italic text-sm flex-shrink-0"
-          style={{ color: '#D4B094' }}
+          style={{ color: ACCENT }}
         >
           homework
         </span>
-        <div className="flex-1 h-px" style={{ backgroundColor: 'rgba(212,176,148,0.16)' }} />
+        <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       {assignments.length === 0 ? (
         <div className="flex flex-col items-start gap-2 py-4">
           <CheckCircle2
             className="w-6 h-6"
-            style={{ color: 'rgba(250,245,239,0.40)' }}
+            style={{ color: INK_40 }}
             strokeWidth={1.25}
           />
-          <p className="text-base" style={{ color: 'rgba(250,245,239,0.64)' }}>
+          <p className="text-base" style={{ color: INK_64 }}>
             All clear — nothing due.
           </p>
         </div>
@@ -97,12 +98,12 @@ export default function HomeworkTile({ assignments }: Props) {
                 key={a.id}
                 href={`/dashboard/assignments/${a.id}`}
                 className="flex items-center gap-3 py-3 min-h-[44px] transition-opacity hover:opacity-80"
-                style={{ borderBottom: '1px solid rgba(212,176,148,0.16)' }}
+                style={{ borderBottom: `1px solid ${RULE_16}` }}
               >
                 <div className="flex-1 min-w-0">
                   <p
                     className="text-sm truncate mb-1"
-                    style={{ color: '#FAF5EF' }}
+                    style={{ color: INK }}
                   >
                     {a.title}
                   </p>
