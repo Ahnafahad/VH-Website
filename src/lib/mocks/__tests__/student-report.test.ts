@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStudentReport, type ReportMockInput } from '../student-report';
+import { buildProgressRows, buildStudentReport, type ReportMockInput } from '../student-report';
 
 const english = ['AABB ABB BBBB', 'AAAA AAA AAAA', 'AAAA AAA AAAA', 'AAAA AAA BBBB', 'AAAA AAB BBBB', 'AAAA ABB BBAA'];
 const math = ['AAA A-- ---', 'AAA AAA AAA', 'AAA AAA AAA', 'AAA AAB BBB', 'AAA AAB BBB', 'AAA BBB BBB'];
@@ -9,7 +9,7 @@ function mock(id: number): ReportMockInput {
     { title: 'Language', patterns: english, tags: ['Reading Comprehension', 'Vocabulary', null] },
     { title: 'Mathematics', patterns: math, tags: ['Percentage', 'Average', null] },
   ].map(({ title, patterns, tags }, order) => ({
-    title, order, totalMarks: patterns[0].replaceAll(' ', '').length, marksPerCorrect: 1,
+    id: order + 1, title, order, totalMarks: patterns[0].replaceAll(' ', '').length, marksPerCorrect: 1,
     penaltyPerWrong: 0.25, thresholdPercent: 50,
     groups: order === 0 ? [{ id: 1, kind: 'passage', title: 'The passage' }] : [],
     questions: [...patterns[0].replaceAll(' ', ''), '?'].map((key, i) => ({
@@ -39,7 +39,7 @@ const first = mock(1);
 const second = mock(2);
 const report = () => buildStudentReport({
   student,
-  mocks: [second, { ...first, id: 3, sections: [...first.sections, { ...first.sections[0], title: 'Accounting' }] }, first],
+  mocks: [second, { ...first, id: 3, isMock: false }, first],
 });
 
 describe('buildStudentReport', () => {
@@ -111,5 +111,48 @@ describe('buildStudentReport', () => {
     expect(result.sections[1].mocks[0].easyMissMarks).toBe(0);
     expect(result.mocks[0]).toMatchObject({ easyMissMarks: 2.5, whatIfNet: 7.5, whatIfRank: 5 });
     expect(result.actionPlan.join(' ')).toContain('9 questions');
+  });
+
+  it('on an elective mock, scores only the sections a student sat against the others who sat them', () => {
+    // Section 1 (Language) is compulsory English; Mathematics is the elective. Students 1-3 chose it, 4-6 did not.
+    const elective: ReportMockInput = {
+      ...first, electiveCount: 1,
+      sections: [{
+        ...first.sections[0], title: 'General English',
+        questions: first.sections[0].questions.map(question => ({ ...question, tag: null })),
+      }, first.sections[1]],
+      attempts: first.attempts.map(attempt => attempt.userId <= 3
+        ? { ...attempt, chosenSections: [2] }
+        : { ...attempt, chosenSections: [3], answers: attempt.answers.filter(answer => answer.questionId < 100) }),
+    };
+    const sat = buildStudentReport({ student, mocks: [elective] });
+    const mathematics = sat.sections.find(s => s.kind === 'math')!.mocks[0];
+    // Top five of the three math sitters only: students 2 and 3 answer all nine right, student 1 four.
+    expect(mathematics.topFive).toMatchObject({ attempted: 22 / 3, correct: 22 / 3, net: 22 / 3 });
+    expect(sat.sections.find(s => s.mocks[0].title === 'General English')?.tags).toEqual([]);
+
+    const skipped = buildStudentReport({ student: { ...student, id: 4 }, mocks: [elective] });
+    expect(skipped.sections.map(s => s.mocks[0].title)).toEqual(['General English']);
+    expect(skipped.mocks[0].cohortSize).toBe(6);
+    // An OMR paper records no choice: its electives are the ones it answered.
+    const omr = buildStudentReport({ student: { ...student, id: 5 }, mocks: [{
+      ...elective, attempts: elective.attempts.map(attempt => ({ ...attempt, chosenSections: undefined })),
+    }] });
+    expect(omr.sections).toHaveLength(1);
+  });
+});
+
+describe('buildProgressRows', () => {
+  it('averages the mocks sat and compares the latest with the previous one sat', () => {
+    const one = { id: 1, name: 'A', studentId: null };
+    const two = { id: 2, name: 'B', studentId: 'S2' };
+    const rows = buildProgressRows([10, 11, 12], [
+      { ...one, testId: 10, net: 40 }, { ...one, testId: 12, net: 35 },
+      { ...two, testId: 11, net: 20 }, { ...one, testId: 99, net: 1 },
+    ]);
+    expect(rows).toEqual([
+      { ...one, nets: [40, null, 35], average: 37.5, change: -5 },
+      { ...two, nets: [null, 20, null], average: 20, change: null },
+    ]);
   });
 });

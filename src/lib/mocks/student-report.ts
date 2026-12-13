@@ -1,3 +1,4 @@
+import { isCompulsorySection } from '@/lib/tests/diagnostic';
 import { sectionKind, type SectionKind } from './question-tags';
 
 export interface ReportStudent {
@@ -16,6 +17,7 @@ export interface ReportQuestionInput {
 }
 
 export interface ReportSectionInput {
+  id: number;
   title: string;
   order: number;
   totalMarks: number;
@@ -32,6 +34,8 @@ export interface ReportAttemptInput {
   submittedAt: number | null;
   resultSource: string;
   omrStatus: string | null;
+  /** Elective mocks: the section ids the student chose. */
+  chosenSections?: number[];
   answers: { questionId: number; selectedKey: string | null }[];
 }
 
@@ -40,6 +44,8 @@ export interface ReportMockInput {
   title: string;
   examCode: string | null;
   isMock: boolean;
+  /** Set on elective mocks (FBS): each student sits the English sections plus this many electives. */
+  electiveCount?: number | null;
   sections: ReportSectionInput[];
   attempts: ReportAttemptInput[];
 }
@@ -141,7 +147,7 @@ interface TagResult {
 }
 
 interface PooledSection {
-  kind: SectionKind;
+  kind: SectionKind | null;
   mocks: SectionResult[];
   trend: Trend;
   diagnoses: PooledDiagnosis[];
@@ -159,8 +165,16 @@ export interface StudentReport {
   actionPlan: string[];
 }
 
-export function isReportMock(mock: { isMock: boolean; sections: readonly { title: string }[] }): boolean {
-  return mock.isMock && mock.sections.every(section => sectionKind(section.title) !== null);
+/**
+ * Sections an attempt sat: the whole paper, or on an elective mock the English sections plus the chosen electives
+ * (when no choice is recorded, the electives it answered something in).
+ */
+function satSections(mock: ReportMockInput, attempt: ReportAttemptInput): Set<ReportSectionInput> {
+  if (mock.electiveCount == null) return new Set(mock.sections);
+  const chosen = attempt.chosenSections ?? [];
+  const answered = new Set(attempt.answers.flatMap(answer => answer.selectedKey == null ? [] : [answer.questionId]));
+  return new Set(mock.sections.filter(section => isCompulsorySection(section.title)
+    || (chosen.length ? chosen.includes(section.id) : section.questions.some(question => answered.has(question.id)))));
 }
 
 type KeyedQuestion = ReportQuestionInput & { correctKey: string };
@@ -299,7 +313,7 @@ function diagnose({ stats, topFive, easy, medium, upperBands, lastThird, trapCou
 }
 
 function analyzeSection(
-  mockId: number, section: ReportSectionInput, kind: SectionKind, questions: KeyedQuestion[],
+  mockId: number, section: ReportSectionInput, kind: SectionKind | null, questions: KeyedQuestion[],
   mine: Answers, cohort: Answers[], leaders: Answers[],
 ): { result: SectionResult; tags: TagResult[] } {
   const { marksPerCorrect: m, penaltyPerWrong: p } = section;
@@ -382,10 +396,9 @@ function poolTags(rows: TagResult[]): TagResult[] {
   })).sort((a, b) => a.tag.localeCompare(b.tag));
 }
 
-function poolSection(
-  kind: SectionKind, entries: ReturnType<typeof analyzeSection>[], mocks: MockResult[],
-): PooledSection {
+function poolSection(entries: ReturnType<typeof analyzeSection>[], mocks: MockResult[]): PooledSection {
   const results = entries.map(entry => entry.result);
+  const kind = sectionKind(results[0].title);
   const diagnoses = (Object.keys(DIAGNOSIS_LABELS) as DiagnosisLabel[]).flatMap(label => {
     const fired = results.filter(result => result.diagnoses.some(d => d.label === label));
     const mocksFired = new Set(fired.map(result => result.mockId)).size;
@@ -394,7 +407,9 @@ function poolSection(
     return [{ label, marksAtStake, mocksFired, recurring: mocksFired >= 2 && mocksFired * 2 >= mocks.length }];
   }).sort((a, b) => b.marksAtStake - a.marksAtStake);
 
-  const tags = poolTags(entries.flatMap(entry => entry.tags));
+  // Untagged papers (FBS) have no topic breakdown: one "Untagged" row would only be noise.
+  const rows = entries.flatMap(entry => entry.tags);
+  const tags = rows.some(row => row.tag !== 'Untagged') ? poolTags(rows) : [];
   const eligible = tags.filter(tag => tag.seen >= 3);
   const difference = (tag: TagResult) => tag.coverage - tag.cohortCoverage;
   const tagRanks = (direction: number) => [...eligible].sort((a, b) =>
@@ -439,14 +454,15 @@ function makeActionPlan(sections: PooledSection[], mocks: MockResult[]): string[
 
 export function buildStudentReport({ student, mocks }: StudentReportInput): StudentReport {
   const results: MockResult[] = [];
-  const sections = new Map<SectionKind, ReturnType<typeof analyzeSection>[]>();
-  for (const mock of mocks.filter(isReportMock).sort((a, b) => a.id - b.id)) {
+  // Pooled by section title, so FBS General and Advanced English stay apart.
+  const sections = new Map<string, ReturnType<typeof analyzeSection>[]>();
+  for (const mock of mocks.filter(mock => mock.isMock).sort((a, b) => a.id - b.id)) {
     const attempts = cohortFor(mock.attempts);
     const studentAttempt = attempts.find(attempt => attempt.userId === student.id);
     if (!studentAttempt) continue;
 
     const papers = [...mock.sections].sort((a, b) => a.order - b.order).map(section => ({
-      section, kind: sectionKind(section.title)!,
+      section, kind: sectionKind(section.title),
       questions: section.questions.filter((q): q is KeyedQuestion => q.correctKey !== null)
         .sort((a, b) => a.order - b.order || a.id - b.id),
     }));
@@ -454,21 +470,22 @@ export function buildStudentReport({ student, mocks }: StudentReportInput): Stud
       const answers = new Map(attempt.answers.map(answer => [answer.questionId, answer.selectedKey]));
       const total = sum(papers.map(({ section, questions }) =>
         score(questions, answers, section.marksPerCorrect, section.penaltyPerWrong).net));
-      return { attempt, answers, total };
+      return { attempt, answers, total, sat: satSections(mock, attempt) };
     }).sort((a, b) => b.total - a.total || a.attempt.userId - b.attempt.userId);
     const mine = ranked.find(item => item.attempt === studentAttempt)!;
     const others = ranked.filter(item => item !== mine);
     const rankAt = (total: number) => 1 + others.filter(item => item.total > total).length;
     const rank = rankAt(mine.total);
-    const cohort = ranked.map(item => item.answers);
-    const leaders = cohort.slice(0, 5);
     let easyMissMarks = 0;
     for (const { section, kind, questions } of papers) {
-      const entry = analyzeSection(mock.id, section, kind, questions, mine.answers, cohort, leaders);
+      if (!mine.sat.has(section)) continue;
+      // Each section is compared only with the students who sat it; leaders = its five best by total.
+      const cohort = ranked.filter(item => item.sat.has(section)).map(item => item.answers);
+      const entry = analyzeSection(mock.id, section, kind, questions, mine.answers, cohort, cohort.slice(0, 5));
       easyMissMarks += entry.result.easyMissMarks;
-      const group = sections.get(kind);
+      const group = sections.get(section.title);
       if (group) group.push(entry);
-      else sections.set(kind, [entry]);
+      else sections.set(section.title, [entry]);
     }
     const whatIfNet = mine.total + easyMissMarks;
     results.push({
@@ -479,9 +496,35 @@ export function buildStudentReport({ student, mocks }: StudentReportInput): Stud
       easyMissMarks, whatIfNet, whatIfRank: rankAt(whatIfNet),
     });
   }
-  const pooled = [...sections].map(([kind, entries]) => poolSection(kind, entries, results));
+  const pooled = [...sections.values()].map(entries => poolSection(entries, results));
   return {
     student, mocks: results, totalTrend: trend(results.map(mock => mock.net)),
     sections: pooled, actionPlan: makeActionPlan(pooled, results),
   };
+}
+
+export interface ProgressRow extends ReportStudent {
+  /** Net per mock, in the order of the mock ids given; null = not sat. */
+  nets: (number | null)[];
+  average: number;
+  /** Latest net minus the net on the previous mock this student sat; null after only one mock. */
+  change: number | null;
+}
+
+/** One row per student: net on each mock, their average, and the change from their previous mock. */
+export function buildProgressRows(
+  mockIds: number[], scores: (ReportStudent & { testId: number; net: number })[],
+): ProgressRow[] {
+  const rows = new Map<number, ProgressRow>();
+  for (const { testId, net, ...student } of scores) {
+    const index = mockIds.indexOf(testId);
+    if (index < 0) continue;
+    let row = rows.get(student.id);
+    if (!row) rows.set(student.id, row = { ...student, nets: mockIds.map(() => null), average: 0, change: null });
+    row.nets[index] = net;
+  }
+  return [...rows.values()].map(row => {
+    const sat = row.nets.filter((net): net is number => net !== null);
+    return { ...row, average: mean(sat), change: sat.length > 1 ? sat[sat.length - 1] - sat[sat.length - 2] : null };
+  });
 }

@@ -1,29 +1,36 @@
 import 'server-only';
 
-import { and, asc, countDistinct, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { db, testAnswers, testAttempts, testQuestionGroups, testQuestions, testSections, tests, users } from '@/lib/db';
-import { buildStudentReport, isReportMock, type ReportStudent } from './student-report';
+import { parseChosenSections } from '@/lib/tests/diagnostic';
+import { buildProgressRows, buildStudentReport, type ProgressRow } from './student-report';
 
-export interface ReportStudentOption extends ReportStudent {
-  mocksSat: number;
+const PROGRAMME_LABELS: Record<string, string> = { iba: 'IBA', du_fbs: 'FBS' };
+
+export interface ProgressSummary {
+  programmes: { bucket: string; label: string }[];
+  bucket: string | null;
+  mocks: { id: number; title: string; examCode: string | null }[];
+  rows: ProgressRow[];
 }
 
-async function getReportMocks() {
+async function getReportMocks(bucket: string) {
   const mocks = await db.select({
-    id: tests.id, title: tests.title, examCode: tests.examCode, isMock: tests.isMock,
-  }).from(tests).where(eq(tests.isMock, true)).orderBy(asc(tests.id));
+    id: tests.id, title: tests.title, examCode: tests.examCode, isMock: tests.isMock, electiveCount: tests.electiveCount,
+  }).from(tests).where(and(eq(tests.isMock, true), eq(tests.bucket, bucket))).orderBy(asc(tests.id));
   if (!mocks.length) return [];
 
   const sections = await db.select().from(testSections)
     .where(inArray(testSections.testId, mocks.map(mock => mock.id))).orderBy(asc(testSections.order));
   return mocks.map(mock => ({
     ...mock, sections: sections.filter(section => section.testId === mock.id),
-  })).filter(isReportMock);
+  }));
 }
 
-function eligibleAttempts(mockIds: number[]) {
+/** Submitted, not OMR-rejected; on these mocks if given. */
+function eligibleAttempts(mockIds?: number[]) {
   return and(
-    inArray(testAttempts.testId, mockIds),
+    mockIds && inArray(testAttempts.testId, mockIds),
     isNotNull(testAttempts.submittedAt),
     or(isNull(testAttempts.omrStatus), ne(testAttempts.omrStatus, 'rejected')),
   );
@@ -31,20 +38,36 @@ function eligibleAttempts(mockIds: number[]) {
 
 const studentFields = { id: users.id, name: users.name, studentId: users.studentId };
 
-export async function listReportStudents(): Promise<ReportStudentOption[]> {
-  const mocks = await getReportMocks();
-  if (!mocks.length) return [];
+/**
+ * Every student's MCQ net on each mock of one programme (IBA and FBS are never mixed), from the stored
+ * total_score: on 2026-12-13 it matched the report's recomputed net for all 348 mock attempts.
+ * Only mocks somebody has sat get a column. No bucket = the first programme.
+ */
+export async function getProgressSummary(bucket: string | null): Promise<ProgressSummary> {
+  const sat = await db.selectDistinct({ id: tests.id, bucket: tests.bucket, title: tests.title, examCode: tests.examCode })
+    .from(tests).innerJoin(testAttempts, eq(testAttempts.testId, tests.id))
+    .where(and(eq(tests.isMock, true), eligibleAttempts()))
+    .orderBy(asc(tests.id));
+  const programmes = [...new Set(sat.map(mock => mock.bucket))]
+    .map(value => ({ bucket: value, label: PROGRAMME_LABELS[value] ?? value }));
+  const chosen = bucket ?? programmes[0]?.bucket ?? null;
+  const mocks = sat.filter(mock => mock.bucket === chosen).map(({ id, title, examCode }) => ({ id, title, examCode }));
+  if (!mocks.length) return { programmes, bucket: chosen, mocks, rows: [] };
 
-  return db.select({ ...studentFields, mocksSat: countDistinct(testAttempts.testId) })
+  const ids = mocks.map(mock => mock.id);
+  const scores = await db.select({ ...studentFields, testId: testAttempts.testId, net: testAttempts.totalScore })
     .from(testAttempts).innerJoin(users, eq(testAttempts.userId, users.id))
-    .where(eligibleAttempts(mocks.map(mock => mock.id)))
-    .groupBy(users.id, users.name, users.studentId)
+    .where(and(eligibleAttempts(ids), isNotNull(testAttempts.totalScore)))
     .orderBy(asc(sql`lower(${users.name})`), asc(users.name), asc(users.id));
+  return {
+    programmes, bucket: chosen, mocks,
+    rows: buildProgressRows(ids, scores.map(score => ({ ...score, net: score.net! }))),
+  };
 }
 
-export async function getStudentReport(userId: number) {
+export async function getStudentReport(userId: number, bucket: string) {
   const [mocks, [student]] = await Promise.all([
-    getReportMocks(), db.select(studentFields).from(users).where(eq(users.id, userId)),
+    getReportMocks(bucket), db.select(studentFields).from(users).where(eq(users.id, userId)),
   ]);
   if (!student || !mocks.length) return null;
 
@@ -66,6 +89,7 @@ export async function getStudentReport(userId: number) {
     db.select({
       id: testAttempts.id, testId: testAttempts.testId, userId: testAttempts.userId,
       submittedAt: testAttempts.submittedAt, resultSource: testAttempts.resultSource, omrStatus: testAttempts.omrStatus,
+      chosenSections: testAttempts.chosenSections,
     }).from(testAttempts).where(eligibleAttempts(mockIds)),
     db.select({
       attemptId: testAnswers.attemptId, questionId: testAnswers.questionId, selectedKey: testAnswers.selectedKey,
@@ -90,6 +114,7 @@ export async function getStudentReport(userId: number) {
       })),
       attempts: attempts.filter(attempt => attempt.testId === mock.id).map(attempt => ({
         ...attempt, submittedAt: attempt.submittedAt?.getTime() ?? null, answers: answersByAttempt.get(attempt.id) ?? [],
+        chosenSections: parseChosenSections(attempt.chosenSections),
       })),
     })),
   });

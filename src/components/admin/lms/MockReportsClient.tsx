@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { DIAGNOSIS_LABELS, type StudentReport } from '@/lib/mocks/student-report';
-import type { ReportStudentOption } from '@/lib/mocks/student-report-data';
+import type { ProgressSummary } from '@/lib/mocks/student-report-data';
 import {
   PageHeader, FieldInput, FieldLabel, FieldSelect, GhostBtn,
   BORDER, MUTED, OK, OK_BG, RED, R_LG, R_PILL, SLATE, SURFACE, SURFACE_ALT, WARN, WARN_BG,
@@ -89,7 +89,7 @@ function SectionBlock({ section, mocks }: { section: ReportSection; mocks: Map<n
           number(entry.gap.netGap), number(entry.gap.formulaTopNet),
         ])}
       />
-      <ReportTable
+      {section.tags.length > 0 && <ReportTable
         caption="Topics across mocks · weakest tags highlighted"
         columns={['Tag', 'Seen', 'Tried', 'Right', 'Wrong', 'Accuracy', 'Coverage', 'Cohort', 'Top five', 'Marks lost']}
         rows={section.tags.map(tag => [
@@ -97,7 +97,7 @@ function SectionBlock({ section, mocks }: { section: ReportSection; mocks: Map<n
           percent(tag.coverage), percent(tag.cohortCoverage), percent(tag.topFiveCoverage), number(tag.marksLost),
         ])}
         highlights={section.tags.map(tag => section.weakestTags.includes(tag.tag))}
-      />
+      />}
       {section.strongestTags.length > 0 && <p className="mock-report-meta">Strongest tags relative to the cohort · {section.strongestTags.join(' · ')}</p>}
       {section.mocks.map((entry, i) => {
         const mock = mocks.get(entry.mockId)!;
@@ -181,7 +181,7 @@ function Report({ report }: { report: StudentReport }) {
           {report.sections.map(section => {
             const problem = section.mainProblem;
             return (
-              <li key={section.kind}>
+              <li key={section.mocks[0].title}>
                 <strong>{section.mocks[0].title}</strong> · {problem
                   ? `${DIAGNOSIS_LABELS[problem.label]} · ${problem.recurring ? 'Recurring' : 'Occasional'} (${problem.mocksFired}/${report.mocks.length} mocks) · ${number(problem.marksAtStake)} marks at stake`
                   : 'No diagnosis triggered'}
@@ -190,7 +190,7 @@ function Report({ report }: { report: StudentReport }) {
           })}
         </ul>
       </section>
-      {report.sections.map(section => <SectionBlock key={section.kind} section={section} mocks={mocks} />)}
+      {report.sections.map(section => <SectionBlock key={section.mocks[0].title} section={section} mocks={mocks} />)}
       {report.actionPlan.length > 0 && (
         <section className="mock-report-panel">
           <h2>Action plan</h2>
@@ -201,8 +201,55 @@ function Report({ report }: { report: StudentReport }) {
   );
 }
 
+function signed(value: number) {
+  return `${value > 0 ? '+' : ''}${number(value)}`;
+}
+
+function Change({ value }: { value: number | null }) {
+  if (value === null) return <span style={{ color: MUTED }}>—</span>;
+  if (value === 0) return <span style={{ color: MUTED }}>= 0</span>;
+  const up = value > 0;
+  return (
+    <span style={{ color: up ? OK : RED, fontWeight: 600 }}>
+      <span aria-hidden>{up ? '▲' : '▼'}</span> {signed(value)}
+    </span>
+  );
+}
+
+function ProgressTable({ summary, rows, onOpen }: {
+  summary: ProgressSummary;
+  rows: ProgressSummary['rows'];
+  onOpen: (id: number) => void;
+}) {
+  const improved = rows.filter(row => (row.change ?? 0) > 0).length;
+  const declined = rows.filter(row => (row.change ?? 0) < 0).length;
+  return (
+    <section className="mock-report-panel">
+      <h2>All students</h2>
+      <p className="mock-report-meta">
+        MCQ net per mock (written marks not included). Change = latest mock minus the previous mock that student sat.
+        {' '}{improved} improved · {declined} declined. Click a name for the full report.
+      </p>
+      <ReportTable
+        caption={`${rows.length} ${rows.length === 1 ? 'student' : 'students'}`}
+        columns={['Student', ...summary.mocks.map(mock => mock.examCode ?? mock.title), 'Average', 'Change']}
+        rows={rows.map(row => [
+          <button key="name" type="button" className="mock-report-link" onClick={() => onOpen(row.id)}>
+            {row.name}{row.studentId ? ` · ${row.studentId}` : ''}
+          </button>,
+          ...row.nets.map(net => net === null ? <span key="none" style={{ color: MUTED }}>—</span> : number(net)),
+          <strong key="average">{number(row.average)}</strong>,
+          <Change key="change" value={row.change} />,
+        ])}
+      />
+      <p className="mock-report-meta">Columns: {summary.mocks.map(mock => `${mock.examCode ?? mock.title} = ${mock.title}`).join(' · ')}</p>
+    </section>
+  );
+}
+
 export default function MockReportsClient() {
-  const [students, setStudents] = useState<ReportStudentOption[] | null>(null);
+  const [bucket, setBucket] = useState('');
+  const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [listError, setListError] = useState('');
   const [query, setQuery] = useState('');
   const [userId, setUserId] = useState('');
@@ -211,33 +258,40 @@ export default function MockReportsClient() {
 
   useEffect(() => {
     const request = new AbortController();
-    void fetchJson<ReportStudentOption[]>(endpoint, request.signal).then(setStudents).catch(error => {
+    void fetchJson<ProgressSummary>(`${endpoint}?bucket=${encodeURIComponent(bucket)}`, request.signal).then(result => {
+      if (!request.signal.aborted) setSummary(result);
+    }).catch(error => {
       if (!request.signal.aborted) setListError(error.message);
     });
     return () => request.abort();
-  }, []);
+  }, [bucket]);
 
+  const programme = summary?.bucket ?? '';
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !programme) return;
     const request = new AbortController();
-    void fetchJson<StudentReport>(`${endpoint}?userId=${userId}`, request.signal).then(result => {
+    void fetchJson<StudentReport>(`${endpoint}?bucket=${encodeURIComponent(programme)}&userId=${userId}`, request.signal).then(result => {
       if (!request.signal.aborted) setReport(result);
     }).catch(error => {
       if (!request.signal.aborted) setReportError(error.message);
     });
     return () => request.abort();
-  }, [userId]);
+  }, [userId, programme]);
 
   const choose = (id: string) => {
     setUserId(id);
     setReport(null);
     setReportError('');
   };
+  const switchProgramme = (value: string) => {
+    choose('');
+    setSummary(null);
+    setListError('');
+    setBucket(value);
+  };
   const terms = query.trim().toLowerCase().split(/\s+/);
-  const filtered = students?.filter(student => {
-    const text = `${student.name} ${student.studentId ?? ''}`.toLowerCase();
-    return student.id.toString() === userId || terms.every(term => text.includes(term));
-  });
+  const rows = summary?.rows.filter(row =>
+    terms.every(term => `${row.name} ${row.studentId ?? ''}`.toLowerCase().includes(term)));
 
   return (
     <div className="mock-report">
@@ -247,26 +301,27 @@ export default function MockReportsClient() {
         <Link href="/admin/mocks" style={{ color: MUTED, fontSize: 13 }}>Back to mocks</Link>
         <div className="mock-report-picker">
           <div>
-            <FieldLabel htmlFor="report-search">Search students</FieldLabel>
-            <FieldInput id="report-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name or student ID" />
-          </div>
-          <div>
-            <FieldLabel htmlFor="report-student">Student</FieldLabel>
-            <FieldSelect id="report-student" value={userId} disabled={!filtered?.length} onChange={event => choose(event.target.value)}>
-              <option value="">{students ? 'Choose a student…' : listError ? 'Students unavailable' : 'Loading students…'}</option>
-              {filtered?.map(student => (
-                <option key={student.id} value={student.id}>
-                  {student.name}{student.studentId ? ` · ${student.studentId}` : ''} · {student.mocksSat} {student.mocksSat === 1 ? 'mock' : 'mocks'}
-                </option>
-              ))}
+            <FieldLabel htmlFor="report-programme">Programme</FieldLabel>
+            <FieldSelect id="report-programme" value={programme} disabled={!summary?.programmes.length} onChange={event => switchProgramme(event.target.value)}>
+              {!summary?.programmes.length && <option value="">{listError ? 'Unavailable' : 'Loading…'}</option>}
+              {summary?.programmes.map(option => <option key={option.bucket} value={option.bucket}>{option.label}</option>)}
             </FieldSelect>
           </div>
+          {!userId && (
+            <div>
+              <FieldLabel htmlFor="report-search">Search students</FieldLabel>
+              <FieldInput id="report-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name or student ID" />
+            </div>
+          )}
         </div>
+        {userId && <GhostBtn small onClick={() => choose('')}>← All students</GhostBtn>}
         {(listError || reportError) && <p role="alert" style={{ color: RED }}>{listError || reportError}</p>}
-        {students && !filtered?.length && <p role="status">No matching students.</p>}
+        {!summary && !listError && <p role="status">Loading students…</p>}
+        {!userId && rows && !rows.length && <p role="status">No matching students.</p>}
         {userId && !report && !reportError && <p role="status">Loading report…</p>}
       </div>
-      {report && <Report report={report} />}
+      {!userId && summary && rows && rows.length > 0 && <ProgressTable summary={summary} rows={rows} onOpen={id => choose(String(id))} />}
+      {userId && report && <Report report={report} />}
     </div>
   );
 }
@@ -293,6 +348,7 @@ const reportCss = `
   .mock-report tbody th { font-weight: 600; }
   .mock-report td { white-space: nowrap; }
   .mock-report-weak { background: ${WARN_BG}; }
+  .mock-report-link { color: inherit; font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .mock-report-mode { display: inline-block; border-radius: ${R_PILL}px; padding: 1px 7px; text-transform: capitalize; font-weight: 600; }
   .mock-report-offline { color: ${OK}; background: ${OK_BG}; }
   .mock-report-online { color: ${SLATE}; background: ${SURFACE_ALT}; }
