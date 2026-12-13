@@ -3,6 +3,8 @@ import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import TodayClient from '@/components/admin/lms/TodayClient';
 import type { BatchOption } from '@/components/admin/lms/TodayClient';
+import TodayQueue from '@/components/admin/TodayQueue';
+import type { AdminRole } from '@/components/admin/admin-nav';
 import { adminApiFetch } from '@/lib/lms/admin-fetch';
 
 export const dynamic = 'force-dynamic';
@@ -36,5 +38,12 @@ export default async function TodayPage() {
     // batch dropdown degrades to "All batches" only
   }
 
-  return <TodayClient initial={data} batches={batches} loadFailed={loadFailed} adminName={session.user.name ?? ''} />;
+  const role = session.user.role as AdminRole; // the admin layout already limits this area to staff roles
+
+  return (
+    <>
+      <TodayQueue role={role} />
+      <TodayClient initial={data} batches={batches} loadFailed={loadFailed} adminName={session.user.name ?? ''} />
+    </>
+  );
 }

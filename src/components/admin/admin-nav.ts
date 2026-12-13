@@ -13,10 +13,11 @@ export interface NavItem {
   roles:  readonly AdminRole[];
   also?:  readonly string[]; // extra route prefixes that keep this item highlighted
   badge?: BadgeKey;          // count slot; red only when > 0 (every badge here means "someone must act")
+  tier?:  'tucked';          // low-traffic: the sidebar folds it behind "More (n)"; palette and phone sheet still list it
 }
 
 export interface NavGroup {
-  id:    'super' | 'run' | 'content' | 'students' | 'insights' | 'admin';
+  id:    'pinned' | 'teach' | 'assess' | 'students' | 'insights' | 'system';
   label: string;
   items: readonly NavItem[];
 }
@@ -28,28 +29,24 @@ const SUPER: readonly AdminRole[] = ['super_admin'];
 /** Pinned above the groups, admins only. */
 export const OVERVIEW_ITEM: NavItem = { href: '/admin', label: 'Overview', roles: ADMINS };
 
-/** Super-admin area. Every page behind these links is gated server-side by requireSuperAdminPage() /
- *  requireSuperAdmin(); hiding the links here is cosmetic. Rendered first, only for super_admin. */
-export const SUPER_GROUP: NavGroup = {
-  id: 'super', label: 'Super admin',
-  items: [
-    { href: '/admin/super',             label: 'Command Center',     roles: SUPER },
-    { href: '/admin/super/staff',       label: 'Staff manager',      roles: SUPER },
-    { href: '/admin/super/students',    label: 'Student control',    roles: SUPER },
-    { href: '/admin/super/tests',       label: 'Tests & grading',    roles: SUPER },
-    { href: '/admin/super/switches',    label: 'Feature switches',   roles: SUPER },
-    { href: '/admin/super/broadcast',   label: 'Comms',              roles: SUPER },
-    { href: '/admin/super/finance',     label: 'Finance',            roles: SUPER },
-    { href: '/admin/super/lexicore',    label: 'LexiCore analytics', roles: SUPER },
-    { href: '/admin/super/ops',         label: 'Operations',         roles: SUPER },
-    { href: '/admin/super/integrity',   label: 'Data integrity',     roles: SUPER },
-    { href: '/admin/super/sql',         label: 'SQL console',        roles: SUPER },
-    { href: '/admin/super/audit',       label: 'Audit log',          roles: SUPER },
-    { href: '/admin/super/security',    label: 'Security',           roles: SUPER },
-    { href: '/admin/super/permissions', label: 'Permissions',        roles: SUPER },
-    { href: '/admin/super/approvals',   label: 'Approvals & danger', roles: SUPER },
-  ],
-};
+/** Super-admin tools. Every page behind these links is gated server-side by requireSuperAdminPage() /
+ *  requireSuperAdmin(); hiding the links here is cosmetic. They live in the System group, tucked. */
+export const SUPER_ITEMS: readonly NavItem[] = [
+  { href: '/admin/super/staff',       label: 'Staff manager',      roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/students',    label: 'Student control',    roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/tests',       label: 'Tests & grading',    roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/switches',    label: 'Feature switches',   roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/broadcast',   label: 'Comms',              roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/finance',     label: 'Finance',            roles: SUPER },
+  { href: '/admin/super/lexicore',    label: 'LexiCore analytics', roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/ops',         label: 'Operations',         roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/integrity',   label: 'Data integrity',     roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/sql',         label: 'SQL console',        roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/audit',       label: 'Audit log',          roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/security',    label: 'Security',           roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/permissions', label: 'Permissions',        roles: SUPER, tier: 'tucked' },
+  { href: '/admin/super/approvals',   label: 'Approvals & danger', roles: SUPER, tier: 'tucked' },
+];
 
 /** /admin redirects super admins to the Command Center, so their Overview link carries ?classic=1. */
 export function overviewFor(role: AdminRole): NavItem {
@@ -58,26 +55,40 @@ export function overviewFor(role: AdminRole): NavItem {
     : OVERVIEW_ITEM;
 }
 
+// Item order inside a group is primary first, then secondary; tucked items fold behind "More (n)".
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
-    id: 'run', label: 'Run',
+    id: 'pinned', label: 'Pinned',
     items: [
-      { href: '/admin/today',    label: 'Today',    roles: ALL },
-      { href: '/admin/classes',  label: 'Classes',  roles: ALL },
-      { href: '/admin/bookings', label: 'Bookings', roles: ALL, badge: 'bookings' },
+      { href: '/admin/today', label: 'Today',          roles: ALL },
+      { href: '/admin/super', label: 'Command Center', roles: SUPER },
     ],
   },
   {
-    id: 'content', label: 'Content',
+    id: 'teach', label: 'Teach',
     items: [
+      { href: '/admin/classes',            label: 'Classes',       roles: ALL },
       { href: '/admin/materials',          label: 'Materials',     roles: ALL },
       { href: '/admin/homework',           label: 'Homework',      roles: ALL, badge: 'homework' },
-      { href: '/admin/tests',              label: 'Tests & marks', roles: ALL },
-      { href: '/admin/mocks',              label: 'Mocks',         roles: ALL },
-      { href: '/admin/essays',             label: 'Essay marking', roles: ALL, badge: 'essays' },
+      { href: '/admin/bookings',           label: 'Bookings',      roles: ALL, badge: 'bookings' },
       { href: '/admin/printdesk',          label: 'PrintDesk',     roles: ALL },
       { href: '/admin/announcements-feed', label: 'Feed',          roles: ALL },
-      { href: '/admin/words',              label: 'Word Bank',     roles: ADMINS },
+      { href: '/admin/announcements',      label: 'Announcements', roles: ADMINS },
+      { href: '/admin/words',              label: 'Word Bank',     roles: ADMINS, tier: 'tucked' },
+    ],
+  },
+  {
+    id: 'assess', label: 'Assess',
+    items: [
+      { href: '/admin/essays', label: 'Essay marking', roles: ALL, badge: 'essays' },
+      { href: '/admin/tests',  label: 'Tests & marks', roles: ALL },
+      { href: '/admin/mocks',  label: 'Mocks',         roles: ALL },
+      {
+        href: '/admin/practice', label: 'Practice & diagnosis', roles: ALL,
+        also: ['/admin/marathon', '/admin/sprint', '/admin/redline', '/admin/diagnosis-fbs'],
+      },
+      // Was reachable only by typed URL; given a tucked entry so every admin page has a way in.
+      { href: '/admin/reading-speed-test', label: 'Reading speed test', roles: ALL, tier: 'tucked' },
     ],
   },
   {
@@ -87,9 +98,9 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: '/admin/users',         label: 'Users',       roles: ADMINS },
       // Label is "Enrolments"; the route stays /admin/registrations until the enrol agent moves it.
       { href: '/admin/registrations', label: 'Enrolments',  roles: ADMINS, badge: 'enrolments' },
-      { href: '/admin/lexicore-claims', label: 'LexiCore claims', roles: ADMINS },
-      { href: '/admin/leaderboard',   label: 'Leaderboard', roles: ADMINS },
-      { href: '/admin/avatars',       label: 'Avatars',     roles: ADMINS },
+      { href: '/admin/lexicore-claims', label: 'LexiCore claims', roles: ADMINS, tier: 'tucked' },
+      { href: '/admin/leaderboard',   label: 'Leaderboard', roles: ADMINS, tier: 'tucked' },
+      { href: '/admin/avatars',       label: 'Avatars',     roles: ADMINS, tier: 'tucked' },
     ],
   },
   {
@@ -97,27 +108,22 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       // Games is a tab inside Statistics, not a nav entry.
       { href: '/admin/analytics', label: 'Statistics', roles: ALL },
-      {
-        href: '/admin/practice', label: 'Practice & diagnosis', roles: ALL,
-        also: ['/admin/marathon', '/admin/sprint', '/admin/redline', '/admin/diagnosis-fbs'],
-      },
     ],
   },
   {
-    id: 'admin', label: 'Admin',
+    id: 'system', label: 'System',
     items: [
-      { href: '/admin/operational',     label: 'Operational',   roles: ADMINS },
-      { href: '/admin/announcements',   label: 'Announcements', roles: ADMINS },
-      { href: '/admin/errors',          label: 'Errors',        roles: ADMINS, badge: 'errors' },
-      { href: '/admin/settings/google', label: 'Settings',      roles: ALL },
+      { href: '/admin/settings/google', label: 'Settings',    roles: ALL },
+      { href: '/admin/operational',     label: 'Operational', roles: ADMINS },
+      { href: '/admin/errors',          label: 'Errors',      roles: ADMINS, badge: 'errors', tier: 'tucked' },
+      ...SUPER_ITEMS,
     ],
   },
 ];
 
 /** Groups with only the items this role may see; empty groups are dropped. */
 export function navForRole(role: AdminRole, groups: readonly NavGroup[] = NAV_GROUPS): NavGroup[] {
-  const all = role === 'super_admin' && groups === NAV_GROUPS ? [SUPER_GROUP, ...groups] : groups;
-  return all
+  return groups
     .map(g => ({ ...g, items: g.items.filter(i => i.roles.includes(role)) }))
     .filter(g => g.items.length > 0);
 }
@@ -140,7 +146,7 @@ export function filterItems(groups: readonly NavGroup[], query: string): NavItem
   return groups.flatMap(g => g.items).filter(i => i.label.toLowerCase().includes(q));
 }
 
-// Phone bottom bar: four everyday areas. "Students" and "Content" light up for any page in
+// Phone bottom bar: four everyday areas. "Assess" and "Students" light up for any page in
 // their group (match = group id); Today and Classes match their own route.
 export interface BottomTab {
   label:  string;
@@ -152,8 +158,8 @@ export interface BottomTab {
 export const BOTTOM_TABS: readonly BottomTab[] = [
   { label: 'Today',    href: '/admin/today' },
   { label: 'Classes',  href: '/admin/classes' },
+  { label: 'Assess',   href: '/admin/essays', group: 'assess', badge: 'essays' },
   { label: 'Students', href: '/admin/students', group: 'students' },
-  { label: 'Content',  href: '/admin/homework', group: 'content', badge: 'homework' },
 ];
 
 export function isTabActive(tab: BottomTab, groups: readonly NavGroup[], pathname: string): boolean {

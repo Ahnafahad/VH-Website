@@ -10,7 +10,7 @@ import AdminProductToggle from './AdminProductToggle';
 import AdminJumpPalette from './AdminJumpPalette';
 import AdminNavRow, { MONO, NAV_ROW_CSS } from './AdminNavRow';
 import { useNavBadges } from './useNavBadges';
-import { groupForPath, isActive, navForRole, OVERVIEW_ITEM, overviewFor, type AdminRole } from './admin-nav';
+import { groupForPath, isActive, navForRole, OVERVIEW_ITEM, overviewFor, type AdminRole, type NavGroup } from './admin-nav';
 import {
   BEIGE, BG, BORDER, BORDER_FIELD, FONT_HEADING, INK_SOFT, MUTED, OK, R_MD, R_PILL, RED, SLATE, SURFACE, SURFACE_SHELL, T_BASE, T_MD, T_SM, T_XS,
 } from './lms/tokens';
@@ -21,8 +21,8 @@ interface AdminSidebarProps {
   role:       AdminRole;
 }
 
-const STORAGE_KEY = 'admin-nav-open';
-const DEFAULT_OPEN: Record<string, boolean> = { run: true, content: true };
+const STORAGE_KEY = 'admin-nav-open-v2'; // v2: group ids changed (teach/assess/students/insights/system)
+const DEFAULT_OPEN: Record<string, boolean> = { teach: true, assess: true };
 
 function readOpen(): Record<string, boolean> {
   try {
@@ -40,6 +40,7 @@ export default function AdminSidebar({ adminName, adminEmail, role }: AdminSideb
   const badges   = useNavBadges();
   const groups   = useMemo(() => navForRole(role), [role]);
   const [open, setOpen]       = useState<Record<string, boolean>>(DEFAULT_OPEN);
+  const [moreOpen, setMoreOpen] = useState<Record<string, boolean>>({}); // tucked items, per group, this tab only
   const [palette, setPalette] = useState(false);
   const [isMac, setIsMac]     = useState(false);
 
@@ -65,7 +66,18 @@ export default function AdminSidebar({ adminName, adminEmail, role }: AdminSideb
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  // A tucked page must never hide itself: its group's "More" opens when it is the current page.
+  const tuckedCurrentId = groups.find(g => g.items.some(i => i.tier === 'tucked' && isActive(i, pathname)))?.id;
+  useEffect(() => {
+    if (tuckedCurrentId) setMoreOpen(m => (m[tuckedCurrentId] ? m : { ...m, [tuckedCurrentId]: true }));
+  }, [tuckedCurrentId]);
+
   const live = badges?.live;
+  const pinned = groups.find(g => g.id === 'pinned');
+  const folded = groups.filter(g => g.id !== 'pinned');
+  const row = (item: NavGroup['items'][number]) => (
+    <AdminNavRow key={item.href} item={item} active={isActive(item, pathname)} badges={badges} />
+  );
   const showOverview = OVERVIEW_ITEM.roles.includes(role);
 
   return (
@@ -124,11 +136,17 @@ export default function AdminSidebar({ adminName, adminEmail, role }: AdminSideb
       </div>
 
       <nav style={{ flex: 1, padding: '0 8px 8px', overflowY: 'auto' }} aria-label="Admin navigation">
+        {pinned?.items.slice(0, 1).map(row)}
         {showOverview && (
           <AdminNavRow item={overviewFor(role)} active={isActive(overviewFor(role), pathname)} badges={badges} />
         )}
-        {groups.map(g => {
+        {pinned?.items.slice(1).map(row)}
+        {folded.map(g => {
           const expanded = !!open[g.id];
+          const main     = g.items.filter(i => i.tier !== 'tucked');
+          const tucked   = g.items.filter(i => i.tier === 'tucked');
+          const showMore = !!moreOpen[g.id];
+          const tuckedCount = tucked.reduce((n, i) => n + (i.badge ? badges?.[i.badge] ?? 0 : 0), 0);
           return (
             <div key={g.id}>
               <button
@@ -145,9 +163,34 @@ export default function AdminSidebar({ adminName, adminEmail, role }: AdminSideb
                 {g.label}
               </button>
               <div id={`nav-group-${g.id}`} hidden={!expanded}>
-                {g.items.map(item => (
+                {main.map(item => (
                   <AdminNavRow key={item.href} item={item} active={isActive(item, pathname)} badges={badges} indent={29} />
                 ))}
+                {tucked.length > 0 && (
+                  <>
+                    <button
+                      className="admin-nav-btn"
+                      aria-expanded={showMore}
+                      aria-controls={`nav-more-${g.id}`}
+                      onClick={() => setMoreOpen(m => ({ ...m, [g.id]: !showMore }))}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 6, width: '100%', minHeight: 32, padding: '4px 8px 4px 29px',
+                        border: 0, background: 'none', cursor: 'pointer', fontSize: T_SM, color: MUTED, textAlign: 'left',
+                      }}
+                    >
+                      <ChevronRight size={12} aria-hidden style={{ transform: showMore ? 'rotate(90deg)' : 'none', transition: 'transform .18s' }} />
+                      More ({tucked.length})
+                      {!showMore && tuckedCount > 0 && (
+                        <span aria-label={`${tuckedCount} waiting`} style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: T_XS, fontWeight: 600, color: RED }}>{tuckedCount}</span>
+                      )}
+                    </button>
+                    <div id={`nav-more-${g.id}`} hidden={!showMore}>
+                      {tucked.map(item => (
+                        <AdminNavRow key={item.href} item={item} active={isActive(item, pathname)} badges={badges} indent={29} />
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           );

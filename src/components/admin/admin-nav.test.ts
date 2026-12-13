@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  NAV_GROUPS, OVERVIEW_ITEM, BOTTOM_TABS, navForRole, groupForPath, isActive, filterItems, isTabActive, SUPER_GROUP, overviewFor,
+  NAV_GROUPS, OVERVIEW_ITEM, BOTTOM_TABS, navForRole, groupForPath, isActive, filterItems, isTabActive, SUPER_ITEMS, overviewFor,
 } from './admin-nav';
 
 const hrefs = (role: Parameters<typeof navForRole>[0]) => navForRole(role).flatMap(g => g.items.map(i => i.href));
@@ -25,8 +25,8 @@ describe('navForRole', () => {
     const all = NAV_GROUPS.flatMap(g => g.items.map(i => i.href));
     expect(all).not.toContain('/admin/vocab');
     expect(all).not.toContain('/admin/last-word');
-    expect(navForRole('instructor').map(g => g.id)).toEqual(['run', 'content', 'students', 'insights', 'admin']);
-    expect(navForRole('instructor', [{ id: 'admin', label: 'Admin', items: NAV_GROUPS[4].items.filter(i => i.href === '/admin/operational') }])).toEqual([]);
+    expect(navForRole('instructor').map(g => g.id)).toEqual(['pinned', 'teach', 'assess', 'students', 'insights', 'system']);
+    expect(navForRole('instructor', [{ id: 'system', label: 'System', items: NAV_GROUPS[5].items.filter(i => i.href === '/admin/operational') }])).toEqual([]);
   });
 
   it('has unique hrefs and Enrolments label on /admin/registrations', () => {
@@ -39,8 +39,8 @@ describe('navForRole', () => {
 describe('active matching', () => {
   const groups = navForRole('admin');
   it('matches nested routes and also[] prefixes, but /admin only exactly', () => {
-    expect(groupForPath(groups, '/admin/tests/12')?.id).toBe('content');
-    expect(groupForPath(groups, '/admin/marathon')?.id).toBe('insights');
+    expect(groupForPath(groups, '/admin/tests/12')?.id).toBe('assess');
+    expect(groupForPath(groups, '/admin/marathon')?.id).toBe('assess');
     expect(groupForPath(groups, '/admin/students/5')?.id).toBe('students');
     expect(isActive(OVERVIEW_ITEM, '/admin')).toBe(true);
     expect(isActive(OVERVIEW_ITEM, '/admin/today')).toBe(false);
@@ -48,9 +48,12 @@ describe('active matching', () => {
   });
 
   it('bottom tabs light up by group', () => {
-    const content = BOTTOM_TABS.find(t => t.label === 'Content')!;
-    expect(isTabActive(content, groups, '/admin/essays')).toBe(true);
-    expect(isTabActive(content, groups, '/admin/today')).toBe(false);
+    const assess = BOTTOM_TABS.find(t => t.label === 'Assess')!;
+    expect(assess.href).toBe('/admin/essays');
+    expect(assess.badge).toBe('essays');
+    expect(isTabActive(assess, groups, '/admin/essays')).toBe(true);
+    expect(isTabActive(assess, groups, '/admin/practice')).toBe(true);
+    expect(isTabActive(assess, groups, '/admin/today')).toBe(false);
     expect(isTabActive(BOTTOM_TABS[0], groups, '/admin/today')).toBe(true);
   });
 });
@@ -65,13 +68,18 @@ describe('filterItems', () => {
 });
 
 describe('super admin area', () => {
-  it('only super_admin sees the Super admin group, and it comes first', () => {
-    expect(navForRole('super_admin')[0].id).toBe('super');
-    expect(navForRole('super_admin')[0].items).toEqual(SUPER_GROUP.items);
-    for (const role of ['admin', 'instructor'] as const) {
-      expect(navForRole(role).map(g => g.id)).not.toContain('super');
-      expect(hrefs(role).some(h => h.startsWith('/admin/super'))).toBe(false);
-    }
+  const superOnly = (h: string) => h === '/admin/super' || h.startsWith('/admin/super/');
+  it('only super_admin sees super pages; they sit in Pinned and System', () => {
+    expect(hrefs('super_admin')).toEqual(expect.arrayContaining(['/admin/super', ...SUPER_ITEMS.map(i => i.href)]));
+    const sys = navForRole('super_admin').find(g => g.id === 'system')!;
+    expect(SUPER_ITEMS.every(i => sys.items.some(s => s.href === i.href))).toBe(true);
+    expect(sys.items.slice(0, 3).map(i => i.href)).toEqual(['/admin/settings/google', '/admin/operational', '/admin/errors']);
+    for (const role of ['admin', 'instructor'] as const) expect(hrefs(role).some(superOnly)).toBe(false);
+  });
+  it('tucked is only an optional flag; Today is pinned for everyone', () => {
+    expect(navForRole('instructor')[0].items.map(i => i.href)).toEqual(['/admin/today']);
+    expect(NAV_GROUPS.flatMap(g => g.items).filter(i => i.tier).every(i => i.tier === 'tucked')).toBe(true);
+    expect(NAV_GROUPS.flatMap(g => g.items).find(i => i.href === '/admin/words')?.tier).toBe('tucked');
   });
   it('super admin Overview is the classic overview and still highlights on /admin', () => {
     expect(overviewFor('super_admin').href).toBe('/admin?classic=1');
@@ -80,13 +88,13 @@ describe('super admin area', () => {
     expect(isActive(overviewFor('super_admin'), '/admin/super')).toBe(false);
   });
   it('Command Center highlights only on its own route, other super pages on theirs', () => {
-    const item = (h: string) => SUPER_GROUP.items.find(i => i.href === h)!;
+    const item = (h: string) => NAV_GROUPS.flatMap(g => g.items).find(i => i.href === h)!;
     expect(isActive(item('/admin/super'), '/admin/super')).toBe(true);
     expect(isActive(item('/admin/super'), '/admin/super/staff')).toBe(false);
     expect(isActive(item('/admin/super/staff'), '/admin/super/staff')).toBe(true);
   });
-  it('has unique hrefs across all groups including super', () => {
-    const all = [SUPER_GROUP, ...NAV_GROUPS].flatMap(g => g.items.map(i => i.href));
+  it('has unique hrefs across all groups', () => {
+    const all = NAV_GROUPS.flatMap(g => g.items.map(i => i.href));
     expect(new Set(all).size).toBe(all.length);
   });
 });

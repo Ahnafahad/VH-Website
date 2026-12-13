@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { CalendarCheck, CalendarDays, Ellipsis, FileText, LogOut, Search, Users } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Ellipsis, ClipboardCheck, LogOut, Search, Users } from 'lucide-react';
 import AdminJumpPalette from './AdminJumpPalette';
 import AdminProductToggle from './AdminProductToggle';
 import AdminNavRow, { NAV_ROW_CSS } from './AdminNavRow';
@@ -23,7 +23,7 @@ interface AdminMobileHeaderProps {
 }
 
 const TAB_ICONS = {
-  Today: CalendarCheck, Classes: CalendarDays, Students: Users, Content: FileText,
+  Today: CalendarCheck, Classes: CalendarDays, Students: Users, Assess: ClipboardCheck,
 } as const;
 
 const BAR_H = 56;
@@ -108,15 +108,21 @@ export default function AdminMobileHeader({ adminName, adminEmail, role }: Admin
               boxShadow: SHADOW_LG, zIndex: Z_MODAL, colorScheme: 'light',
             }}
           >
-            {showOverview && (
-              <AdminNavRow item={overviewFor(role)} active={isActive(overviewFor(role), pathname)} badges={badges} minHeight={44} onNavigate={() => setMore(false)} />
-            )}
             {groups.map(g => (
               <section key={g.id} aria-label={g.label}>
-                <h4 style={{ fontFamily: FONT_HEADING, fontStyle: 'italic', fontWeight: 500, color: MUTED, margin: '10px 0 2px 8px', fontSize: 14 }}>
-                  {g.label}
-                </h4>
-                {g.items.map(item => (
+                {g.id === 'pinned' && g.items.slice(0, 1).map(item => (
+                  <AdminNavRow key={item.href} item={item} active={isActive(item, pathname)} badges={badges} minHeight={44} onNavigate={() => setMore(false)} />
+                ))}
+                {g.id === 'pinned' && showOverview && (
+                  <AdminNavRow item={overviewFor(role)} active={isActive(overviewFor(role), pathname)} badges={badges} minHeight={44} onNavigate={() => setMore(false)} />
+                )}
+                {g.id !== 'pinned' && (
+                  <h4 style={{ fontFamily: FONT_HEADING, fontStyle: 'italic', fontWeight: 500, color: MUTED, margin: '10px 0 2px 8px', fontSize: 14 }}>
+                    {g.label}
+                  </h4>
+                )}
+                {/* Tucked items stay listed on the phone, after the everyday ones. */}
+                {[...(g.id === 'pinned' ? g.items.slice(1) : g.items.filter(i => i.tier !== 'tucked')), ...(g.id === 'pinned' ? [] : g.items.filter(i => i.tier === 'tucked'))].map(item => (
                   <AdminNavRow
                     key={item.href} item={item} active={isActive(item, pathname)} badges={badges}
                     minHeight={44} onNavigate={() => setMore(false)}
