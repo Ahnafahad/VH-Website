@@ -104,6 +104,25 @@ const BLOCKS: GameBlock[] = [
   },
 ];
 
+// Spread n tiles over ceil(n / perRow) rows as evenly as possible and return each
+// tile's column span on a `base`-column grid, so no row ends in an empty cell.
+// 7 tiles at 5 per row -> 4 + 3; at 3 per row -> 3 + 2 + 2.
+function rowSpans(n: number, perRow: number, base: number): number[] {
+  const rows = Math.max(1, Math.ceil(n / perRow));
+  const lo = Math.floor(n / rows);
+  const extra = n % rows;
+  const spans: number[] = [];
+  for (let r = 0; r < rows; r++) {
+    const count = lo + (r < extra ? 1 : 0);
+    for (let c = 0; c < count; c++) spans.push(base / count);
+  }
+  return spans;
+}
+
+// Literal class names so Tailwind can see them.
+const SPAN_PHONE: Record<number, string> = { 2: 'col-span-2', 3: 'col-span-3', 6: 'col-span-6' };
+const SPAN_DESK: Record<number, string> = { 12: 'lg:col-span-12', 15: 'lg:col-span-15', 20: 'lg:col-span-20', 30: 'lg:col-span-30', 60: 'lg:col-span-60' };
+
 export default function GamesStrip({ games, products, showRedline = false, showPrintDesk = false, showMocks = false }: Props) {
   const prefersReduced = useReducedMotion();
   const hasFbs = products.includes('fbs') || products.includes('fbs_detailed');
@@ -112,6 +131,9 @@ export default function GamesStrip({ games, products, showRedline = false, showP
     .filter(block => block.href !== '/redline' || showRedline)
     .filter(block => block.href !== '/printdesk' || showPrintDesk)
     .filter(block => block.href !== '/mocks' || showMocks);
+
+  const phoneSpans = rowSpans(visibleBlocks.length, 3, 6);
+  const deskSpans = rowSpans(visibleBlocks.length, 5, 60);
 
   return (
     <div>
@@ -127,10 +149,10 @@ export default function GamesStrip({ games, products, showRedline = false, showP
       </div>
 
       <div
-        className="grid grid-cols-3 lg:grid-cols-5 rounded-lg overflow-hidden"
+        className="grid grid-cols-6 lg:grid-cols-60 rounded-lg overflow-hidden"
         style={{ border: `1px solid ${RULE_16}` }}
       >
-        {visibleBlocks.map((block) => {
+        {visibleBlocks.map((block, i) => {
           const Icon = block.icon;
           const statText = block.stat(games);
           const secondaryText = block.secondary?.(games);
@@ -138,13 +160,14 @@ export default function GamesStrip({ games, products, showRedline = false, showP
           return (
             <motion.div
               key={block.href}
+              className={`${SPAN_PHONE[phoneSpans[i]] ?? 'col-span-2'} ${SPAN_DESK[deskSpans[i]] ?? 'lg:col-span-12'}`}
               whileTap={prefersReduced ? {} : { scale: 0.99 }}
               transition={{ type: 'spring' as const, stiffness: 400, damping: 28 }}
               style={{ outline: `1px solid ${RULE_16}`, outlineOffset: '-0.5px' }}
             >
               <Link
                 href={block.href}
-                className="flex flex-col gap-1.5 sm:gap-2 p-3 sm:p-5 h-full transition-colors group"
+                className="flex flex-col gap-1.5 sm:gap-2 p-3 sm:p-5 h-full min-w-0 transition-colors group"
                 style={{ minHeight: '44px' }}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = SURFACE; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = ''; }}
@@ -161,7 +184,7 @@ export default function GamesStrip({ games, products, showRedline = false, showP
                   {block.name}
                 </span>
                 <span
-                  className="text-xs sm:text-sm"
+                  className="text-xs sm:text-sm break-words"
                   style={{
                     fontFamily: 'var(--font-math-mono)',
                     fontVariantNumeric: 'tabular-nums',

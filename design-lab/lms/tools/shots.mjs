@@ -11,7 +11,7 @@ const base = process.argv[2] || 'http://localhost:6960';
 const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../shots');
 mkdirSync(outDir, { recursive: true });
 
-const states = ['empty', 'normal', 'heavy'];
+const states = (process.env.STATES || 'empty,normal,heavy').split(',');
 const widths = [390, 768, 1440];
 
 const leaderboard = {

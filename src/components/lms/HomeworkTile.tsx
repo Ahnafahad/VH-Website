@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import type { DashboardAssignment } from '@/lib/lms/dashboard-data';
@@ -62,7 +63,13 @@ function StatusLabel({ status }: { status: string }) {
   return <span className="text-xs lowercase" style={{ color: INK_40 }}>pending</span>;
 }
 
+// Long backlogs fold after this many rows; the rest sit behind one button (nothing is removed).
+const INITIAL_ROWS = 8;
+
 export default function HomeworkTile({ assignments }: Props) {
+  const [showAll, setShowAll] = useState(false);
+  const folded = assignments.length > INITIAL_ROWS + 2 && !showAll;
+  const rows = folded ? assignments.slice(0, INITIAL_ROWS) : assignments;
   return (
     <div id="homework">
       {/* Section marker */}
@@ -89,7 +96,7 @@ export default function HomeworkTile({ assignments }: Props) {
         </div>
       ) : (
         <div className="flex flex-col">
-          {assignments.map((a) => {
+          {rows.map((a) => {
             const subStatus =
               a.mySubmission === 'pending' ? 'pending' : a.mySubmission.status;
 
@@ -104,6 +111,7 @@ export default function HomeworkTile({ assignments }: Props) {
                   <p
                     className="text-sm truncate mb-1"
                     style={{ color: INK }}
+                    title={a.title}
                   >
                     {a.title}
                   </p>
@@ -113,6 +121,16 @@ export default function HomeworkTile({ assignments }: Props) {
               </Link>
             );
           })}
+          {folded && (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="self-start min-h-[44px] mt-1 text-sm"
+              style={{ color: ACCENT }}
+            >
+              Show all {assignments.length} homework →
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -67,9 +67,13 @@ export default function WireHorizon({ hourOverride, onReady }: Props) {
     if (!host) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // Low-end / data-saver devices keep the CSS poster (PLAN §2 fallbacks).
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+    if (nav.connection?.saveData || (navigator.hardwareConcurrency ?? 8) <= 2) return; // 4-core laptops are common for our students: keep the hills there
+
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+      renderer = new THREE.WebGLRenderer({ antialias: window.devicePixelRatio < 2, alpha: false, powerPreference: 'low-power' });
     } catch {
       return; // no WebGL: the CSS poster stays
     }
@@ -96,7 +100,7 @@ export default function WireHorizon({ hourOverride, onReady }: Props) {
     skyScene.add(new THREE.Mesh(skyGeo, skyMat));
     const skyCam = new THREE.Camera();
 
-    const geo = new THREE.PlaneGeometry(130, 60, small ? 200 : 300, small ? 95 : 140);
+    const geo = new THREE.PlaneGeometry(130, 60, small ? 130 : 220, small ? 62 : 100);
     geo.rotateX(-Math.PI / 2);
     geo.translate(0, 0, -22);
     buildHeights(geo);
@@ -155,9 +159,11 @@ export default function WireHorizon({ hourOverride, onReady }: Props) {
     let raf = 0;
     let inView = true;
     let tabVisible = document.visibilityState !== 'hidden';
-    const loop = () => {
+    // Only the star twinkle moves after the rise-in, so 30 fps is plenty and halves GPU work.
+    let last = 0;
+    const loop = (now: number) => {
       raf = 0;
-      draw();
+      if (now - last >= 32 || performance.now() - t0 < 900) { last = now; draw(); }
       // Keep animating (twinkle) only while visible; reduced motion never loops.
       if (!reduce && inView && tabVisible) raf = requestAnimationFrame(loop);
     };

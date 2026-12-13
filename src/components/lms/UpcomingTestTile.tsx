@@ -88,12 +88,14 @@ export default function UpcomingTestTile({ upcomingTests }: Props) {
               >
                 <button
                   onClick={() => setExpandedId(isExpanded ? null : t.id)}
+                  aria-expanded={isExpanded}
                   className="w-full flex items-center gap-3 py-3 min-h-[44px] text-left transition-opacity hover:opacity-80"
                 >
                   <div className="flex-1 min-w-0">
                     <p
                       className="text-sm truncate mb-1"
                       style={{ color: INK }}
+                      title={t.title}
                     >
                       {t.title}
                     </p>

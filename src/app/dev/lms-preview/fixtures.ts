@@ -7,7 +7,7 @@ import type {
 } from '@/lib/lms/dashboard-data';
 import type { UserProduct } from '@/lib/db/schema';
 
-export type PreviewState = 'empty' | 'normal' | 'heavy';
+export type PreviewState = 'empty' | 'normal' | 'heavy' | 'worst';
 
 export interface PreviewFixture {
   data: DashboardData;
@@ -234,6 +234,37 @@ const heavyData: DashboardData = {
   ],
 };
 
+// S11 worst case: one fixture, many breaks. 0 classes, 40 homework (long + unbreakable titles),
+// no results, 3 products, long unbroken first name, long unbreakable announcement URL.
+const worstAssignments: DashboardAssignment[] = Array.from({ length: 40 }, (_, i) => ({
+  id: 300 + i,
+  title:
+    i === 0 ? 'Problem_Set_Quantitative_Reasoning_Permutations_Combinations_Probability_Number_Theory_Chapter_12_Revised'
+    : i % 4 === 0 ? `${LONG} ${i + 1}`
+    : i % 7 === 0 ? 'HW'
+    : `Homework ${i + 1}: ${['Algebra', 'Reading Passages', 'Logical Deduction', 'Journal Entries'][i % 4]}`,
+  description: i === 0 ? 'https://drive.example.com/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789AbCdEfGhIjKlMnOpQrStUv/view?usp=sharing' : 'Upload a clear photo or PDF of your working.',
+  subject: ['math', 'english', 'analytical', 'accounting'][i % 4],
+  dueAt: at(i - 3, 23),
+  classSessionId: null,
+  mySubmission: 'pending' as DashboardAssignment['mySubmission'],
+}));
+
+const worstData: DashboardData = {
+  ...emptyData,
+  assignments: worstAssignments,
+  announcements: [
+    { id: 400, title: 'Payment instructions: https://pay.example.com/checkout/session/cs_live_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8s9T0', body: 'Send the transaction ID to the admin desk: TRX-8F2A9C1D7B3E4F5A6B7C8D9E0F1A2B3C4D5E6F7A8B9C0D1E2F3A4B5C6D7E8F9A0B.', pinned: true, createdAt: at(-1, 12) },
+  ],
+  momentum: { streakDays: 0, homeworkDue: 40, testsOpenNow: 0, unwatchedRecordings: 0 },
+  subjects: [
+    { subject: 'english', pendingHomeworkCount: 10, lectureSheetCount: 0 },
+    { subject: 'math', pendingHomeworkCount: 10, lectureSheetCount: 1 },
+    { subject: 'analytical', pendingHomeworkCount: 10, lectureSheetCount: 1234 },
+    { subject: 'accounting', pendingHomeworkCount: 10, lectureSheetCount: 0 },
+  ],
+};
+
 export const FIXTURES: Record<PreviewState, PreviewFixture> = {
   empty: { data: emptyData, userName: 'Tahmid', studentId: 'VH-0001', products: ['iba'], activeProduct: 'iba' },
   normal: { data: normalData, userName: 'Tahmid Rahman', studentId: 'VH-0142', products: ['iba', 'fbs'], activeProduct: 'iba' },
@@ -243,5 +274,12 @@ export const FIXTURES: Record<PreviewState, PreviewFixture> = {
     studentId: 'VH-0999-LONGID',
     products: ['iba', 'fbs', 'fbs_detailed'],
     activeProduct: 'iba',
+  },
+  worst: {
+    data: worstData,
+    userName: 'Wiśniewska-Kowalczykowski-Abdurrahmanov Chowdhury',
+    studentId: 'VH-0999-ABCDEFGHIJKLMNOP-2026-27',
+    products: ['iba', 'fbs', 'fbs_detailed'],
+    activeProduct: 'fbs_detailed',
   },
 };

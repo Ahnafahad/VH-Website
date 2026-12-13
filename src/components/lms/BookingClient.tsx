@@ -7,7 +7,7 @@
  *   3. You pick → confirmed; online sessions get a Meet link, in-person ones a calendar event
  */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft, CalendarClock, Video, MapPin, Clock, CheckCircle2, XCircle,
@@ -84,6 +84,9 @@ export default function BookingClient({ initialRequests, subjects }: Props) {
   const [requests, setRequests] = useState<RequestView[]>(initialRequests);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The last action that failed, so the error banner can offer "Try again" without retyping.
+  const retryRef = useRef<(() => void) | null>(null);
 
   // new-request form
   const [subject, setSubject] = useState(subjects[0] ?? '');
@@ -105,19 +108,30 @@ export default function BookingClient({ initialRequests, subjects }: Props) {
 
   async function call<T>(url: string, body: unknown): Promise<T | null> {
     setError(null);
+    setNotice(null);
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setError("You're offline. Your answers are kept. Reconnect, then try again.");
+      return null;
+    }
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const data = await res.json();
-      if (!res.ok) { setError((data as { error?: string }).error ?? 'Something went wrong.'); return null; }
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        if (res.status === 401) setError('Your sign-in expired. Sign in again, then come back. Your answers stay on this page until you reload.');
+        else if (res.status >= 500) setError(data.error ?? 'The server had a problem. Nothing was saved. Try again in a moment.');
+        else setError(data.error ?? 'Something went wrong.');
+        return null;
+      }
       return data as T;
     } catch {
-      setError('Network problem. Please try again.');
+      setError('Network problem. Nothing was sent. Check your connection and try again.');
       return null;
     }
   }
 
-  async function submitRequest(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitRequest(e?: React.FormEvent) {
+    e?.preventDefault();
+    retryRef.current = () => void submitRequest();
     if (!topic.trim()) { setError('Tell the instructor what you need help with.'); return; }
     const epochs = toEpochs(times);
     if (epochs.length === 0) { setError('Add at least one time that works for you.'); return; }
@@ -126,14 +140,15 @@ export default function BookingClient({ initialRequests, subjects }: Props) {
       subject, topic, preferredMode: mode, durationMinutes: duration, notes, preferredTimes: epochs,
     });
     setSubmitting(false);
-    if (v) { upsert(v); setTopic(''); setNotes(''); setTimes(['']); }
+    if (v) { upsert(v); setTopic(''); setNotes(''); setTimes(['']); retryRef.current = null; setNotice('Request sent. It is listed under "Waiting for an instructor".'); }
   }
 
   async function respond(id: number, body: Record<string, unknown>) {
+    retryRef.current = () => void respond(id, body);
     setBusyId(id);
     const v = await call<RequestView>(`/api/lms/booking/requests/${id}`, body);
     setBusyId(null);
-    if (v) { upsert(v); setCountering(null); setCounterTimes(['']); }
+    if (v) { upsert(v); setCountering(null); setCounterTimes(['']); retryRef.current = null; }
   }
 
   const needsReply = requests.filter((r) => r.status === 'proposed');
@@ -160,9 +175,14 @@ export default function BookingClient({ initialRequests, subjects }: Props) {
           <div role="alert" className="flex items-start gap-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
             <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
             <span className="flex-1">{error}</span>
-            <button onClick={() => setError(null)} aria-label="Dismiss"><XCircle className="w-3.5 h-3.5" strokeWidth={1.5} /></button>
+            {retryRef.current && (
+              <button type="button" onClick={() => retryRef.current?.()} className="font-semibold underline min-h-[44px] -my-2.5 px-2">Try again</button>
+            )}
+            <button onClick={() => setError(null)} aria-label="Dismiss" className="p-3 -m-3"><XCircle className="w-3.5 h-3.5" strokeWidth={1.5} /></button>
           </div>
         )}
+        {/* Always mounted so screen readers announce the text when it appears */}
+        <div role="status" className={notice ? 'text-xs text-[#166534] bg-green-50 border border-green-200 rounded-xl px-3 py-2.5' : 'sr-only'}>{notice}</div>
 
         {/* ── Needs your reply ─────────────────────────────────────────────── */}
         {needsReply.length > 0 && (
@@ -322,8 +342,11 @@ export default function BookingClient({ initialRequests, subjects }: Props) {
               <textarea className={field} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
             </Labeled>
             <button type="submit" className={primaryBtn} disabled={submitting || subjects.length === 0}>
-              {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" strokeWidth={1.5} />} Send request
+              {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" strokeWidth={1.5} />} {submitting ? 'Sending…' : 'Send request'}
             </button>
+            {subjects.length === 0 && (
+              <p className="text-xs text-[#A86E58]">No subjects are open for booking on your account yet. Ask your instructor to enable them.</p>
+            )}
           </form>
         </section>
 

@@ -125,7 +125,7 @@ export default function DashboardLeaderboardWidget({ userId, data: dataProp }: P
 
       <Link
         href="/dashboard/leaderboard"
-        className="text-sm w-fit inline-block mt-4 transition-all"
+        className="text-sm w-fit inline-flex items-center min-h-[44px] mt-2 transition-all"
         style={{ color: ACCENT }}
         onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
         onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}

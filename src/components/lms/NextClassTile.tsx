@@ -188,6 +188,11 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
         border: `1px solid ${RULE_16}`,
       }}
     >
+      {/* Screen-reader announcement: region is always mounted, text appears when the class goes live */}
+      <p role="status" className="sr-only">
+        {joinOpen ? `${nextClass.title} is live now. Join Class is available.` : ''}
+      </p>
+
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
@@ -199,7 +204,7 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
             {nextClass.subject}
           </span>
           <h2
-            className="font-heading font-medium text-2xl leading-tight"
+            className="font-heading font-medium text-2xl leading-tight [overflow-wrap:anywhere]"
             style={{ color: INK, letterSpacing: '-0.01em' }}
           >
             {nextClass.title}
@@ -235,7 +240,11 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
       </div>
 
       {/* Countdown */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div
+        role="timer"
+        aria-label={`Starts in ${displayCountdown.d} days, ${displayCountdown.h} hours, ${displayCountdown.m} minutes`}
+        className="flex items-center gap-2 sm:gap-3"
+      >
         <CountdownUnit value={displayCountdown.d} label="days" prefersReduced={prefersReduced} />
         <span
           className="text-3xl -mt-4"

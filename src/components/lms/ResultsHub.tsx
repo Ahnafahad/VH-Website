@@ -100,7 +100,7 @@ export default function ResultsHub({ results }: Props) {
           </p>
           <Link
             href="/tests"
-            className="text-sm transition-all"
+            className="text-sm inline-flex items-center min-h-[44px] transition-all"
             style={{ color: ACCENT }}
             onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
             onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}
@@ -197,7 +197,7 @@ export default function ResultsHub({ results }: Props) {
           {/* Footer link */}
           <Link
             href="/tests"
-            className="text-sm w-fit transition-all"
+            className="text-sm w-fit inline-flex items-center min-h-[44px] transition-all"
             style={{ color: ACCENT }}
             onMouseEnter={(e) => (e.currentTarget.style.textDecoration = 'underline')}
             onMouseLeave={(e) => (e.currentTarget.style.textDecoration = 'none')}

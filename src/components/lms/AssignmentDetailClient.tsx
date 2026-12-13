@@ -103,6 +103,10 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
       setError('Please attach a file or write a note before submitting.');
       return;
     }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setError("You're offline. Your file and note are kept. Reconnect, then press the button again.");
+      return;
+    }
     setError(null);
     setUploading(true);
 
@@ -110,12 +114,17 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
 
     try {
       if (mode === 'file' && selectedFile) {
-        const { key } = await uploadToR2({
-          file: selectedFile,
-          endpoint: '/api/lms/uploads/submission',
-          onProgress: (pct) => setUploadProgress(pct),
-        });
-        fileUrl = key;
+        try {
+          const { key } = await uploadToR2({
+            file: selectedFile,
+            endpoint: '/api/lms/uploads/submission',
+            onProgress: (pct) => setUploadProgress(pct),
+          });
+          fileUrl = key;
+        } catch {
+          setUploadProgress(0);
+          throw new Error("The file didn't upload, so nothing was submitted. Your file and note are still here. Check your connection and try again.");
+        }
       }
 
       setUploading(false);
@@ -128,8 +137,9 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
       });
 
       if (!res.ok) {
-        const err = await res.json() as { error?: string };
-        throw new Error(err.error ?? 'Submission failed');
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        if (res.status === 401) throw new Error('Your sign-in expired. Sign in again, then come back and resubmit. Your homework is not lost if you keep this page open.');
+        throw new Error(err.error ?? (res.status >= 500 ? 'The server had a problem and nothing was submitted. Try again in a moment.' : 'Submission failed. Try again.'));
       }
 
       const saved = await res.json() as SubmissionInfo;
@@ -146,7 +156,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
       setUploadProgress(0);
       setChoice(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+      setError(e instanceof Error && !(e instanceof TypeError) ? e.message : 'Network problem. Nothing was submitted. Check your connection and try again.');
     } finally {
       setUploading(false);
       setSubmitting(false);
@@ -414,6 +424,12 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
                         className="hidden"
                         onChange={(e) => {
                           const file = e.target.files?.[0] ?? null;
+                          if (file && file.size > 20 * 1024 * 1024) {
+                            setSelectedFile(null);
+                            setError(`That file is ${(file.size / 1048576).toFixed(1)} MB. The limit is 20 MB. Choose a smaller file or compress it.`);
+                            e.target.value = '';
+                            return;
+                          }
                           setSelectedFile(file);
                           setError(null);
                         }}
@@ -488,7 +504,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
                     </div>
 
                     {error && (
-                      <div className="flex items-start gap-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
+                      <div role="alert" className="flex items-start gap-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
                         <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                         {error}
                       </div>
@@ -512,7 +528,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
                       ) : (
                         <>
                           <CheckCircle2 className="w-4 h-4" strokeWidth={2} />
-                          {resubmitting ? 'Resubmit' : 'Submit Assignment'}
+                          {error ? 'Try again' : resubmitting ? 'Resubmit' : 'Submit Assignment'}
                         </>
                       )}
                     </motion.button>
@@ -538,7 +554,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
                     </div>
 
                     {error && (
-                      <div className="flex items-start gap-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
+                      <div role="alert" className="flex items-start gap-2 text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
                         <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                         {error}
                       </div>

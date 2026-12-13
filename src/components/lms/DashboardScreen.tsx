@@ -45,24 +45,26 @@ const PRODUCT_LABELS: Record<UserProduct, string> = {
   fbs_detailed: 'FBS Detailed',
 };
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.06 },
-  },
+// Entrance (<= 400 ms): masthead and next class lead (opacity + 8 px rise, transform/opacity only);
+// everything else fades in together underneath, no movement and no stagger.
+const containerVariants: Variants = { hidden: {}, visible: {} };
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+const leadVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.24, ease: EASE_OUT } },
+};
+const leadSecondVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.24, delay: 0.05, ease: EASE_OUT } },
+};
+const quietVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.26, delay: 0.14, ease: 'easeOut' } },
 };
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 300, damping: 28 },
-  },
-};
-
-// Instant variant for reduced-motion: content always visible, no y shift
-const itemVariantsReduced: Variants = {
+// Reduced motion: content is simply there, nothing moves or fades.
+const noMotionVariants: Variants = {
   hidden: { opacity: 1, y: 0 },
   visible: { opacity: 1, y: 0 },
 };
@@ -82,7 +84,9 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
   const d = hasAccess ? (data as DashboardData) : null;
   const prefersReduced = useReducedMotion();
 
-  const iv = prefersReduced ? itemVariantsReduced : itemVariants;
+  const lead = prefersReduced ? noMotionVariants : leadVariants;
+  const leadSecond = prefersReduced ? noMotionVariants : leadSecondVariants;
+  const quiet = prefersReduced ? noMotionVariants : quietVariants;
 
   // Empty data shapes for locked users (so components render their empty states)
   const emptyResults: DashboardData['results'] = { latest: null, history: [] };
@@ -119,7 +123,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
         {showMocks && <MockBanner />}
 
         {/* Attendance / Progress / Settings — labelled so they read without the icon */}
-        <div className="flex flex-wrap justify-end items-center gap-x-1 gap-y-1 mb-2">
+        <nav aria-label="Dashboard sections" className="flex flex-wrap justify-end items-center gap-x-1 gap-y-1 mb-2">
           {hasAccess && (
             <Link
               href="/dashboard/attendance"
@@ -148,18 +152,19 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
             <Settings className="w-4 h-4" strokeWidth={1.5} aria-hidden />
             Settings
           </Link>
-        </div>
+        </nav>
 
         {/* Product toggle — only when the student has more than one active product */}
         {hasAccess && products.length > 1 && (
-          <div className="flex items-center gap-2 mb-4">
+          <nav aria-label="Product" className="flex items-center gap-3 mb-4">
             {products.map((p) => {
               const active = p === activeProduct;
               return (
                 <Link
                   key={p}
                   href={`/dashboard?product=${p}`}
-                  className="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
+                  aria-current={active ? 'page' : undefined}
+                  className="relative px-3 py-1.5 rounded-full text-xs font-medium transition-colors after:absolute after:inset-x-0 after:-inset-y-[7px] after:content-['']"
                   style={{
                     border: `1px solid ${active ? ACCENT : ACCENT_24}`,
                     color: active ? ACCENT : INK_64,
@@ -170,7 +175,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
                 </Link>
               );
             })}
-          </div>
+          </nav>
         )}
 
         <motion.div
@@ -179,7 +184,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
           animate="visible"
         >
           {/* ── 1. Momentum Masthead ── */}
-          <motion.div variants={iv}>
+          <motion.div variants={lead}>
             <MomentumMasthead
               userName={userName}
               momentum={momentum}
@@ -191,14 +196,14 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
 
           {/* Locked banner */}
           {!hasAccess && (
-            <motion.div variants={iv}>
+            <motion.div variants={leadSecond}>
               <LockedBanner />
             </motion.div>
           )}
 
           {/* ── 2. Next Class + Week Strip band ── */}
           {hasAccess && (
-            <motion.div variants={iv} className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-8 mb-10">
+            <motion.div variants={leadSecond} className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-8 mb-10">
               {/* Next Class hero — lg:col-span-8 */}
               <div className="lg:col-span-8">
                 {/* Section marker */}
@@ -232,7 +237,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
                 const hasUpcomingTests = (d?.upcomingTests?.length ?? 0) > 0;
                 if (!hasHomework && !hasUpcomingTests) return null;
                 return (
-                  <motion.div variants={iv} className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10 mb-10">
+                  <motion.div variants={quiet} className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10 mb-10">
                     {hasHomework && (
                       <div className={hasUpcomingTests ? 'lg:col-span-7' : 'lg:col-span-12'}>
                         <HomeworkTile assignments={d?.assignments ?? []} />
@@ -248,46 +253,46 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
               })()}
 
               {/* ── Tools row — launcher ── */}
-              <motion.div variants={iv} className="mb-10">
+              <motion.div variants={quiet} className="mb-10">
                 <GamesStrip games={games} products={products} showRedline={showRedline} showPrintDesk={showPrintDesk} showMocks={showMocks} />
               </motion.div>
 
               {/* ── Subjects ── */}
               {d && (
-                <motion.div variants={iv} className="mb-10">
+                <motion.div variants={quiet} className="mb-10">
                   <SubjectsStrip subjects={d.subjects} />
                 </motion.div>
               )}
 
               {/* ── Progress: stats, latest result, leaderboard, history ── */}
-              <motion.div variants={iv} className="mb-10">
+              <motion.div variants={quiet} className="mb-10">
                 <StatBand classPulse={classPulse} results={results} games={games} />
               </motion.div>
 
               {results.latest !== null && (
-                <motion.div variants={iv} className="mb-10">
+                <motion.div variants={quiet} className="mb-10">
                   <ResultsHub results={results} />
                 </motion.div>
               )}
 
               {typeof userId === 'number' && (
-                <motion.div variants={iv} className="mb-10">
+                <motion.div variants={quiet} className="mb-10">
                   <DashboardLeaderboardWidget userId={userId} />
                 </motion.div>
               )}
 
               {/* Quiet states collapse to one line instead of disappearing */}
               {(d?.assignments?.length ?? 0) === 0 && (
-                <motion.div variants={iv} className="mb-4">
+                <motion.div variants={quiet} className="mb-4">
                   <CompactLine id="homework" label="homework" text="All clear — nothing due." />
                 </motion.div>
               )}
               {classPulse.recentClasses.length === 0 && classPulse.resumeTarget === null ? (
-                <motion.div variants={iv} className="mb-10">
+                <motion.div variants={quiet} className="mb-10">
                   <CompactLine id="classes" label="recent classes" text="No completed classes yet." />
                 </motion.div>
               ) : (
-                <motion.div variants={iv} className="mb-10">
+                <motion.div variants={quiet} className="mb-10">
                   <ClassHistoryTile classPulse={classPulse} />
                 </motion.div>
               )}
@@ -296,7 +301,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
 
           {/* ── 7. Announcements — only when present ── */}
           {(d?.announcements?.length ?? 0) > 0 && (
-            <motion.div variants={iv}>
+            <motion.div variants={quiet}>
               <AnnouncementsTile announcements={d?.announcements ?? []} />
             </motion.div>
           )}

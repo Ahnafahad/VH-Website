@@ -426,6 +426,8 @@ export default function MaterialViewer({ material, initialHighlights, initialDra
   });
   const [activePage, setActivePage] = useState<number | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  // Saving drawings/highlights fails quietly otherwise; tell the student and offer a retry where we can.
+  const [saveError, setSaveError] = useState<{ message: string; retry?: () => void } | null>(null);
 
   const highlighterUtilsRef = useRef<PdfHighlighterUtils | null>(null);
   const pdfPaneRef = useRef<HTMLDivElement>(null);
@@ -453,12 +455,17 @@ export default function MaterialViewer({ material, initialHighlights, initialDra
           body: JSON.stringify({ strokes }),
         });
         if (!res.ok) throw new Error('Failed to save drawing');
+        setSaveError(null);
         setSaveStatus('saved');
         if (savedIndicatorTimerRef.current) clearTimeout(savedIndicatorTimerRef.current);
         savedIndicatorTimerRef.current = setTimeout(() => setSaveStatus('idle'), 1800);
       } catch (e) {
         console.error('Network error saving drawing', e);
         setSaveStatus('idle');
+        setSaveError({
+          message: 'Your drawing on this page is not saved yet. Check your connection.',
+          retry: () => void saveDrawingsForPage(pageNumber, strokes),
+        });
       }
     },
     [material.id],
@@ -568,6 +575,7 @@ export default function MaterialViewer({ material, initialHighlights, initialDra
 
         if (!res.ok) {
           console.error('Failed to save highlight');
+          setSaveError({ message: 'That highlight was not saved. Select the text and try again.' });
           return;
         }
 
@@ -597,6 +605,7 @@ export default function MaterialViewer({ material, initialHighlights, initialDra
         );
       } catch (e) {
         console.error('Network error saving highlight', e);
+        setSaveError({ message: 'That highlight was not saved. Check your connection, then select the text again.' });
       }
     },
     [material.id, selectionTipContent],
@@ -723,6 +732,26 @@ export default function MaterialViewer({ material, initialHighlights, initialDra
 
   return (
     <div className="flex flex-col h-screen bg-[#F2EBE3] overflow-hidden">
+      {saveError && (
+        <div
+          role="alert"
+          className="fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 shadow-lg"
+        >
+          <span className="flex-1">{saveError.message}</span>
+          {saveError.retry && (
+            <button
+              type="button"
+              onClick={() => { const r = saveError.retry; setSaveError(null); r?.(); }}
+              className="min-h-11 px-2 font-semibold underline"
+            >
+              Try again
+            </button>
+          )}
+          <button type="button" onClick={() => setSaveError(null)} aria-label="Dismiss" className="min-h-11 min-w-11 font-semibold">
+            ×
+          </button>
+        </div>
+      )}
       {/* ── Toolbar ─────────────────────────────────────────────────────────── */}
       <header className="flex items-center gap-3 px-3 sm:px-5 py-3 bg-white/95 backdrop-blur-sm border-b border-[#E8DDD5] shadow-[0_1px_2px_rgba(26,5,7,0.05)] z-30 flex-shrink-0">
         <a

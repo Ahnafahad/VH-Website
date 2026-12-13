@@ -11,7 +11,7 @@ export default async function LmsPreviewPage({
 }) {
   if (process.env.NODE_ENV !== 'development') notFound();
   const { state, hour } = await searchParams;
-  const key: PreviewState = state === 'empty' || state === 'heavy' ? state : 'normal';
+  const key: PreviewState = state === 'empty' || state === 'heavy' || state === 'worst' ? state : 'normal';
   const f = FIXTURES[key];
   const h = hour !== undefined && hour !== '' ? Number(hour) : NaN;
   return (
@@ -23,7 +23,7 @@ export default async function LmsPreviewPage({
       products={f.products}
       activeProduct={f.activeProduct}
       showMocks={key !== 'empty'}
-      showRedline={key === 'heavy'}
+      showRedline={key === 'heavy' || key === 'worst'}
       hourOverride={Number.isFinite(h) ? h : undefined}
     />
   );

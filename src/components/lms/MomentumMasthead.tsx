@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import { motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { Flame } from 'lucide-react';
 import type { DashboardMomentum } from '@/lib/lms/dashboard-data';
 import { ACCENT, INK, INK_28, INK_50, INK_64, PAGE_BG } from '@/components/lms/tokens';
@@ -116,10 +116,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
   );
 
   return (
-    <motion.div
-      initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring' as const, stiffness: 280, damping: 28 }}
+    <div
       className="relative mb-10 overflow-hidden rounded-2xl sm:rounded-3xl min-h-[320px] sm:min-h-[380px] flex flex-col justify-end px-5 sm:px-10 pb-6 sm:pb-8 pt-40"
       style={{ backgroundColor: PAGE_BG }}
     >
@@ -158,7 +155,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
                 <span className="text-sm" style={{ color: INK_28 }}>·</span>
               )}
               <span
-                className="text-sm"
+                className="text-sm [overflow-wrap:anywhere]"
                 style={{ color: INK_50, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.02em' }}
               >
                 ID {studentId}
@@ -170,7 +167,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
 
       {/* Greeting */}
       <h1
-        className="font-heading font-medium text-4xl sm:text-5xl text-[#FAF5EF] leading-tight mb-4"
+        className="font-heading font-medium text-4xl sm:text-5xl text-[#FAF5EF] leading-tight mb-4 [overflow-wrap:anywhere]"
         style={{ textWrap: 'balance', letterSpacing: '-0.02em' }}
       >
         {timeData.greeting}, {firstName}.
@@ -193,7 +190,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
             <a
               href={item.anchor}
               onClick={(e) => handleAnchorClick(e, item.anchor)}
-              className="text-base transition-colors"
+              className="text-base inline-flex items-center min-h-[44px] transition-colors"
               style={{ color: INK_64 }}
               onMouseEnter={(e) => (e.currentTarget.style.color = INK)}
               onMouseLeave={(e) => (e.currentTarget.style.color = INK_64)}
@@ -242,6 +239,6 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
         )}
       </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

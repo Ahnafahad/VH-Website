@@ -43,6 +43,7 @@ export default function AnnouncementsTile({ announcements }: Props) {
             >
               <button
                 onClick={() => setExpandedId(isExpanded ? null : ann.id)}
+                aria-expanded={isExpanded}
                 className="w-full flex items-center gap-2.5 py-3 min-h-[44px] text-left transition-opacity hover:opacity-80"
               >
                 {ann.pinned && (
@@ -55,6 +56,7 @@ export default function AnnouncementsTile({ announcements }: Props) {
                 <span
                   className="flex-1 text-sm truncate"
                   style={{ color: INK }}
+                  title={ann.title}
                 >
                   {ann.title}
                 </span>
@@ -108,7 +110,7 @@ export default function AnnouncementsTile({ announcements }: Props) {
                       style={{ borderTop: `1px solid ${RULE_16}`, paddingTop: '0.5rem' }}
                     >
                       <p
-                        className="text-sm leading-relaxed whitespace-pre-line"
+                        className="text-sm leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]"
                         style={{ color: INK_64 }}
                       >
                         {ann.body}

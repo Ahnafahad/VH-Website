@@ -105,7 +105,7 @@ export default function WeekStripTile({ weekClasses }: Props) {
         <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
         <Link
           href="/dashboard/classes"
-          className="text-xs flex-shrink-0 transition-opacity hover:opacity-70"
+          className="text-xs flex-shrink-0 inline-flex items-center min-h-[44px] transition-opacity hover:opacity-70"
           style={{ color: INK_40 }}
         >
           view all →
@@ -124,6 +124,8 @@ export default function WeekStripTile({ weekClasses }: Props) {
             <div key={i} className="relative flex flex-col items-center">
               <motion.button
                 onClick={() => setActiveDay(isActive ? null : i)}
+                aria-pressed={isActive}
+                aria-label={`${DHAKA_DAY_LABELS[i]} ${new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: DHAKA_TZ }).format(date)}, ${dayClasses.length === 0 ? 'no classes' : dayClasses.length === 1 ? '1 class' : `${dayClasses.length} classes`}`}
                 whileTap={prefersReduced ? {} : { scale: 0.9 }}
                 transition={{ type: 'spring' as const, stiffness: 400, damping: 28 }}
                 className="flex flex-col items-center gap-1.5 py-2 px-1 rounded-lg w-full transition-colors"
