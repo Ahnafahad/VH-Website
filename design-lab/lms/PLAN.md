@@ -1,5 +1,7 @@
 # LMS usability + design pass — PLAN (v2, after review round 1)
 
+> **Update 2026-12-13 (usage data, `usage/INSIGHTS.md`):** desktop is 67 % of student and 76 % of staff visits, so desktop is the main frame and phone second. Dashboard designs are now `D/` (D-S1 student launcher, D-A1 staff work queue); they replace layouts L1–L3 in `S/`. Horizon H1 is kept inside D-S1. Done so far: 0.1, 0.2, S1, S2, S3, admin smart search (added on request).
+
 Status: **waiting for client review.** No production code changes until you approve this plan.
 Scope: **both sides** of the LMS.
 - **Student side:** `/dashboard` and its sub-pages (classes, materials, assignments, book, attendance, progress, subjects, leaderboard). Code: `src/app/dashboard/**`, `src/components/lms/**` (25 files, ~7,400 lines).

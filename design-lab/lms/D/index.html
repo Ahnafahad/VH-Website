@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS · Dashboards from usage data (D)</title>
+<style>
+@font-face{font-family:Fraunces;src:url(../../../src/app/fonts/fraunces.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Geist;src:url(../../../src/app/fonts/geist.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:JBM;src:url(../../../src/app/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800}
+:root{--serif:Fraunces,Georgia,serif;--sans:Geist,system-ui,sans-serif;--mono:JBM,ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#0B0203;color:#FAF5EF;font-family:var(--sans);padding:40px 32px 80px}
+.sheet-h{font-family:var(--serif);font-weight:500;font-size:30px}
+.sheet-p{color:rgba(250,245,239,.6);font-size:14px;margin:6px 0 10px;max-width:90ch;line-height:1.5}
+.sec{font-family:var(--serif);font-style:italic;color:#D4B094;font-size:20px;margin:44px 0 14px;display:flex;gap:12px;align-items:center}
+.sec::after{content:"";flex:1;height:1px;background:rgba(212,176,148,.18)}
+.cap{display:flex;gap:10px;align-items:baseline;margin:0 0 10px}
+.id{font-family:var(--mono);font-size:13px;background:#D4B094;color:#1A0507;padding:2px 7px;border-radius:4px;font-weight:700}
+.why{font-size:12.5px;color:rgba(250,245,239,.66);max-width:110ch}
+.why b{color:#FAF5EF;font-weight:600}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.frame{border-radius:14px;overflow:hidden;outline:1px solid rgba(212,176,148,.25);position:relative}
+.desk{width:1240px}
+.phone{width:390px;border-radius:28px}
+.tag{font-family:var(--mono);font-size:10px;color:#F4C46A;margin-left:6px}
+
+/* ================= STUDENT (dark) ================= */
+.st{--bg:#1A0507;--ink:#FAF5EF;--ink2:rgba(250,245,239,.74);--mute:rgba(250,245,239,.54);--beige:#D4B094;--rule:rgba(212,176,148,.16);--red:#760F13;background:var(--bg);color:var(--ink)}
+.st .wrap{padding:0 40px 40px}
+.st .top{display:flex;justify-content:space-between;align-items:center;padding:16px 40px;border-bottom:1px solid var(--rule)}
+.st .brand{font-family:var(--serif);font-size:17px}
+.st .chips{display:flex;gap:6px}
+.st .chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);display:inline-flex;align-items:center;font-size:13px;color:var(--ink2)}
+.st .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.st .hero{position:relative;height:260px;margin:0 -40px;overflow:hidden}
+.st .hero canvas,.st .hero .poster{position:absolute;inset:0;width:100%;height:100%}
+.st .hero .in{position:absolute;inset:auto 40px 26px 40px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.st .meta{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.st .greet{font-family:var(--serif);font-size:44px;letter-spacing:-.02em;line-height:1;font-weight:500}
+.st .cont{background:rgba(26,5,7,.78);backdrop-filter:blur(2px);border:1px solid rgba(212,176,148,.28);border-radius:14px;padding:14px 16px;display:flex;gap:16px;align-items:center;min-width:430px}
+.st .cont .k{font-size:11px;color:var(--beige);letter-spacing:.06em;text-transform:uppercase}
+.st .cont .t{font-family:var(--serif);font-size:19px;margin:2px 0}
+.st .bar{height:3px;background:rgba(250,245,239,.12);border-radius:2px;margin-top:8px}
+.st .bar i{display:block;height:100%;background:var(--beige);border-radius:2px}
+.st .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--red);color:var(--ink);font-weight:600;font-size:14px;white-space:nowrap}
+.st .btn.ghost{background:transparent;border:1px solid rgba(212,176,148,.35);color:var(--beige)}
+.st .eb{font-family:var(--serif);font-style:italic;color:var(--beige);font-size:14px;display:flex;gap:10px;align-items:center;margin:28px 0 12px}
+.st .eb::after{content:"";flex:1;height:1px;background:var(--rule)}
+.st .tools{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.st .tool{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.st .tool b{font-family:var(--serif);font-weight:500;font-size:18px}
+.st .tool span{font-size:12px;color:var(--mute)}
+.st .tool.hot{border-color:rgba(212,176,148,.5);background:rgba(212,176,148,.06)}
+.st .tool.hot span{color:var(--beige)}
+.st .cols{display:grid;grid-template-columns:1fr 340px;gap:40px}
+.st .subj{display:grid;grid-template-columns:150px 1fr auto;gap:16px;align-items:center;border-bottom:1px solid var(--rule);min-height:64px;padding:8px 0}
+.st .subj .n{font-family:var(--serif);font-size:18px}
+.st .subj .n small{display:block;font-family:var(--sans);font-size:11px;color:var(--mute)}
+.st .sheets{display:flex;gap:8px;flex-wrap:wrap}
+.st .sheet{font-size:13px;color:var(--ink2);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.st .sheet .new{font-family:var(--mono);font-size:9px;color:#1A0507;background:var(--beige);border-radius:3px;padding:1px 4px}
+.st .all{font-size:12px;color:var(--beige);white-space:nowrap}
+.st .line{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--rule);gap:10px;font-size:14px}
+.st .line .meta{white-space:nowrap}
+.st .lb{display:grid;grid-template-columns:24px 1fr auto;font-size:13px;min-height:34px;align-items:center;border-bottom:1px solid var(--rule)}
+.st .lb.me{color:var(--beige);font-weight:600}
+.st .due{font-family:var(--mono);font-size:11px;color:#F0B27A}
+/* phone */
+.st.ph .top{padding:12px 18px}
+.st.ph .wrap{padding:0 18px 30px}
+.st.ph .hero{height:190px;margin:0 -18px}
+.st.ph .hero .in{inset:auto 18px 14px 18px}
+.st.ph .greet{font-size:30px}
+.st.ph .cont{min-width:0;margin-top:12px;background:rgba(250,245,239,.03)}
+.st.ph .tools{grid-template-columns:repeat(3,1fr);gap:8px}
+.st.ph .tool{min-height:70px;padding:10px}
+.st.ph .tool b{font-size:15px}
+.st.ph .subj{grid-template-columns:1fr auto;gap:6px}
+.st.ph .subj .sheets{grid-column:1/-1}
+.st.ph .chips{overflow:hidden;margin:12px -18px 0;padding:0 18px}
+.st.ph .chip{flex:none}
+
+/* ================= ADMIN (light) ================= */
+.ad{--bg:#FAF5EF;--shell:#FBF8F4;--surf:#FFFFFF;--ink:#3D1A10;--slate:#1A0507;--mute:#8A6250;--border:#E1D4CB;--red:#760F13;--beige:#D4B094;--ok:#2F6B4F;--okbg:#EAF2ED;--warn:#8A5A1A;--warnbg:#FAF0E2;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:232px 1fr}
+.ad .side{background:var(--shell);border-right:1px solid var(--border);padding:18px 14px;min-height:820px}
+.ad .logo{font-family:var(--serif);font-size:18px;color:var(--slate);margin:2px 8px 16px}
+.ad .search{display:flex;justify-content:space-between;align-items:center;border:1px solid #9E8371;border-radius:8px;padding:0 10px;min-height:40px;font-size:13px;color:var(--mute);background:var(--surf);margin-bottom:16px}
+.ad .search kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+.ad .ng{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+.ad .ni{display:flex;justify-content:space-between;font-size:13.5px;padding:8px;border-radius:6px;color:var(--ink)}
+.ad .ni.on{background:#F5EDE3;color:var(--red);font-weight:600}
+.ad .ni em{font-style:normal;font-family:var(--mono);font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px}
+.ad .main{padding:26px 34px}
+.ad .hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+.ad .hd h1{font-family:var(--serif);font-weight:500;font-size:30px;color:var(--slate);letter-spacing:-.01em}
+.ad .hd .meta{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.ad .grid{display:grid;grid-template-columns:1fr 1.15fr 270px;gap:18px;align-items:start}
+.ad .card{background:var(--surf);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.ad .card .ch{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+.ad .card .ch b{font-family:var(--serif);font-weight:500;font-size:18px;color:var(--slate)}
+.ad .card .ch .n{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.ad .it{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #F0E7DF;min-height:52px;font-size:13.5px}
+.ad .it:last-child{border-bottom:0}
+.ad .it small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.ad .pill{font-size:11.5px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ad .pill.ok{background:var(--okbg);color:var(--ok)}
+.ad .pill.warn{background:var(--warnbg);color:var(--warn)}
+.ad .act{font-size:13px;font-weight:600;color:var(--red);white-space:nowrap}
+.ad .btn{white-space:nowrap;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:8px;background:var(--red);color:#fff;font-weight:600;font-size:13.5px}
+.ad .btn.sec2{background:transparent;color:var(--red);border:1px solid var(--border)}
+.ad .big{display:flex;align-items:center;justify-content:space-between;padding:16px;gap:12px;background:#FCF8F3}
+.ad .big .num{font-family:var(--serif);font-size:40px;color:var(--slate);line-height:1}
+.ad .big .num small{font-family:var(--sans);font-size:12px;color:var(--mute);display:block;margin-top:4px}
+.ad .qa{display:flex;flex-direction:column;gap:8px;padding:14px 16px}
+.ad .qa a{display:flex;justify-content:space-between;align-items:center;min-height:44px;border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:13.5px;color:var(--ink);text-decoration:none}
+.ad .qa a span{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.ad .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:18px;border:1px solid var(--border);border-radius:12px;background:var(--surf)}
+.ad .stats div{padding:12px 16px;border-right:1px solid var(--border);font-family:var(--serif);font-size:22px;color:var(--slate)}
+.ad .stats div:last-child{border-right:0}
+.ad .stats small{display:block;font-family:var(--sans);font-size:11.5px;color:var(--mute)}
+.ad.ph{display:block}
+.ad.ph .main{padding:16px}
+.ad.ph .mtop{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--shell)}
+.ad.ph .mtop .sb{width:44px;height:44px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff}
+.ad.ph .card{margin-bottom:14px}
+.ad.ph .hd h1{font-size:24px}
+.ad.ph .bbar{display:flex;border-top:1px solid var(--border);background:var(--shell)}
+.ad.ph .bbar span{flex:1;text-align:center;font-size:11px;color:var(--mute);padding:12px 0}
+.ad.ph .bbar span.on{color:var(--red);font-weight:600}
+</style>
+<script type="importmap">{"imports":{"three":"../../../node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="sheet-h">LMS dashboards · designed from 90 days of usage</div>
+<p class="sheet-p">Real numbers are in <code>design-lab/lms/usage/INSIGHTS.md</code>. Sample people and titles below are made up. Students use desktop 67 % of the time and staff 76 %, so desktop is the main frame. Each design is shown with the data that put each block where it is.</p>
+
+<!-- ===================== STUDENT DESKTOP ===================== -->
+<div class="sec">Student home · <b style="font-style:normal">D-S1</b> "launcher"</div>
+<div class="cap"><span class="id">D-S1</span><span class="why">
+<b>Median visit is 5 s</b> → the page is a launcher. <b>Materials = 2,873 views</b> → "Continue reading" sits in the hero, and each subject shows its latest sheets as direct links (it skips the 3-s subject page). <b>Mocks 590 / Sprint 582 / Essays 257 / Redline 204 exits</b> → those tools move from the bottom to row 2. <b>Classes are 84 % in person</b> → next class is one line, and "Join" shows only when it is online and live. <b>Homework (2 in 90 days) and recordings (all &lt;10 % watched)</b> → hidden unless something is due. Leaderboard (12 s dwell) stays as a snippet.</span></div>
+<div class="frame desk st">
+  <div class="top"><span class="brand">VH · Beyond the Horizons</span>
+    <div class="chips"><span class="chip on">Home</span><span class="chip">Classes</span><span class="chip">Results</span><span class="chip">Progress</span><span class="chip">Attendance</span><span class="chip">Book a session</span></div></div>
+  <div class="wrap">
+    <div class="hero" id="sd-hero"><div class="poster" data-poster="1"></div>
+      <div class="in">
+        <div><div class="meta">Sun 13 Dec · FBS Detailed · ID VH-0142</div><div class="greet">Good evening, Tahmid.</div></div>
+        <div class="cont"><div style="flex:1"><div class="k">Continue reading</div><div class="t">Business Studies · L7 Market Structures</div><div class="meta">page 4 of 11 · opened yesterday 11:40 pm</div><div class="bar"><i style="width:36%"></i></div></div><span class="btn">Continue</span></div>
+      </div>
+    </div>
+    <div class="eb">jump to</div>
+    <div class="tools">
+      <div class="tool hot"><b>Mocks</b><span>Mock 6 opens Thu</span></div>
+      <div class="tool hot"><b>Sprint</b><span>Live round 9 pm today</span></div>
+      <div class="tool"><b>Tests</b><span>1 open now</span></div>
+      <div class="tool"><b>Essays</b><span>2 scripts marked</span></div>
+      <div class="tool"><b>Redline</b><span>Chapter 4</span></div>
+      <div class="tool"><b>LexiCore</b><span>1,840 pts · 4-day streak</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="eb">your subjects · latest sheets</div>
+        <div class="subj"><div class="n">Business Studies<small>14 sheets</small></div><div class="sheets"><span class="sheet"><span class="new">NEW</span>L8 Pricing Strategy</span><span class="sheet">L7 Market Structures</span><span class="sheet">L6 Demand & Supply</span></div><span class="all">All sheets →</span></div>
+        <div class="subj"><div class="n">Math<small>12 sheets</small></div><div class="sheets"><span class="sheet">Inequalities & Modulus</span><span class="sheet">Ratio & Proportion</span></div><span class="all">All sheets →</span></div>
+        <div class="subj"><div class="n">English<small>10 sheets</small></div><div class="sheets"><span class="sheet"><span class="new">NEW</span>Reading: Inference</span><span class="sheet">Sentence Correction 3</span></div><span class="all">All sheets →</span></div>
+        <div class="subj"><div class="n">Economics<small>9 sheets</small></div><div class="sheets"><span class="sheet">Elasticity</span><span class="sheet">National Income</span></div><span class="all">All sheets →</span></div>
+        <div class="subj"><div class="n">Accounting<small>11 sheets</small></div><div class="sheets"><span class="sheet">Bank Reconciliation</span><span class="sheet">Trial Balance</span></div><span class="all">All sheets →</span></div>
+      </div>
+      <div>
+        <div class="eb">next class</div>
+        <div class="line"><span>Economics · Elasticity<br><span class="meta">Mon 6:00 pm · in person, Room 2</span></span><span class="meta">tomorrow</span></div>
+        <div class="eb">due</div>
+        <div class="line"><span>Accounting worksheet 3</span><span class="due">due Tue</span></div>
+        <div class="eb">leaderboard · Mock 5</div>
+        <div class="lb"><span class="meta">1</span><span>Nusrat J.</span><span class="meta">91</span></div>
+        <div class="lb"><span class="meta">2</span><span>Rafiul I.</span><span class="meta">88.5</span></div>
+        <div class="lb"><span class="meta">3</span><span>Sabrina A.</span><span class="meta">85</span></div>
+        <div class="lb me"><span class="meta">14</span><span>You</span><span class="meta">71.5</span></div>
+        <div style="margin-top:10px" class="all">Full leaderboard →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row" style="margin-top:24px">
+  <div>
+    <div class="cap"><span class="id">D-S1 · phone</span><span class="why">Same order. Tools become a 3×2 grid on screen one; subjects stack.</span></div>
+    <div class="frame phone st ph">
+      <div class="top"><span class="brand">VH</span><span class="meta">☰</span></div>
+      <div class="wrap">
+        <div class="hero" id="sp-hero"><div class="poster" data-poster="1"></div><div class="in"><div><div class="meta">Sun 13 Dec</div><div class="greet">Good evening, Tahmid.</div></div></div></div>
+        <div class="cont"><div style="flex:1"><div class="k">Continue reading</div><div class="t" style="font-size:16px">Business Studies · L7</div><div class="bar"><i style="width:36%"></i></div></div><span class="btn">Continue</span></div>
+        <div class="chips"><span class="chip on">Home</span><span class="chip">Classes</span><span class="chip">Results</span><span class="chip">Progress</span></div>
+        <div class="eb">jump to</div>
+        <div class="tools"><div class="tool hot"><b>Mocks</b><span>Thu</span></div><div class="tool hot"><b>Sprint</b><span>9 pm</span></div><div class="tool"><b>Tests</b><span>1 open</span></div><div class="tool"><b>Essays</b><span>2 marked</span></div><div class="tool"><b>Redline</b><span>Ch 4</span></div><div class="tool"><b>LexiCore</b><span>1,840</span></div></div>
+        <div class="eb">your subjects</div>
+        <div class="subj"><div class="n">Business Studies</div><span class="all">All →</span><div class="sheets"><span class="sheet"><span class="new">NEW</span>L8 Pricing</span><span class="sheet">L7 Markets</span></div></div>
+        <div class="subj"><div class="n">Math</div><span class="all">All →</span><div class="sheets"><span class="sheet">Inequalities</span><span class="sheet">Ratio</span></div></div>
+        <div class="eb">next class</div>
+        <div class="line"><span>Economics · Mon 6 pm<br><span class="meta">in person, Room 2</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN PHONE ===================== -->
+  <div>
+    <div class="cap"><span class="id">D-A1 · phone</span><span class="why">Phone (24 % of staff visits) = quick checks: today's classes first.</span></div>
+    <div class="frame phone ad ph">
+      <div class="mtop"><span style="font-family:var(--serif);font-size:17px;color:#1A0507">VH Admin</span><span class="sb">⌕</span></div>
+      <div class="main">
+        <div class="hd"><h1>Your queue</h1></div>
+        <div class="card"><div class="ch"><b>Today</b><span class="n">2 classes</span></div>
+          <div class="it"><div>6:00 pm · Economics<small>Room 2 · 22 enrolled</small></div><span class="act">Attendance →</span></div>
+          <div class="it"><div>9:00 pm · Sprint live<small>online</small></div><span class="pill warn">No sheet</span></div></div>
+        <div class="card"><div class="big"><div class="num">7<small>essays to mark · oldest 2 days</small></div><span class="btn">Mark next</span></div></div>
+      </div>
+      <div class="bbar"><span class="on">Queue</span><span>Classes</span><span>Students</span><span>Search</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN DESKTOP ===================== -->
+<div class="sec">Staff home · <b style="font-style:normal">D-A1</b> "work queue"</div>
+<div class="cap"><span class="id">D-A1</span><span class="why">
+<b>Essay marking = 529 views</b>, the biggest workflow, with a list ↔ mark loop of 265 → a queue card with "Mark next" that opens the oldest unmarked script. <b>Today 378 + Today→Classes 125</b> → today's classes with attendance and sheet status on the home page itself, so staff don't need the hop. <b>Classes→Materials 53, material_uploaded 53</b> → "Upload sheet" sits next to the class that lacks one. <b>Tests→a test 105</b> → new attempts to review, with direct links. Overview counts (used by only 3 people) move to a thin strip at the bottom. Search (Ctrl K) sits at the top of the sidebar.</span></div>
+<div class="frame desk ad">
+  <div class="side">
+    <div class="logo">VH Admin</div>
+    <div class="search">Search anything… <kbd>Ctrl K</kbd></div>
+    <div class="ni on">Your queue</div>
+    <div class="ng">Run</div><div class="ni">Today</div><div class="ni">Classes</div><div class="ni">Bookings</div>
+    <div class="ng">Content</div><div class="ni">Materials</div><div class="ni">Homework</div><div class="ni">Tests & marks</div><div class="ni">Mocks</div><div class="ni">Essay marking <em>7</em></div>
+    <div class="ng">Students</div><div class="ni">Progress</div><div class="ni">Enrolments</div><div class="ni">Leaderboard</div>
+  </div>
+  <div class="main">
+    <div class="hd"><div><div class="meta">Sunday 13 December · 2 classes today</div><h1>Your queue</h1></div><div style="display:flex;gap:8px"><span class="btn sec2">Upload material</span><span class="btn">Update a class</span></div></div>
+    <div class="grid">
+      <div class="card">
+        <div class="ch"><b>Essays to mark</b><span class="n">7 waiting</span></div>
+        <div class="big"><div class="num">7<small>oldest submitted 2 days ago</small></div><span class="btn">Mark next →</span></div>
+        <div class="it"><div>Tahmid R. · Essay 4 "Urban transport"<small>submitted Fri 10:12 pm</small></div><span class="act">Mark</span></div>
+        <div class="it"><div>Nusrat J. · Essay 4 "Urban transport"<small>submitted Sat 9:40 am</small></div><span class="act">Mark</span></div>
+        <div class="it"><div>Sabrina A. · Essay 3 "Online learning"<small>submitted Sat 4:05 pm</small></div><span class="act">Mark</span></div>
+      </div>
+      <div class="card">
+        <div class="ch"><b>Today's classes</b><span class="n">Sun 13 Dec</span></div>
+        <div class="it"><div>6:00 pm · Economics · Elasticity<small>Room 2 · 22 enrolled · in person</small></div><span class="act">Take attendance</span></div>
+        <div class="it"><div>Sheet<small>"Elasticity L4.pdf"</small></div><span class="pill ok">Uploaded</span></div>
+        <div class="it"><div>9:00 pm · Sprint live round<small>online · 48 registered</small></div><span class="act">Open live</span></div>
+        <div class="it"><div>Sheet<small>none yet</small></div><span class="act">Upload sheet</span></div>
+        <div class="ch" style="border-top:1px solid var(--border)"><b style="font-size:16px">Tests to review</b><span class="n">2</span></div>
+        <div class="it"><div>IBA Mock 5<small>12 new attempts since Fri</small></div><span class="act">Review</span></div>
+        <div class="it"><div>FBS Quiz · Accounting 3<small>5 new attempts</small></div><span class="act">Review</span></div>
+      </div>
+      <div class="card">
+        <div class="ch"><b>Quick actions</b></div>
+        <div class="qa"><a>Upload material <span>U</span></a><a>Post homework <span>H</span></a><a>New announcement <span>N</span></a><a>Find a student <span>Ctrl K</span></a></div>
+        <div class="ch" style="border-top:1px solid var(--border)"><b style="font-size:16px">Needs a decision</b></div>
+        <div class="it"><div>3 enrolment requests</div><span class="act">Open</span></div>
+        <div class="it"><div>1 booking request</div><span class="act">Open</span></div>
+      </div>
+    </div>
+    <div class="stats"><div>105<small>students used the LMS (90 d)</small></div><div>93 %<small>attendance (90 d)</small></div><div>63<small>sheets uploaded (90 d)</small></div><div>23<small>material load errors (90 d)</small></div></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+const BG=0x1A0507,BEIGE=0xD4B094,progress=9/14;
+const poster=`<svg viewBox="0 0 1240 230" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><radialGradient id="g" cx="52%" cy="${60-progress*30}%" r="45%"><stop offset="0" stop-color="#D4B094" stop-opacity=".5"/><stop offset=".35" stop-color="#760F13" stop-opacity=".32"/><stop offset="1" stop-color="#1A0507" stop-opacity="0"/></radialGradient></defs><rect width="1240" height="230" fill="#1A0507"/><rect width="1240" height="230" fill="url(#g)"/><circle cx="640" cy="${120-progress*70}" r="15" fill="#F3DCC4"/><rect y="112" width="1240" height="118" fill="#1A0507"/><line x1="0" y1="112" x2="1240" y2="112" stroke="#D4B094" stroke-opacity=".55"/><rect y="120" width="1240" height="110" fill="url(#f)"/><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A0507" stop-opacity="0"/><stop offset="1" stop-color="#1A0507" stop-opacity=".95"/></linearGradient></defs></svg>`;
+document.querySelectorAll('[data-poster]').forEach(e=>e.innerHTML=poster);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function horizon(el,sunX){
+  const w=el.clientWidth,h=el.clientHeight;
+  const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setPixelRatio(Math.min(devicePixelRatio,1.5)); r.setSize(w,h); r.setClearColor(BG);
+  r.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s';
+  el.querySelector('.poster').after(r.domElement);
+  const s=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,w/h,.1,100); cam.position.set(0,1,9); cam.lookAt(0,.45,0);
+  const sun=new THREE.Mesh(new THREE.CircleGeometry(.4,48),new THREE.MeshBasicMaterial({color:0xF3DCC4})); s.add(sun);
+  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(212,176,148,.8)');gr.addColorStop(.4,'rgba(118,15,19,.4)');gr.addColorStop(1,'rgba(26,5,7,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); glow.scale.set(8,8,1); s.add(glow);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(80,30),new THREE.MeshBasicMaterial({color:BG})); ground.rotation.x=-Math.PI/2; s.add(ground);
+  const line=new THREE.Mesh(new THREE.PlaneGeometry(80,.02),new THREE.MeshBasicMaterial({color:BEIGE,transparent:true,opacity:.6})); line.position.set(0,.01,-2); s.add(line);
+  const t0=performance.now();
+  (function loop(){const t=(performance.now()-t0)/1000,k=1-Math.pow(1-Math.min(t/.9,1),3);
+    sun.position.set(sunX+Math.sin(t*.08)*.05,-.3+k*(.2+progress*1.6),-6); glow.position.copy(sun.position); glow.position.z-=.1; glow.material.opacity=.85+Math.sin(t*.6)*.07;
+    r.render(s,cam); r.domElement.style.opacity=1; if(!reduce) requestAnimationFrame(loop);})();
+}
+horizon(document.getElementById('sd-hero'),.2);
+horizon(document.getElementById('sp-hero'),1.1);
+</script>
+</body>
+</html>

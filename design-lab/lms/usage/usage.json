@@ -1,0 +1,1393 @@
+{
+  "generatedAt": "2026-12-13T01:06:06.488Z",
+  "days": 90,
+  "population": [
+    {
+      "role": "admin",
+      "n": 4
+    },
+    {
+      "role": "instructor",
+      "n": 5
+    },
+    {
+      "role": "student",
+      "n": 223
+    },
+    {
+      "role": "super_admin",
+      "n": 1
+    }
+  ],
+  "student": {
+    "pages": [
+      {
+        "path": "/dashboard",
+        "views": 5525,
+        "users": 105,
+        "medianSec": 5
+      },
+      {
+        "path": "/dashboard/materials/[id]",
+        "views": 2873,
+        "users": 25,
+        "medianSec": 9
+      },
+      {
+        "path": "/dashboard/subjects/math",
+        "views": 650,
+        "users": 37,
+        "medianSec": 4
+      },
+      {
+        "path": "/dashboard/subjects/business_studies",
+        "views": 642,
+        "users": 32,
+        "medianSec": 3
+      },
+      {
+        "path": "/dashboard/subjects/english",
+        "views": 547,
+        "users": 38,
+        "medianSec": 5
+      },
+      {
+        "path": "/dashboard/subjects/economics",
+        "views": 436,
+        "users": 34,
+        "medianSec": 2
+      },
+      {
+        "path": "/dashboard/subjects/accounting",
+        "views": 420,
+        "users": 29,
+        "medianSec": 3
+      },
+      {
+        "path": "/dashboard/leaderboard",
+        "views": 355,
+        "users": 49,
+        "medianSec": 12
+      },
+      {
+        "path": "/dashboard/classes/[id]",
+        "views": 225,
+        "users": 7,
+        "medianSec": 3
+      },
+      {
+        "path": "/dashboard/classes/[id]/recording",
+        "views": 127,
+        "users": 6,
+        "medianSec": 14
+      },
+      {
+        "path": "/dashboard/subjects/analytical",
+        "views": 98,
+        "users": 28,
+        "medianSec": 3
+      },
+      {
+        "path": "/dashboard/assignments/[id]",
+        "views": 75,
+        "users": 10,
+        "medianSec": 4
+      },
+      {
+        "path": "/dashboard/classes",
+        "views": 44,
+        "users": 12,
+        "medianSec": 6
+      },
+      {
+        "path": "/dashboard/progress",
+        "views": 36,
+        "users": 19,
+        "medianSec": 32
+      },
+      {
+        "path": "/dashboard/attendance",
+        "views": 34,
+        "users": 16,
+        "medianSec": 3
+      },
+      {
+        "path": "/dashboard/book",
+        "views": 16,
+        "users": 11,
+        "medianSec": 3
+      }
+    ],
+    "allModules": [
+      {
+        "module": "site",
+        "views": 25648,
+        "users": 152
+      },
+      {
+        "module": "vocab",
+        "views": 19534,
+        "users": 132
+      },
+      {
+        "module": "lms",
+        "views": 12103,
+        "users": 106
+      },
+      {
+        "module": "accounting",
+        "views": 602,
+        "users": 25
+      },
+      {
+        "module": "auth",
+        "views": 46,
+        "users": 26
+      }
+    ],
+    "features": [
+      {
+        "name": "performance_metric",
+        "n": 22746,
+        "users": 118
+      },
+      {
+        "name": "learning_session_started",
+        "n": 4513,
+        "users": 62
+      },
+      {
+        "name": "learning_session_completed",
+        "n": 3536,
+        "users": 50
+      },
+      {
+        "name": "material_opened",
+        "n": 2939,
+        "users": 61
+      },
+      {
+        "name": "flashcard_start",
+        "n": 2822,
+        "users": 51
+      },
+      {
+        "name": "quiz_start",
+        "n": 1826,
+        "users": 53
+      },
+      {
+        "name": "review_completed",
+        "n": 930,
+        "users": 41
+      },
+      {
+        "name": "practice_start",
+        "n": 760,
+        "users": 48
+      },
+      {
+        "name": "material_drawing_added",
+        "n": 576,
+        "users": 15
+      },
+      {
+        "name": "lx_step",
+        "n": 235,
+        "users": 36
+      },
+      {
+        "name": "mock_solutions_open",
+        "n": 164,
+        "users": 31
+      },
+      {
+        "name": "flashcard_flip_diag",
+        "n": 146,
+        "users": 26
+      },
+      {
+        "name": "recommendation_started",
+        "n": 111,
+        "users": 40
+      },
+      {
+        "name": "onboarding_started",
+        "n": 96,
+        "users": 67
+      },
+      {
+        "name": "client_error",
+        "n": 90,
+        "users": 20
+      },
+      {
+        "name": "session_restored",
+        "n": 75,
+        "users": 17
+      },
+      {
+        "name": "unhandled_rejection",
+        "n": 61,
+        "users": 12
+      },
+      {
+        "name": "game_start",
+        "n": 41,
+        "users": 12
+      },
+      {
+        "name": "game_complete",
+        "n": 32,
+        "users": 10
+      },
+      {
+        "name": "material_load_failed",
+        "n": 23,
+        "users": 12
+      },
+      {
+        "name": "material_downloaded",
+        "n": 14,
+        "users": 2
+      },
+      {
+        "name": "assignment_submitted",
+        "n": 13,
+        "users": 7
+      },
+      {
+        "name": "access_request_submit",
+        "n": 7,
+        "users": 2
+      },
+      {
+        "name": "free_signup_submit",
+        "n": 5,
+        "users": 5
+      },
+      {
+        "name": "registration_submit",
+        "n": 4,
+        "users": 3
+      },
+      {
+        "name": "material_retry",
+        "n": 4,
+        "users": 1
+      },
+      {
+        "name": "signin_submit",
+        "n": 2,
+        "users": 2
+      },
+      {
+        "name": "upgrade_interest_submit",
+        "n": 1,
+        "users": 1
+      }
+    ],
+    "afterDashboard": [
+      {
+        "step": "/dashboard -> /mocks",
+        "n": 590
+      },
+      {
+        "step": "/dashboard -> /sprint",
+        "n": 582
+      },
+      {
+        "step": "/dashboard/materials/[id] -> /dashboard",
+        "n": 489
+      },
+      {
+        "step": "/dashboard/subjects/math -> /dashboard/materials/[id]",
+        "n": 463
+      },
+      {
+        "step": "/dashboard/subjects/business_studies -> /dashboard/materials/[id]",
+        "n": 444
+      },
+      {
+        "step": "/dashboard -> /dashboard/subjects/math",
+        "n": 360
+      },
+      {
+        "step": "/dashboard -> /dashboard/subjects/business_studies",
+        "n": 357
+      },
+      {
+        "step": "/dashboard -> /dashboard/subjects/english",
+        "n": 323
+      },
+      {
+        "step": "/dashboard -> /dashboard/leaderboard",
+        "n": 322
+      },
+      {
+        "step": "/dashboard/subjects/english -> /dashboard/materials/[id]",
+        "n": 298
+      },
+      {
+        "step": "/dashboard/subjects/economics -> /dashboard/materials/[id]",
+        "n": 285
+      },
+      {
+        "step": "/dashboard -> /dashboard/subjects/accounting",
+        "n": 281
+      },
+      {
+        "step": "/dashboard/subjects/accounting -> /dashboard/materials/[id]",
+        "n": 276
+      },
+      {
+        "step": "/dashboard -> /essays",
+        "n": 257
+      },
+      {
+        "step": "/dashboard/leaderboard -> /dashboard",
+        "n": 253
+      },
+      {
+        "step": "/dashboard -> /dashboard/subjects/economics",
+        "n": 249
+      },
+      {
+        "step": "/dashboard/materials/[id] -> /dashboard/subjects/math",
+        "n": 247
+      },
+      {
+        "step": "/dashboard/materials/[id] -> /dashboard/materials/[id]",
+        "n": 206
+      },
+      {
+        "step": "/dashboard -> /redline",
+        "n": 204
+      },
+      {
+        "step": "/dashboard/materials/[id] -> /dashboard/subjects/business_studies",
+        "n": 199
+      },
+      {
+        "step": "/dashboard -> /tests",
+        "n": 158
+      },
+      {
+        "step": "/dashboard -> /dashboard/classes/[id]",
+        "n": 150
+      },
+      {
+        "step": "/dashboard/materials/[id] -> /dashboard/subjects/economics",
+        "n": 140
+      },
+      {
+        "step": "/dashboard/materials/[id] -> /dashboard/subjects/english",
+        "n": 139
+      },
+      {
+        "step": "/dashboard -> /vocab/home",
+        "n": 135
+      },
+      {
+        "step": "/dashboard/subjects/business_studies -> /dashboard",
+        "n": 123
+      },
+      {
+        "step": "/dashboard -> /",
+        "n": 105
+      },
+      {
+        "step": "/dashboard/classes/[id] -> /dashboard/classes/[id]/recording",
+        "n": 103
+      },
+      {
+        "step": "/dashboard/materials/[id] -> /dashboard/subjects/accounting",
+        "n": 100
+      },
+      {
+        "step": "/dashboard -> /dashboard",
+        "n": 94
+      },
+      {
+        "step": "/dashboard/subjects/economics -> /dashboard",
+        "n": 90
+      },
+      {
+        "step": "/dashboard/classes/[id] -> /dashboard",
+        "n": 90
+      },
+      {
+        "step": "/dashboard/subjects/math -> /dashboard",
+        "n": 86
+      },
+      {
+        "step": "/dashboard/subjects/english -> /dashboard",
+        "n": 86
+      },
+      {
+        "step": "/dashboard -> /marathon",
+        "n": 79
+      },
+      {
+        "step": "/dashboard/subjects/accounting -> /dashboard",
+        "n": 74
+      },
+      {
+        "step": "/dashboard -> /dashboard/subjects/analytical",
+        "n": 66
+      },
+      {
+        "step": "/dashboard -> /settings",
+        "n": 57
+      },
+      {
+        "step": "/dashboard -> /games/mental-math",
+        "n": 49
+      },
+      {
+        "step": "/dashboard -> /printdesk",
+        "n": 42
+      }
+    ],
+    "devices": [
+      {
+        "device": "desktop",
+        "n": 1819
+      },
+      {
+        "device": "mobile",
+        "n": 596
+      },
+      {
+        "device": "tablet",
+        "n": 282
+      }
+    ],
+    "hourDhaka": [
+      {
+        "h": 0,
+        "n": 586
+      },
+      {
+        "h": 1,
+        "n": 455
+      },
+      {
+        "h": 2,
+        "n": 316
+      },
+      {
+        "h": 3,
+        "n": 356
+      },
+      {
+        "h": 4,
+        "n": 177
+      },
+      {
+        "h": 5,
+        "n": 115
+      },
+      {
+        "h": 6,
+        "n": 78
+      },
+      {
+        "h": 7,
+        "n": 144
+      },
+      {
+        "h": 8,
+        "n": 225
+      },
+      {
+        "h": 9,
+        "n": 229
+      },
+      {
+        "h": 10,
+        "n": 446
+      },
+      {
+        "h": 11,
+        "n": 590
+      },
+      {
+        "h": 12,
+        "n": 704
+      },
+      {
+        "h": 13,
+        "n": 681
+      },
+      {
+        "h": 14,
+        "n": 865
+      },
+      {
+        "h": 15,
+        "n": 692
+      },
+      {
+        "h": 16,
+        "n": 876
+      },
+      {
+        "h": 17,
+        "n": 557
+      },
+      {
+        "h": 18,
+        "n": 611
+      },
+      {
+        "h": 19,
+        "n": 545
+      },
+      {
+        "h": 20,
+        "n": 608
+      },
+      {
+        "h": 21,
+        "n": 788
+      },
+      {
+        "h": 22,
+        "n": 820
+      },
+      {
+        "h": 23,
+        "n": 639
+      }
+    ],
+    "daysActivePerUser": [
+      {
+        "days": 1,
+        "users": 34
+      },
+      {
+        "days": 2,
+        "users": 12
+      },
+      {
+        "days": 3,
+        "users": 1
+      },
+      {
+        "days": 4,
+        "users": 2
+      },
+      {
+        "days": 5,
+        "users": 2
+      },
+      {
+        "days": 7,
+        "users": 2
+      },
+      {
+        "days": 8,
+        "users": 3
+      },
+      {
+        "days": 10,
+        "users": 1
+      },
+      {
+        "days": 11,
+        "users": 1
+      },
+      {
+        "days": 12,
+        "users": 1
+      },
+      {
+        "days": 14,
+        "users": 2
+      },
+      {
+        "days": 15,
+        "users": 3
+      },
+      {
+        "days": 16,
+        "users": 2
+      },
+      {
+        "days": 17,
+        "users": 1
+      },
+      {
+        "days": 19,
+        "users": 3
+      },
+      {
+        "days": 21,
+        "users": 2
+      },
+      {
+        "days": 23,
+        "users": 1
+      },
+      {
+        "days": 25,
+        "users": 2
+      },
+      {
+        "days": 26,
+        "users": 2
+      },
+      {
+        "days": 27,
+        "users": 2
+      },
+      {
+        "days": 28,
+        "users": 2
+      },
+      {
+        "days": 29,
+        "users": 2
+      },
+      {
+        "days": 30,
+        "users": 2
+      },
+      {
+        "days": 32,
+        "users": 2
+      },
+      {
+        "days": 33,
+        "users": 1
+      },
+      {
+        "days": 35,
+        "users": 1
+      },
+      {
+        "days": 36,
+        "users": 1
+      },
+      {
+        "days": 37,
+        "users": 1
+      },
+      {
+        "days": 39,
+        "users": 1
+      },
+      {
+        "days": 41,
+        "users": 1
+      },
+      {
+        "days": 42,
+        "users": 1
+      },
+      {
+        "days": 44,
+        "users": 2
+      },
+      {
+        "days": 45,
+        "users": 1
+      },
+      {
+        "days": 46,
+        "users": 1
+      },
+      {
+        "days": 47,
+        "users": 1
+      },
+      {
+        "days": 48,
+        "users": 1
+      },
+      {
+        "days": 50,
+        "users": 2
+      },
+      {
+        "days": 53,
+        "users": 1
+      },
+      {
+        "days": 55,
+        "users": 1
+      },
+      {
+        "days": 62,
+        "users": 1
+      },
+      {
+        "days": 80,
+        "users": 1
+      }
+    ]
+  },
+  "behaviour": {
+    "attendanceByStatusMode": [
+      {
+        "status": "absent",
+        "mode": "offline",
+        "n": 6
+      },
+      {
+        "status": "present",
+        "mode": "offline",
+        "n": 72
+      },
+      {
+        "status": "present",
+        "mode": "online",
+        "n": 14
+      }
+    ],
+    "recordingWatch": [
+      {
+        "band": "0-9",
+        "n": 61
+      }
+    ],
+    "assignments": [
+      {
+        "total": 2,
+        "pastDue": 2
+      }
+    ],
+    "submissionsByStatusMode": [
+      {
+        "status": "submitted",
+        "mode": "offline",
+        "n": 7,
+        "late": 0
+      }
+    ],
+    "materialsByType": [
+      {
+        "type": "html",
+        "n": 9
+      },
+      {
+        "type": "pdf",
+        "n": 54
+      }
+    ],
+    "highlightsAndDrawings": [
+      {
+        "highlightUsers": 6,
+        "drawingUsers": 15
+      }
+    ]
+  },
+  "staff": {
+    "pages": [
+      {
+        "path": "/admin/today",
+        "views": 378,
+        "users": 8,
+        "medianSec": 3
+      },
+      {
+        "path": "/admin",
+        "views": 331,
+        "users": 3,
+        "medianSec": 4
+      },
+      {
+        "path": "/admin/tests",
+        "views": 266,
+        "users": 8,
+        "medianSec": 6
+      },
+      {
+        "path": "/admin/classes",
+        "views": 255,
+        "users": 8,
+        "medianSec": 7
+      },
+      {
+        "path": "/admin/essays/[id]/mark",
+        "views": 204,
+        "users": 3,
+        "medianSec": 21
+      },
+      {
+        "path": "/admin/materials",
+        "views": 188,
+        "users": 8,
+        "medianSec": 5
+      },
+      {
+        "path": "/admin/essays/[id]",
+        "views": 186,
+        "users": 4,
+        "medianSec": 12
+      },
+      {
+        "path": "/admin/essays",
+        "views": 139,
+        "users": 7,
+        "medianSec": 6
+      },
+      {
+        "path": "/admin/tests/[id]",
+        "views": 139,
+        "users": 5,
+        "medianSec": 5
+      },
+      {
+        "path": "/admin/tests/[id]/attempts/[id]",
+        "views": 119,
+        "users": 3,
+        "medianSec": 10
+      },
+      {
+        "path": "/admin/sprint",
+        "views": 98,
+        "users": 5,
+        "medianSec": 6
+      },
+      {
+        "path": "/admin/mocks",
+        "views": 96,
+        "users": 7,
+        "medianSec": 2
+      },
+      {
+        "path": "/admin/homework",
+        "views": 88,
+        "users": 5,
+        "medianSec": 4
+      },
+      {
+        "path": "/admin/practice",
+        "views": 67,
+        "users": 5,
+        "medianSec": 2
+      },
+      {
+        "path": "/admin/super",
+        "views": 66,
+        "users": 1,
+        "medianSec": 6
+      },
+      {
+        "path": "/admin/sprint/[id]/live",
+        "views": 63,
+        "users": 5,
+        "medianSec": 10
+      },
+      {
+        "path": "/admin/operational",
+        "views": 60,
+        "users": 3,
+        "medianSec": 4
+      },
+      {
+        "path": "/admin/students",
+        "views": 56,
+        "users": 7,
+        "medianSec": 6
+      },
+      {
+        "path": "/admin/classes/[id]",
+        "views": 52,
+        "users": 2,
+        "medianSec": 7
+      },
+      {
+        "path": "/admin/users",
+        "views": 52,
+        "users": 2,
+        "medianSec": 5
+      },
+      {
+        "path": "/admin/bookings",
+        "views": 50,
+        "users": 4,
+        "medianSec": 2
+      },
+      {
+        "path": "/admin/analytics",
+        "views": 40,
+        "users": 5,
+        "medianSec": 4
+      },
+      {
+        "path": "/admin/printdesk",
+        "views": 30,
+        "users": 4,
+        "medianSec": 3
+      },
+      {
+        "path": "/admin/announcements-feed",
+        "views": 24,
+        "users": 3,
+        "medianSec": 2
+      },
+      {
+        "path": "/admin/registrations",
+        "views": 22,
+        "users": 3,
+        "medianSec": 5
+      },
+      {
+        "path": "/admin/marathon",
+        "views": 20,
+        "users": 4,
+        "medianSec": 4
+      },
+      {
+        "path": "/admin/leaderboard",
+        "views": 19,
+        "users": 2,
+        "medianSec": 8
+      },
+      {
+        "path": "/admin/errors",
+        "views": 18,
+        "users": 3,
+        "medianSec": 5
+      },
+      {
+        "path": "/admin/redline",
+        "views": 18,
+        "users": 4,
+        "medianSec": 20
+      },
+      {
+        "path": "/admin/students/[id]",
+        "views": 15,
+        "users": 2,
+        "medianSec": 5
+      },
+      {
+        "path": "/admin/announcements",
+        "views": 13,
+        "users": 2,
+        "medianSec": 2
+      },
+      {
+        "path": "/admin/avatars",
+        "views": 11,
+        "users": 2,
+        "medianSec": 2
+      },
+      {
+        "path": "/admin/vocab",
+        "views": 11,
+        "users": 2,
+        "medianSec": 3
+      },
+      {
+        "path": "/admin/words",
+        "views": 11,
+        "users": 2,
+        "medianSec": 2
+      },
+      {
+        "path": "/admin/diagnosis-fbs",
+        "views": 10,
+        "users": 3,
+        "medianSec": 3
+      },
+      {
+        "path": "/admin/settings/google",
+        "views": 9,
+        "users": 3,
+        "medianSec": 9
+      },
+      {
+        "path": "/admin/last-word",
+        "views": 7,
+        "users": 2,
+        "medianSec": 21
+      },
+      {
+        "path": "/admin/lexicore-claims",
+        "views": 7,
+        "users": 2,
+        "medianSec": 14
+      },
+      {
+        "path": "/admin/super/lexicore",
+        "views": 7,
+        "users": 1,
+        "medianSec": 27
+      },
+      {
+        "path": "/admin/mocks/reports",
+        "views": 6,
+        "users": 1,
+        "medianSec": 104
+      }
+    ],
+    "byRole": [
+      {
+        "role": "admin",
+        "views": 1316,
+        "users": 2
+      },
+      {
+        "role": "instructor",
+        "views": 1167,
+        "users": 5
+      },
+      {
+        "role": "super_admin",
+        "views": 801,
+        "users": 1
+      }
+    ],
+    "features": [
+      {
+        "name": "performance_metric",
+        "n": 2131,
+        "users": 5
+      },
+      {
+        "name": "class_updated",
+        "n": 64,
+        "users": 8
+      },
+      {
+        "name": "material_uploaded",
+        "n": 53,
+        "users": 5
+      },
+      {
+        "name": "learning_session_started",
+        "n": 29,
+        "users": 2
+      },
+      {
+        "name": "flashcard_start",
+        "n": 26,
+        "users": 2
+      },
+      {
+        "name": "mock_solutions_open",
+        "n": 19,
+        "users": 1
+      },
+      {
+        "name": "material_opened",
+        "n": 18,
+        "users": 3
+      },
+      {
+        "name": "quiz_start",
+        "n": 7,
+        "users": 1
+      },
+      {
+        "name": "material_downloaded",
+        "n": 4,
+        "users": 1
+      },
+      {
+        "name": "flashcard_flip_diag",
+        "n": 2,
+        "users": 1
+      },
+      {
+        "name": "unhandled_rejection",
+        "n": 1,
+        "users": 1
+      },
+      {
+        "name": "signin_submit",
+        "n": 1,
+        "users": 1
+      },
+      {
+        "name": "recommendation_started",
+        "n": 1,
+        "users": 1
+      },
+      {
+        "name": "class_created",
+        "n": 1,
+        "users": 1
+      }
+    ],
+    "afterAdminHome": [
+      {
+        "step": "/admin/essays/[id]/mark -> /admin/essays/[id]",
+        "n": 141
+      },
+      {
+        "step": "/admin/today -> /admin/classes",
+        "n": 125
+      },
+      {
+        "step": "/admin/essays/[id] -> /admin/essays/[id]/mark",
+        "n": 124
+      },
+      {
+        "step": "/admin/tests -> /admin/tests/[id]",
+        "n": 105
+      },
+      {
+        "step": "/admin -> /admin/super",
+        "n": 57
+      },
+      {
+        "step": "/admin/sprint -> /admin/sprint/[id]/live",
+        "n": 56
+      },
+      {
+        "step": "/admin -> /admin/today",
+        "n": 56
+      },
+      {
+        "step": "/admin/classes -> /admin/materials",
+        "n": 53
+      },
+      {
+        "step": "/admin/sprint/[id]/live -> /admin/sprint",
+        "n": 44
+      },
+      {
+        "step": "/admin/essays -> /admin/essays/[id]/mark",
+        "n": 44
+      },
+      {
+        "step": "/admin -> /admin/tests",
+        "n": 42
+      },
+      {
+        "step": "/admin/classes -> /admin/today",
+        "n": 39
+      },
+      {
+        "step": "/admin/today -> /admin/tests",
+        "n": 35
+      },
+      {
+        "step": "/admin/today -> /admin/materials",
+        "n": 35
+      },
+      {
+        "step": "/admin/classes -> /admin/classes/[id]",
+        "n": 35
+      },
+      {
+        "step": "/admin/materials -> /admin/homework",
+        "n": 29
+      },
+      {
+        "step": "/admin -> /admin/operational",
+        "n": 28
+      },
+      {
+        "step": "/admin/tests/[id] -> /admin/tests",
+        "n": 27
+      },
+      {
+        "step": "/admin/essays/[id] -> /admin/essays",
+        "n": 27
+      },
+      {
+        "step": "/admin/essays -> /admin/essays/[id]",
+        "n": 26
+      },
+      {
+        "step": "/admin/practice -> /admin/sprint",
+        "n": 25
+      },
+      {
+        "step": "/admin/materials -> /admin/classes",
+        "n": 22
+      },
+      {
+        "step": "/admin/today -> /admin/mocks",
+        "n": 21
+      },
+      {
+        "step": "/admin/mocks -> /admin/essays",
+        "n": 21
+      },
+      {
+        "step": "/admin/materials -> /admin/tests",
+        "n": 20
+      },
+      {
+        "step": "/admin/homework -> /admin/tests",
+        "n": 18
+      },
+      {
+        "step": "/admin/operational -> /admin/today",
+        "n": 18
+      },
+      {
+        "step": "/admin/classes/[id] -> /admin/classes",
+        "n": 17
+      },
+      {
+        "step": "/admin/homework -> /admin/materials",
+        "n": 16
+      },
+      {
+        "step": "/admin/today -> /admin/essays",
+        "n": 16
+      },
+      {
+        "step": "/admin -> /admin",
+        "n": 16
+      },
+      {
+        "step": "/admin/today -> /admin",
+        "n": 16
+      },
+      {
+        "step": "/admin/today -> /",
+        "n": 15
+      },
+      {
+        "step": "/admin/classes -> /admin/tests",
+        "n": 13
+      },
+      {
+        "step": "/admin -> /admin/users",
+        "n": 13
+      },
+      {
+        "step": "/admin/mocks -> /admin/tests",
+        "n": 13
+      },
+      {
+        "step": "/admin/tests -> /admin/mocks",
+        "n": 13
+      },
+      {
+        "step": "/admin/homework -> /admin/bookings",
+        "n": 13
+      },
+      {
+        "step": "/admin/students -> /admin/users",
+        "n": 13
+      },
+      {
+        "step": "/admin/super -> /admin/tests",
+        "n": 13
+      }
+    ],
+    "devices": [
+      {
+        "device": "desktop",
+        "n": 576
+      },
+      {
+        "device": "mobile",
+        "n": 80
+      },
+      {
+        "device": "tablet",
+        "n": 102
+      }
+    ],
+    "hourDhaka": [
+      {
+        "h": 0,
+        "n": 151
+      },
+      {
+        "h": 1,
+        "n": 62
+      },
+      {
+        "h": 2,
+        "n": 77
+      },
+      {
+        "h": 3,
+        "n": 34
+      },
+      {
+        "h": 4,
+        "n": 59
+      },
+      {
+        "h": 5,
+        "n": 10
+      },
+      {
+        "h": 6,
+        "n": 20
+      },
+      {
+        "h": 7,
+        "n": 12
+      },
+      {
+        "h": 8,
+        "n": 29
+      },
+      {
+        "h": 9,
+        "n": 82
+      },
+      {
+        "h": 10,
+        "n": 105
+      },
+      {
+        "h": 11,
+        "n": 156
+      },
+      {
+        "h": 12,
+        "n": 306
+      },
+      {
+        "h": 13,
+        "n": 128
+      },
+      {
+        "h": 14,
+        "n": 326
+      },
+      {
+        "h": 15,
+        "n": 244
+      },
+      {
+        "h": 16,
+        "n": 264
+      },
+      {
+        "h": 17,
+        "n": 322
+      },
+      {
+        "h": 18,
+        "n": 126
+      },
+      {
+        "h": 19,
+        "n": 193
+      },
+      {
+        "h": 20,
+        "n": 137
+      },
+      {
+        "h": 21,
+        "n": 139
+      },
+      {
+        "h": 22,
+        "n": 174
+      },
+      {
+        "h": 23,
+        "n": 128
+      }
+    ]
+  }
+}
