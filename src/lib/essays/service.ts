@@ -38,6 +38,7 @@ import { resolveAudience, isAudienceProduct } from '@/lib/audience/resolve';
 import { lmsScopeConditions } from '@/lib/lms/access';
 import { parseAnnotations, parseStoredAnnotations, type EssayAnnotation } from './annotations';
 import { canSeeSeries, isEssayAdmin } from './access';
+import type { AnalyticsScript, AnalyticsSeries } from './analytics';
 import { getEssayGate, type EssayGate } from '@/lib/mocks/electives';
 import { isTestStaff } from '@/lib/tests/access';
 import { notifyStudents } from '@/lib/notifications/notify-students';
@@ -1192,78 +1193,51 @@ export async function getSeriesExportBundle(seriesId: number) {
 
 export async function getAnalytics(viewer: UserWithProducts) {
   await sweepAutoPublish();
-  const seriesRows = await db.select().from(essaySeries).orderBy(asc(essaySeries.deadline));
+  const canSeeGraders = isEssayAdmin(viewer);
+  // Practice workbooks (pick-any-one, no deadline) aren't a paper the class sat.
+  const seriesRows = await db.select().from(essaySeries).where(and(eq(essaySeries.isWorkbook, false), eq(essaySeries.status, 'active'))).orderBy(asc(essaySeries.deadline));
   const subs = await db
-    .select({ sub: essaySubmissions, name: users.name, email: users.email })
+    .select({ sub: essaySubmissions, name: users.name })
     .from(essaySubmissions)
     .innerJoin(users, eq(users.id, essaySubmissions.userId));
-  const graderNames = await userNames(subs.map(x => x.sub.gradedBy));
+  const graderNames = canSeeGraders ? await userNames(subs.map(x => x.sub.gradedBy)) : new Map<number, string>();
 
-  const series = await Promise.all(seriesRows.map(async s => {
+  const series = await Promise.all(seriesRows.map(async (s): Promise<AnalyticsSeries | null> => {
     const mine = subs.filter(x => x.sub.seriesId === s.id);
-    const graded = mine.filter(x => x.sub.status === 'graded');
+    if (!mine.length) return null; // nothing to analyse yet
     const essays = parseEssays(s);
-    const perUser = new Map<number, number>();
-    for (const g of graded) perUser.set(g.sub.userId, (perUser.get(g.sub.userId) ?? 0) + (g.sub.total ?? 0));
-    const max = essaysTotal(essays);
-    const audience = isAudienceProduct(s.product)
-      ? await resolveAudience(db, { mode: 'batchProduct', product: s.product, batch: s.batch })
-      : [];
-    const audienceIds = new Set(audience.map(a => a.id));
-    const submittedIds = new Set(mine.map(x => x.sub.userId));
-    const nonSubmitters = audience.filter(a => !submittedIds.has(a.id));
-    const uniqueNon = [...new Map(nonSubmitters.map(a => [a.id, a])).values()];
+    const students = new Map<number, AnalyticsSeries['students'][number]>();
+    for (const { sub, name } of mine) {
+      if (sub.essayIndex > essays.length) continue;
+      const st = students.get(sub.userId) ?? { id: sub.userId, name, scripts: essays.map(() => null) };
+      st.scripts[sub.essayIndex - 1] = {
+        status: sub.status as AnalyticsScript['status'],
+        total: sub.total,
+        graderId: canSeeGraders ? sub.gradedBy : null,
+      };
+      students.set(sub.userId, st);
+    }
+    // Everyone who can open this paper (see canSeeSeries): FBS papers are shared by three products,
+    // and a mock's essays ('mock') follow Mock Access.
+    const audience = (await Promise.all((s.product === 'fbs' ? ['fbs', 'fbs_detailed', 'fbs_mocks'] : [s.product])
+      .map(product => resolveAudience(db, { mode: 'batchProduct', product: product as UserProduct, batch: s.batch })))).flat();
+    const missing = [...new Map(audience.filter(a => !students.has(a.id)).map(a => [a.id, { id: a.id, name: a.name }])).values()];
     return {
       id: s.id,
       title: s.title,
-      essayDate: s.essayDate,
+      programme: s.product.startsWith('fbs') ? 'FBS' : 'IBA',
       deadline: s.deadline.toISOString(),
-      status: s.status,
-      publishedAt: s.publishedAt?.toISOString() ?? null,
-      product: s.product,
-      batch: s.batch,
-      max,
-      audienceSize: audienceIds.size,
-      counts: {
-        submitted: mine.filter(x => x.sub.status === 'submitted').length,
-        graded: graded.length,
-        rejected: mine.filter(x => x.sub.status === 'rejected').length,
-      },
-      stats: computeStats([...perUser.values()], max),
-      essayAverages: statsByEssay(graded.map(g => g.sub), essays).map(e => ({ essayIndex: e.essayIndex, title: e.title, max: e.max, average: e.average })),
-      nonSubmitters: uniqueNon.map(a => ({ id: a.id, name: a.name, email: a.email })).sort((a, b) => a.name.localeCompare(b.name)),
-      graders: isEssayAdmin(viewer)
-        ? [...new Set(graded.map(g => g.sub.gradedBy).filter((v): v is number => v !== null))].map(gid => {
-            // Each script as a fraction of its own essay's max, so essays with different maxima compare fairly.
-            const theirs = graded.filter(g => g.sub.gradedBy === gid).map(g => (g.sub.total ?? 0) / essayMax(essays, g.sub.essayIndex));
-            return {
-              id: gid,
-              name: graderNames.get(gid) ?? '—',
-              count: theirs.length,
-              averagePct: Math.round((theirs.reduce((a, b) => a + b, 0) / theirs.length) * 1000) / 10,
-            };
-          })
-        : null,
+      closed: s.deadline.getTime() < Date.now(),
+      parts: essays.map((e, i) => ({ title: partLabel(e, i), max: e.max, named: !!e.title })),
+      students: [...students.values()],
+      missing: missing.sort((a, b) => a.name.localeCompare(b.name)),
     };
   }));
 
-  // Per-student trend: % of series max, per series.
-  const students = new Map<number, { id: number; name: string; email: string; scores: Record<number, number> }>();
-  for (const s of seriesRows) {
-    const max = essaysTotal(parseEssays(s));
-    const totals = new Map<number, number>();
-    for (const x of subs) {
-      if (x.sub.seriesId !== s.id || x.sub.status !== 'graded') continue;
-      totals.set(x.sub.userId, (totals.get(x.sub.userId) ?? 0) + (x.sub.total ?? 0));
-      if (!students.has(x.sub.userId)) students.set(x.sub.userId, { id: x.sub.userId, name: x.name, email: x.email, scores: {} });
-    }
-    for (const [uid, t] of totals) students.get(uid)!.scores[s.id] = Math.round((t / max) * 1000) / 10;
-  }
-
   return {
-    series,
-    students: [...students.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    canSeeGraders: isEssayAdmin(viewer),
+    series: series.filter((s): s is AnalyticsSeries => s !== null),
+    graders: Object.fromEntries(graderNames) as Record<number, string>,
+    canSeeGraders,
   };
 }
 
