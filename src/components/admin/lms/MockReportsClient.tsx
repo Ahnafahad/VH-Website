@@ -279,11 +279,62 @@ function columnStats(values: number[]) {
   return { mean, sd: Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / (values.length || 1)), n: values.length };
 }
 
-function StudentCell({ row, onOpen }: { row: Row; onOpen: (id: number) => void }) {
+/** Everything about one student at a glance: every mock with its section marks, averages, trend. */
+function StudentCard({ row, summary, at }: { row: Row; summary: ProgressSummary; at: { x: number; y: number } }) {
+  const sat = summary.mocks.flatMap((mock, i) => row.nets[i] === null ? [] : [{ label: shortLabel(mock.title), net: row.nets[i]!, detail: row.detail[i] ?? [] }]);
+  const sections = summary.sections.filter(title => row.sections[title]);
+  const weakest = [...sections].sort((a, b) => row.sections[a].percent - row.sections[b].percent)[0];
+  const width = 560;
+  const left = Math.max(8, Math.min(at.x, window.innerWidth - width - 8));
+  const top = at.y + 300 > window.innerHeight ? Math.max(8, at.y - 300) : at.y;
+  return (
+    <div className="mock-card" role="tooltip" style={{ left, top, width }}>
+      <strong className="mock-card-name">{row.name}</strong>
+      <span className="mock-sid">{row.studentId ?? 'No student ID'} · {sat.length} {sat.length === 1 ? 'mock' : 'mocks'} sat</span>
+      <p className="mock-card-stats">
+        Avg <strong>{number(row.average)}</strong> · Best <strong>{number(row.best)}</strong> · Avg %ile <strong>{Math.round(row.percentile)}</strong>
+        {' '}· Trend <Delta value={row.trend} unit="/mock" /> · Change <Delta value={row.change} />
+      </p>
+      <table>
+        <thead>
+          <tr><th>Mock</th><th>Total</th>{sections.map(title => <th key={title}>{title}</th>)}</tr>
+        </thead>
+        <tbody>
+          {sat.map(mock => (
+            <tr key={mock.label}>
+              <th>{mock.label}</th><td><strong>{number(mock.net)}</strong></td>
+              {sections.map(title => {
+                const cell = mock.detail.find(section => section.title === title);
+                return <td key={title}>{cell ? `${number(cell.score)}/${number(cell.maxScore)}` : '—'}</td>;
+              })}
+            </tr>
+          ))}
+          <tr className="mock-card-avg">
+            <th>Average</th><td>{number(row.average)}</td>
+            {sections.map(title => <td key={title}>{Math.round(row.sections[title].percent)}%</td>)}
+          </tr>
+        </tbody>
+      </table>
+      {weakest && <p className="mock-sid">Weakest section: {weakest} · Click the name for the full report</p>}
+    </div>
+  );
+}
+
+function StudentCell({ row, summary, onOpen }: { row: Row; summary: ProgressSummary; onOpen: (id: number) => void }) {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const show = (target: Element) => {
+    const box = target.getBoundingClientRect();
+    setAt({ x: box.right + 12, y: box.top });
+  };
   return (
     <th scope="row">
-      <button type="button" className="mock-report-link" onClick={() => onOpen(row.id)}>{row.name}</button>
+      <button type="button" className="mock-report-link" onClick={() => onOpen(row.id)}
+        onMouseEnter={event => show(event.currentTarget)} onMouseLeave={() => setAt(null)}
+        onFocus={event => show(event.currentTarget)} onBlur={() => setAt(null)}>
+        {row.name}
+      </button>
       {row.studentId && <span className="mock-sid">{row.studentId}</span>}
+      {at && <StudentCard row={row} summary={summary} at={at} />}
     </th>
   );
 }
@@ -310,7 +361,7 @@ function SectionTable({ summary, rows, onOpen }: { summary: ProgressSummary; row
       <p className="mock-report-meta">
         Each cell: the student&apos;s average % of that section&apos;s marks over the mocks they sat it in, and ▲/▼ points
         since their previous mock. Green = above the class average for that section, red = below. FBS electives not
-        taken show —. Click a section to sort, a name for the full report.
+        taken show —. Hover a name for every mock and section mark; click it for the full report. Click a section to sort.
       </p>
       <div className="mock-report-table">
         <table className="mock-progress mock-sections">
@@ -324,7 +375,7 @@ function SectionTable({ summary, rows, onOpen }: { summary: ProgressSummary; row
           <tbody>
             {sortRows(rows).map(row => (
               <tr key={row.id}>
-                <StudentCell row={row} onOpen={onOpen} />
+                <StudentCell row={row} summary={summary} onOpen={onOpen} />
                 {summary.sections.map((title, i) => {
                   const cell = row.sections[title];
                   if (!cell) return <td key={title} style={{ color: MUTED }}>—</td>;
@@ -383,7 +434,7 @@ function ProgressTable({ summary, rows, onOpen }: {
       </div>
       <p className="mock-report-meta">
         MCQ net (written marks not included). Score cells: green = above that mock&apos;s class average, red = below.
-        Click a column to sort, a name for the full report.
+        Hover a name for everything about that student; click it for the full report. Click a column to sort.
       </p>
       <div className="mock-report-table">
         <table className="mock-progress">
@@ -400,7 +451,7 @@ function ProgressTable({ summary, rows, onOpen }: {
           <tbody>
             {sortRows(rows).map(row => (
               <tr key={row.id}>
-                <StudentCell row={row} onOpen={onOpen} />
+                <StudentCell row={row} summary={summary} onOpen={onOpen} />
                 {row.nets.map((net, i) => net === null
                   ? <td key={i} style={{ color: MUTED }}>—</td>
                   : <td key={i} style={{ background: heat(net, columns[i].mean, columns[i].sd) }}>{number(net)}</td>)}
@@ -542,6 +593,13 @@ const reportCss = `
   .mock-sections td { text-align: left !important; }
   .mock-progress th { white-space: nowrap; }
   .mock-sort { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .mock-card { position: fixed; z-index: 50; background: ${SURFACE}; border: 1px solid ${BORDER}; border-radius: ${R_LG}px;
+    box-shadow: 0 12px 32px rgba(26, 5, 7, .18); padding: 12px 14px; pointer-events: none; text-align: left; font-weight: 400; }
+  .mock-card-name { font-size: 15px; }
+  .mock-card-stats { margin: 6px 0 8px; white-space: normal; }
+  .mock-card table { font-size: 12px; }
+  .mock-card th, .mock-card td { padding: 3px 6px; white-space: nowrap; text-align: left !important; background: none !important; }
+  .mock-card-avg { border-top: 2px solid ${BORDER}; color: ${MUTED}; }
   .mock-sid { display: block; color: ${MUTED}; font-size: 11px; font-weight: 400; }
   .mock-report-link { color: inherit; font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .mock-report-mode { display: inline-block; border-radius: ${R_PILL}px; padding: 1px 7px; text-transform: capitalize; font-weight: 600; }

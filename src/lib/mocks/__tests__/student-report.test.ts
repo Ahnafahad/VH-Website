@@ -154,8 +154,10 @@ describe('buildProgressRows', () => {
     expect(rows).toEqual([
       // Mock 12 is two mocks after 10, so the trend is -5 over 2 = -2.5 per mock.
       { ...one, nets: [40, null, 35], average: 37.5, best: 40, percentile: 100, trend: -2.5, change: -5,
-        sections: { 'General English': { percent: 62.5, change: 25 } } },
-      { ...two, nets: [null, 20, null], average: 20, best: 20, percentile: 100, trend: null, change: null, sections: {} },
+        sections: { 'General English': { percent: 62.5, change: 25 } },
+        detail: [[{ title: 'General English', score: 6, maxScore: 12 }], null, [{ title: 'General English', score: 9, maxScore: 12 }]] },
+      { ...two, nets: [null, 20, null], average: 20, best: 20, percentile: 100, trend: null, change: null, sections: {},
+        detail: [null, [], null] },
     ]);
     const ranked = buildProgressRows([10], [{ ...one, testId: 10, net: 30 }, { ...two, testId: 10, net: 50 }]);
     expect(ranked.map(row => row.percentile)).toEqual([0, 100]);

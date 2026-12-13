@@ -521,9 +521,11 @@ export interface ProgressRow extends ReportStudent {
   change: number | null;
   /** Per section group: average % of the section's marks over the mocks sat, and latest minus previous (points). */
   sections: Record<string, { percent: number; change: number | null }>;
+  /** Per mock (same order as nets): each section sat, grouped title with its marks; null = mock not sat. */
+  detail: (SectionScore[] | null)[];
 }
 
-type SectionScore = { title: string; score: number; maxScore: number };
+export type SectionScore = { title: string; score: number; maxScore: number };
 
 /** One row per student: net on each mock, average, percentile, trend and the change from their previous mock. */
 export function buildProgressRows(
@@ -538,11 +540,12 @@ export function buildProgressRows(
     if (!row) {
       rows.set(student.id, row = {
         ...student, nets: mockIds.map(() => null), average: 0, best: 0, percentile: 0, trend: null, change: null,
-        sections: {}, percentiles: [], bySection: new Map(),
+        sections: {}, detail: mockIds.map(() => null), percentiles: [], bySection: new Map(),
       });
     }
     const index = mockIds.indexOf(testId);
     row.nets[index] = net;
+    row.detail[index] = sections.map(section => ({ ...section, title: sectionGroup(section.title) }));
     for (const section of sections) {
       if (!section.maxScore) continue;
       const key = sectionGroup(section.title);
