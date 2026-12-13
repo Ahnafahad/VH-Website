@@ -507,24 +507,41 @@ export interface ProgressRow extends ReportStudent {
   /** Net per mock, in the order of the mock ids given; null = not sat. */
   nets: (number | null)[];
   average: number;
+  best: number;
+  /** Mean percentile across the mocks sat (100 = top of that mock), so harder mocks do not look like drops. */
+  percentile: number;
+  /** Least-squares marks per mock over the mocks sat; null after only one mock. */
+  trend: number | null;
   /** Latest net minus the net on the previous mock this student sat; null after only one mock. */
   change: number | null;
 }
 
-/** One row per student: net on each mock, their average, and the change from their previous mock. */
+/** One row per student: net on each mock, average, percentile, trend and the change from their previous mock. */
 export function buildProgressRows(
   mockIds: number[], scores: (ReportStudent & { testId: number; net: number })[],
 ): ProgressRow[] {
-  const rows = new Map<number, ProgressRow>();
-  for (const { testId, net, ...student } of scores) {
-    const index = mockIds.indexOf(testId);
-    if (index < 0) continue;
+  const rows = new Map<number, ProgressRow & { percentiles: number[] }>();
+  const known = scores.filter(score => mockIds.includes(score.testId));
+  for (const { testId, net, ...student } of known) {
+    const cohort = known.filter(score => score.testId === testId);
+    const rank = 1 + cohort.filter(score => score.net > net).length;
     let row = rows.get(student.id);
-    if (!row) rows.set(student.id, row = { ...student, nets: mockIds.map(() => null), average: 0, change: null });
-    row.nets[index] = net;
+    if (!row) {
+      rows.set(student.id, row = {
+        ...student, nets: mockIds.map(() => null), average: 0, best: 0, percentile: 0, trend: null, change: null, percentiles: [],
+      });
+    }
+    row.nets[mockIds.indexOf(testId)] = net;
+    row.percentiles.push(cohort.length === 1 ? 100 : 100 * (cohort.length - rank) / (cohort.length - 1));
   }
-  return [...rows.values()].map(row => {
-    const sat = row.nets.filter((net): net is number => net !== null);
-    return { ...row, average: mean(sat), change: sat.length > 1 ? sat[sat.length - 1] - sat[sat.length - 2] : null };
+  return [...rows.values()].map(({ percentiles, ...row }) => {
+    const indices = row.nets.flatMap((net, i) => net === null ? [] : [i]);
+    const sat = indices.map(i => row.nets[i]!);
+    const { mean: average, slope } = trend(sat, indices);
+    return {
+      ...row, average: average!, best: Math.max(...sat), percentile: mean(percentiles),
+      trend: sat.length > 1 ? slope : null,
+      change: sat.length > 1 ? sat[sat.length - 1] - sat[sat.length - 2] : null,
+    };
   });
 }

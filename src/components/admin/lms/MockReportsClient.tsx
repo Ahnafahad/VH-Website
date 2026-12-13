@@ -17,6 +17,8 @@ const number = (value: number | null) => value === null ? '—' : String(Number(
 const percent = (ratio: number | null) => ratio === null ? '—' : `${number(ratio * 100)}%`;
 const compare = (a: number | null, b: number | null) => `${number(a)} / ${number(b)}`;
 const compareRate = (a: number | null, b: number | null) => `${percent(a)} / ${percent(b)}`;
+/** Light tint of RED for decline chips (no shared token for it). */
+const DOWN_BG = '#F6E7E6';
 const thirdLabels = ['First', 'Middle', 'Last'];
 const mockTitle = (mock: MockSummary) => mock.examCode ? `${mock.title} (${mock.examCode})` : mock.title;
 
@@ -205,44 +207,141 @@ function signed(value: number) {
   return `${value > 0 ? '+' : ''}${number(value)}`;
 }
 
-function Change({ value }: { value: number | null }) {
+/** "FBS Pre Mock Test 02" -> "Pre MT 2", "BTH Mock 10" -> "MT 10", "Pre-Mock" -> "Pre MT 1". */
+function shortLabel(title: string) {
+  const n = title.match(/(\d+)\s*$/)?.[1];
+  if (/pre[\s-]*mock/i.test(title)) return `Pre MT ${n ? Number(n) : 1}`;
+  return n && /mock/i.test(title) ? `MT ${Number(n)}` : title;
+}
+
+/** ▲/▼ chip: colour plus arrow and sign, so the direction never rests on colour alone. */
+function Delta({ value, unit = '' }: { value: number | null; unit?: string }) {
   if (value === null) return <span style={{ color: MUTED }}>—</span>;
-  if (value === 0) return <span style={{ color: MUTED }}>= 0</span>;
+  if (Math.abs(value) < 0.005) return <span className="mock-delta" style={{ color: MUTED }}>= 0{unit}</span>;
   const up = value > 0;
   return (
-    <span style={{ color: up ? OK : RED, fontWeight: 600 }}>
-      <span aria-hidden>{up ? '▲' : '▼'}</span> {signed(value)}
+    <span className="mock-delta" style={{ color: up ? OK : RED, background: up ? OK_BG : DOWN_BG }}>
+      <span aria-hidden>{up ? '▲' : '▼'}</span> {signed(value)}{unit}
     </span>
   );
 }
+
+/** Nets over the mocks sat, on one scale shared by every row so a flat line means flat. */
+function Sparkline({ nets, min, max, labels }: { nets: (number | null)[]; min: number; max: number; labels: string[] }) {
+  const w = 84, h = 24, pad = 3;
+  const points = nets.flatMap((net, i) => net === null ? [] : [{
+    x: nets.length === 1 ? w / 2 : pad + i * (w - 2 * pad) / (nets.length - 1),
+    y: max === min ? h / 2 : h - pad - (net - min) / (max - min) * (h - 2 * pad), net, label: labels[i],
+  }]);
+  const last = points[points.length - 1];
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={points.map(p => `${p.label} ${number(p.net)}`).join(', ')}>
+      <title>{points.map(p => `${p.label}: ${number(p.net)}`).join('\n')}</title>
+      {points.length > 1 && <polyline points={points.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke={MUTED} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
+      {last && <circle cx={last.x} cy={last.y} r={3} fill={SLATE} stroke={SURFACE} strokeWidth={1.5} />}
+    </svg>
+  );
+}
+
+/** Background for a score: green above that mock's class average, red below, stronger the further away. */
+function heat(net: number, mean: number, sd: number) {
+  if (!sd) return undefined;
+  const z = Math.max(-2, Math.min(2, (net - mean) / sd));
+  if (Math.abs(z) < 0.25) return undefined;
+  const alpha = (Math.abs(z) / 2 * 0.32).toFixed(2);
+  return z > 0 ? `rgba(47, 107, 79, ${alpha})` : `rgba(118, 15, 19, ${alpha})`;
+}
+
+type SortKey = 'name' | 'average' | 'percentile' | 'trend' | 'change';
+const SORTS: { key: SortKey; label: string; tip: string }[] = [
+  { key: 'average', label: 'Avg', tip: 'Average MCQ net over the mocks sat' },
+  { key: 'percentile', label: 'Avg %ile', tip: 'Average percentile: 100 = top of that mock. Fair across easy and hard mocks' },
+  { key: 'trend', label: 'Trend', tip: 'Marks gained or lost per mock, across every mock sat' },
+  { key: 'change', label: 'Change', tip: 'Latest mock minus the previous mock this student sat' },
+];
 
 function ProgressTable({ summary, rows, onOpen }: {
   summary: ProgressSummary;
   rows: ProgressSummary['rows'];
   onOpen: (id: number) => void;
 }) {
-  const improved = rows.filter(row => (row.change ?? 0) > 0).length;
-  const declined = rows.filter(row => (row.change ?? 0) < 0).length;
+  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'name', desc: false });
+  const labels = summary.mocks.map(mock => shortLabel(mock.title));
+  const all = summary.rows;
+  const columns = summary.mocks.map((_, i) => {
+    const nets = all.flatMap(row => row.nets[i] === null ? [] : [row.nets[i]!]);
+    const mean = nets.reduce((a, b) => a + b, 0) / (nets.length || 1);
+    return { mean, sd: Math.sqrt(nets.reduce((a, b) => a + (b - mean) ** 2, 0) / (nets.length || 1)), n: nets.length };
+  });
+  const everyNet = all.flatMap(row => row.nets.filter((net): net is number => net !== null));
+  const [min, max] = [Math.min(...everyNet), Math.max(...everyNet)];
+  const improved = all.filter(row => (row.change ?? 0) > 0).length;
+  const declined = all.filter(row => (row.change ?? 0) < 0).length;
+  const [latest, previous] = [columns.length - 1, columns.length - 2];
+
+  const value = (row: ProgressSummary['rows'][number]) => sort.key === 'name' ? row.name.toLowerCase() : row[sort.key] ?? -Infinity;
+  const sorted = [...rows].sort((a, b) => {
+    const [x, y] = [value(a), value(b)];
+    const order = x < y ? -1 : x > y ? 1 : 0;
+    return sort.desc ? -order : order;
+  });
+  const header = (key: SortKey, label: string, tip: string) => (
+    <th key={key} scope="col" title={tip} aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
+      <button type="button" className="mock-sort" onClick={() => setSort(current =>
+        ({ key, desc: current.key === key ? !current.desc : key !== 'name' }))}>
+        {label}{sort.key === key ? (sort.desc ? ' ↓' : ' ↑') : ''}
+      </button>
+    </th>
+  );
+
   return (
     <section className="mock-report-panel">
-      <h2>All students</h2>
+      <div className="mock-kpis">
+        <div className="mock-kpi"><span>Students</span><strong>{all.length}</strong></div>
+        <div className="mock-kpi"><span>Improved since last mock</span><strong style={{ color: OK }}>▲ {improved}</strong></div>
+        <div className="mock-kpi"><span>Declined since last mock</span><strong style={{ color: RED }}>▼ {declined}</strong></div>
+        <div className="mock-kpi">
+          <span>Class average, {labels[latest]}</span>
+          <strong>{number(columns[latest]?.mean ?? null)}</strong>
+          {previous >= 0 && <Delta value={columns[latest].mean - columns[previous].mean} />}
+        </div>
+      </div>
       <p className="mock-report-meta">
-        MCQ net per mock (written marks not included). Change = latest mock minus the previous mock that student sat.
-        {' '}{improved} improved · {declined} declined. Click a name for the full report.
+        MCQ net (written marks not included). Score cells: green = above that mock&apos;s class average, red = below.
+        Click a column to sort, a name for the full report.
       </p>
-      <ReportTable
-        caption={`${rows.length} ${rows.length === 1 ? 'student' : 'students'}`}
-        columns={['Student', ...summary.mocks.map(mock => mock.examCode ?? mock.title), 'Average', 'Change']}
-        rows={rows.map(row => [
-          <button key="name" type="button" className="mock-report-link" onClick={() => onOpen(row.id)}>
-            {row.name}{row.studentId ? ` · ${row.studentId}` : ''}
-          </button>,
-          ...row.nets.map(net => net === null ? <span key="none" style={{ color: MUTED }}>—</span> : number(net)),
-          <strong key="average">{number(row.average)}</strong>,
-          <Change key="change" value={row.change} />,
-        ])}
-      />
-      <p className="mock-report-meta">Columns: {summary.mocks.map(mock => `${mock.examCode ?? mock.title} = ${mock.title}`).join(' · ')}</p>
+      <div className="mock-report-table">
+        <table className="mock-progress">
+          <thead>
+            <tr>
+              {header('name', 'Student', 'Sort by name')}
+              {summary.mocks.map((mock, i) => (
+                <th key={mock.id} scope="col" title={`${mock.title} · class average ${number(columns[i].mean)} · ${columns[i].n} sat`}>{labels[i]}</th>
+              ))}
+              <th scope="col" title="Score on every mock sat">Progress</th>
+              {SORTS.map(({ key, label, tip }) => header(key, label, tip))}
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map(row => (
+              <tr key={row.id}>
+                <th scope="row">
+                  <button type="button" className="mock-report-link" onClick={() => onOpen(row.id)}>{row.name}</button>
+                  {row.studentId && <span className="mock-sid">{row.studentId}</span>}
+                </th>
+                {row.nets.map((net, i) => net === null
+                  ? <td key={i} style={{ color: MUTED }}>—</td>
+                  : <td key={i} style={{ background: heat(net, columns[i].mean, columns[i].sd) }}>{number(net)}</td>)}
+                <td><Sparkline nets={row.nets} min={min} max={max} labels={labels} /></td>
+                <td><strong>{number(row.average)}</strong> <span className="mock-sid">best {number(row.best)}</span></td>
+                <td>{number(row.percentile)}</td>
+                <td><Delta value={row.trend} unit="/mock" /></td>
+                <td><Delta value={row.change} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
@@ -348,6 +447,17 @@ const reportCss = `
   .mock-report tbody th { font-weight: 600; }
   .mock-report td { white-space: nowrap; }
   .mock-report-weak { background: ${WARN_BG}; }
+  .mock-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .mock-kpi { border: 1px solid ${BORDER}; border-radius: ${R_LG}px; padding: 10px 12px; background: ${SURFACE_ALT}; display: grid; gap: 2px; }
+  .mock-kpi span { color: ${MUTED}; font-size: 12px; }
+  .mock-kpi strong { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .mock-kpi .mock-delta { justify-self: start; }
+  .mock-delta { display: inline-block; border-radius: ${R_PILL}px; padding: 1px 8px; font-weight: 600; white-space: nowrap; }
+  .mock-progress td { text-align: right; }
+  .mock-progress td:nth-last-child(-n+5) { text-align: left; }
+  .mock-progress th { white-space: nowrap; }
+  .mock-sort { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .mock-sid { display: block; color: ${MUTED}; font-size: 11px; font-weight: 400; }
   .mock-report-link { color: inherit; font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .mock-report-mode { display: inline-block; border-radius: ${R_PILL}px; padding: 1px 7px; text-transform: capitalize; font-weight: 600; }
   .mock-report-offline { color: ${OK}; background: ${OK_BG}; }
