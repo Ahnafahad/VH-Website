@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { CalendarCheck, CalendarDays, Ellipsis, FileText, LogOut, Users } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Ellipsis, FileText, LogOut, Search, Users } from 'lucide-react';
+import AdminJumpPalette from './AdminJumpPalette';
 import AdminProductToggle from './AdminProductToggle';
 import AdminNavRow, { NAV_ROW_CSS } from './AdminNavRow';
 import { useNavBadges } from './useNavBadges';
@@ -37,6 +38,7 @@ export default function AdminMobileHeader({ adminName, adminEmail, role }: Admin
   const badges   = useNavBadges();
   const groups   = useMemo(() => navForRole(role), [role]);
   const [more, setMore] = useState(false);
+  const [search, setSearch] = useState(false);
   const sheetRef = useDialogBehaviour(more, () => setMore(false));
 
   const moreActive = more || (!BOTTOM_TABS.some(t => isTabActive(t, groups, pathname)));
@@ -72,6 +74,12 @@ export default function AdminMobileHeader({ adminName, adminEmail, role }: Admin
         <div style={{ flex: 1, maxWidth: 160, marginLeft: 'auto' }}>
           <AdminProductToggle variant="light" />
         </div>
+        <button
+          onClick={() => { setMore(false); setSearch(true); }} aria-label="Search pages, students, classes"
+          style={{ width: 44, height: 44, margin: '0 -6px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 0, background: 'none', cursor: 'pointer', color: MUTED }}
+        >
+          <Search size={20} aria-hidden />
+        </button>
         <div
           style={{
             width: 32, height: 32, borderRadius: '50%', background: RED, color: SURFACE, fontSize: T_XS, fontWeight: 700,
@@ -83,6 +91,8 @@ export default function AdminMobileHeader({ adminName, adminEmail, role }: Admin
           {getInitials(adminName || 'A')}
         </div>
       </header>
+
+      <AdminJumpPalette groups={groups} open={search} onClose={() => setSearch(false)} />
 
       {more && (
         <>
