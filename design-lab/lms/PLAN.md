@@ -131,3 +131,8 @@ Format: `Step · skill · input · output · done when`. Order = tokens and stru
 - Applied: admin nav regrouped (Today pinned · Teach · Assess · Students · Insights · System, low-traffic items under "More"), "Your queue" on /admin/today, reachability test (every admin page reachable; Reading speed test given an entry).
 - Applied: student masthead time-of-day wire hills (`WireHorizon.tsx`, `horizon-palette.ts`), D-S1 order (Now → jump to → subjects → progress), labelled Attendance/Progress, contrast fix, 1-click recordings.
 - Not done (need data or staff input): page merges from IA §4.3, subject latest-sheet links (props carry counts only), card sort/tree test.
+
+## Update 2026-12-13 (full plan run)
+- Ran with skills: S5, S7–S11, A1–A6, J1–J6 (review files in `design-lab/lms/review/`). IA Process v2 steps 1, 2, 4, 5, 7, 8 in `design-lab/lms/ia/`; steps 3 and 6 need staff (kit: `ia/staff-kit.md`).
+- J5 security: tightened pre-existing loose gates (Word Bank, leaderboard reset, avatar requests, error logs APIs → isAdminRole; admin-only layouts on announcements/avatars/errors/leaderboard/words).
+- Known/open: first shader compile is a ~125–140 ms long task (needs real-device check); 401 session-expiry handling in admin forms; homework badge no longer on the admin phone bar (still in Menu); 17 DB integration tests fail only against the local dummy DB.

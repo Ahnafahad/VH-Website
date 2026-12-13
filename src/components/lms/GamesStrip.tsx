@@ -59,8 +59,12 @@ const BLOCKS: GameBlock[] = [
     icon: BookOpenText,
     stat: (g) =>
       g.vocab
-        ? `${g.vocab.masteredCount}/${g.vocab.totalTracked} words mastered`
+        ? `${g.vocab.totalPoints.toLocaleString('en-US')} pts · ${g.vocab.streakDays}-day streak`
         : 'Start learning →',
+    secondary: (g) =>
+      g.vocab
+        ? `${g.vocab.masteredCount}/${g.vocab.totalTracked} words mastered`
+        : null,
   },
   {
     name: 'Marathon',

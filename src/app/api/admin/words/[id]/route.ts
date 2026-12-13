@@ -9,6 +9,7 @@ import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { eq } from 'drizzle-orm';
 import { authOptions } from '@/lib/auth';
+import { isAdminRole } from '@/lib/auth/roles';
 import { db, vocabWords } from '@/lib/db';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 import { revalidateTag } from 'next/cache';
@@ -16,7 +17,7 @@ import { WORD_BANK_TAG } from '@/lib/vocab/word-bank';
 
 async function requireAdmin(): Promise<void> {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.isAdmin) {
+  if (!isAdminRole(session?.user?.role)) {
     throw new ApiException('Admin access required', 403);
   }
 }

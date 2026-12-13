@@ -15,13 +15,14 @@ import { getServerSession } from 'next-auth/next';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { authOptions } from '@/lib/auth';
+import { isAdminRole } from '@/lib/auth/roles';
 import { db } from '@/lib/db';
 import { users, vocabUserProgress, vocabHallOfFame } from '@/lib/db/schema';
 import { safeApiHandler, ApiException } from '@/lib/api-utils';
 
 async function requireAdmin(): Promise<void> {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.isAdmin) {
+  if (!isAdminRole(session?.user?.role)) {
     throw new ApiException('Admin access required', 403);
   }
 }

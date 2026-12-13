@@ -77,7 +77,7 @@ function Palette({ groups, onClose }: { groups: readonly NavGroup[]; onClose: ()
 
   useEffect(() => {
     setRecents(readRecents());
-    if (recordCache) return;
+    if (recordCache && Date.now() - recordCachedAt < RECORD_TTL_MS) return;
     let alive = true;
     loadRecords().then(r => { if (alive) setRecords(r); });
     return () => { alive = false; };

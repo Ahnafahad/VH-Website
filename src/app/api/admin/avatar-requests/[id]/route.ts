@@ -16,12 +16,12 @@ import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { safeApiHandler, validateAuth, ApiException } from '@/lib/api-utils';
 import { getUserByEmail } from '@/lib/db-access-control';
-import { isStaffRole } from '@/lib/auth/roles';
+import { isAdminRole } from '@/lib/auth/roles';
 
 async function requireStaff(): Promise<void> {
   const auth = await validateAuth();
   const user = await getUserByEmail(auth.email);
-  if (!user || !isStaffRole(user.role)) {
+  if (!user || !isAdminRole(user.role)) {
     throw new ApiException('Staff access required', 403);
   }
 }
