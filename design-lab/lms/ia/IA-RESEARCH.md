@@ -202,3 +202,31 @@ Every link was reached during research on 2026-12-13 through search or fetch; it
 - Abby Covert, [Five lessons from "How to Make Sense of Any Mess" (uxdesign.cc, secondary)](https://uxdesign.cc/5-important-things-i-learned-from-how-to-make-sense-of-any-mess-by-abby-covert-3bf638f87327); Rosenfeld, Morville and Arango, [Information Architecture, 4th ed.](https://intertwingled.org/the-polar-bear-book/).
 
 Unverified or secondhand: the "80 % is good" benchmark comes from tool vendors (Optimal Workshop via Eleken, Koji), not from NN/g. The "30-50 testers" advice is also from vendor guides. NN/g's own page gives no number.
+
+## 6. v2 — merged with a second agent's review (2026-12-13)
+
+The second review agrees on the core (OOUX/ORCA, Top Tasks, card sort + tree test, command palette, role-aware homes). What it adds, and what we take:
+
+| Their point | Verdict | How it changes our plan |
+|---|---|---|
+| **OOUX/ORCA as the backbone**, other methods support it | **Take** | ORCA moves from "naming pass" to step 1: the sidebar is built from objects (Class, Material, Homework, Test/Mock, Attempt, Essay, Student, Enrolment, Booking, Announcement, Word). Top Tasks then decides which objects and actions are primary. |
+| **Dan Brown's 8 IA principles** (Brown 2010, ASIS&T Bulletin) — esp. *growth*, *front doors*, *multiple classification*, *focused navigation* | **Take** | New acceptance rules: (1) a new feature must fit an existing object or become an action/tab on it — no new sidebar item without a governance check; (2) every object page works as a front door (deep links from search, notifications, the queue); (3) one item may be reachable from two places (e.g. a student's essays from the Student page *and* Essay marking). |
+| **Object pages** (e.g. a student's attendance, results, essays, enrolment on one profile) | **Take** | `/admin/students/[id]` becomes the Student object page; Users + Student control merge into it. Removes "leave module, search again" trips. |
+| **Workflow workspaces** (a Mock as Setup → Conduct → Grade → Results → Analysis) | **Take, for Mocks/Tests and Classes** | Mock/Test page gets a stage bar with counts (submitted, graded, remaining) and one "Continue grading" action. Class page: Before (sheet, homework) → During (attendance, live) → After (recording, wrap-up). Matches the usage loops (Tests → test 105, essay mark ↔ detail 265). |
+| **6-layer placement** (global · local · contextual nav · contextual actions · advanced · system config) | **Take** | The 44-row table gets a "layer" column. Rule of thumb: export, bulk, templates = *actions*, never sidebar items. |
+| **Navigation decision tree + governance doc** | **Take** | Deliverable added: a one-page "Where does a new feature go?" tree that future sessions (and developers) follow. This is what stops the pile-up from coming back. |
+| **Task analysis / user story mapping** | **Take, light** | We already have the real sequences from the usage transitions; we add 3 short sit-alongs (instructor, admin, super admin) to fill the "why". |
+| **Study SAP Fiori (object pages, worklists, role spaces) and IBM Carbon (UI shell)** | **Take as references** | Principles only, no copying. Fiori's *worklist* = our queue home. |
+| **11-phase process**, 2–3 alternative IAs, interactive prototype | **Trim** | Too heavy for 13 staff. We keep 8 steps; produce 2 alternatives (object-first vs job-first) for the tree test; prototype = clickable HTML in `design-lab/`, not a full build. |
+| Example domains (**Finance, payments, dues**), the usage chart | **Do not use** | Illustrative/hypothetical, not our product. Finance is a single super-admin page here; our numbers are in `usage/INSIGHTS.md`. |
+| "Initial instruction for Claude Code" | **Missing** | The pasted text ends before the instruction. |
+
+**Process v2 (8 steps, ~3 weeks of light staff time)**
+1. **Audit** — inventory of every admin page, tab, action, route and the role that can use it (code-derived). → `ia/inventory.md`
+2. **ORCA** — objects, relationships, calls to action, attributes; object map. → `ia/orca.md`
+3. **Top Tasks** — usage frequency (have it) + 13-staff importance vote (5 min). → priority matrix
+4. **Workflows** — the 5 busiest real sequences from usage transitions + 3 sit-alongs. → workflow maps
+5. **Two candidate structures** (object-first, job-first) with the 6-layer placement for all 44. → placement matrix
+6. **Card sort (open, 15 min) → tree test both candidates vs today's menu (10 min)**. Pass: ≥80 % overall, no top-5 task < 70 %.
+7. **Clickable HTML prototype** of the winner (sidebar + Student object page + Mock workspace + queue home).
+8. **Governance** — "Where does a new feature go?" decision tree, then build in small PRs with redirects for every old URL.
