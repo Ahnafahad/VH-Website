@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LMS · Wire hills that follow the time of day</title>
+<style>
+@font-face{font-family:Fraunces;src:url(../../../src/app/fonts/fraunces.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Geist;src:url(../../../src/app/fonts/geist.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:JBM;src:url(../../../src/app/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{background:#0B0203;color:#FAF5EF;font-family:Geist,system-ui,sans-serif;padding:36px 32px 60px}
+h1{font-family:Fraunces,serif;font-weight:500;font-size:28px}
+h2{font-family:Fraunces,serif;font-style:italic;font-weight:400;color:#D4B094;font-size:19px;margin:34px 0 12px;display:flex;gap:12px;align-items:baseline}
+h2 small{font-family:JBM,monospace;font-style:normal;font-size:11px;color:rgba(250,245,239,.55)}
+p.l{color:rgba(250,245,239,.64);font-size:13.5px;margin:6px 0 18px;max-width:105ch;line-height:1.55}
+.ctl{display:flex;gap:14px;align-items:center;margin:4px 0 12px;font-family:JBM,monospace;font-size:12px;color:rgba(250,245,239,.7)}
+.ctl input{width:420px;accent-color:#D4B094}
+.ctl button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(212,176,148,.4);background:transparent;color:#D4B094;font:inherit;cursor:pointer}
+.hero{position:relative;width:1240px;height:270px;border-radius:14px;overflow:hidden;outline:1px solid rgba(212,176,148,.25)}
+.hero.ph{width:390px;height:210px;border-radius:24px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .fade{position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(to top,rgba(26,5,7,.96) 20%,rgba(26,5,7,.5) 62%,rgba(26,5,7,0))}
+.hero .in{position:absolute;inset:auto 40px 24px 40px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.hero.ph .in{inset:auto 18px 14px 18px}
+.meta{font-family:JBM,monospace;font-size:11px;color:rgba(250,245,239,.6)}
+.greet{font-family:Fraunces,serif;font-size:44px;letter-spacing:-.02em;line-height:1;font-weight:500}
+.hero.ph .greet{font-size:28px}
+.cont{background:rgba(26,5,7,.82);border:1px solid rgba(212,176,148,.28);border-radius:14px;padding:14px 16px;display:flex;gap:16px;align-items:center}
+.cont .k{font-size:11px;color:#D4B094;letter-spacing:.06em;text-transform:uppercase}
+.cont .t{font-family:Fraunces,serif;font-size:19px;margin:2px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#760F13;font-weight:600;font-size:14px}
+.row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.note{font-size:12.5px;color:rgba(250,245,239,.62);max-width:105ch;line-height:1.5;margin-top:8px}
+</style>
+<script type="importmap">{"imports":{"three":"../../../node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<h1>Wire hills · they follow the time of day</h1>
+<p class="l">Same data as before: seven hills, one per day; height = work done that day; today's hill is lit (W5). The sky follows the student's clock in Dhaka: <b>dawn</b> (warm low sun, last stars), <b>day</b> (sun high, warm haze), <b>dusk</b> (amber, sun sinking right), <b>night</b> (moon, stars that twinkle slowly). Students study most at 14–16 h and 21–23 h, so night and afternoon matter most. The palette stays inside the brand: no blue daytime sky, cream text always readable. Lines are now drawn in a shader: crisp at any size, brighter on the crests, fading into haze. The old version used raw WebGL wireframe, which made the jagged triangles.</p>
+
+<h2>Live <small>drag the clock or press play (one day in 24 s)</small></h2>
+<div class="ctl"><span id="hl">--:--</span><input id="hr" type="range" min="0" max="24" step="0.05"><button id="play">Play a day</button><button id="now">Now (Dhaka)</button></div>
+<div class="hero" id="live"></div>
+
+<h2>Four moments <small>still frames at the real desktop size</small></h2>
+<div id="stills" style="display:flex;flex-direction:column;gap:18px"></div>
+
+<h2>Phone <small>night and afternoon</small></h2>
+<div class="row" id="phones"></div>
+<p class="note">Motion: hills grow from flat in 0.9 s when the page opens; the sky moves with the real clock (so it changes over minutes, not seconds); stars twinkle on a 4–7 s cycle. Reduced motion: one still frame, no twinkle. Slow devices, data saver or no WebGL: a still image of the current phase (four tiny images, one per phase).</p>
+
+<script type="module">
+import * as THREE from 'three';
+const DONE=[2,1,2,2,0,0,0], TODAY=3;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- time-of-day palette (hour → colours), interpolated ---- */
+const C=h=>new THREE.Color(h);
+const KEYS=[ // hour, sky top, horizon, line, sun/moon glow, stars, haze
+ {h:0,  top:C('#060206'),hor:C('#22080e'),line:C('#cdb29b'),glow:C('#7d6a7a'),stars:1,  haze:.35},
+ {h:4.5,top:C('#08030a'),hor:C('#2a0b12'),line:C('#cdb29b'),glow:C('#7d6a7a'),stars:.9, haze:.35},
+ {h:6,  top:C('#1a0710'),hor:C('#8a3a2c'),line:C('#e9c9ac'),glow:C('#f0a46a'),stars:.25,haze:.55},
+ {h:8,  top:C('#2a0c12'),hor:C('#9a5340'),line:C('#f1dcc6'),glow:C('#f6d2a8'),stars:0,  haze:.6},
+ {h:13, top:C('#33111a'),hor:C('#a5614a'),line:C('#f5e4d2'),glow:C('#fbe6c8'),stars:0,  haze:.65},
+ {h:16.5,top:C('#2a0c12'),hor:C('#a24a2e'),line:C('#f0d2b4'),glow:C('#f7b072'),stars:0, haze:.6},
+ {h:18.3,top:C('#16060c'),hor:C('#6e2626'),line:C('#e2bea2'),glow:C('#e47f55'),stars:.3,haze:.5},
+ {h:20, top:C('#09030a'),hor:C('#2a0b12'),line:C('#cdb29b'),glow:C('#7d6a7a'),stars:.85,haze:.38},
+ {h:24, top:C('#060206'),hor:C('#22080e'),line:C('#cdb29b'),glow:C('#7d6a7a'),stars:1,  haze:.35},
+];
+function phaseAt(h){let i=0;while(KEYS[i+1].h<h)i++;const a=KEYS[i],b=KEYS[i+1],t=(h-a.h)/(b.h-a.h);
+  const L=k=>a[k].clone().lerp(b[k],t),N=k=>a[k]+(b[k]-a[k])*t;
+  // sun: 5.5h → 18.5h across the sky; moon: the rest of the night
+  const day=h>=5.5&&h<=18.5, s=day?(h-5.5)/13:((h<5.5?h+24:h)-18.5)/11;
+  return {top:L('top'),hor:L('hor'),line:L('line'),glow:L('glow'),stars:N('stars'),haze:N('haze'),
+    body:day?'sun':'moon', bx:-.85+s*1.7, by:Math.sin(s*Math.PI)};}
+const greeting=h=>h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night';
+
+/* ---- sky shader: gradient + sun/moon + glow + procedural stars ---- */
+const skyFrag=`precision highp float;varying vec2 vUv;uniform vec3 uTop,uHor,uGlow;uniform vec2 uBody,uRes;uniform float uMoon,uStars,uTime,uHz;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 p=vUv;float asp=uRes.x/uRes.y;
+ float g=smoothstep(uHz-.02,1.,p.y);vec3 col=mix(uHor,uTop,pow(g,.7));
+ vec2 d=(p-uBody)*vec2(asp,1.);float r=length(d);
+ col+=uGlow*(.55*exp(-r*r*9.)+.25*exp(-r*2.2))*(uMoon>.5?.45:1.);
+ float R=uMoon>.5?.05:.06;float disc=1.-smoothstep(R-.004,R+.004,r);
+ if(uMoon>.5){float cut=1.-smoothstep(R-.004,R+.004,length(d-vec2(.024,.012)));disc*=1.-cut*.92;}
+ col=mix(col,vec3(.98,.92,.84),disc);
+ vec2 sp=p*vec2(asp,1.)*90.;vec2 c=floor(sp);float h=hash(c);
+ if(h>.965&&p.y>uHz+.04){vec2 f=fract(sp)-.5-vec2(hash(c+1.3)-.5,hash(c+2.7)-.5)*.6;float tw=.55+.45*sin(uTime*(.9+h*1.6)+h*40.);
+  col+=vec3(1.,.93,.86)*(1.-smoothstep(.0,.09+.05*hash(c+5.),length(f)))*uStars*tw*smoothstep(uHz,uHz+.25,p.y);}
+ gl_FragColor=vec4(col,1.);}`;
+
+/* ---- terrain shader: anti-aliased grid, crest light, today lit, haze ---- */
+const terVert=`varying vec3 vW;varying float vH;varying vec3 vN;uniform float uK;
+void main(){vec3 p=position;p.y*=uK;vH=p.y;vN=normal;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const terFrag=`precision highp float;varying vec3 vW;varying float vH;varying vec3 vN;uniform vec3 uLine,uHor,uFill;uniform float uToday,uHaze,uK;uniform vec2 uSun;
+float gridLine(vec2 q,float w){vec2 g=abs(fract(q-.5)-.5)/(fwidth(q)*w);return 1.-min(min(g.x,g.y),1.);}
+void main(){vec2 q=vW.xz*vec2(1.5,1.5);
+ float l=gridLine(q,1.15);float l2=gridLine(q*.25,1.6)*.6;           // fine grid + faint major grid
+ float crest=smoothstep(.0,1.4,vH/max(uK,.001));
+ float jf=(vW.x+7.2)/2.4;float lit=max(exp(-pow(jf-uToday,2.)/.2),.28+.32*(1.-smoothstep(uToday-.5,uToday+.5,jf)));
+ float ndl=clamp(dot(normalize(vN),normalize(vec3(uSun.x*2.,1.2,1.))),0.,1.);
+ vec3 col=uFill*(.45+.5*ndl)+uLine*max(l*(.3+.7*crest),l2*.4)*lit*(.7+.3*ndl);
+ float dist=length(vW-cameraPosition);float fog=smoothstep(12.,48.,dist)+smoothstep(6.,16.,dist)*uHaze*.25;
+ col=mix(col,uHor,clamp(fog,0.,1.));
+ gl_FragColor=vec4(col,1.);}`;
+
+function heights(geo){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);let h=0;
+  DONE.forEach((d,j)=>{h+=d*.95*Math.exp(-((x+7.2-j*2.4)**2)/1.1-((z+6)**2)/7)});
+  h+=.08*Math.sin(x*.45+z*.6)+.05*Math.sin(x*1.3-z*.9);                // gentle ground swell
+  p.setY(i,h)}geo.computeVertexNormals();}
+
+function makeHero(el,{hour,live=false}){
+  const w=el.clientWidth,h=el.clientHeight,DPR=Math.min(devicePixelRatio,1.5);
+  const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.max(DPR,2));r.setSize(w,h);r.autoClear=false;
+  el.prepend(r.domElement);
+  const fade=document.createElement('div');fade.className='fade';r.domElement.after(fade);
+  const HZ=.52;
+  const skyU={uTop:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uGlow:{value:new THREE.Color()},uBody:{value:new THREE.Vector2()},uRes:{value:new THREE.Vector2(w,h)},uMoon:{value:0},uStars:{value:0},uTime:{value:0},uHz:{value:.5}};
+  const sky=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:skyU,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:skyFrag,depthTest:false,depthWrite:false}));
+  const skyScene=new THREE.Scene();skyScene.add(sky);const skyCam=new THREE.Camera();
+  const geo=new THREE.PlaneGeometry(130,60,700,330);geo.rotateX(-Math.PI/2);geo.translate(0,0,-22);heights(geo);
+  const terU={uLine:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uFill:{value:new THREE.Color('#1a0507')},uToday:{value:TODAY},uHaze:{value:.5},uK:{value:live&&!reduce?0:1},uSun:{value:new THREE.Vector2()}};
+  const ter=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:terU,vertexShader:terVert,fragmentShader:terFrag,extensions:{derivatives:true}}));
+  const scene=new THREE.Scene();scene.add(ter);
+  const cam=new THREE.PerspectiveCamera(30,w/h,.1,80);cam.position.set(0,1.15,10);cam.lookAt(0,1.55,-6);const hzv=new THREE.Vector3(0,0,-2000).project(cam);skyU.uHz.value=(hzv.y+1)/2;
+  const greet=el.querySelector('.greet'),meta=el.querySelector('.meta');
+  function apply(hr){const ph=phaseAt(hr);
+    skyU.uTop.value.copy(ph.top);skyU.uHor.value.copy(ph.hor);skyU.uGlow.value.copy(ph.glow);skyU.uMoon.value=ph.body==='moon'?1:0;skyU.uStars.value=ph.stars;
+    skyU.uBody.value.set(.5+ph.bx*.42,skyU.uHz.value+.04+ph.by*(.94-skyU.uHz.value));
+    terU.uLine.value.copy(ph.line);terU.uHor.value.copy(ph.hor);terU.uHaze.value=ph.haze;terU.uSun.value.set(ph.bx,ph.by);
+    if(greet)greet.textContent=greeting(hr)+', Tahmid.';
+    if(meta){const hh=Math.floor(hr)%24,mm=Math.floor((hr%1)*60);meta.textContent=`Wed 16 Dec · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} Dhaka · 7 of 14 done this week`;}}
+  let hourNow=hour;apply(hourNow);
+  const t0=performance.now();
+  function frame(){const t=(performance.now()-t0)/1000;terU.uK.value=(reduce||!live)?1:Math.min(1,1-Math.pow(1-Math.min(t/.9,1),3));skyU.uTime.value=reduce?0:t;
+    r.clear();r.render(skyScene,skyCam);r.render(scene,cam);}
+  frame();
+  return {set(hr){hourNow=hr;apply(hr);frame();},frame};
+}
+
+function heroHTML(phone){return `<div class="in"><div><div class="meta"></div><div class="greet"></div></div>${phone?'':'<div class="cont"><div><div class="k">Continue reading</div><div class="t">Business Studies · L7 Market Structures</div><div class="meta" style="font-size:11px">page 4 of 11</div></div><span class="btn">Continue</span></div>'}</div>`}
+
+/* live */
+const liveEl=document.getElementById('live');liveEl.innerHTML=heroHTML(false);
+const dhakaNow=()=>{const d=new Date(Date.now()+6*3600e3);return d.getUTCHours()+d.getUTCMinutes()/60};
+const hr=document.getElementById('hr'),hl=document.getElementById('hl');
+let cur=dhakaNow();const live=makeHero(liveEl,{hour:cur,live:true});
+const show=v=>{cur=v;hr.value=v;const hh=Math.floor(v)%24,mm=Math.floor((v%1)*60);hl.textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;live.set(v)};
+show(cur);hr.oninput=e=>{playing=false;show(+e.target.value)};
+let playing=false;document.getElementById('play').onclick=()=>{playing=!playing};document.getElementById('now').onclick=()=>{playing=false;show(dhakaNow())};
+let last=performance.now();(function loop(now){const dt=(now-last)/1000;last=now;if(playing){show((cur+dt)%24)}else live.frame();if(!reduce)requestAnimationFrame(loop)})(last);
+
+/* stills */
+const stills=document.getElementById('stills');
+for(const [hour,label] of [[6.1,'Dawn · 06:06'],[13,'Day · 13:00'],[17.6,'Dusk · 17:36'],[22.5,'Night · 22:30']]){
+  const wrap=document.createElement('div');wrap.innerHTML=`<div class="meta" style="margin-bottom:6px;color:#D4B094">${label}</div>`;
+  const el=document.createElement('div');el.className='hero';el.innerHTML=heroHTML(false);wrap.append(el);stills.append(wrap);makeHero(el,{hour});}
+const phones=document.getElementById('phones');
+for(const hour of [22.5,15]){const el=document.createElement('div');el.className='hero ph';el.innerHTML=heroHTML(true);phones.append(el);makeHero(el,{hour});}
+</script>
+</body>
+</html>
