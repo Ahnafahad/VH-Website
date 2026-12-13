@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS admin menu prototype: Menu A vs Menu B</title>
+<style>
+:root{
+  /* hex values copied from src/components/admin/lms/tokens.ts */
+  --red:#760F13; --slate:#1A0507; --border:#E1D4CB; --muted:#8A6250; --bg:#FAF5EF;
+  --border-field:#9E8371; --red-hover:#9A1B20; --red-dark:#5A0B0F; --ink-soft:#3D1A10;
+  --surface:#FFFFFF; --surface-alt:#F5EDE3; --beige:#D4B094;
+  --ok:#2F6B4F; --ok-bg:#EAF2ED; --warn:#8A5A1A; --warn-bg:#FAF0E2; --info:#2A5A8A; --info-bg:#EAF0F6;
+  --surface-shell:#FBF8F4;
+  /* dark warm surfaces derived from SLATE */
+  --d0:#1A0507; --d1:#241012; --d2:#2E1A17; --d3:#3A2420; --line:#4A302A;
+  --text:#FAF5EF; --text-dim:#D4B094; --text-mute:#B79B88;
+  --r-sm:6px; --r-md:8px; --r-lg:10px; --r-xl:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--d0);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--beige);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
+.top{display:flex;gap:16px;align-items:center;padding:10px 16px;background:var(--d1);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font:600 16px Georgia,serif;color:var(--beige);margin-right:8px}
+.seg{display:inline-flex;border:1px solid var(--border-field);border-radius:var(--r-md);overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;background:transparent;border:0;color:var(--text-dim)}
+.seg button[aria-pressed=true]{background:var(--red);color:var(--text)}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1px solid var(--border-field);background:var(--d2)}
+.btn:hover{background:var(--d3)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+.banner{background:var(--warn-bg);color:#3b2406;padding:10px 16px;display:none;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--warn)}
+.banner.on{display:flex}
+.banner .task{font-weight:600;flex:1;min-width:260px}
+.banner .btn{background:#fff;color:var(--slate);border-color:var(--warn)}
+.banner .btn.primary{background:var(--red);color:#fff}
+.main{display:grid;grid-template-columns:272px 1fr;min-height:0}
+nav.side{background:var(--d1);border-right:1px solid var(--line);overflow:auto;padding:12px 8px}
+.grp{margin:14px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute)}
+.item{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-md);background:transparent;text-align:left;color:var(--text)}
+.item:hover{background:var(--d2)}
+.item[aria-current=page]{background:var(--red);color:#fff}
+.item .tag{margin-left:auto;font-size:11px;color:var(--text-mute)}
+.item[aria-current=page] .tag{color:#f0d9cc}
+.more{width:100%;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--text-dim);text-align:left;border-radius:var(--r-md)}
+.more:hover{background:var(--d2)}
+.tucked{margin-left:10px;border-left:1px solid var(--line);padding-left:4px}
+section.page{overflow:auto;padding:24px 32px 48px}
+h1{font:600 26px Georgia,serif;margin:0 0 4px}
+.route{font:12px ui-monospace,Menlo,monospace;color:var(--text-dim);background:var(--d2);padding:3px 8px;border-radius:var(--r-sm);display:inline-block}
+.card{background:var(--d2);border:1px solid var(--line);border-radius:var(--r-xl);padding:16px;margin-top:16px}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--beige)}
+.muted{color:var(--text-mute)}
+.tabs{display:flex;gap:4px;margin-top:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 14px;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--text-dim)}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--beige)}
+.tabs .su{font-size:10px;margin-left:6px;background:var(--red-dark);padding:1px 6px;border-radius:999px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{text-align:left;padding:0 12px;min-height:44px;height:44px;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-mute)}
+tr.row button{background:none;border:0;color:var(--beige);text-decoration:underline;min-height:44px;padding:0}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid var(--border-field)}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.chip.info{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.stages{display:flex;gap:0;margin:16px 0;flex-wrap:wrap}
+.stages button{flex:1;min-width:120px;min-height:44px;background:var(--d2);border:1px solid var(--line);color:var(--text-dim)}
+.stages button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.stages button.done{color:var(--ok-bg)}
+.filters{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.filters button{min-height:44px;padding:0 14px;border-radius:999px;background:var(--d2);border:1px solid var(--border-field)}
+.filters button[aria-pressed=true]{background:var(--beige);color:var(--slate);border-color:var(--beige)}
+.res{width:100%;border-collapse:collapse}
+.bar{height:10px;background:var(--d0);border-radius:999px;overflow:hidden;min-width:120px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar i.lo{background:var(--red-hover)}
+textarea{width:100%;min-height:120px;background:var(--d0);color:var(--text);border:1px solid var(--border-field);border-radius:var(--r-md);padding:8px;font:12px ui-monospace,monospace}
+.crumbs{margin-bottom:8px}
+@media (max-width:760px){.main{grid-template-columns:1fr}nav.side{max-height:40vh}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand">VH Admin · menu prototype</span>
+    <div class="seg" role="group" aria-label="Menu candidate">
+      <button id="btnA" aria-pressed="true">Menu A (job-first)</button>
+      <button id="btnB" aria-pressed="false">Menu B (object-first)</button>
+    </div>
+    <span class="spacer"></span>
+    <span class="muted" id="modeLabel">Explore mode</span>
+    <button class="btn primary" id="startTest">Start test</button>
+    <button class="btn" id="showResults" hidden>View results</button>
+  </header>
+  <div class="banner" id="banner" role="region" aria-label="Tree test">
+    <span class="muted" id="prog" style="color:#3b2406"></span>
+    <span class="task" id="taskText"></span>
+    <span id="picked" style="font-size:13px"></span>
+    <button class="btn primary" id="submitAns" disabled>This is where I would go</button>
+    <button class="btn" id="giveUp">Give up</button>
+    <button class="btn" id="abort">Stop test</button>
+  </div>
+  <div class="main">
+    <nav class="side" id="side" aria-label="Admin menu"></nav>
+    <section class="page" id="page" tabindex="-1"></section>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ---------- Menu definitions ----------
+// item: [id, label, route, tucked]
+const I=(id,label,route,tucked)=>({id,label,route,tucked:!!tucked});
+const MENUS={
+ A:{name:'Menu A (job-first)',groups:[
+  {name:'Today',pinned:true,items:[I('today','Today','/admin/today'),I('overview','Overview','/admin'),I('cc','Command Center','/admin/super')]},
+  {name:'Teach',items:[I('classes','Classes','/admin/classes'),I('bookings','Bookings','/admin/bookings'),I('printdesk','PrintDesk','/admin/printdesk'),I('materials','Materials','/admin/materials'),I('homework','Homework','/admin/homework'),I('feed','Feed','/admin/announcements-feed'),I('announce','Announcements','/admin/announcements'),I('words','Word Bank','/admin/words',1)]},
+  {name:'Assess',items:[I('essays','Essay marking','/admin/essays'),I('tests','Tests & marks','/admin/tests'),I('mocks','Mocks','/admin/mocks'),I('practice','Practice & diagnosis','/admin/practice'),I('rst','Reading speed test','/admin/reading-speed-test',1)]},
+  {name:'Students',items:[I('students','Students','/admin/students'),I('users','Users','/admin/users'),I('enrol','Enrolments','/admin/registrations'),I('claims','LexiCore claims','/admin/lexicore-claims',1),I('lb','Leaderboard','/admin/leaderboard',1),I('avatars','Avatars','/admin/avatars',1)]},
+  {name:'Insights',items:[I('stats','Statistics','/admin/analytics')]},
+  {name:'System',items:[I('settings','Settings','/admin/settings/google'),I('operational','Operational','/admin/operational'),I('finance','Finance','/admin/super/finance'),
+    I('errors','Errors','/admin/errors',1),I('s-staff','Staff manager','/admin/super/staff',1),I('s-perm','Permissions','/admin/super/permissions',1),I('s-stud','Student control','/admin/super/students',1),I('s-tests','Tests & grading','/admin/super/tests',1),I('s-sw','Feature switches','/admin/super/switches',1),I('s-appr','Approvals & danger','/admin/super/approvals',1),I('s-bc','Broadcast','/admin/super/broadcast',1),I('s-lex','LexiCore analytics','/admin/super/lexicore',1),I('s-ops','Operations','/admin/super/ops',1),I('s-int','Data integrity','/admin/super/integrity',1),I('s-sql','SQL console','/admin/super/sql',1),I('s-audit','Audit log','/admin/super/audit',1),I('s-sec','Security','/admin/super/security',1)]}
+ ]},
+ B:{name:'Menu B (object-first)',groups:[
+  {name:'Today',pinned:true,items:[I('today','Queue','/admin/today'),I('cc','Command Center','/admin/super'),I('overview','Classic overview','/admin',1)]},
+  {name:'Classes',items:[I('classes','Classes','/admin/classes',0,),I('bookings','Bookings','/admin/bookings'),I('printdesk','PrintDesk','/admin/printdesk',1)]},
+  {name:'Students',items:[I('students','Students','/admin/students'),I('enrol','Enrolments','/admin/registrations',1),I('claims','LexiCore claims','/admin/lexicore-claims',1),I('lb','Leaderboard','/admin/leaderboard',1),I('avatars','Avatars','/admin/avatars',1)]},
+  {name:'Tests',items:[I('tests','Tests & mocks','/admin/tests (+ /admin/mocks)'),I('essays','Essay marking','/admin/essays'),I('practice','Practice & diagnosis','/admin/practice',1),I('rst','Reading speed test','/admin/reading-speed-test',1)]},
+  {name:'Content',items:[I('materials','Materials','/admin/materials'),I('homework','Homework','/admin/homework'),I('words','Word Bank','/admin/words',1),I('feed','Feed & announcements','/admin/announcements-feed',1)]},
+  {name:'Insights',items:[I('stats','Statistics','/admin/analytics')]},
+  {name:'System',items:[I('settings','Settings','/admin/settings/google'),I('operational','Operational','/admin/operational',1),I('errors','Errors','/admin/errors',1),
+    I('sys-staff','Staff & access','/admin/super/staff, /permissions',1),I('sys-audit','Audit & security','/admin/super/audit, /security',1),I('sys-data','Data tools','/admin/super/integrity, /sql',1),I('sys-sw','Switches & approvals','/admin/super/switches, /approvals',1),I('sys-fin','Finance','/admin/super/finance',1),I('sys-ops','Operations','/admin/super/ops',1)]}
+ ]}
+};
+// Contextual tabs for B placeholder pages (candidates.md, column "Becomes contextual")
+const B_TABS={
+ today:['Queue','Overview numbers'],
+ classes:['Attendance','Upload sheet','Homework for this class'],
+ students:['Progress','Account','Controls (super)','Attempts','Essays','Attendance'],
+ tests:['All','Mock filter','Test page: Grading (super)'],
+ feed:['Feed','Announcements','Broadcast (super)'],
+ stats:['Statistics','LexiCore analytics','Games','LexiCore (super)'],
+ cc:[]
+};
+
+// ---------- Tree test tasks (staff-kit.md section c), re-mapped to the candidate menus ----------
+// ok = correct item ids, alt = also accepted. Ids are shared by both menus; the menu decides where they sit.
+const TASKS=[
+ {t:'You have 12 essays from this week to mark. Where do you go to mark them?',A:{ok:['essays'],alt:[]},B:{ok:['essays'],alt:[]}},
+ {t:'You have a lecture sheet for this afternoon\'s class. Where do you go to put it online for that class?',A:{ok:['materials'],alt:['today','classes']},B:{ok:['materials'],alt:['today','classes']}},
+ {t:'The class has just started. Where do you go to mark who is present?',A:{ok:['today'],alt:['classes']},B:{ok:['today'],alt:['classes']}},
+ {t:'Last week\'s test is finished. Where do you go to see how each student did?',A:{ok:['tests'],alt:[]},B:{ok:['tests'],alt:[]}},
+ {t:'A mock exam is marked. Where do you go to show the results to students?',A:{ok:['mocks'],alt:['tests']},B:{ok:['tests'],alt:[]}},
+ {t:'A student asked for an extra session. Where do you go to answer?',A:{ok:['bookings'],alt:[]},B:{ok:['bookings'],alt:[]}},
+ {t:'A parent asks how one student is doing. Where do you go to see that student\'s results and attendance?',A:{ok:['students'],alt:[]},B:{ok:['students'],alt:[]}},
+ {t:'You want to run a Sprint round in class. Where do you go?',A:{ok:['practice'],alt:[]},B:{ok:['practice'],alt:[]}},
+ {t:'A new student has paid and wants to join. Where do you go to approve the enrolment and add them to a batch?',A:{ok:['enrol'],alt:[]},B:{ok:['enrol'],alt:[]}},
+ {t:'You need to send an email to everyone in one batch. Where do you go?',A:{ok:['announce'],alt:['feed']},B:{ok:['feed'],alt:[]}}
+];
+
+// ---------- State ----------
+const st={menu:'A',cur:'today',more:{},tab:{},studentOpen:false,testsFilter:'all',mockOpen:false,stage:2,
+  test:{on:false,i:0,clicks:[],sel:null},runs:{A:[],B:[]}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const menu=()=>MENUS[st.menu];
+function findItem(id,m=st.menu){for(const g of MENUS[m].groups)for(const it of g.items)if(it.id===id)return {it,g};return null}
+function labelPath(id,m){const f=findItem(id,m);return f?f.g.name+' > '+f.it.label:'(none)'}
+
+// ---------- Sidebar ----------
+function renderSide(){
+  const side=$('#side');let h='';
+  menu().groups.forEach((g,gi)=>{
+    const prim=g.items.filter(i=>!i.tucked),tuck=g.items.filter(i=>i.tucked);
+    const key=st.menu+gi,open=!!st.more[key];
+    h+=`<div class="grp" role="presentation">${esc(g.name)}${g.pinned?' · pinned':''}</div>`;
+    prim.forEach(i=>h+=itemBtn(i));
+    if(tuck.length){
+      h+=`<button class="more" data-more="${key}" aria-expanded="${open}" aria-controls="t${key}">${open?'▾':'▸'} More (${tuck.length})</button>`;
+      if(open)h+=`<div class="tucked" id="t${key}">`+tuck.map(itemBtn).join('')+`</div>`;
+    }
+  });
+  side.innerHTML=h;
+}
+function itemBtn(i){return `<button class="item" data-id="${i.id}" ${st.cur===i.id?'aria-current="page"':''}>${esc(i.label)}</button>`}
+
+// ---------- Pages ----------
+function renderPage(){
+  const p=$('#page');
+  if(st.test.on){
+    const f=st.test.sel&&findItem(st.test.sel);
+    p.innerHTML=`<h1>Tree test</h1><p class="muted">No pages here. Click a menu name, then press "This is where I would go".</p>`+
+      (f?`<div class="card"><h2>You picked</h2>${esc(f.g.name)} &gt; ${esc(f.it.label)}</div>`:'');
+    return;
+  }
+  const f=findItem(st.cur);if(!f){p.innerHTML='';return}
+  const id=f.it.id;
+  if(st.menu==='B'){
+    if(id==='students')return studentsB(p,f);
+    if(id==='tests')return testsB(p,f);
+    if(id==='today')return todayPage(p,f,true);
+  } else if(id==='today')return todayPage(p,f,false);
+  placeholder(p,f);
+}
+function head(f,extra){return `<div class="crumbs muted">${esc(f.g.name)} &gt; ${esc(f.it.label)}</div><h1>${esc(f.it.label)}</h1><span class="route">${esc(f.it.route)}</span>${extra||''}`}
+function placeholder(p,f){
+  let tabs='';
+  if(st.menu==='B'&&B_TABS[f.it.id]&&B_TABS[f.it.id].length){
+    const k='ph'+f.it.id,t=st.tab[k]||0;
+    tabs=tabsHtml(k,B_TABS[f.it.id],t)+`<div class="card"><h2>${esc(B_TABS[f.it.id][t])}</h2><p class="muted">Placeholder for this contextual tab. Not built.</p></div>`;
+  } else tabs=`<div class="card"><h2>Placeholder page</h2><p class="muted">This page keeps its URL. Child pages (detail, marking, live, reports) are reached from here.</p></div>`;
+  p.innerHTML=head(f,'')+tabs;
+}
+function tabsHtml(k,names,sel){
+  return `<div class="tabs" role="tablist">`+names.map((n,i)=>{
+    const su=/\(super\)/.test(n);
+    return `<button role="tab" aria-selected="${i===sel}" data-tabkey="${k}" data-tab="${i}">${esc(n.replace(' (super)',''))}${su?'<span class="su">super</span>':''}</button>`}).join('')+`</div>`;
+}
+function todayPage(p,f,isB){
+  const rows=[['Mark 12 essays','Essay marking',`${isB?'Tests':'Assess'} > Essay marking`,'warn'],['Class today 16:00 (IBA Batch 7)','Take attendance','Class cockpit','info'],['2 booking requests','Answer','Bookings','info'],['1 enrolment waiting','Approve','Enrolments','warn'],['Mock 3: grading 41 of 60','Continue grading','Mock workspace','info']];
+  p.innerHTML=head(f)+`<div class="card"><h2>Your queue</h2><table><tr><th>Item</th><th>Action</th><th>Opens</th></tr>`+
+   rows.map(r=>`<tr><td>${esc(r[0])}</td><td><span class="chip ${r[3]}">${esc(r[1])}</span></td><td class="muted">${esc(r[2])}</td></tr>`).join('')+`</table></div>`+
+   `<div class="card"><h2>Overview numbers</h2><p class="muted">${isB?'Shown below the queue (contextual).':'Overview lives in the pinned Overview item for admins.'} 142 active students · 9 classes this week · 3 errors.</p></div>`;
+}
+const STUDENTS=[['Rafi Ahmed','IBA Batch 7','92%'],['Nusrat Jahan','IBA Batch 7','88%'],['Tanvir Hasan','BUP Batch 2','71%']];
+function studentsB(p,f){
+  if(!st.studentOpen){
+    p.innerHTML=head(f)+`<div class="card"><h2>All students (one list)</h2><table><tr><th>Name</th><th>Batch</th><th>Attendance</th></tr>`+
+     STUDENTS.map((s,i)=>`<tr class="row"><td><button data-student="${i}">${esc(s[0])}</button></td><td>${esc(s[1])}</td><td>${s[2]}</td></tr>`).join('')+`</table></div>`;
+    return;
+  }
+  const s=STUDENTS[st.studentOpen-1],names=B_TABS.students,t=st.tab.stu||0;
+  const body=[
+   `<p>Scores trend up over the last 4 tests. Attendance ${s[2]}. Last test: 74/100.</p>`,
+   `<p>Email, role, enrolment status, batch. (Was /admin/users.)</p>`,
+   `<p>Reset password, change batch, freeze account. Super admin only. (Was /admin/super/students.)</p>`,
+   `<p>Test and mock attempts with scores.</p>`,`<p>Essays submitted and marks.</p>`,`<p>Per class: present, absent, late.</p>`][t];
+  p.innerHTML=head(f).replace('</h1>','</h1>')+`<div class="card"><button class="btn" data-student="0">← All students</button> <strong style="margin-left:12px;font-size:18px">${esc(s[0])}</strong> <span class="chip info">${esc(s[1])}</span></div>`+
+   tabsHtml('stu',names,t)+`<div class="card"><h2>${esc(names[t].replace(' (super)',''))}</h2>${body}</div>`;
+}
+const TESTS=[['Weekly test 12','test','Done'],['Mock 3: IBA full','mock','Grading'],['Weekly test 11','test','Done'],['Mock 2: BUP','mock','Results out']];
+function testsB(p,f){
+  if(st.mockOpen){
+    const names=['Setup','Conduct','Grade','Results','Analysis'];
+    p.innerHTML=head(f)+`<div class="card"><button class="btn" data-mockclose="1">← Tests &amp; mocks</button> <strong style="margin-left:12px;font-size:18px">Mock 3: IBA full</strong></div>`+
+     `<div class="stages" role="group" aria-label="Mock stages">`+names.map((n,i)=>`<button data-stage="${i}" aria-pressed="${i===st.stage}" class="${i<st.stage?'done':''}">${i+1}. ${n}</button>`).join('')+`</div>`+
+     `<div class="card"><h2>${names[st.stage]}</h2><p class="muted">${['Questions, sections, timing, who can sit.','Registrations, check-in, live room.','41 of 60 marked. Essays and OMR.','Release to students, reports.','Item analysis, cohort vs past mocks.'][st.stage]}</p>`+
+     (st.stage===2?`<button class="btn primary" data-act="grade">Continue grading</button> <span id="gradeNote" class="muted"></span>`:'')+`</div>`;
+    return;
+  }
+  const rows=TESTS.filter(r=>st.testsFilter==='all'||r[1]===st.testsFilter);
+  p.innerHTML=head(f)+`<div class="filters" role="group" aria-label="Filter"><button data-flt="all" aria-pressed="${st.testsFilter==='all'}">All</button><button data-flt="test" aria-pressed="${st.testsFilter==='test'}">Tests</button><button data-flt="mock" aria-pressed="${st.testsFilter==='mock'}">Mock</button></div>`+
+   `<div class="card"><table><tr><th>Name</th><th>Type</th><th>Status</th></tr>`+rows.map(r=>`<tr class="row"><td>${r[1]==='mock'?`<button data-mock="1">${esc(r[0])}</button>`:esc(r[0])}</td><td><span class="chip ${r[1]==='mock'?'warn':'info'}">${r[1]}</span></td><td>${esc(r[2])}</td></tr>`).join('')+`</table></div>`;
+}
+
+// ---------- Tree test ----------
+function startTest(){
+  st.test={on:true,i:0,clicks:[],sel:null,answers:[]};
+  $('#modeLabel').textContent='Tree test mode';
+  $('#startTest').hidden=true;$('#btnA').disabled=$('#btnB').disabled=true;
+  $('#banner').classList.add('on');
+  st.cur=null;nextTaskUi();renderSide();renderPage();
+}
+function nextTaskUi(){
+  const t=st.test;t.clicks=[];t.sel=null;
+  $('#prog').textContent=`Task ${t.i+1} of ${TASKS.length}`;
+  $('#taskText').textContent='Where would you go to: '+TASKS[t.i].t.replace(/ Where do you go.*$/,'').replace(/\?$/,'')+'?';
+  $('#picked').textContent='';$('#submitAns').disabled=true;
+  renderSide();renderPage();
+}
+function finishTask(gaveUp){
+  const t=st.test,task=TASKS[t.i],spec=task[st.menu];
+  const final=gaveUp?null:t.sel,first=t.clicks[0]||null;
+  const ok=!!final&&spec.ok.includes(final),alt=!!final&&spec.alt.includes(final);
+  t.answers.push({task:t.i+1,menu:st.menu,first_click:first,final,first_click_path:first&&labelPath(first,st.menu),final_path:final&&labelPath(final,st.menu),correct:ok,accepted_alternate:alt,success:ok||alt,direct:!!first&&first===final,gave_up:!!gaveUp,clicks:t.clicks.length,expected:spec.ok.map(x=>labelPath(x,st.menu))});
+  t.i++;
+  if(t.i>=TASKS.length)endTest(true);else nextTaskUi();
+}
+function endTest(complete){
+  const t=st.test;
+  if(complete&&t.answers.length)st.runs[st.menu].push(t.answers);
+  st.test={on:false,i:0,clicks:[],sel:null};
+  $('#banner').classList.remove('on');$('#modeLabel').textContent='Explore mode';
+  $('#startTest').hidden=false;$('#btnA').disabled=$('#btnB').disabled=false;
+  st.cur='today';renderSide();
+  if(complete)showResults();else renderPage();
+}
+function pct(a,b){return b?Math.round(100*a/b):0}
+function showResults(){
+  const p=$('#page');let h='<h1>Tree test results</h1><p class="muted">Nothing is sent anywhere. Results live in this page until you reload it.</p>';
+  ['A','B'].forEach(m=>{
+    const runs=st.runs[m];
+    h+=`<div class="card"><h2>${esc(MENUS[m].name)}: ${runs.length} run${runs.length===1?'':'s'}</h2>`;
+    if(!runs.length){h+='<p class="muted">No run yet.</p></div>';return}
+    let tot=0,succ=0;
+    h+='<table class="res"><tr><th>#</th><th>Task</th><th>Success</th><th></th><th>Direct</th></tr>';
+    TASKS.forEach((t,i)=>{
+      const rs=runs.map(r=>r[i]),s=rs.filter(x=>x.success).length,d=rs.filter(x=>x.success&&x.direct).length;
+      tot+=rs.length;succ+=s;const v=pct(s,rs.length);
+      h+=`<tr><td>${i+1}</td><td>${esc(t.t)}</td><td>${v}%</td><td><div class="bar"><i class="${v<70?'lo':''}" style="width:${v}%"></i></div></td><td>${pct(d,rs.length)}%</td></tr>`;
+    });
+    h+=`</table><p><strong>Overall: ${pct(succ,tot)}%</strong> (${succ}/${tot})</p></div>`;
+  });
+  h+=`<div class="card"><button class="btn primary" id="copyRes">Copy results</button> <span id="copyNote" class="muted"></span><textarea id="resJson" readonly aria-label="Results JSON">${esc(JSON.stringify(resultsJson(),null,2))}</textarea></div>`;
+  p.innerHTML=h;
+  $('#showResults').hidden=false;
+}
+function resultsJson(){
+  const out={generated:new Date().toISOString(),menus:{}};
+  ['A','B'].forEach(m=>{
+    const runs=st.runs[m];let tot=0,succ=0;
+    const perTask=TASKS.map((t,i)=>{const rs=runs.map(r=>r[i]),s=rs.filter(x=>x.success).length;tot+=rs.length;succ+=s;return {task:i+1,text:t.t,success_pct:pct(s,rs.length),n:rs.length}});
+    out.menus[m]={name:MENUS[m].name,runs:runs.length,overall_success_pct:pct(succ,tot),per_task:perTask,answers:runs};
+  });
+  return out;
+}
+
+// ---------- Events ----------
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.more){st.more[b.dataset.more]=!st.more[b.dataset.more];renderSide();const nb=document.querySelector(`[data-more="${b.dataset.more}"]`);nb&&nb.focus();return}
+  if(b.classList.contains('item')){
+    const id=b.dataset.id;
+    if(st.test.on){st.test.clicks.push(id);st.test.sel=id;$('#picked').textContent='Picked: '+labelPath(id,st.menu);$('#submitAns').disabled=false;renderSide();renderPage();focusItem(id);return}
+    st.cur=id;st.studentOpen=false;st.mockOpen=false;renderSide();renderPage();focusItem(id);return}
+  if(b.dataset.tabkey){st.tab[b.dataset.tabkey]=+b.dataset.tab;renderPage();const nb=document.querySelector(`[data-tabkey="${b.dataset.tabkey}"][data-tab="${b.dataset.tab}"]`);nb&&nb.focus();return}
+  if(b.dataset.student!==undefined){st.studentOpen=+b.dataset.student;st.tab.stu=0;renderPage();return}
+  if(b.dataset.flt){st.testsFilter=b.dataset.flt;renderPage();return}
+  if(b.dataset.mock){st.mockOpen=true;st.stage=2;renderPage();return}
+  if(b.dataset.mockclose){st.mockOpen=false;renderPage();return}
+  if(b.dataset.stage){st.stage=+b.dataset.stage;renderPage();return}
+  if(b.dataset.act==='grade'){$('#gradeNote').textContent='Opens the marking queue for the next unmarked script (script 42 of 60).';return}
+  if(b.id==='copyRes'){const txt=$('#resJson').value;const done=()=>$('#copyNote').textContent='Copied.';
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>{$('#resJson').select();document.execCommand('copy');done()});
+    else{$('#resJson').select();document.execCommand('copy');done()}return}
+});
+function focusItem(id){const n=document.querySelector(`.item[data-id="${id}"]`);n&&n.focus()}
+$('#btnA').onclick=()=>setMenu('A');$('#btnB').onclick=()=>setMenu('B');
+function setMenu(m){st.menu=m;st.cur='today';st.studentOpen=false;st.mockOpen=false;
+  $('#btnA').setAttribute('aria-pressed',m==='A');$('#btnB').setAttribute('aria-pressed',m==='B');renderSide();renderPage()}
+$('#startTest').onclick=startTest;
+$('#submitAns').onclick=()=>finishTask(false);
+$('#giveUp').onclick=()=>finishTask(true);
+$('#abort').onclick=()=>endTest(false);
+$('#showResults').onclick=showResults;
+renderSide();renderPage();
+</script>
+</body>
+</html>
