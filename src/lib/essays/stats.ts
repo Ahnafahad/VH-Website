@@ -2,7 +2,7 @@
  * Pure scoring helpers for Essays — no DB, unit-tested.
  */
 
-import type { EssayPrompt } from './prompts';
+import { partLabel, type EssayPrompt } from './prompts';
 import type { EssayHistogramBin, EssaySection, EssayStats } from './types';
 
 export const LOCK_MINUTES = 10;
@@ -79,12 +79,13 @@ export function computeStats(values: number[], max: number): EssayStats {
   };
 }
 
-export type EssayIndexStats = EssayStats & { essayIndex: number; max: number };
+export type EssayIndexStats = EssayStats & { essayIndex: number; title: string; max: number };
 
 /** Stats per essay number, each on that essay's own scale (essays can have different maxima). */
 export function statsByEssay(graded: { essayIndex: number; total: number | null }[], essays: EssayPrompt[]): EssayIndexStats[] {
   return essays.map((e, i) => ({
     essayIndex: i + 1,
+    title: partLabel(e, i),
     max: e.max,
     ...computeStats(graded.filter(g => g.essayIndex === i + 1).map(g => g.total ?? 0), e.max),
   }));

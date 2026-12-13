@@ -143,6 +143,7 @@ export interface MockAdminEntry {
   essaySeriesId: number | null;
   /** Elective-subject Pre-Mock (or titled one): listed under Pre Mocks. */
   isPreMock: boolean;
+  /** The web solution sheet is loaded (mock_solutions). */
   hasSolution: boolean;
   resultsPublishedAt: number | null;
   totalQuestions: number;

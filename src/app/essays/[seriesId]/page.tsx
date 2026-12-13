@@ -11,6 +11,7 @@ import type { EssayHistogramBin, EssayPageDTO, EssaySlotStatus } from '@/lib/ess
 
 interface EssayEntry {
   essayIndex: number;
+  title: string;
   prompt: string;
   hint: string | null;
   max: number;
@@ -166,8 +167,8 @@ function StatsCard({ stats }: { stats: NonNullable<Detail['stats']> }) {
 
 function EssayBlock({ detail, essay, justSubmitted, onSubmitted }: { detail: Detail; essay: EssayEntry; justSubmitted: boolean; onSubmitted: () => void }) {
   const s = detail.series;
-  const label = s.essayCount > 1 ? `Essay ${essay.essayIndex}` : 'your essay';
-  const heading = s.essayCount > 1 ? `Essay ${essay.essayIndex}` : 'Your essay';
+  const label = s.essayCount > 1 ? essay.title : 'your essay';
+  const heading = s.essayCount > 1 ? essay.title : 'Your essay';
   const [pdfBusy, setPdfBusy] = useState<string | null>(null);
 
   const downloadPdf = async () => {
@@ -175,7 +176,7 @@ function EssayBlock({ detail, essay, justSubmitted, onSubmitted }: { detail: Det
     setPdfBusy('Preparing…');
     try {
       const blob = await buildMarkedPdf([{
-        title: s.essayCount > 1 ? `${s.title} — Essay ${essay.essayIndex}` : s.title,
+        title: s.essayCount > 1 ? `${s.title} — ${essay.title}` : s.title,
         studentName: '',
         total: essay.result.total,
         totalMarks: essay.max,

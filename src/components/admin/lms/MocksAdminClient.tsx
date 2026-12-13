@@ -9,7 +9,6 @@ import {
   RED, SLATE, BORDER, MUTED, T_BASE, BG, SURFACE, SURFACE_ALT, OK, OK_BG, WARN, WARN_BG, R_LG, R_MD, R_PILL, SHADOW_SM,
 } from './lms-shared';
 import MockRegistrationsPanel from './MockRegistrationsPanel';
-import { uploadToR2 } from '@/lib/lms/upload-client';
 import type { MockAdminEntry, MockAdminOverview } from '@/lib/mocks/types';
 import RelatedLinks from './RelatedLinks';
 
@@ -109,7 +108,6 @@ function MockCard({ mock, series, reload, toast }: {
   const [batch, setBatch] = useState(mock.mockBatch ?? '');
   const [essaySeriesId, setEssaySeriesId] = useState(mock.essaySeriesId ? String(mock.essaySeriesId) : '');
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [publishAsk, setPublishAsk] = useState<'publish' | 'unpublish' | null>(null);
   const published = mock.resultsPublishedAt != null;
 
@@ -123,18 +121,6 @@ function MockCard({ mock, series, reload, toast }: {
       toast('Saved'); reload();
     } catch (e) { toast(e instanceof Error ? e.message : 'Save failed'); }
     setSaving(false);
-  };
-
-  const uploadSolution = async (file: File | undefined) => {
-    if (!file) return;
-    if (file.type !== 'application/pdf') { toast('Solutions must be a PDF'); return; }
-    setUploading(true);
-    try {
-      const { key } = await uploadToR2({ file, endpoint: `/api/admin/mocks/${mock.id}/solution-upload` });
-      await patch(`/api/admin/mocks/${mock.id}`, { solutionPdfKey: key });
-      toast('Solutions PDF uploaded'); reload();
-    } catch (e) { toast(e instanceof Error ? e.message : 'Upload failed'); }
-    setUploading(false);
   };
 
   const setPublished = async (publish: boolean) => {
@@ -153,7 +139,7 @@ function MockCard({ mock, series, reload, toast }: {
     mock.attempts.scanned > 0 && unscanned > 0 && `${unscanned} submitted entries have no scan`,
     essayPending > 0 && `${essayPending} essays are not marked yet`,
     !mock.essay && 'no essay series linked',
-    !mock.hasSolution && 'no solutions PDF uploaded',
+    !mock.hasSolution && 'no solution page yet',
   ].filter(Boolean) as string[];
 
   return (
@@ -226,11 +212,12 @@ function MockCard({ mock, series, reload, toast }: {
       <OmrImport mock={mock} onDone={reload} toast={toast} />
 
       <div>
-        <p style={sub}>Solutions PDF</p>
-        <p style={{ margin: '0 0 8px', fontSize: 12, color: MUTED }}>Students receive it with the published results.</p>
-        <span style={{ fontSize: 13, color: SLATE, marginRight: 12 }}>{mock.hasSolution ? 'Uploaded — choose a file to replace' : 'Not uploaded'}</span>
-        <input type="file" accept="application/pdf" disabled={uploading} onChange={e => uploadSolution(e.target.files?.[0])} aria-label="Solutions PDF" />
-        {uploading && <span style={{ fontSize: 12, color: MUTED }}> uploading…</span>}
+        <p style={sub}>Solution page</p>
+        <p style={{ margin: 0, fontSize: 13, color: mock.hasSolution ? SLATE : WARN }}>
+          {mock.hasSolution
+            ? <>Page available. <Link href={`/mocks/${mock.slug}/solutions`} style={{ color: RED }}>Open it →</Link></>
+            : 'No page yet'}
+        </p>
       </div>
 
       <div style={{ background: BG, border: `1px solid ${BORDER}`, borderRadius: R_MD, padding: 14 }}>
@@ -247,7 +234,7 @@ function MockCard({ mock, series, reload, toast }: {
         open={publishAsk !== null}
         title={publishAsk === 'publish' ? 'Publish official results?' : 'Hide the results?'}
         message={publishAsk === 'publish'
-          ? 'Students see their final score, rank, missed chances and the solutions PDF, and everyone who sat the mock gets an email with their rank (sent once). Make sure the answer keys and essay marks are in first.'
+          ? 'Students see their final score, rank, missed chances and the solution page, and everyone who sat the mock gets an email with their rank (sent once). Make sure the answer keys and essay marks are in first.'
           : 'Students go back to seeing the provisional view only.'}
         confirmLabel={publishAsk === 'publish' ? 'Publish' : 'Hide'}
         destructive={publishAsk === 'unpublish'}

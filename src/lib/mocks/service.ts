@@ -357,6 +357,7 @@ export async function getMockRanking(test: Test) {
 
 export async function getMockAdminOverview(): Promise<MockAdminOverview> {
   const now = new Date();
+  const withSolutions = await slugsWithSolutions();
   const all = await db.select().from(tests);
   const mockRows = all.filter(t => t.isMock);
   const allSeries = await db.select({ id: essaySeries.id, title: essaySeries.title }).from(essaySeries);
@@ -391,7 +392,7 @@ export async function getMockAdminOverview(): Promise<MockAdminOverview> {
         id: t.id, slug: t.slug, bucket: t.bucket, title: t.title, status: t.status,
         examCode: t.examCode, mockBatch: t.mockBatch, essaySeriesId: t.essaySeriesId,
         isPreMock: isPreMock(t),
-        hasSolution: !!t.solutionPdfKey,
+        hasSolution: withSolutions.has(t.slug),
         resultsPublishedAt: t.resultsPublishedAt?.getTime() ?? null,
         totalQuestions: t.totalQuestions, totalMarks: t.totalMarks,
         windows: windows.filter(w => w.testId === t.id).sort((a, b) => a.opensAt.getTime() - b.opensAt.getTime()).map(w => windowDTO(w, now)),

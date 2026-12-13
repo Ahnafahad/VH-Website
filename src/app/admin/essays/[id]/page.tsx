@@ -11,7 +11,7 @@ import {
 import { ScoreHistogram } from '@/components/essays/EssayCharts';
 import { buildMarkedPdf, downloadBlob, type MarkedScript } from '@/lib/essays/render-client';
 import type { EssayHistogramBin, EssayPageDTO } from '@/lib/essays/types';
-import { essayMax, type EssayPrompt } from '@/lib/essays/prompts';
+import { essayMax, type EssayPrompt, partLabel } from '@/lib/essays/prompts';
 
 interface ScriptRow {
   id: number;
@@ -45,7 +45,7 @@ interface Data {
   scripts: ScriptRow[];
   missing: { userId: number; name: string; email: string; missingEssays: number[] }[];
   audienceSize: number;
-  stats: { count: number; average: number | null; highest: number | null; lowest: number | null; histogram: EssayHistogramBin[]; byEssay: { essayIndex: number; max: number; average: number | null }[] };
+  stats: { count: number; average: number | null; highest: number | null; lowest: number | null; histogram: EssayHistogramBin[]; byEssay: { essayIndex: number; title: string; max: number; average: number | null }[] };
   viewer: { id: number; isAdmin: boolean };
 }
 
@@ -125,7 +125,7 @@ export default function SeriesScriptsPage({ params }: { params: Promise<{ id: st
       const scriptsForPdf: MarkedScript[] = (j.scripts as {
         studentName: string; essayIndex: number; total: number | null; overallFeedback: string; gradedBy: string | null; pages: EssayPageDTO[];
       }[]).map(x => ({
-        title: s.essayCount > 1 ? `${s.title} — Essay ${x.essayIndex}` : s.title,
+        title: s.essayCount > 1 ? `${s.title} — ${partLabel(s.essays[x.essayIndex - 1], x.essayIndex - 1)}` : s.title,
         studentName: x.studentName,
         total: x.total,
         totalMarks: essayMax(s.essays, x.essayIndex),
@@ -208,11 +208,11 @@ export default function SeriesScriptsPage({ params }: { params: Promise<{ id: st
             <ScoreHistogram bins={data.stats.histogram} tone="light" height={180} />
           </div>
           <div style={tile}>
-            <p style={{ margin: '0 0 8px', fontSize: T_SM, fontWeight: 700, color: SLATE }}>Essay averages</p>
+            <p style={{ margin: '0 0 8px', fontSize: T_SM, fontWeight: 700, color: SLATE }}>{s.essays[0]?.title ? 'Section' : 'Essay'} averages</p>
             {data.stats.byEssay.map(sec => (
               <div key={sec.essayIndex} style={{ marginBottom: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: T_SM, color: SLATE }}>
-                  <span>Essay {sec.essayIndex}</span><span>{sec.average ?? '—'} / {sec.max}</span>
+                  <span>{sec.title}</span><span>{sec.average ?? '—'} / {sec.max}</span>
                 </div>
                 <div style={{ height: 6, borderRadius: R_PILL, background: BG, marginTop: 4 }}>
                   <div style={{ width: `${sec.average === null ? 0 : (sec.average / sec.max) * 100}%`, height: '100%', borderRadius: R_PILL, background: RED }} />
@@ -240,7 +240,7 @@ export default function SeriesScriptsPage({ params }: { params: Promise<{ id: st
           <thead style={{ background: SURFACE_ALT }}>
             <tr>
               <th style={th}>Student</th>
-              {s.essayCount > 1 && <th style={th}>Essay</th>}
+              {s.essayCount > 1 && <th style={th}>{s.essays[0]?.title ? 'Section' : 'Essay'}</th>}
               <th style={th}>Status</th>
               <th style={th}>Total</th>
               <th style={th}>Pages</th>
@@ -261,7 +261,7 @@ export default function SeriesScriptsPage({ params }: { params: Promise<{ id: st
                     <div style={{ fontWeight: 600 }}>{row.studentName}</div>
                     <div style={{ fontSize: T_XS, color: MUTED }}>{row.studentId ?? row.studentEmail} · {fmtDhaka(new Date(row.submittedAt).getTime())}{row.attempt > 1 ? ` · attempt ${row.attempt}` : ''}</div>
                   </td>
-                  {s.essayCount > 1 && <td style={td}>{row.essayIndex}</td>}
+                  {s.essayCount > 1 && <td style={td}>{partLabel(s.essays[row.essayIndex - 1], row.essayIndex - 1).replace(/^Essay (?=\d+$)/, '')}</td>}
                   <td style={td}>
                     <span style={{ fontSize: T_XS, fontWeight: 700, padding: '3px 8px', borderRadius: R_PILL, color: fg, background: bg }}>{label}</span>
                     {row.lockedBy && <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: T_XS, color: WARN, marginTop: 4 }}><Lock size={10} aria-hidden /> {row.lockedBy.name}</div>}

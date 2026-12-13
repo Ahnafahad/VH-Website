@@ -357,7 +357,7 @@ export async function listSeriesForStudent(user: UserWithProducts): Promise<Essa
     const slots = essays.map((e, i) => {
       const sub = mine.find(x => x.essayIndex === i + 1);
       const status = slotStatus(sub, s, now);
-      return { essayIndex: i + 1, status, total: status === 'graded' ? sub!.total : null, prompt: e.prompt, hint: e.hint, max: e.max };
+      return { essayIndex: i + 1, title: partLabel(e, i), status, total: status === 'graded' ? sub!.total : null, prompt: e.prompt, hint: e.hint, max: e.max };
     }).filter(x => !gate || gate.allowed.has(x.essayIndex));
     const graded = slots.filter(x => x.status === 'graded');
     return {
@@ -1140,7 +1140,7 @@ export async function exportSeriesCsv(seriesId: number): Promise<{ filename: str
     .orderBy(asc(users.name), asc(essaySubmissions.essayIndex));
   const names = await userNames(rows.map(r => r.sub.gradedBy));
   // One row per student: a mark column per essay, then the series total (sum of graded essays).
-  const header = ['Student', 'Email', 'Student ID', ...essays.map((e, i) => `Essay ${i + 1} (/${e.max})`), `Total (/${essaysTotal(essays)})`, 'Graded by', 'Not graded'];
+  const header = ['Student', 'Email', 'Student ID', ...essays.map((e, i) => `${partLabel(e, i)} (/${e.max})`), `Total (/${essaysTotal(essays)})`, 'Graded by', 'Not graded'];
   const lines = [header.map(csvCell).join(',')];
   const byStudent = new Map<number, typeof rows>();
   for (const r of rows) byStudent.set(r.sub.userId, [...(byStudent.get(r.sub.userId) ?? []), r]);
@@ -1153,7 +1153,7 @@ export async function exportSeriesCsv(seriesId: number): Promise<{ filename: str
       graded.length ? graded.reduce((a, r) => a + (r.sub.total ?? 0), 0) : '',
       [...new Set(graded.map(r => (r.sub.gradedBy ? names.get(r.sub.gradedBy) ?? '' : '')).filter(Boolean))].join('; '),
       mine.filter(r => r.sub.status !== 'graded')
-        .map(r => `Essay ${r.sub.essayIndex}: ${r.sub.status === 'rejected' ? `rejected (${r.sub.rejectReason ?? ''})` : 'not marked yet'}`)
+        .map(r => `${partLabel(essays[r.sub.essayIndex - 1], r.sub.essayIndex - 1)}: ${r.sub.status === 'rejected' ? `rejected (${r.sub.rejectReason ?? ''})` : 'not marked yet'}`)
         .join('; '),
     ].map(csvCell).join(','));
   }
@@ -1230,7 +1230,7 @@ export async function getAnalytics(viewer: UserWithProducts) {
         rejected: mine.filter(x => x.sub.status === 'rejected').length,
       },
       stats: computeStats([...perUser.values()], max),
-      essayAverages: statsByEssay(graded.map(g => g.sub), essays).map(e => ({ essayIndex: e.essayIndex, max: e.max, average: e.average })),
+      essayAverages: statsByEssay(graded.map(g => g.sub), essays).map(e => ({ essayIndex: e.essayIndex, title: e.title, max: e.max, average: e.average })),
       nonSubmitters: uniqueNon.map(a => ({ id: a.id, name: a.name, email: a.email })).sort((a, b) => a.name.localeCompare(b.name)),
       graders: isEssayAdmin(viewer)
         ? [...new Set(graded.map(g => g.sub.gradedBy).filter((v): v is number => v !== null))].map(gid => {
