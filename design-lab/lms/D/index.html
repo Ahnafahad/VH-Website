@@ -89,6 +89,9 @@ body{background:#0B0203;color:#FAF5EF;font-family:var(--sans);padding:40px 32px 
 .ad .search kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-radius:4px;padding:1px 5px}
 .ad .ng{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
 .ad .ni{display:flex;justify-content:space-between;font-size:13.5px;padding:8px;border-radius:6px;color:var(--ink)}
+.ad .ng.fold{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);margin:12px 8px 0}
+.ad .ng.fold span{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.ad .nt{font-size:10px;font-weight:400;color:var(--mute)}
 .ad .ni.on{background:#F5EDE3;color:var(--red);font-weight:600}
 .ad .ni em{font-style:normal;font-family:var(--mono);font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px}
 .ad .main{padding:26px 34px}
@@ -215,7 +218,7 @@ body{background:#0B0203;color:#FAF5EF;font-family:var(--sans);padding:40px 32px 
           <div class="it"><div>9:00 pm · Sprint live<small>online</small></div><span class="pill warn">No sheet</span></div></div>
         <div class="card"><div class="big"><div class="num">7<small>essays to mark · oldest 2 days</small></div><span class="btn">Mark next</span></div></div>
       </div>
-      <div class="bbar"><span class="on">Queue</span><span>Classes</span><span>Students</span><span>Search</span></div>
+      <div class="bbar"><span class="on">Queue</span><span>Classes</span><span>Students</span><span>Content</span><span>Menu</span></div>
     </div>
   </div>
 </div>
@@ -223,15 +226,19 @@ body{background:#0B0203;color:#FAF5EF;font-family:var(--sans);padding:40px 32px 
 <!-- ===================== ADMIN DESKTOP ===================== -->
 <div class="sec">Staff home · <b style="font-style:normal">D-A1</b> "work queue"</div>
 <div class="cap"><span class="id">D-A1</span><span class="why">
-<b>Essay marking = 529 views</b>, the biggest workflow, with a list ↔ mark loop of 265 → a queue card with "Mark next" that opens the oldest unmarked script. <b>Today 378 + Today→Classes 125</b> → today's classes with attendance and sheet status on the home page itself, so staff don't need the hop. <b>Classes→Materials 53, material_uploaded 53</b> → "Upload sheet" sits next to the class that lacks one. <b>Tests→a test 105</b> → new attempts to review, with direct links. Overview counts (used by only 3 people) move to a thin strip at the bottom. Search (Ctrl K) sits at the top of the sidebar.</span></div>
+<b>Essay marking = 529 views</b>, the biggest workflow, with a list ↔ mark loop of 265 → a queue card with "Mark next" that opens the oldest unmarked script. <b>Today 378 + Today→Classes 125</b> → today's classes with attendance and sheet status on the home page itself, so staff don't need the hop. <b>Classes→Materials 53, material_uploaded 53</b> → "Upload sheet" sits next to the class that lacks one. <b>Tests→a test 105</b> → new attempts to review, with direct links. Overview counts (used by only 3 people) move to a thin strip at the bottom. Search (Ctrl K) sits at the top of the sidebar. <b>The menu keeps every page it has today</b> (all 44, grouped the same way); only "Your queue" is added as the new first item.</span></div>
 <div class="frame desk ad">
   <div class="side">
     <div class="logo">VH Admin</div>
     <div class="search">Search anything… <kbd>Ctrl K</kbd></div>
-    <div class="ni on">Your queue</div>
-    <div class="ng">Run</div><div class="ni">Today</div><div class="ni">Classes</div><div class="ni">Bookings</div>
-    <div class="ng">Content</div><div class="ni">Materials</div><div class="ni">Homework</div><div class="ni">Tests & marks</div><div class="ni">Mocks</div><div class="ni">Essay marking <em>7</em></div>
-    <div class="ng">Students</div><div class="ni">Progress</div><div class="ni">Enrolments</div><div class="ni">Leaderboard</div>
+    <div class="ni on">Your queue <span class="nt">new home</span></div>
+    <div class="ni">Overview</div>
+    <div class="ng">Run</div><div class="ni">Today</div><div class="ni">Classes</div><div class="ni">Bookings <em>1</em></div>
+    <div class="ng">Content</div><div class="ni">Materials</div><div class="ni">Homework</div><div class="ni">Tests &amp; marks</div><div class="ni">Mocks</div><div class="ni">Essay marking <em>7</em></div><div class="ni">PrintDesk</div><div class="ni">Feed</div><div class="ni">Word Bank</div>
+    <div class="ng">Students</div><div class="ni">Progress</div><div class="ni">Users</div><div class="ni">Enrolments <em>3</em></div><div class="ni">LexiCore claims</div><div class="ni">Leaderboard</div><div class="ni">Avatars</div>
+    <div class="ng fold">▸ Insights <span>2 · Statistics, Practice &amp; diagnosis</span></div>
+    <div class="ng fold">▸ Admin <span>4 · Operational, Announcements, Errors, Settings</span></div>
+    <div class="ng fold">▸ Super admin <span>15 · super admin only</span></div>
   </div>
   <div class="main">
     <div class="hd"><div><div class="meta">Sunday 13 December · 2 classes today</div><h1>Your queue</h1></div><div style="display:flex;gap:8px"><span class="btn sec2">Upload material</span><span class="btn">Update a class</span></div></div>

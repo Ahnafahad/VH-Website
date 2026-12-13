@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LMS · Wire hills versions</title>
+<style>
+@font-face{font-family:Fraunces;src:url(../../../src/app/fonts/fraunces.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Geist;src:url(../../../src/app/fonts/geist.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:JBM;src:url(../../../src/app/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{background:#0B0203;color:#FAF5EF;font-family:Geist,system-ui,sans-serif;padding:36px 32px 60px}
+h1{font-family:Fraunces,serif;font-weight:500;font-size:28px}
+h2{font-family:Fraunces,serif;font-style:italic;font-weight:400;color:#D4B094;font-size:20px;margin:40px 0 14px}
+p.l{color:rgba(250,245,239,.62);font-size:13.5px;margin:6px 0 26px;max-width:100ch;line-height:1.5}
+.grid{display:grid;grid-template-columns:300px repeat(3,380px);gap:14px 16px;align-items:center}
+.hd{font-family:JBM,monospace;font-size:11px;color:rgba(250,245,239,.55);text-transform:uppercase;letter-spacing:.06em}
+.lab .id{display:inline-block;font-family:JBM,monospace;font-size:13px;background:#D4B094;color:#1A0507;padding:2px 7px;border-radius:4px;font-weight:700}
+.lab .star{color:#F4C46A;margin-left:6px}
+.lab b{display:block;font-family:Fraunces,serif;font-weight:500;font-size:17px;margin:8px 0 4px}
+.lab p{font-size:12px;color:rgba(250,245,239,.62);line-height:1.45}
+.lab em{font-style:normal;font-family:JBM,monospace;font-size:10.5px;color:#D4B094;display:block;margin-top:6px}
+.cell{position:relative;width:380px;height:150px;border-radius:12px;overflow:hidden;outline:1px solid rgba(212,176,148,.2)}
+.cell canvas,.wide canvas{width:100%;height:100%;display:block}
+.cell .g{position:absolute;left:14px;bottom:10px;font-family:Fraunces,serif;font-size:19px}
+.cell .m{position:absolute;right:12px;bottom:12px;font-family:JBM,monospace;font-size:10px;color:rgba(250,245,239,.55)}
+.wide{position:relative;width:1240px;height:260px;border-radius:14px;overflow:hidden;outline:1px solid rgba(212,176,148,.25)}
+.wide .in{position:absolute;inset:auto 40px 26px 40px;display:flex;justify-content:space-between;align-items:flex-end}
+.wide .meta{font-family:JBM,monospace;font-size:11px;color:rgba(250,245,239,.55)}
+.wide .greet{font-family:Fraunces,serif;font-size:44px;letter-spacing:-.02em;line-height:1;font-weight:500}
+.wide .cont{background:rgba(26,5,7,.82);border:1px solid rgba(212,176,148,.28);border-radius:14px;padding:14px 16px;display:flex;gap:16px;align-items:center}
+.wide .cont .k{font-size:11px;color:#D4B094;letter-spacing:.06em;text-transform:uppercase}
+.wide .cont .t{font-family:Fraunces,serif;font-size:19px;margin:2px 0}
+.wide .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#760F13;font-weight:600;font-size:14px}
+.days{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:center;gap:0;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"../../../node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<h1>Wire hills · six versions × three moments of the week</h1>
+<p class="l">Seven hills, one per day (Sunday on the left). A hill's height = tasks done that day (classes attended, sheets read, tests taken). <b>Mon</b>: 2 tasks so far · <b>Wed</b>: 7 · <b>Sat</b>: a full week. The hills sit in the top two-thirds and fade out before the greeting, so text never sits on lines (the problem in the first sketch). Motion in the real page: the hills grow up from flat in 0.9 s when the page opens, then a slow swell. Reduced motion = still frame.</p>
+<div class="grid" id="g"><div></div><div class="hd">Mon · 2 done</div><div class="hd">Wed · 7 done</div><div class="hd">Sat · 14 done</div></div>
+
+<h2>At real size · W5 in the student home header (desktop 1240 px)</h2>
+<div class="wide" id="wide"><div class="in"><div><div class="meta">Sat 19 Dec · FBS Detailed</div><div class="greet">Good evening, Tahmid.</div></div>
+<div class="cont"><div><div class="k">Continue reading</div><div class="t">Business Studies · L7 Market Structures</div><div class="meta">page 4 of 11</div></div><span class="btn">Continue</span></div></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+const BG=0x1A0507,BEIGE=0xD4B094,CREAM=0xF3DCC4;
+const W=380,H=150;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setPixelRatio(2); r.setClearColor(BG);
+const MOMENTS=[{done:[1,1,0,0,0,0,0],today:1},{done:[2,1,2,2,0,0,0],today:3},{done:[2,2,2,3,2,1,2],today:6}];
+const DAYX=j=>-4.8+j*1.6;
+function heightAt(x,z,done,k){let h=0;done.forEach((d,j)=>{h+=d*.42*Math.exp(-((x-DAYX(j))**2)/.45-((z+.4)**2)/2.2)});return h*k}
+function terrain(segX=150,segZ=36){const g=new THREE.PlaneGeometry(30,14,segX*2,segZ*2);g.rotateX(-Math.PI/2);return g}
+function displace(g,done,k){const p=g.attributes.position;for(let i=0;i<p.count;i++){p.setY(i,heightAt(p.getX(i),p.getZ(i),done,k))}p.needsUpdate=true;g.computeBoundingSphere()}
+// fade the far/low parts using vertex colours (opacity via colour toward BG)
+function fadeColors(g,base,fn){const p=g.attributes.position,c=new Float32Array(p.count*3),b=new THREE.Color(base),bg=new THREE.Color(BG),t=new THREE.Color();
+  for(let i=0;i<p.count;i++){t.copy(bg).lerp(b,fn(p.getX(i),p.getY(i),p.getZ(i))*far(p.getZ(i))*Math.min(1,Math.max(0,(15-Math.abs(p.getX(i)))/6)));c.set([t.r,t.g,t.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3))}
+function cam(w,h){const c=new THREE.PerspectiveCamera(32,w/h,.1,60);c.position.set(0,2.4,8.4);c.lookAt(0,.15,0);c.setViewOffset(w,h,0,h*.1,w,h);return c}
+const near0=z=>Math.min(1,Math.max(0,(z+3)/5));
+const far=z=>Math.min(1,Math.max(0,(z+6.5)/4));             // 0 at the back edge, so it dissolves
+const near=z=>1-(1-near0(z))*far(z);                         // treat the back edge as faded too
+function sunAt(s,x,y,size){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(212,176,148,.8)');gr.addColorStop(.4,'rgba(118,15,19,.38)');gr.addColorStop(1,'rgba(26,5,7,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.position.set(x,y,-5);sp.scale.set(size,size,1);s.add(sp);
+  const d=new THREE.Mesh(new THREE.CircleGeometry(.32,48),new THREE.MeshBasicMaterial({color:CREAM}));d.position.set(x,y,-5.1);s.add(d)}
+const occluder=(s,g)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:BG,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));s.add(m)};
+
+const VERSIONS=[
+ {id:'W1',name:'Wire hills (original)',why:'The H2 sketch, cleaned up: triangle wireframe, hills grow with work done.',cost:'1 mesh · light',
+  build(s,m){const g=terrain();displace(g,m.done,1);fadeColors(g,BEIGE,(x,y,z)=>.25+.75*Math.min(1,y*1.4)*(1-near(z)*.6));occluder(s,g.clone());
+    s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,wireframe:true})))}},
+ {id:'W2',name:'Hills at dawn',why:'W1 with the V1 sun rising behind the ridge. Sun height = whole-week progress; hills = each day.',cost:'1 mesh + sprite · light',
+  build(s,m){const tot=m.done.reduce((a,b)=>a+b,0)/14;sunAt(s,1.6,.15+tot*1.3,4.5);const g=terrain();displace(g,m.done,1);occluder(s,g.clone());
+    fadeColors(g,BEIGE,(x,y,z)=>.22+.78*Math.min(1,y*1.4)*(1-near(z)*.6));s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,wireframe:true})))}},
+ {id:'W3',name:'Contour lines',why:'Only horizontal lines, like a topographic map. Calmer than triangles; reads as "landscape", not "mesh".',cost:'36 lines · light',
+  build(s,m){const g=terrain(200,26);displace(g,m.done,1);occluder(s,g.clone());const p=g.attributes.position;const cols=g.parameters.widthSegments+1,rows=g.parameters.heightSegments+1;
+    for(let rI=0;rI<rows;rI++){const pts=[];for(let c=0;c<cols;c++){const i=rI*cols+c;pts.push(p.getX(i),p.getY(i)+.002,p.getZ(i))}
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const z=p.getZ(rI*cols);
+      s.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:BEIGE,transparent:true,opacity:(.18+.5*(1-near0(z)))*far(z)})))}}},
+ {id:'W4',name:'Dot terrain',why:'Points at each grid crossing instead of lines. The lightest look; the hills read as a soft swarm.',cost:'1 point cloud · very light',
+  build(s,m){const g=terrain(110,28);displace(g,m.done,1);occluder(s,g.clone());fadeColors(g,BEIGE,(x,y,z)=>.3+.7*Math.min(1,y*1.6+.15)*(1-near(z)*.5));
+    s.add(new THREE.Points(g,new THREE.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true})))}},
+ {id:'W5',star:true,name:'Today lit',why:"Same wire hills, but only today's hill is bright; past days are warm, future days are faint. Answers \"how am I doing this week\" at a glance.",cost:'1 mesh · light',
+  build(s,m){const g=terrain();displace(g,m.done,1);occluder(s,g.clone());
+    fadeColors(g,BEIGE,(x,y,z)=>{const jf=(x+4.8)/1.6;const sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};const w=Math.max(Math.exp(-((jf-m.today)**2)/.18),.18+.37*(1-sm(m.today-.5,m.today+.5,jf)));return (.15+.85*Math.min(1,y*1.6+.1))*w*(1-near(z)*.55)});
+    s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,wireframe:true})))}},
+ {id:'W6',name:'Filled to progress',why:'Wire hills with a soft solid tint rising inside them up to the week’s progress, like water filling a landscape.',cost:'2 meshes · light',
+  build(s,m){const tot=m.done.reduce((a,b)=>a+b,0)/14;const g=terrain();displace(g,m.done,1);
+    const fill=g.clone();fadeColors(fill,0x5a1a14,(x,y,z)=>y<.02?0:Math.min(1,.35+tot*.65)*(y<tot*.9?1:.0));s.add(new THREE.Mesh(fill,new THREE.MeshBasicMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));
+    fadeColors(g,BEIGE,(x,y,z)=>.2+.8*Math.min(1,y*1.4)*(1-near(z)*.6));s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,wireframe:true})))}},
+];
+function shot(build,m,w,h){r.setSize(w,h);const s=new THREE.Scene();build(s,m);r.render(s,cam(w,h));
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.drawImage(r.domElement,0,0);
+  // fade the bottom third to page colour so the greeting sits on clean ground
+  const gr=x.createLinearGradient(0,c.height*.5,0,c.height);gr.addColorStop(0,'rgba(26,5,7,0)');gr.addColorStop(.55,'rgba(26,5,7,.92)');gr.addColorStop(1,'rgba(26,5,7,1)');x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);
+  s.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});return c}
+const grid=document.getElementById('g');
+for(const v of VERSIONS){const lab=document.createElement('div');lab.className='lab';
+  lab.innerHTML=`<span class="id">${v.id}</span>${v.star?'<span class="star">⭐</span>':''}<b>${v.name}</b><p>${v.why}</p><em>${v.cost}</em>`;grid.append(lab);
+  MOMENTS.forEach(m=>{const cell=document.createElement('div');cell.className='cell';cell.append(shot(v.build,m,W,H));
+    cell.insertAdjacentHTML('beforeend',`<div class="g">Good evening, Tahmid.</div><div class="m">${m.done.reduce((a,b)=>a+b,0)} done</div>`);grid.append(cell)})}
+const wide=document.getElementById('wide');wide.prepend(shot(VERSIONS[4].build,MOMENTS[2],1240,260));
+</script>
+</body>
+</html>
