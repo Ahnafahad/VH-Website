@@ -122,7 +122,9 @@ function Official({ r, slug }: { r: OfficialResult; slug: string }) {
                 <span className="font-mono tabular-nums text-exam-ink-muted">
                   {e.status === 'graded' && e.total != null ? `${num(e.total)} / ${num(e.max)}`
                     : e.status === 'not_submitted' ? 'not submitted'
-                    : e.status === 'rejected' ? 'needs re-upload' : 'awaiting marks'}
+                    : e.status === 'rejected'
+                      ? <Link href={`/mocks/${slug}/essays`} className="text-exam-gold underline">re-upload</Link>
+                      : 'awaiting marks'}
                 </span>
               </li>
             ))}
