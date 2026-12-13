@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { DIAGNOSIS_LABELS, type StudentReport } from '@/lib/mocks/student-report';
+import { DIAGNOSIS_LABELS, type StudentReport, type WrittenResult } from '@/lib/mocks/student-report';
 import type { ProgressSummary } from '@/lib/mocks/student-report-data';
 import {
   PageHeader, FieldInput, FieldLabel, FieldSelect, GhostBtn,
@@ -176,6 +176,17 @@ function Report({ report }: { report: StudentReport }) {
             number(mock.easyMissMarks), number(mock.whatIfNet), `${mock.whatIfRank} / ${mock.cohortSize}`,
           ])}
         />
+        {report.mocks.some(mock => mock.written) && (
+          <ReportTable
+            caption="Written part (rank above is MCQ only)"
+            columns={['Mock', 'MCQ net', 'Written', 'MCQ + written', 'Written by part']}
+            rows={report.mocks.map(mock => [
+              mockTitle(mock), number(mock.net), writtenLabel(mock.written),
+              mock.written && mock.written.status !== 'none' ? number(mock.net + mock.written.score) : '—',
+              mock.written?.parts.map(part => `${part.title} ${part.score === null ? '—' : number(part.score)}/${number(part.max)}`).join(' · ') ?? '—',
+            ])}
+          />
+        )}
       </header>
       <section className="mock-report-panel">
         <h2>Main problems</h2>
@@ -254,6 +265,15 @@ function heat(net: number, mean: number, sd: number) {
 
 type Row = ProgressSummary['rows'][number];
 
+/** Written marks so far, flagged when not fully marked. */
+function writtenLabel(written: WrittenResult | null | undefined) {
+  if (!written) return '—';
+  if (written.status === 'none') return 'Not submitted';
+  const note = { marked: '', pending: ' (marking)', incomplete: ' (incomplete)' }[written.status];
+  return `${number(written.score)}/${number(written.max)}${note}`;
+}
+const pct = (value: number | null) => value === null ? '—' : `${Math.round(value)}%`;
+
 /** Click-to-sort columns: text ascending first, numbers highest first; missing values always last. */
 function useSort(initial: string, valueOf: (row: Row, key: string) => string | number | null) {
   const [sort, setSort] = useState({ key: initial, desc: false });
@@ -281,41 +301,53 @@ function columnStats(values: number[]) {
 
 /** Everything about one student at a glance: every mock with its section marks, averages, trend. */
 function StudentCard({ row, summary, at }: { row: Row; summary: ProgressSummary; at: { x: number; y: number } }) {
-  const sat = summary.mocks.flatMap((mock, i) => row.nets[i] === null ? [] : [{ label: shortLabel(mock.title), net: row.nets[i]!, detail: row.detail[i] ?? [] }]);
+  const sat = summary.mocks.flatMap((mock, i) => row.nets[i] === null ? [] : [{
+    label: shortLabel(mock.title), net: row.nets[i]!, detail: row.detail[i] ?? [], written: row.written[i],
+  }]);
+  const hasWritten = sat.some(mock => mock.written);
   const sections = summary.sections.filter(title => row.sections[title]);
   const weakest = [...sections].sort((a, b) => row.sections[a].percent - row.sections[b].percent)[0];
-  const width = 560;
+  const width = hasWritten ? 820 : 560; // estimate for keeping it on screen; the card sizes to its content
   const left = Math.max(8, Math.min(at.x, window.innerWidth - width - 8));
   const top = at.y + 300 > window.innerHeight ? Math.max(8, at.y - 300) : at.y;
   return (
-    <div className="mock-card" role="tooltip" style={{ left, top, width }}>
+    <div className="mock-card" role="tooltip" style={{ left, top }}>
       <strong className="mock-card-name">{row.name}</strong>
       <span className="mock-sid">{row.studentId ?? 'No student ID'} · {sat.length} {sat.length === 1 ? 'mock' : 'mocks'} sat</span>
       <p className="mock-card-stats">
         Avg <strong>{number(row.average)}</strong> · Best <strong>{number(row.best)}</strong> · Avg %ile <strong>{Math.round(row.percentile)}</strong>
         {' '}· Trend <Delta value={row.trend} unit="/mock" /> · Change <Delta value={row.change} />
+        {hasWritten && <> · Written avg <strong>{pct(row.writtenPercent)}</strong></>}
       </p>
       <table>
         <thead>
-          <tr><th>Mock</th><th>Total</th>{sections.map(title => <th key={title}>{title}</th>)}</tr>
+          <tr><th>Mock</th><th>MCQ</th>{hasWritten && <th>Written</th>}{sections.map(title => <th key={title}>{title}</th>)}</tr>
         </thead>
         <tbody>
           {sat.map(mock => (
             <tr key={mock.label}>
               <th>{mock.label}</th><td><strong>{number(mock.net)}</strong></td>
+              {hasWritten && <td>{writtenLabel(mock.written)}</td>}
               {sections.map(title => {
                 const cell = mock.detail.find(section => section.title === title);
-                return <td key={title}>{cell ? `${number(cell.score)}/${number(cell.maxScore)}` : '—'}</td>;
+                const part = mock.written?.parts.find(entry => entry.title === title);
+                const w = part ? ` · W ${part.score === null ? '—' : number(part.score)}/${number(part.max)}` : '';
+                return <td key={title}>{cell ? `${number(cell.score)}/${number(cell.maxScore)}${w}` : '—'}</td>;
               })}
             </tr>
           ))}
           <tr className="mock-card-avg">
-            <th>Average</th><td>{number(row.average)}</td>
-            {sections.map(title => <td key={title}>{Math.round(row.sections[title].percent)}%</td>)}
+            <th>Average</th><td>{number(row.average)}</td>{hasWritten && <td>{pct(row.writtenPercent)}</td>}
+            {sections.map(title => {
+              const cell = row.sections[title];
+              return <td key={title}>{pct(cell.percent)}{cell.written !== null && ` · W ${pct(cell.written)}`}</td>;
+            })}
           </tr>
         </tbody>
       </table>
-      {weakest && <p className="mock-sid">Weakest section: {weakest} · Click the name for the full report</p>}
+      <p className="mock-sid">
+        {weakest && <>Weakest section: {weakest} · </>}{hasWritten && <>W = written marks · </>}Click the name for the full report
+      </p>
     </div>
   );
 }
@@ -361,7 +393,7 @@ function SectionTable({ summary, rows, onOpen }: { summary: ProgressSummary; row
       <p className="mock-report-meta">
         Each cell: the student&apos;s average % of that section&apos;s marks over the mocks they sat it in, and ▲/▼ points
         since their previous mock. Green = above the class average for that section, red = below. FBS electives not
-        taken show —. Hover a name for every mock and section mark; click it for the full report. Click a section to sort.
+        taken show —. &quot;written&quot; under a cell = their average % on that section&apos;s written part (marked parts only). Hover a name for every mock and section mark; click it for the full report. Click a section to sort.
       </p>
       <div className="mock-report-table">
         <table className="mock-progress mock-sections">
@@ -382,6 +414,7 @@ function SectionTable({ summary, rows, onOpen }: { summary: ProgressSummary; row
                   return (
                     <td key={title} style={{ background: heat(cell.percent, columns[i].mean, columns[i].sd) }}>
                       <strong>{Math.round(cell.percent)}%</strong> {cell.change !== null && <Delta value={Math.round(cell.change)} />}
+                      {cell.written !== null && <span className="mock-sid">written {pct(cell.written)}</span>}
                     </td>
                   );
                 })}
@@ -395,10 +428,11 @@ function SectionTable({ summary, rows, onOpen }: { summary: ProgressSummary; row
   );
 }
 
-type SortKey = 'name' | 'average' | 'percentile' | 'trend' | 'change';
+type SortKey = 'name' | 'average' | 'percentile' | 'writtenPercent' | 'trend' | 'change';
 const SORTS: { key: SortKey; label: string; tip: string }[] = [
   { key: 'average', label: 'Avg', tip: 'Average MCQ net over the mocks sat' },
   { key: 'percentile', label: 'Avg %ile', tip: 'Average percentile: 100 = top of that mock. Fair across easy and hard mocks' },
+  { key: 'writtenPercent', label: 'Written', tip: 'Average written % over the mocks whose written part is fully marked' },
   { key: 'trend', label: 'Trend', tip: 'Marks gained or lost per mock, across every mock sat' },
   { key: 'change', label: 'Change', tip: 'Latest mock minus the previous mock this student sat' },
 ];
@@ -433,7 +467,7 @@ function ProgressTable({ summary, rows, onOpen }: {
         </div>
       </div>
       <p className="mock-report-meta">
-        MCQ net (written marks not included). Score cells: green = above that mock&apos;s class average, red = below.
+        Mock columns are MCQ net. Written = average written % over fully marked mocks (hover a name for each mock). Score cells: green = above that mock&apos;s class average, red = below.
         Hover a name for everything about that student; click it for the full report. Click a column to sort.
       </p>
       <div className="mock-report-table">
@@ -458,6 +492,7 @@ function ProgressTable({ summary, rows, onOpen }: {
                 <td><Sparkline nets={row.nets} min={min} max={max} labels={labels} /></td>
                 <td><strong>{number(row.average)}</strong> <span className="mock-sid">best {number(row.best)}</span></td>
                 <td>{number(row.percentile)}</td>
+                <td>{pct(row.writtenPercent)}</td>
                 <td><Delta value={row.trend} unit="/mock" /></td>
                 <td><Delta value={row.change} /></td>
               </tr>
@@ -593,7 +628,7 @@ const reportCss = `
   .mock-sections td { text-align: left !important; }
   .mock-progress th { white-space: nowrap; }
   .mock-sort { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-  .mock-card { position: fixed; z-index: 50; background: ${SURFACE}; border: 1px solid ${BORDER}; border-radius: ${R_LG}px;
+  .mock-card { position: fixed; width: max-content; max-width: calc(100vw - 16px); z-index: 50; background: ${SURFACE}; border: 1px solid ${BORDER}; border-radius: ${R_LG}px;
     box-shadow: 0 12px 32px rgba(26, 5, 7, .18); padding: 12px 14px; pointer-events: none; text-align: left; font-weight: 400; }
   .mock-card-name { font-size: 15px; }
   .mock-card-stats { margin: 6px 0 8px; white-space: normal; }

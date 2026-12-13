@@ -1,5 +1,6 @@
 import { isCompulsorySection } from '@/lib/tests/diagnostic';
 import { sectionKind, type SectionKind } from './question-tags';
+import { writtenStatus, type WrittenStatus } from './written-status';
 
 export interface ReportStudent {
   id: number;
@@ -100,8 +101,34 @@ interface Trend {
   slope: number | null;
 }
 
+export interface WrittenResult {
+  status: WrittenStatus;
+  /** Graded marks so far, out of max = the parts this student owes. */
+  score: number;
+  max: number;
+  /** FBS: titled by section (General English, Accounting…); IBA: Essay 1-3. score null = not graded yet. */
+  parts: { title: string; score: number | null; max: number }[];
+}
+
+/** One student's written part on one mock, from the parts they owe (FBS: only their sections' parts). */
+export function writtenResult(
+  prompts: { max: number }[], owed: number[],
+  subs: { essayIndex: number; status: string; total: number | null }[], partTitle: (index: number) => string,
+): WrittenResult {
+  const parts = owed.map(index => {
+    const graded = subs.find(sub => sub.essayIndex === index && sub.status === 'graded');
+    return { title: partTitle(index), score: graded ? graded.total ?? 0 : null, max: prompts[index - 1]?.max ?? 0 };
+  });
+  return {
+    status: writtenStatus(owed, subs), parts,
+    score: sum(parts.map(part => part.score ?? 0)), max: sum(parts.map(part => part.max)),
+  };
+}
+
 interface MockResult {
   id: number;
+  /** Added by the loader; null = the mock has no written part. */
+  written?: WrittenResult | null;
   title: string;
   examCode: string | null;
   mode: 'online' | 'offline';
@@ -520,32 +547,39 @@ export interface ProgressRow extends ReportStudent {
   /** Latest net minus the net on the previous mock this student sat; null after only one mock. */
   change: number | null;
   /** Per section group: average % of the section's marks over the mocks sat, and latest minus previous (points). */
-  sections: Record<string, { percent: number; change: number | null }>;
+  sections: Record<string, { percent: number; change: number | null; written: number | null }>;
   /** Per mock (same order as nets): each section sat, grouped title with its marks; null = mock not sat. */
   detail: (SectionScore[] | null)[];
+  /** Per mock: the written part; null = not sat or no written part. */
+  written: (WrittenResult | null)[];
+  /** Average written % over the mocks whose written part is fully marked; null = none yet. */
+  writtenPercent: number | null;
 }
 
 export type SectionScore = { title: string; score: number; maxScore: number };
 
 /** One row per student: net on each mock, average, percentile, trend and the change from their previous mock. */
 export function buildProgressRows(
-  mockIds: number[], scores: (ReportStudent & { testId: number; net: number; sections?: SectionScore[] })[],
+  mockIds: number[],
+  scores: (ReportStudent & { testId: number; net: number; sections?: SectionScore[]; written?: WrittenResult | null })[],
 ): ProgressRow[] {
   const rows = new Map<number, ProgressRow & { percentiles: number[]; bySection: Map<string, [number, number][]> }>();
   const known = scores.filter(score => mockIds.includes(score.testId));
-  for (const { testId, net, sections = [], ...student } of known) {
+  for (const { testId, net, sections = [], written = null, ...student } of known) {
     const cohort = known.filter(score => score.testId === testId);
     const rank = 1 + cohort.filter(score => score.net > net).length;
     let row = rows.get(student.id);
     if (!row) {
       rows.set(student.id, row = {
         ...student, nets: mockIds.map(() => null), average: 0, best: 0, percentile: 0, trend: null, change: null,
-        sections: {}, detail: mockIds.map(() => null), percentiles: [], bySection: new Map(),
+        sections: {}, detail: mockIds.map(() => null), written: mockIds.map(() => null), writtenPercent: null,
+        percentiles: [], bySection: new Map(),
       });
     }
     const index = mockIds.indexOf(testId);
     row.nets[index] = net;
     row.detail[index] = sections.map(section => ({ ...section, title: sectionGroup(section.title) }));
+    row.written[index] = written;
     for (const section of sections) {
       if (!section.maxScore) continue;
       const key = sectionGroup(section.title);
@@ -557,8 +591,15 @@ export function buildProgressRows(
   return [...rows.values()].map(({ percentiles, bySection, ...row }) => {
     for (const [key, list] of bySection) {
       const pcts = list.sort((a, b) => a[0] - b[0]).map(([, pct]) => pct);
-      row.sections[key] = { percent: mean(pcts), change: pcts.length > 1 ? pcts[pcts.length - 1] - pcts[pcts.length - 2] : null };
+      const written = row.written.flatMap(entry => entry?.parts.filter(part => part.title === key && part.score !== null && part.max)
+        .map(part => 100 * part.score! / part.max) ?? []);
+      row.sections[key] = {
+        percent: mean(pcts), change: pcts.length > 1 ? pcts[pcts.length - 1] - pcts[pcts.length - 2] : null,
+        written: written.length ? mean(written) : null,
+      };
     }
+    const marked = row.written.flatMap(entry => entry?.status === 'marked' && entry.max ? [100 * entry.score / entry.max] : []);
+    row.writtenPercent = marked.length ? mean(marked) : null;
     const indices = row.nets.flatMap((net, i) => net === null ? [] : [i]);
     const sat = indices.map(i => row.nets[i]!);
     const { mean: average, slope } = trend(sat, indices);

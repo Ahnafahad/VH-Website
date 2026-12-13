@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildProgressRows, buildStudentReport, type ReportMockInput } from '../student-report';
+import { buildProgressRows, buildStudentReport, writtenResult, type ReportMockInput } from '../student-report';
 
 const english = ['AABB ABB BBBB', 'AAAA AAA AAAA', 'AAAA AAA AAAA', 'AAAA AAA BBBB', 'AAAA AAB BBBB', 'AAAA ABB BBAA'];
 const math = ['AAA A-- ---', 'AAA AAA AAA', 'AAA AAA AAA', 'AAA AAB BBB', 'AAA AAB BBB', 'AAA BBB BBB'];
@@ -148,18 +148,35 @@ describe('buildProgressRows', () => {
     const two = { id: 2, name: 'B', studentId: 'S2' };
     const rows = buildProgressRows([10, 11, 12], [
       { ...one, testId: 10, net: 40, sections: [{ title: 'English', score: 6, maxScore: 12 }] },
-      { ...one, testId: 12, net: 35, sections: [{ title: 'General English', score: 9, maxScore: 12 }] },
+      { ...one, testId: 12, net: 35, sections: [{ title: 'General English', score: 9, maxScore: 12 }],
+        written: { status: 'marked', score: 7, max: 10, parts: [{ title: 'General English', score: 7, max: 10 }] } },
       { ...two, testId: 11, net: 20 }, { ...one, testId: 99, net: 1 },
     ]);
     expect(rows).toEqual([
       // Mock 12 is two mocks after 10, so the trend is -5 over 2 = -2.5 per mock.
       { ...one, nets: [40, null, 35], average: 37.5, best: 40, percentile: 100, trend: -2.5, change: -5,
-        sections: { 'General English': { percent: 62.5, change: 25 } },
-        detail: [[{ title: 'General English', score: 6, maxScore: 12 }], null, [{ title: 'General English', score: 9, maxScore: 12 }]] },
+        sections: { 'General English': { percent: 62.5, change: 25, written: 70 } },
+        detail: [[{ title: 'General English', score: 6, maxScore: 12 }], null, [{ title: 'General English', score: 9, maxScore: 12 }]],
+        written: [null, null, { status: 'marked', score: 7, max: 10, parts: [{ title: 'General English', score: 7, max: 10 }] }],
+        writtenPercent: 70 },
       { ...two, nets: [null, 20, null], average: 20, best: 20, percentile: 100, trend: null, change: null, sections: {},
-        detail: [null, [], null] },
+        detail: [null, [], null], written: [null, null, null], writtenPercent: null },
     ]);
     const ranked = buildProgressRows([10], [{ ...one, testId: 10, net: 30 }, { ...two, testId: 10, net: 50 }]);
     expect(ranked.map(row => row.percentile)).toEqual([0, 100]);
+  });
+});
+
+describe('writtenResult', () => {
+  it('counts only the parts the student owes and graded marks so far', () => {
+    const prompts = [{ max: 10 }, { max: 10 }, { max: 10 }, { max: 10 }];
+    const result = writtenResult(prompts, [1, 3], [
+      { essayIndex: 1, status: 'graded', total: 6 }, { essayIndex: 3, status: 'submitted', total: null },
+      { essayIndex: 2, status: 'graded', total: 9 },
+    ], index => `Part ${index}`);
+    expect(result).toEqual({
+      status: 'pending', score: 6, max: 20,
+      parts: [{ title: 'Part 1', score: 6, max: 10 }, { title: 'Part 3', score: null, max: 10 }],
+    });
   });
 });

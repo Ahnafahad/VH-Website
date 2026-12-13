@@ -1,9 +1,14 @@
 import 'server-only';
 
 import { and, asc, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
-import { db, testAnswers, testAttempts, testQuestionGroups, testQuestions, testSections, tests, users } from '@/lib/db';
-import { parseChosenSections } from '@/lib/tests/diagnostic';
-import { buildProgressRows, buildStudentReport, sectionGroup, type ProgressRow } from './student-report';
+import {
+  db, essaySeries, essaySubmissions, testAnswers, testAttempts, testQuestionGroups, testQuestions, testSections, tests, users,
+} from '@/lib/db';
+import { parseEssays } from '@/lib/essays/prompts';
+import { essayIndexesForSections, parseChosenSections } from '@/lib/tests/diagnostic';
+import {
+  buildProgressRows, buildStudentReport, sectionGroup, writtenResult, type ProgressRow, type WrittenResult,
+} from './student-report';
 
 const PROGRAMME_LABELS: Record<string, string> = { iba: 'IBA', du_fbs: 'FBS' };
 
@@ -41,6 +46,48 @@ function eligibleAttempts(mockIds?: number[]) {
 const studentFields = { id: users.id, name: users.name, studentId: users.studentId };
 
 /**
+ * Written part of each eligible attempt, keyed `testId:userId`. Same owed-parts rule as the results page:
+ * FBS (elective) mocks owe the parts of the sections chosen (part i = section i), titled by section group.
+ */
+async function writtenByAttempt(mockIds: number[], userId?: number): Promise<Map<string, WrittenResult>> {
+  const mocks = await db.select({ id: tests.id, seriesId: tests.essaySeriesId, electiveCount: tests.electiveCount })
+    .from(tests).where(and(inArray(tests.id, mockIds), isNotNull(tests.essaySeriesId)));
+  if (!mocks.length) return new Map();
+  const ids = mocks.map(mock => mock.id);
+  const seriesIds = mocks.map(mock => mock.seriesId!);
+  const [series, subs, sections, picks] = await Promise.all([
+    db.select().from(essaySeries).where(inArray(essaySeries.id, seriesIds)),
+    db.select({
+      seriesId: essaySubmissions.seriesId, userId: essaySubmissions.userId, essayIndex: essaySubmissions.essayIndex,
+      status: essaySubmissions.status, total: essaySubmissions.total,
+    }).from(essaySubmissions)
+      .where(and(inArray(essaySubmissions.seriesId, seriesIds), userId === undefined ? undefined : eq(essaySubmissions.userId, userId))),
+    db.select({ id: testSections.id, testId: testSections.testId, title: testSections.title }).from(testSections)
+      .where(inArray(testSections.testId, ids)).orderBy(asc(testSections.order)),
+    db.select({ testId: testAttempts.testId, userId: testAttempts.userId, chosen: testAttempts.chosenSections }).from(testAttempts)
+      .where(and(eligibleAttempts(ids), userId === undefined ? undefined : eq(testAttempts.userId, userId))),
+  ]);
+
+  const result = new Map<string, WrittenResult>();
+  for (const pick of picks) {
+    const mock = mocks.find(entry => entry.id === pick.testId)!;
+    const row = series.find(entry => entry.id === mock.seriesId);
+    if (!row) continue;
+    const prompts = parseEssays(row);
+    const own = sections.filter(section => section.testId === mock.id);
+    const elective = mock.electiveCount != null;
+    const chosen = parseChosenSections(pick.chosen);
+    const owed = elective && chosen.length
+      ? essayIndexesForSections(own.map(section => section.id), chosen) : prompts.map((_, index) => index + 1);
+    const title = (index: number) => elective && own[index - 1]
+      ? sectionGroup(own[index - 1].title) : prompts[index - 1]?.title || `Essay ${index}`;
+    const mine = subs.filter(sub => sub.seriesId === mock.seriesId && sub.userId === pick.userId);
+    result.set(`${pick.testId}:${pick.userId}`, writtenResult(prompts, owed, mine, title));
+  }
+  return result;
+}
+
+/**
  * Every student's MCQ net on each mock of one programme (IBA and FBS are never mixed), from the stored
  * total_score: on 2026-12-13 it matched the report's recomputed net for all 348 mock attempts.
  * Only mocks somebody has sat get a column. No bucket = the first programme.
@@ -67,13 +114,16 @@ export async function getProgressSummary(bucket: string | null): Promise<Progres
   const parsed = scores.map(({ sectionScores, ...score }) => ({
     ...score, net: score.net!, sections: parseSectionScores(sectionScores),
   }));
-  const sectionRows = await db.select({ testId: testSections.testId, title: testSections.title }).from(testSections)
-    .where(inArray(testSections.testId, ids)).orderBy(asc(testSections.testId), asc(testSections.order));
+  const [sectionRows, written] = await Promise.all([
+    db.select({ testId: testSections.testId, title: testSections.title }).from(testSections)
+      .where(inArray(testSections.testId, ids)).orderBy(asc(testSections.testId), asc(testSections.order)),
+    writtenByAttempt(ids),
+  ]);
   const satGroups = new Set(parsed.flatMap(score => score.sections.map(section => sectionGroup(section.title))));
   return {
     programmes, bucket: chosen, mocks,
     sections: [...new Set(sectionRows.map(section => sectionGroup(section.title)))].filter(title => satGroups.has(title)),
-    rows: buildProgressRows(ids, parsed),
+    rows: buildProgressRows(ids, parsed.map(score => ({ ...score, written: written.get(`${score.testId}:${score.id}`) ?? null }))),
   };
 }
 
@@ -100,7 +150,7 @@ export async function getStudentReport(userId: number, bucket: string) {
   const mockIds = sat.map(attempt => attempt.testId);
   const satMocks = mocks.filter(mock => mockIds.includes(mock.id));
   const sectionIds = satMocks.flatMap(mock => mock.sections.map(section => section.id));
-  const [questions, groups, attempts, answers] = await Promise.all([
+  const [questions, groups, attempts, answers, written] = await Promise.all([
     sectionIds.length ? db.select({
       id: testQuestions.id, sectionId: testQuestions.sectionId, number: testQuestions.number,
       order: testQuestions.order, correctKey: testQuestions.correctKey, tag: testQuestions.tag, groupId: testQuestions.groupId,
@@ -116,6 +166,7 @@ export async function getStudentReport(userId: number, bucket: string) {
     db.select({
       attemptId: testAnswers.attemptId, questionId: testAnswers.questionId, selectedKey: testAnswers.selectedKey,
     }).from(testAnswers).innerJoin(testAttempts, eq(testAnswers.attemptId, testAttempts.id)).where(eligibleAttempts(mockIds)),
+    writtenByAttempt(mockIds, userId),
   ]);
 
   const answersByAttempt = new Map<number, typeof answers>();
@@ -140,5 +191,6 @@ export async function getStudentReport(userId: number, bucket: string) {
       })),
     })),
   });
+  for (const mock of report.mocks) mock.written = written.get(`${mock.id}:${userId}`) ?? null;
   return report.mocks.length ? report : null;
 }
