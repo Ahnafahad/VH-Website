@@ -52,10 +52,6 @@ export const PEN_BLUE = '#3B82F6'; // Material viewer pen colour
 export const PEN_PINK = '#EC4899'; // Material viewer pen colour
 export const PEN_BLUE_DEEP = '#1D4ED8'; // Material viewer pen swatch (blue)
 export const PEN_GREEN_DEEP = '#15803D'; // Material viewer pen swatch (green)
-export const SLATE_INK = '#0F172A'; // Attendance panel text (generic slate, light-theme leftover)
-export const SLATE_MUTED = '#6B7280'; // Attendance panel label (generic slate)
-export const SLATE_FAINT = '#9CA3AF'; // Attendance panel empty text (generic slate)
-export const SLATE_RULE = '#E5E7EB'; // Attendance panel card border (generic slate)
 
 // ─── Alpha variants ───────────────────────────────────────────────────────────
 export const RULE_16 = 'rgba(212,176,148,0.16)'; // Hairline rule on the dark page
@@ -101,4 +97,3 @@ export const PAPER = INK; // cream surface / input fill on light pages
 //   MUTED_SOFT (1x) ~ MUTED (62x)
 //   PEN_BLUE_DEEP (1x) ~ PEN_BLUE (1x)
 //   PEN_GREEN_DEEP (1x) ~ PEN_GREEN (1x)
-//   SLATE_INK / SLATE_MUTED / SLATE_FAINT / SLATE_RULE: generic Tailwind slate used only by StudentAttendancePanel (1-2x each); not in the brand palette.

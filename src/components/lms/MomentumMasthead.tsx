@@ -1,16 +1,22 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, useReducedMotion } from 'motion/react';
 import { Flame } from 'lucide-react';
 import type { DashboardMomentum } from '@/lib/lms/dashboard-data';
-import { ACCENT, INK, INK_28, INK_50, INK_64 } from '@/components/lms/tokens';
+import { ACCENT, INK, INK_28, INK_50, INK_64, PAGE_BG } from '@/components/lms/tokens';
+import { dhakaHour, posterGradient } from './horizon-palette';
+
+const WireHorizon = dynamic(() => import('./WireHorizon'), { ssr: false });
 
 interface Props {
   userName: string;
   momentum: DashboardMomentum;
   hasAccess: boolean;
   studentId?: string | null;
+  /** Dev preview only: pin the horizon's hour (0-24). */
+  hourOverride?: number;
 }
 
 function getDhakaGreeting(): { greeting: string; date: string } {
@@ -72,8 +78,19 @@ function buildDigestItems(momentum: DashboardMomentum, hasAccess: boolean): Dige
   return items;
 }
 
-export default function MomentumMasthead({ userName, momentum, hasAccess, studentId }: Props) {
+export default function MomentumMasthead({ userName, momentum, hasAccess, studentId, hourOverride }: Props) {
   const prefersReduced = useReducedMotion();
+  // Poster first: night palette until the client clock is read (matches the dark page).
+  const [hour, setHour] = useState<number>(hourOverride ?? 22);
+  const [canvasReady, setCanvasReady] = useState(false);
+
+  useEffect(() => {
+    if (hourOverride !== undefined) { setHour(hourOverride); return; }
+    setHour(dhakaHour());
+    const id = window.setInterval(() => setHour(dhakaHour()), 60_000);
+    return () => window.clearInterval(id);
+  }, [hourOverride]);
+
   const [timeData, setTimeData] = useState<{ greeting: string; date: string }>({
     greeting: 'Good morning',
     date: '',
@@ -103,8 +120,27 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
       initial={prefersReduced ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring' as const, stiffness: 280, damping: 28 }}
-      className="mb-10"
+      className="relative mb-10 overflow-hidden rounded-2xl sm:rounded-3xl min-h-[320px] sm:min-h-[380px] flex flex-col justify-end px-5 sm:px-10 pb-6 sm:pb-8 pt-40"
+      style={{ backgroundColor: PAGE_BG }}
     >
+      {/* Horizon: CSS poster paints at once; the WebGL canvas fades in over it (opacity only). */}
+      <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: posterGradient(hour) }} />
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{ opacity: canvasReady ? 1 : 0, transition: prefersReduced ? 'none' : 'opacity 600ms ease-out' }}
+      >
+        <WireHorizon hourOverride={hourOverride} onReady={() => setCanvasReady(true)} />
+      </div>
+      {/* Scrim: keeps text at 4.5:1 or better at every hour. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `linear-gradient(to top, color-mix(in srgb, ${PAGE_BG} 94%, transparent) 14%, color-mix(in srgb, ${PAGE_BG} 66%, transparent) 38%, color-mix(in srgb, ${PAGE_BG} 0%, transparent) 68%)`,
+        }}
+      />
+      <div className="relative">
       {/* Date line + subtle student ID */}
       {(timeData.date || studentId) && (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-1">
@@ -204,6 +240,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
             All caught up.
           </p>
         )}
+      </div>
       </div>
     </motion.div>
   );

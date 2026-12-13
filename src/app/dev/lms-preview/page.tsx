@@ -7,12 +7,13 @@ import { FIXTURES, type PreviewState } from './fixtures';
 export default async function LmsPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string }>;
+  searchParams: Promise<{ state?: string; hour?: string }>;
 }) {
   if (process.env.NODE_ENV !== 'development') notFound();
-  const { state } = await searchParams;
+  const { state, hour } = await searchParams;
   const key: PreviewState = state === 'empty' || state === 'heavy' ? state : 'normal';
   const f = FIXTURES[key];
+  const h = hour !== undefined && hour !== '' ? Number(hour) : NaN;
   return (
     <DashboardScreen
       data={f.data}
@@ -23,6 +24,7 @@ export default async function LmsPreviewPage({
       activeProduct={f.activeProduct}
       showMocks={key !== 'empty'}
       showRedline={key === 'heavy'}
+      hourOverride={Number.isFinite(h) ? h : undefined}
     />
   );
 }

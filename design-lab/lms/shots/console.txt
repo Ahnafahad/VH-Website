@@ -1,7 +1,5 @@
 ## empty-390: 0 console error(s)
-## empty-768: 2 console error(s)
-  Failed to load resource: the server responded with a status of 500 (Internal Server Error)
-  pageerror: Invariant: Expected clientReferenceManifest to be defined. This is a bug in Next.js.
+## empty-768: 0 console error(s)
 ## empty-1440: 0 console error(s)
 ## normal-390: 0 console error(s)
 ## normal-768: 0 console error(s)

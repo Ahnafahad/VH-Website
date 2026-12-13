@@ -18,16 +18,6 @@ function formatDate(epochMs: number): string {
 }
 
 function RecordingChip({ status }: { status: string }) {
-  if (status === 'available') {
-    return (
-      <span
-        className="text-xs flex-shrink-0"
-        style={{ color: ACCENT, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
-      >
-        recording
-      </span>
-    );
-  }
   if (status === 'pending' || status === 'processing') {
     return (
       <span
@@ -128,27 +118,40 @@ export default function ClassHistoryTile({ classPulse }: Props) {
               key={cls.id}
               style={{ borderBottom: `1px solid ${RULE_16}` }}
             >
-              {/* Main row */}
-              <Link
-                href={`/dashboard/classes/${cls.id}`}
-                className="flex items-center gap-3 py-3 min-h-[44px] transition-opacity hover:opacity-80"
-              >
-                <div className="flex-1 min-w-0">
-                  <span
-                    className="text-xs block lowercase"
-                    style={{ color: INK_40 }}
-                  >
-                    {cls.subject}{cls.classNumber != null ? ` · class ${cls.classNumber}` : ''}
-                  </span>
-                  <span
-                    className="text-sm block truncate"
-                    style={{ color: INK }}
-                  >
-                    {cls.title}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  {cls.watch && (
+              {/* Main row — recording (when available) is its own link: 1 click from the dashboard */}
+              <div className="flex items-center gap-3">
+                <Link
+                  href={`/dashboard/classes/${cls.id}`}
+                  className="flex flex-1 min-w-0 items-center gap-3 py-3 min-h-[44px] transition-opacity hover:opacity-80"
+                >
+                  <div className="flex-1 min-w-0">
+                    <span
+                      className="text-xs block lowercase"
+                      style={{ color: INK_40 }}
+                    >
+                      {cls.subject}{cls.classNumber != null ? ` · class ${cls.classNumber}` : ''}
+                    </span>
+                    <span
+                      className="text-sm block truncate"
+                      style={{ color: INK }}
+                    >
+                      {cls.title}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 flex-shrink-0">
+                    {cls.watch && (
+                      <span
+                        className="text-xs"
+                        style={{
+                          fontFamily: 'var(--font-math-mono)',
+                          fontVariantNumeric: 'tabular-nums',
+                          color: INK_64,
+                        }}
+                      >
+                        {cls.watch.completedPercent}%
+                      </span>
+                    )}
+                    {cls.recording && cls.recording.status !== 'available' && <RecordingChip status={cls.recording.status} />}
                     <span
                       className="text-xs"
                       style={{
@@ -157,22 +160,21 @@ export default function ClassHistoryTile({ classPulse }: Props) {
                         color: INK_64,
                       }}
                     >
-                      {cls.watch.completedPercent}%
+                      {formatDate(cls.scheduledAt)}
                     </span>
-                  )}
-                  {cls.recording && <RecordingChip status={cls.recording.status} />}
-                  <span
-                    className="text-xs"
-                    style={{
-                      fontFamily: 'var(--font-math-mono)',
-                      fontVariantNumeric: 'tabular-nums',
-                      color: INK_64,
-                    }}
+                  </div>
+                </Link>
+                {cls.recording?.status === 'available' && (
+                  <Link
+                    href={`/dashboard/classes/${cls.id}/recording`}
+                    className="inline-flex items-center gap-1 flex-shrink-0 min-h-[44px] px-2 text-xs transition-opacity hover:opacity-80"
+                    style={{ color: ACCENT, fontFamily: 'var(--font-math-mono)', fontVariantNumeric: 'tabular-nums' }}
                   >
-                    {formatDate(cls.scheduledAt)}
-                  </span>
-                </div>
-              </Link>
+                    <Play className="w-3 h-3" strokeWidth={1.5} fill="currentColor" aria-hidden />
+                    recording
+                  </Link>
+                )}
+              </div>
 
               {/* Materials — only for newest class (index 0) */}
               {i === 0 && cls.materials.length > 0 && (

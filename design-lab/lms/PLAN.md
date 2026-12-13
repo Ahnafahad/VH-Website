@@ -126,3 +126,8 @@ Format: `Step · skill · input · output · done when`. Order = tokens and stru
 - v1 used `critique-color` on the admin side. **Removed**: admin tokens are already AA-checked; usability is the real gap.
 - v1 had 3D always on. **Added poster-first + fallbacks + a perf gate (S7)** for PWA/Android.
 - v1 loaded `supervisor` automatically. **Removed**: that skill says user-request only.
+
+## Update 2026-12-13 (overnight run)
+- Applied: admin nav regrouped (Today pinned · Teach · Assess · Students · Insights · System, low-traffic items under "More"), "Your queue" on /admin/today, reachability test (every admin page reachable; Reading speed test given an entry).
+- Applied: student masthead time-of-day wire hills (`WireHorizon.tsx`, `horizon-palette.ts`), D-S1 order (Now → jump to → subjects → progress), labelled Attendance/Progress, contrast fix, 1-click recordings.
+- Not done (need data or staff input): page merges from IA §4.3, subject latest-sheet links (props carry counts only), card sort/tree test.

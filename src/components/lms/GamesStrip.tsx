@@ -27,7 +27,32 @@ interface GameBlock {
   secondary?: (games: DashboardGames) => string | null;
 }
 
+// Launcher order: the most-used tools first (see design-lab/lms/usage/INSIGHTS.md).
 const BLOCKS: GameBlock[] = [
+  {
+    name: 'Mocks',
+    href: '/mocks',
+    icon: ClipboardCheck,
+    stat: () => 'Full-length mock exams →',
+  },
+  {
+    name: 'Sprint',
+    href: '/sprint',
+    icon: Timer,
+    stat: () => 'In-class MCQ rounds →',
+  },
+  {
+    name: 'Essays',
+    href: '/essays',
+    icon: NotebookPen,
+    stat: () => 'Submit & see marked scripts →',
+  },
+  {
+    name: 'Redline',
+    href: '/redline',
+    icon: PenLine,
+    stat: () => 'Sentence correction levels →',
+  },
   {
     name: 'LexiCore',
     href: '/vocab/home',
@@ -40,6 +65,12 @@ const BLOCKS: GameBlock[] = [
       g.vocab
         ? `${g.vocab.masteredCount}/${g.vocab.totalTracked} words mastered`
         : null,
+  },
+  {
+    name: 'Marathon',
+    href: '/marathon',
+    icon: Route,
+    stat: () => 'Chapter drills →',
   },
   {
     name: 'Zap',
@@ -66,40 +97,10 @@ const BLOCKS: GameBlock[] = [
     stat: () => 'Book a 1-on-1 →',
   },
   {
-    name: 'Marathon',
-    href: '/marathon',
-    icon: Route,
-    stat: () => 'Chapter drills →',
-  },
-  {
-    name: 'Sprint',
-    href: '/sprint',
-    icon: Timer,
-    stat: () => 'In-class MCQ rounds →',
-  },
-  {
-    name: 'Essays',
-    href: '/essays',
-    icon: NotebookPen,
-    stat: () => 'Submit & see marked scripts →',
-  },
-  {
     name: 'PrintDesk',
     href: '/printdesk',
     icon: Printer,
     stat: () => 'Request printed copies →',
-  },
-  {
-    name: 'Redline',
-    href: '/redline',
-    icon: PenLine,
-    stat: () => 'Sentence correction levels →',
-  },
-  {
-    name: 'Mocks',
-    href: '/mocks',
-    icon: ClipboardCheck,
-    stat: () => 'Full-length mock exams →',
   },
 ];
 
@@ -120,16 +121,16 @@ export default function GamesStrip({ games, products, showRedline = false, showP
           className="font-heading italic text-sm flex-shrink-0"
           style={{ color: ACCENT }}
         >
-          study tools & support
+          jump to
         </span>
         <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
       </div>
 
       <div
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-lg overflow-hidden"
+        className="grid grid-cols-3 lg:grid-cols-5 rounded-lg overflow-hidden"
         style={{ border: `1px solid ${RULE_16}` }}
       >
-        {visibleBlocks.map((block, i) => {
+        {visibleBlocks.map((block) => {
           const Icon = block.icon;
           const statText = block.stat(games);
           const secondaryText = block.secondary?.(games);
@@ -139,14 +140,11 @@ export default function GamesStrip({ games, products, showRedline = false, showP
               key={block.href}
               whileTap={prefersReduced ? {} : { scale: 0.99 }}
               transition={{ type: 'spring' as const, stiffness: 400, damping: 28 }}
-              style={{
-                borderRight: `1px solid ${RULE_16}`,
-                borderBottom: i < visibleBlocks.length - 1 ? `1px solid ${RULE_16}` : undefined,
-              }}
+              style={{ outline: `1px solid ${RULE_16}`, outlineOffset: '-0.5px' }}
             >
               <Link
                 href={block.href}
-                className="flex flex-col gap-2 p-5 h-full transition-colors group"
+                className="flex flex-col gap-1.5 sm:gap-2 p-3 sm:p-5 h-full transition-colors group"
                 style={{ minHeight: '44px' }}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = SURFACE; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = ''; }}
@@ -157,13 +155,13 @@ export default function GamesStrip({ games, products, showRedline = false, showP
                   strokeWidth={1.5}
                 />
                 <span
-                  className="font-heading text-lg leading-tight"
+                  className="font-heading text-base sm:text-lg leading-tight"
                   style={{ color: INK, letterSpacing: '-0.01em' }}
                 >
                   {block.name}
                 </span>
                 <span
-                  className="text-sm"
+                  className="text-xs sm:text-sm"
                   style={{
                     fontFamily: 'var(--font-math-mono)',
                     fontVariantNumeric: 'tabular-nums',

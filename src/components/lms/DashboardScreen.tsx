@@ -35,6 +35,8 @@ interface Props {
   /** Student can open Mock Exams (IBA product holders; staff always). */
   showMocks?: boolean;
   showPrintDesk?: boolean;
+  /** Dev preview only: pin the masthead horizon's hour (0-24). */
+  hourOverride?: number;
 }
 
 const PRODUCT_LABELS: Record<UserProduct, string> = {
@@ -65,7 +67,17 @@ const itemVariantsReduced: Variants = {
   visible: { opacity: 1, y: 0 },
 };
 
-export default function DashboardScreen({ data, userName, studentId, userId, products = [], activeProduct, showRedline = false, showPrintDesk = false, showMocks = false }: Props) {
+function CompactLine({ id, label, text }: { id: string; label: string; text: string }) {
+  return (
+    <div id={id} className="flex items-center gap-3 min-h-[44px]">
+      <span className="font-heading italic text-sm flex-shrink-0" style={{ color: ACCENT }}>{label}</span>
+      <span className="text-sm" style={{ color: INK_64 }}>{text}</span>
+      <div className="flex-1 h-px" style={{ backgroundColor: RULE_16 }} />
+    </div>
+  );
+}
+
+export default function DashboardScreen({ data, userName, studentId, userId, products = [], activeProduct, showRedline = false, showPrintDesk = false, showMocks = false, hourOverride }: Props) {
   const hasAccess = data.hasAccess === true;
   const d = hasAccess ? (data as DashboardData) : null;
   const prefersReduced = useReducedMotion();
@@ -106,35 +118,35 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
         {/* Mock Access holders: the next mock comes first */}
         {showMocks && <MockBanner />}
 
-        {/* Settings + Progress links — small, top-right */}
-        <div className="flex justify-end items-center gap-1 mb-2">
+        {/* Attendance / Progress / Settings — labelled so they read without the icon */}
+        <div className="flex flex-wrap justify-end items-center gap-x-1 gap-y-1 mb-2">
           {hasAccess && (
             <Link
               href="/dashboard/attendance"
-              aria-label="My Attendance"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-sm transition-colors hover:opacity-80"
               style={{ color: INK_64 }}
             >
-              <CalendarCheck className="w-5 h-5" strokeWidth={1.5} />
+              <CalendarCheck className="w-4 h-4" strokeWidth={1.5} aria-hidden />
+              Attendance
             </Link>
           )}
           {hasAccess && (
             <Link
               href="/dashboard/progress"
-              aria-label="My Progress"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-sm transition-colors hover:opacity-80"
               style={{ color: INK_64 }}
             >
-              <Gauge className="w-5 h-5" strokeWidth={1.5} />
+              <Gauge className="w-4 h-4" strokeWidth={1.5} aria-hidden />
+              Progress
             </Link>
           )}
           <Link
             href="/settings"
-            aria-label="Settings"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-sm transition-colors hover:opacity-80"
             style={{ color: INK_64 }}
           >
-            <Settings className="w-5 h-5" strokeWidth={1.5} />
+            <Settings className="w-4 h-4" strokeWidth={1.5} aria-hidden />
+            Settings
           </Link>
         </div>
 
@@ -173,6 +185,7 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
               momentum={momentum}
               hasAccess={hasAccess}
               studentId={studentId}
+              hourOverride={hourOverride}
             />
           </motion.div>
 
@@ -180,13 +193,6 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
           {!hasAccess && (
             <motion.div variants={iv}>
               <LockedBanner />
-            </motion.div>
-          )}
-
-          {/* ── Subjects strip ── */}
-          {hasAccess && d && (
-            <motion.div variants={iv} className="mb-10">
-              <SubjectsStrip subjects={d.subjects} />
             </motion.div>
           )}
 
@@ -220,53 +226,20 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
 
           {hasAccess && (
             <>
-              {/* ── 3. Stat Band ── */}
-              <motion.div variants={iv} className="mb-10">
-                <StatBand classPulse={classPulse} results={results} games={games} />
-              </motion.div>
-
-              {/* ── 4. Results + Homework band — each side hidden when empty, sibling expands to fill the freed space ── */}
+              {/* ── Now (cont.): anything due or live — each side only when present ── */}
               {(() => {
-                const hasResults = results.latest !== null;
                 const hasHomework = (d?.assignments?.length ?? 0) > 0;
-                if (!hasResults && !hasHomework) return null;
+                const hasUpcomingTests = (d?.upcomingTests?.length ?? 0) > 0;
+                if (!hasHomework && !hasUpcomingTests) return null;
                 return (
                   <motion.div variants={iv} className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10 mb-10">
-                    {hasResults && (
-                      <div className={hasHomework ? 'lg:col-span-7' : 'lg:col-span-12'}>
-                        <ResultsHub results={results} />
-                      </div>
-                    )}
                     {hasHomework && (
-                      <div className={hasResults ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                      <div className={hasUpcomingTests ? 'lg:col-span-7' : 'lg:col-span-12'}>
                         <HomeworkTile assignments={d?.assignments ?? []} />
                       </div>
                     )}
-                  </motion.div>
-                );
-              })()}
-
-              {/* ── 4b. Leaderboard widget — Latest Test board only ── */}
-              {typeof userId === 'number' && (
-                <motion.div variants={iv} className="mb-10">
-                  <DashboardLeaderboardWidget userId={userId} />
-                </motion.div>
-              )}
-
-              {/* ── 5. Class History + Upcoming Tests band — same dynamic hide/expand ── */}
-              {(() => {
-                const hasClassHistory = classPulse.recentClasses.length > 0 || classPulse.resumeTarget !== null;
-                const hasUpcomingTests = (d?.upcomingTests?.length ?? 0) > 0;
-                if (!hasClassHistory && !hasUpcomingTests) return null;
-                return (
-                  <motion.div variants={iv} className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10 mb-10">
-                    {hasClassHistory && (
-                      <div className={hasUpcomingTests ? 'lg:col-span-7' : 'lg:col-span-12'}>
-                        <ClassHistoryTile classPulse={classPulse} />
-                      </div>
-                    )}
                     {hasUpcomingTests && (
-                      <div className={hasClassHistory ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                      <div className={hasHomework ? 'lg:col-span-5' : 'lg:col-span-12'}>
                         <UpcomingTestTile upcomingTests={d?.upcomingTests ?? []} />
                       </div>
                     )}
@@ -274,10 +247,50 @@ export default function DashboardScreen({ data, userName, studentId, userId, pro
                 );
               })()}
 
-              {/* ── 6. Games Strip ── */}
+              {/* ── Tools row — launcher ── */}
               <motion.div variants={iv} className="mb-10">
                 <GamesStrip games={games} products={products} showRedline={showRedline} showPrintDesk={showPrintDesk} showMocks={showMocks} />
               </motion.div>
+
+              {/* ── Subjects ── */}
+              {d && (
+                <motion.div variants={iv} className="mb-10">
+                  <SubjectsStrip subjects={d.subjects} />
+                </motion.div>
+              )}
+
+              {/* ── Progress: stats, latest result, leaderboard, history ── */}
+              <motion.div variants={iv} className="mb-10">
+                <StatBand classPulse={classPulse} results={results} games={games} />
+              </motion.div>
+
+              {results.latest !== null && (
+                <motion.div variants={iv} className="mb-10">
+                  <ResultsHub results={results} />
+                </motion.div>
+              )}
+
+              {typeof userId === 'number' && (
+                <motion.div variants={iv} className="mb-10">
+                  <DashboardLeaderboardWidget userId={userId} />
+                </motion.div>
+              )}
+
+              {/* Quiet states collapse to one line instead of disappearing */}
+              {(d?.assignments?.length ?? 0) === 0 && (
+                <motion.div variants={iv} className="mb-4">
+                  <CompactLine id="homework" label="homework" text="All clear — nothing due." />
+                </motion.div>
+              )}
+              {classPulse.recentClasses.length === 0 && classPulse.resumeTarget === null ? (
+                <motion.div variants={iv} className="mb-10">
+                  <CompactLine id="classes" label="recent classes" text="No completed classes yet." />
+                </motion.div>
+              ) : (
+                <motion.div variants={iv} className="mb-10">
+                  <ClassHistoryTile classPulse={classPulse} />
+                </motion.div>
+              )}
             </>
           )}
 
