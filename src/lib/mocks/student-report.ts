@@ -165,6 +165,11 @@ export interface StudentReport {
   actionPlan: string[];
 }
 
+/** The name a section is grouped under across mocks: FBS Pre Mock 02 calls General English just "English". */
+export function sectionGroup(title: string): string {
+  return /^english$/i.test(title.trim()) ? 'General English' : title;
+}
+
 /**
  * Sections an attempt sat: the whole paper, or on an elective mock the English sections plus the chosen electives
  * (when no choice is recorded, the electives it answered something in).
@@ -483,9 +488,9 @@ export function buildStudentReport({ student, mocks }: StudentReportInput): Stud
       const cohort = ranked.filter(item => item.sat.has(section)).map(item => item.answers);
       const entry = analyzeSection(mock.id, section, kind, questions, mine.answers, cohort, cohort.slice(0, 5));
       easyMissMarks += entry.result.easyMissMarks;
-      const group = sections.get(section.title);
+      const group = sections.get(sectionGroup(section.title));
       if (group) group.push(entry);
-      else sections.set(section.title, [entry]);
+      else sections.set(sectionGroup(section.title), [entry]);
     }
     const whatIfNet = mine.total + easyMissMarks;
     results.push({
@@ -514,27 +519,43 @@ export interface ProgressRow extends ReportStudent {
   trend: number | null;
   /** Latest net minus the net on the previous mock this student sat; null after only one mock. */
   change: number | null;
+  /** Per section group: average % of the section's marks over the mocks sat, and latest minus previous (points). */
+  sections: Record<string, { percent: number; change: number | null }>;
 }
+
+type SectionScore = { title: string; score: number; maxScore: number };
 
 /** One row per student: net on each mock, average, percentile, trend and the change from their previous mock. */
 export function buildProgressRows(
-  mockIds: number[], scores: (ReportStudent & { testId: number; net: number })[],
+  mockIds: number[], scores: (ReportStudent & { testId: number; net: number; sections?: SectionScore[] })[],
 ): ProgressRow[] {
-  const rows = new Map<number, ProgressRow & { percentiles: number[] }>();
+  const rows = new Map<number, ProgressRow & { percentiles: number[]; bySection: Map<string, [number, number][]> }>();
   const known = scores.filter(score => mockIds.includes(score.testId));
-  for (const { testId, net, ...student } of known) {
+  for (const { testId, net, sections = [], ...student } of known) {
     const cohort = known.filter(score => score.testId === testId);
     const rank = 1 + cohort.filter(score => score.net > net).length;
     let row = rows.get(student.id);
     if (!row) {
       rows.set(student.id, row = {
-        ...student, nets: mockIds.map(() => null), average: 0, best: 0, percentile: 0, trend: null, change: null, percentiles: [],
+        ...student, nets: mockIds.map(() => null), average: 0, best: 0, percentile: 0, trend: null, change: null,
+        sections: {}, percentiles: [], bySection: new Map(),
       });
     }
-    row.nets[mockIds.indexOf(testId)] = net;
+    const index = mockIds.indexOf(testId);
+    row.nets[index] = net;
+    for (const section of sections) {
+      if (!section.maxScore) continue;
+      const key = sectionGroup(section.title);
+      const list = row.bySection.get(key) ?? [];
+      row.bySection.set(key, [...list, [index, 100 * section.score / section.maxScore]]);
+    }
     row.percentiles.push(cohort.length === 1 ? 100 : 100 * (cohort.length - rank) / (cohort.length - 1));
   }
-  return [...rows.values()].map(({ percentiles, ...row }) => {
+  return [...rows.values()].map(({ percentiles, bySection, ...row }) => {
+    for (const [key, list] of bySection) {
+      const pcts = list.sort((a, b) => a[0] - b[0]).map(([, pct]) => pct);
+      row.sections[key] = { percent: mean(pcts), change: pcts.length > 1 ? pcts[pcts.length - 1] - pcts[pcts.length - 2] : null };
+    }
     const indices = row.nets.flatMap((net, i) => net === null ? [] : [i]);
     const sat = indices.map(i => row.nets[i]!);
     const { mean: average, slope } = trend(sat, indices);

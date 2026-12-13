@@ -1,6 +1,5 @@
 import { type NextRequest } from 'next/server';
 import { ApiException, safeApiHandler } from '@/lib/api-utils';
-import { isAdminRole } from '@/lib/auth/roles';
 import { getProgressSummary, getStudentReport } from '@/lib/mocks/student-report-data';
 import { requireStaff } from '@/lib/tests/route-helpers';
 
@@ -9,8 +8,7 @@ export const dynamic = 'force-dynamic';
 /** ?bucket= : every student's progress on that programme's mocks. ?bucket=&userId= : one student's report. */
 export async function GET(request: NextRequest) {
   return safeApiHandler(async () => {
-    const user = await requireStaff();
-    if (!isAdminRole(user.role)) throw new ApiException('Admin access required', 403, 'FORBIDDEN');
+    await requireStaff();
 
     const params = request.nextUrl.searchParams;
     const bucket = params.get('bucket') || null;

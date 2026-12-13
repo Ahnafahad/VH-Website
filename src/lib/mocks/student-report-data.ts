@@ -3,7 +3,7 @@ import 'server-only';
 import { and, asc, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { db, testAnswers, testAttempts, testQuestionGroups, testQuestions, testSections, tests, users } from '@/lib/db';
 import { parseChosenSections } from '@/lib/tests/diagnostic';
-import { buildProgressRows, buildStudentReport, type ProgressRow } from './student-report';
+import { buildProgressRows, buildStudentReport, sectionGroup, type ProgressRow } from './student-report';
 
 const PROGRAMME_LABELS: Record<string, string> = { iba: 'IBA', du_fbs: 'FBS' };
 
@@ -11,6 +11,8 @@ export interface ProgressSummary {
   programmes: { bucket: string; label: string }[];
   bucket: string | null;
   mocks: { id: number; title: string; examCode: string | null }[];
+  /** Section groups in paper order, for the by-section view. */
+  sections: string[];
   rows: ProgressRow[];
 }
 
@@ -52,17 +54,37 @@ export async function getProgressSummary(bucket: string | null): Promise<Progres
     .map(value => ({ bucket: value, label: PROGRAMME_LABELS[value] ?? value }));
   const chosen = bucket ?? programmes[0]?.bucket ?? null;
   const mocks = sat.filter(mock => mock.bucket === chosen).map(({ id, title, examCode }) => ({ id, title, examCode }));
-  if (!mocks.length) return { programmes, bucket: chosen, mocks, rows: [] };
+  if (!mocks.length) return { programmes, bucket: chosen, mocks, sections: [], rows: [] };
 
   const ids = mocks.map(mock => mock.id);
-  const scores = await db.select({ ...studentFields, testId: testAttempts.testId, net: testAttempts.totalScore })
+  const scores = await db.select({
+    ...studentFields, testId: testAttempts.testId, net: testAttempts.totalScore, sectionScores: testAttempts.sectionScores,
+  })
     .from(testAttempts).innerJoin(users, eq(testAttempts.userId, users.id))
     .where(and(eligibleAttempts(ids), isNotNull(testAttempts.totalScore)))
     .orderBy(asc(sql`lower(${users.name})`), asc(users.name), asc(users.id));
+  // section_scores lists only the sections the attempt sat (FBS electives), with its own score and max.
+  const parsed = scores.map(({ sectionScores, ...score }) => ({
+    ...score, net: score.net!, sections: parseSectionScores(sectionScores),
+  }));
+  const sectionRows = await db.select({ testId: testSections.testId, title: testSections.title }).from(testSections)
+    .where(inArray(testSections.testId, ids)).orderBy(asc(testSections.testId), asc(testSections.order));
+  const satGroups = new Set(parsed.flatMap(score => score.sections.map(section => sectionGroup(section.title))));
   return {
     programmes, bucket: chosen, mocks,
-    rows: buildProgressRows(ids, scores.map(score => ({ ...score, net: score.net! }))),
+    sections: [...new Set(sectionRows.map(section => sectionGroup(section.title)))].filter(title => satGroups.has(title)),
+    rows: buildProgressRows(ids, parsed),
   };
+}
+
+function parseSectionScores(raw: string | null): { title: string; score: number; maxScore: number }[] {
+  try {
+    const list = JSON.parse(raw ?? '[]');
+    return Array.isArray(list) ? list.filter(item => typeof item?.title === 'string'
+      && typeof item.score === 'number' && typeof item.maxScore === 'number') : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function getStudentReport(userId: number, bucket: string) {

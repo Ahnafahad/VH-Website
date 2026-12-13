@@ -24,7 +24,7 @@ describe('relatedFor', () => {
   });
   it('drops links the role cannot open', () => {
     expect(hrefs(relatedFor('/admin/mocks', 'admin'))).toContain('/admin/mocks/reports');
-    expect(hrefs(relatedFor('/admin/mocks', 'instructor'))).not.toContain('/admin/mocks/reports');
+    expect(hrefs(relatedFor('/admin/mocks', 'instructor'))).toContain('/admin/mocks/reports');
     expect(hrefs(relatedFor('/admin/students', 'instructor'))).not.toContain('/admin/users');
   });
   it('drops pages hidden from this instructor', () => {

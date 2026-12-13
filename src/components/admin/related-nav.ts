@@ -85,7 +85,7 @@ export const RELATED_PAGES: readonly PageLinks[] = [
   { path: '/admin/mocks', links: [
     { href: '/admin/essays', label: 'Mark written scripts', primary: true, badge: 'essays' },
     { href: '/admin/tests', label: 'Tests & marks' },
-    { href: '/admin/mocks/reports', label: 'Mock reports', roles: ADMINS },
+    { href: '/admin/mocks/reports', label: 'Mock reports' },
     { href: '/admin/registrations', label: 'Enrolments', badge: 'enrolments' },
   ] },
   { path: '/admin/mocks/reports', links: [

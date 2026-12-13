@@ -1,16 +1,10 @@
-import { getServerSession } from 'next-auth/next';
-import { redirect } from 'next/navigation';
 import MockReportsClient from '@/components/admin/lms/MockReportsClient';
-import { authOptions } from '@/lib/auth';
-import { isAdminRole } from '@/lib/auth/roles';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Mock Reports | Admin' };
 
-export default async function MockReportsPage() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.email) redirect('/auth/signin');
-  if (!isAdminRole(session.user.role)) redirect('/admin/mocks');
-
+// Staff (admins and instructors) only: enforced by app/admin/layout.tsx, which also applies an instructor's
+// hidden pages, and by requireStaff() on /api/admin/mocks/reports.
+export default function MockReportsPage() {
   return <MockReportsClient />;
 }

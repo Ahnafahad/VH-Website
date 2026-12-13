@@ -252,6 +252,98 @@ function heat(net: number, mean: number, sd: number) {
   return z > 0 ? `rgba(47, 107, 79, ${alpha})` : `rgba(118, 15, 19, ${alpha})`;
 }
 
+type Row = ProgressSummary['rows'][number];
+
+/** Click-to-sort columns: text ascending first, numbers highest first; missing values always last. */
+function useSort(initial: string, valueOf: (row: Row, key: string) => string | number | null) {
+  const [sort, setSort] = useState({ key: initial, desc: false });
+  const sortRows = (rows: Row[]) => [...rows].sort((a, b) => {
+    const [x, y] = [valueOf(a, sort.key), valueOf(b, sort.key)];
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+    const order = x < y ? -1 : x > y ? 1 : 0;
+    return sort.desc ? -order : order;
+  });
+  const header = (key: string, label: string, tip: string) => (
+    <th key={key} scope="col" title={tip} aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
+      <button type="button" className="mock-sort" onClick={() => setSort(current =>
+        ({ key, desc: current.key === key ? !current.desc : key !== 'name' }))}>
+        {label}{sort.key === key ? (sort.desc ? ' ↓' : ' ↑') : ''}
+      </button>
+    </th>
+  );
+  return { sortRows, header };
+}
+
+function columnStats(values: number[]) {
+  const mean = values.reduce((a, b) => a + b, 0) / (values.length || 1);
+  return { mean, sd: Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / (values.length || 1)), n: values.length };
+}
+
+function StudentCell({ row, onOpen }: { row: Row; onOpen: (id: number) => void }) {
+  return (
+    <th scope="row">
+      <button type="button" className="mock-report-link" onClick={() => onOpen(row.id)}>{row.name}</button>
+      {row.studentId && <span className="mock-sid">{row.studentId}</span>}
+    </th>
+  );
+}
+
+function SectionTable({ summary, rows, onOpen }: { summary: ProgressSummary; rows: Row[]; onOpen: (id: number) => void }) {
+  const weakest = (row: Row) => summary.sections
+    .filter(title => row.sections[title])
+    .sort((a, b) => row.sections[a].percent - row.sections[b].percent)[0] ?? null;
+  const { sortRows, header } = useSort('name', (row, key) =>
+    key === 'name' ? row.name.toLowerCase() : key === 'weakest' ? weakest(row) : row.sections[key]?.percent ?? null);
+  const columns = summary.sections.map(title =>
+    columnStats(summary.rows.flatMap(row => row.sections[title] ? [row.sections[title].percent] : [])));
+  return (
+    <section className="mock-report-panel">
+      <div className="mock-kpis">
+        {summary.sections.map((title, i) => (
+          <div className="mock-kpi" key={title}>
+            <span>{title} · class average</span>
+            <strong>{Math.round(columns[i].mean)}%</strong>
+            <span>{columns[i].n} students</span>
+          </div>
+        ))}
+      </div>
+      <p className="mock-report-meta">
+        Each cell: the student&apos;s average % of that section&apos;s marks over the mocks they sat it in, and ▲/▼ points
+        since their previous mock. Green = above the class average for that section, red = below. FBS electives not
+        taken show —. Click a section to sort, a name for the full report.
+      </p>
+      <div className="mock-report-table">
+        <table className="mock-progress mock-sections">
+          <thead>
+            <tr>
+              {header('name', 'Student', 'Sort by name')}
+              {summary.sections.map((title, i) => header(title, title, `Sort by ${title} · class average ${Math.round(columns[i].mean)}%`))}
+              {header('weakest', 'Weakest', 'The section with this student\'s lowest average %')}
+            </tr>
+          </thead>
+          <tbody>
+            {sortRows(rows).map(row => (
+              <tr key={row.id}>
+                <StudentCell row={row} onOpen={onOpen} />
+                {summary.sections.map((title, i) => {
+                  const cell = row.sections[title];
+                  if (!cell) return <td key={title} style={{ color: MUTED }}>—</td>;
+                  return (
+                    <td key={title} style={{ background: heat(cell.percent, columns[i].mean, columns[i].sd) }}>
+                      <strong>{Math.round(cell.percent)}%</strong> {cell.change !== null && <Delta value={Math.round(cell.change)} />}
+                    </td>
+                  );
+                })}
+                <td>{weakest(row) ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 type SortKey = 'name' | 'average' | 'percentile' | 'trend' | 'change';
 const SORTS: { key: SortKey; label: string; tip: string }[] = [
   { key: 'average', label: 'Avg', tip: 'Average MCQ net over the mocks sat' },
@@ -262,37 +354,20 @@ const SORTS: { key: SortKey; label: string; tip: string }[] = [
 
 function ProgressTable({ summary, rows, onOpen }: {
   summary: ProgressSummary;
-  rows: ProgressSummary['rows'];
+  rows: Row[];
   onOpen: (id: number) => void;
 }) {
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'name', desc: false });
+  const { sortRows, header } = useSort('name', (row, key) =>
+    key === 'name' ? row.name.toLowerCase() : row[key as Exclude<SortKey, 'name'>]);
   const labels = summary.mocks.map(mock => shortLabel(mock.title));
   const all = summary.rows;
-  const columns = summary.mocks.map((_, i) => {
-    const nets = all.flatMap(row => row.nets[i] === null ? [] : [row.nets[i]!]);
-    const mean = nets.reduce((a, b) => a + b, 0) / (nets.length || 1);
-    return { mean, sd: Math.sqrt(nets.reduce((a, b) => a + (b - mean) ** 2, 0) / (nets.length || 1)), n: nets.length };
-  });
+  const columns = summary.mocks.map((_, i) => columnStats(all.flatMap(row => row.nets[i] === null ? [] : [row.nets[i]!])));
   const everyNet = all.flatMap(row => row.nets.filter((net): net is number => net !== null));
   const [min, max] = [Math.min(...everyNet), Math.max(...everyNet)];
   const improved = all.filter(row => (row.change ?? 0) > 0).length;
   const declined = all.filter(row => (row.change ?? 0) < 0).length;
   const [latest, previous] = [columns.length - 1, columns.length - 2];
 
-  const value = (row: ProgressSummary['rows'][number]) => sort.key === 'name' ? row.name.toLowerCase() : row[sort.key] ?? -Infinity;
-  const sorted = [...rows].sort((a, b) => {
-    const [x, y] = [value(a), value(b)];
-    const order = x < y ? -1 : x > y ? 1 : 0;
-    return sort.desc ? -order : order;
-  });
-  const header = (key: SortKey, label: string, tip: string) => (
-    <th key={key} scope="col" title={tip} aria-sort={sort.key === key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
-      <button type="button" className="mock-sort" onClick={() => setSort(current =>
-        ({ key, desc: current.key === key ? !current.desc : key !== 'name' }))}>
-        {label}{sort.key === key ? (sort.desc ? ' ↓' : ' ↑') : ''}
-      </button>
-    </th>
-  );
 
   return (
     <section className="mock-report-panel">
@@ -323,12 +398,9 @@ function ProgressTable({ summary, rows, onOpen }: {
             </tr>
           </thead>
           <tbody>
-            {sorted.map(row => (
+            {sortRows(rows).map(row => (
               <tr key={row.id}>
-                <th scope="row">
-                  <button type="button" className="mock-report-link" onClick={() => onOpen(row.id)}>{row.name}</button>
-                  {row.studentId && <span className="mock-sid">{row.studentId}</span>}
-                </th>
+                <StudentCell row={row} onOpen={onOpen} />
                 {row.nets.map((net, i) => net === null
                   ? <td key={i} style={{ color: MUTED }}>—</td>
                   : <td key={i} style={{ background: heat(net, columns[i].mean, columns[i].sd) }}>{number(net)}</td>)}
@@ -351,6 +423,7 @@ export default function MockReportsClient() {
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [listError, setListError] = useState('');
   const [query, setQuery] = useState('');
+  const [view, setView] = useState<'mocks' | 'sections'>('mocks');
   const [userId, setUserId] = useState('');
   const [report, setReport] = useState<StudentReport | null>(null);
   const [reportError, setReportError] = useState('');
@@ -408,6 +481,15 @@ export default function MockReportsClient() {
           </div>
           {!userId && (
             <div>
+              <FieldLabel htmlFor="report-view">View</FieldLabel>
+              <FieldSelect id="report-view" value={view} onChange={event => setView(event.target.value as 'mocks' | 'sections')}>
+                <option value="mocks">By mock</option>
+                <option value="sections">By section</option>
+              </FieldSelect>
+            </div>
+          )}
+          {!userId && (
+            <div>
               <FieldLabel htmlFor="report-search">Search students</FieldLabel>
               <FieldInput id="report-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name or student ID" />
             </div>
@@ -419,7 +501,9 @@ export default function MockReportsClient() {
         {!userId && rows && !rows.length && <p role="status">No matching students.</p>}
         {userId && !report && !reportError && <p role="status">Loading report…</p>}
       </div>
-      {!userId && summary && rows && rows.length > 0 && <ProgressTable summary={summary} rows={rows} onOpen={id => choose(String(id))} />}
+      {!userId && summary && rows && rows.length > 0 && (view === 'mocks'
+        ? <ProgressTable summary={summary} rows={rows} onOpen={id => choose(String(id))} />
+        : <SectionTable summary={summary} rows={rows} onOpen={id => choose(String(id))} />)}
       {userId && report && <Report report={report} />}
     </div>
   );
@@ -455,6 +539,7 @@ const reportCss = `
   .mock-delta { display: inline-block; border-radius: ${R_PILL}px; padding: 1px 8px; font-weight: 600; white-space: nowrap; }
   .mock-progress td { text-align: right; }
   .mock-progress td:nth-last-child(-n+5) { text-align: left; }
+  .mock-sections td { text-align: left !important; }
   .mock-progress th { white-space: nowrap; }
   .mock-sort { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
   .mock-sid { display: block; color: ${MUTED}; font-size: 11px; font-weight: 400; }
