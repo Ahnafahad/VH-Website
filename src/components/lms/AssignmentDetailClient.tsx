@@ -100,7 +100,7 @@ export default function AssignmentDetailClient({ assignment, initialSubmission, 
   // ── Submit handler ────────────────────────────────────────────────────────
   const handleSubmit = async (mode: 'file' | 'offline') => {
     if (mode === 'file' && !selectedFile && !note.trim()) {
-      setError('Please attach a file or write a note before submitting.');
+      setError('Attach a file or write a note, then submit.');
       return;
     }
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {

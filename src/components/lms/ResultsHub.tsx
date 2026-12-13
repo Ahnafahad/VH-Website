@@ -96,7 +96,7 @@ export default function ResultsHub({ results }: Props) {
             strokeWidth={1.25}
           />
           <p className="text-base" style={{ color: INK_64 }}>
-            No published results yet — your first mock is coming.
+            No results yet. Your first mock result shows up here.
           </p>
           <Link
             href="/tests"

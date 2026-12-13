@@ -139,7 +139,7 @@ export function CompletedClassModal({
       });
       if (!res.ok) {
         const e = await res.json() as { error?: string };
-        throw new Error(e.error ?? 'Failed to create session');
+        throw new Error(e.error ?? 'Could not create the session');
       }
       const created = await res.json() as ClassSession;
       if (form.batch) setLastUsedBatch(form.batch as BatchKey);
@@ -522,7 +522,7 @@ export function CompletedClassModal({
               <CheckCircle size={18} style={{ color: OK, flexShrink: 0 }} aria-hidden />
               <div>
                 <p style={{ margin: 0, fontSize: T_BASE, fontWeight: 600, color: OK }}>
-                  {files.length} PDF{files.length !== 1 ? 's' : ''} uploaded successfully
+                  {files.length} PDF{files.length !== 1 ? 's' : ''} uploaded
                 </p>
                 <p style={{ margin: '2px 0 0', fontSize: T_XS, color: OK }}>
                   Lecture sheets are now attached to this class.

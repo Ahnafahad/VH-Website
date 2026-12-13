@@ -23,7 +23,7 @@ export default function MockBanner() {
         <span className="mt-1 block font-heading text-2xl leading-tight" style={{ color: INK }}>
           {next && d
             ? <>Mock {String(next.n).padStart(2, '0')} · {d.weekday} {d.day} {d.month}, {formatSlotTime(next.time)}</>
-            : next === null ? 'Your mocks and results' : 'Your mocks'}
+            : next === null ? 'Next mock and your results' : 'Your mocks'}
         </span>
       </span>
       <span className="inline-flex items-center gap-2 text-sm font-medium" style={{ color: INK }}>

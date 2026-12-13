@@ -135,11 +135,11 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
         const data = await res.json().catch(() => ({}));
         const code = (data as { code?: string }).code;
         if (code === 'JOIN_CLOSED') {
-          setJoinError('Join window has closed. Please wait closer to class time.');
+          setJoinError('Joining is closed right now. It opens 15 min before class.');
         } else if (code === 'NO_LINK') {
           setJoinError('No Meet link available yet. Check back soon.');
         } else {
-          setJoinError((data as { error?: string }).error ?? 'Could not join. Please try again.');
+          setJoinError((data as { error?: string }).error ?? 'Could not join. Try again.');
         }
         trackFeature('class_join_failed', 'lms', { classSessionId: nextClass.id, code: code ?? 'UNKNOWN' });
         return;
@@ -152,7 +152,7 @@ export default function NextClassTile({ nextClass, serverJoinOpen }: Props) {
       }
       window.open(meetLink, '_blank', 'noopener,noreferrer');
     } catch {
-      setJoinError('Network error. Please try again.');
+      setJoinError('No connection. Check your internet and try again.');
       trackFeature('class_join_failed', 'lms', { classSessionId: nextClass.id, code: 'NETWORK' });
     } finally {
       setJoining(false);

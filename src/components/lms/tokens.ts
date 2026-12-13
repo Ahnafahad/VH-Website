@@ -65,7 +65,7 @@ export const ACCENT_50 = 'rgba(212,176,148,0.50)'; // Calendar dot / focus borde
 export const INK_64 = 'rgba(250,245,239,0.64)'; // Secondary text on the dark page
 export const INK_60 = 'rgba(250,245,239,0.60)'; // Secondary text variant (near-duplicate of INK_64)
 export const INK_50 = 'rgba(250,245,239,0.50)'; // Tertiary text on the dark page
-export const INK_40 = 'rgba(250,245,239,0.40)'; // Tertiary / disabled text on the dark page
+export const INK_40 = 'rgba(250,245,239,0.50)'; // Tertiary text on the dark page (0.50 = 4.6:1 on PAGE_BG; 0.40 was 3.8:1)
 export const INK_28 = 'rgba(250,245,239,0.28)'; // Separator dot between text
 export const INK_24 = 'rgba(250,245,239,0.24)'; // Calendar faint text
 export const SURFACE = 'rgba(250,245,239,0.04)'; // Card / tile fill on the dark page

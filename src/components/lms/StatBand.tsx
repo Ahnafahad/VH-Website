@@ -61,7 +61,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
       <div className="flex items-baseline gap-1">
         {display ? (
           <span
-            className="font-heading font-medium text-5xl sm:text-6xl leading-none text-[#FAF5EF]"
+            className="font-heading font-medium text-4xl sm:text-5xl leading-none text-[#FAF5EF]"
             style={{ letterSpacing: '-0.02em' }}
           >
             {display === '—' ? (
@@ -72,7 +72,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
           </span>
         ) : value === null ? (
           <span
-            className="font-heading font-medium text-5xl sm:text-6xl leading-none"
+            className="font-heading font-medium text-4xl sm:text-5xl leading-none"
             style={{ color: INK_40, letterSpacing: '-0.02em' }}
           >
             —
@@ -80,7 +80,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
         ) : (
           <span
             ref={countRef}
-            className="font-heading font-medium text-5xl sm:text-6xl leading-none text-[#FAF5EF]"
+            className="font-heading font-medium text-4xl sm:text-5xl leading-none text-[#FAF5EF]"
             style={{ letterSpacing: '-0.02em' }}
           >
             {formatNum(value)}
@@ -88,7 +88,7 @@ function StatCell({ value, display, label, secondary }: StatCellProps) {
         )}
         {secondary && (
           <span
-            className="font-heading font-medium text-2xl sm:text-3xl leading-none"
+            className="font-heading font-medium text-xl sm:text-2xl leading-none"
             style={{ color: INK_40, letterSpacing: '-0.01em' }}
           >
             {secondary}
@@ -148,13 +148,13 @@ export default function StatBand({ classPulse, results, games }: Props) {
             <div className="flex flex-col items-start justify-end gap-1 px-6 py-5">
               <div className="flex items-baseline gap-1">
                 <span
-                  className="font-heading font-medium text-5xl sm:text-6xl leading-none text-[#FAF5EF]"
+                  className="font-heading font-medium text-4xl sm:text-5xl leading-none text-[#FAF5EF]"
                   style={{ letterSpacing: '-0.02em' }}
                 >
                   {rankDisplay}
                 </span>
                 <span
-                  className="font-heading font-medium text-2xl sm:text-3xl leading-none"
+                  className="font-heading font-medium text-xl sm:text-2xl leading-none"
                   style={{ color: INK_40, letterSpacing: '-0.01em' }}
                 >
                   {rankSecondary}

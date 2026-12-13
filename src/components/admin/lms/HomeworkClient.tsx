@@ -574,7 +574,7 @@ function SubmissionsPanel({ assignmentId, onClose, embedded = false, onCounts }:
         const first = d.submissions.find(s => s.status === 'submitted' && s.id !== null);
         if (first?.id != null) setFocusTargetId(first.id);
       })
-      .catch(() => { if (mounted) { setError('Failed to load submissions'); setLoading(false); } });
+      .catch(() => { if (mounted) { setError('Could not load submissions. Reload to try again.'); setLoading(false); } });
     return () => { mounted = false; };
   }, [assignmentId]);
 
@@ -924,7 +924,7 @@ export default function HomeworkClient({ initialAssignments, sessions, allMateri
           <div style={{ padding: 16 }}>
             <EmptyState
               icon={BookOpen}
-              message={statusTab === 'review' && !q && subjectFilter === 'all' ? 'Nothing is waiting for review.' : 'Nothing here.'}
+              message={statusTab === 'review' && !q && subjectFilter === 'all' ? 'Nothing is waiting for review.' : 'No homework matches these filters.'}
             />
           </div>
         ) : months.map(m => (

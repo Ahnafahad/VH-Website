@@ -49,7 +49,7 @@ export default function TodayQueue({ role }: { role: AdminRole }) {
               >
                 <span>{r.label}</span>
                 {r.stale > 0 && <span style={{ fontSize: T_SM, color: MUTED }}>{r.stale} older than 14 days</span>}
-                <span style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: T_XS, fontWeight: 600, color: RED }}>{r.count}</span>
+                <span style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: T_BASE, fontWeight: 700, color: RED }}>{r.count}</span>
                 <ChevronRight size={14} aria-hidden style={{ color: MUTED, flexShrink: 0 }} />
               </Link>
             </li>

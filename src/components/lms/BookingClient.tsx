@@ -119,7 +119,7 @@ export default function BookingClient({ initialRequests, subjects }: Props) {
       if (!res.ok) {
         if (res.status === 401) setError('Your sign-in expired. Sign in again, then come back. Your answers stay on this page until you reload.');
         else if (res.status >= 500) setError(data.error ?? 'The server had a problem. Nothing was saved. Try again in a moment.');
-        else setError(data.error ?? 'Something went wrong.');
+        else setError(data.error ?? 'Could not send your booking request. Try again.');
         return null;
       }
       return data as T;

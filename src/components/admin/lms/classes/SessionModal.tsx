@@ -164,10 +164,10 @@ export function SessionModal({
         f('title', heading);
         setTitleManuallyEdited(true);
       } else {
-        setError('Could not extract title from PDF');
+        setError('Could not read a title from this PDF. Type one in.');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to process PDF');
+      setError(err instanceof Error ? err.message : 'Could not read this PDF. Try another file.');
     } finally {
       setExtracting(false);
       if (pdfInputRef.current) pdfInputRef.current.value = '';

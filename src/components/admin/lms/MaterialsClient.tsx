@@ -443,7 +443,7 @@ function UploadPdfTab({
             <p style={{ fontSize: T_XS, color: MUTED, margin: '4px 0 0' }}>Uploading… {progress}%</p>
           </div>
         )}
-        {stage === 'done' && <p style={{ fontSize: T_BASE, color: OK, fontWeight: 600 }}>Uploaded successfully!</p>}
+        {stage === 'done' && <p style={{ fontSize: T_BASE, color: OK, fontWeight: 600 }}>Uploaded.</p>}
         {error && <p role="alert" style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
         <div style={{ display: 'flex', gap: 8 }}>
           <PrimaryBtn

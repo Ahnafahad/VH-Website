@@ -260,7 +260,7 @@ export default function TodayClient({ initial, batches, loadFailed = false, admi
       setFailed(false);
     } catch {
       setFailed(true);
-      notify('Could not refresh');
+      notify('Could not refresh. Try again.');
     } finally {
       setRefreshing(false);
     }

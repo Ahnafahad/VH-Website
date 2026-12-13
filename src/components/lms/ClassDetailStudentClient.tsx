@@ -165,13 +165,13 @@ export default function ClassDetailStudentClient({
       });
       if (!res.ok) {
         const err = await res.json() as { error?: string };
-        throw new Error(err.error ?? 'Failed to post question');
+        throw new Error(err.error ?? 'Could not post your question');
       }
       const newQ = await res.json() as ThreadRow;
       setThreads((prev) => [...prev, { ...newQ, answers: [] }]);
       setQuestionText('');
     } catch (e) {
-      setQuestionError(e instanceof Error ? e.message : 'Something went wrong');
+      setQuestionError(e instanceof Error ? e.message : 'Could not post your question. Try again.');
     } finally {
       setPostingQuestion(false);
     }
@@ -336,7 +336,7 @@ export default function ClassDetailStudentClient({
             {threads.length === 0 ? (
               <div className="px-5 py-8 flex flex-col items-center gap-2">
                 <BookOpen className="w-6 h-6" style={{ color: INK_40 }} strokeWidth={1.25} />
-                <p className="text-sm" style={{ color: INK_64 }}>No questions yet. Be the first to ask!</p>
+                <p className="text-sm" style={{ color: INK_64 }}>No questions yet. Ask the first one.</p>
               </div>
             ) : (
               threads.map((thread, i) => (

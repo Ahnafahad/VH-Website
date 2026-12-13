@@ -82,7 +82,7 @@ export default function RecordingPlayer({
         setLoadState({
           phase: 'error',
           code: 'FETCH_ERROR',
-          message: 'Could not load the recording. Please try again.',
+          message: 'Could not load the recording. Try again.',
         });
       }
     })();

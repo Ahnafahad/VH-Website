@@ -117,7 +117,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
 
   return (
     <div
-      className="relative mb-10 overflow-hidden rounded-2xl sm:rounded-3xl min-h-[320px] sm:min-h-[380px] flex flex-col justify-end px-5 sm:px-10 pb-6 sm:pb-8 pt-40"
+      className="relative mb-10 overflow-hidden rounded-2xl sm:rounded-3xl min-h-[280px] sm:min-h-[320px] flex flex-col justify-end px-5 sm:px-10 pb-6 sm:pb-8 pt-28"
       style={{ backgroundColor: PAGE_BG }}
     >
       {/* Horizon: CSS poster paints at once; the WebGL canvas fades in over it (opacity only). */}
@@ -190,7 +190,7 @@ export default function MomentumMasthead({ userName, momentum, hasAccess, studen
             <a
               href={item.anchor}
               onClick={(e) => handleAnchorClick(e, item.anchor)}
-              className="text-base inline-flex items-center min-h-[44px] transition-colors"
+              className="text-base inline-flex items-center gap-1.5 min-h-[44px] transition-colors"
               style={{ color: INK_64 }}
               onMouseEnter={(e) => (e.currentTarget.style.color = INK)}
               onMouseLeave={(e) => (e.currentTarget.style.color = INK_64)}

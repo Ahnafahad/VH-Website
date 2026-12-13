@@ -454,7 +454,7 @@ export default function MaterialViewer({ material, initialHighlights, initialDra
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ strokes }),
         });
-        if (!res.ok) throw new Error('Failed to save drawing');
+        if (!res.ok) throw new Error('Could not save your drawing');
         setSaveError(null);
         setSaveStatus('saved');
         if (savedIndicatorTimerRef.current) clearTimeout(savedIndicatorTimerRef.current);
