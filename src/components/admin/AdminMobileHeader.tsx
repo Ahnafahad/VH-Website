@@ -43,8 +43,8 @@ export default function AdminMobileHeader({ adminName, adminEmail, role }: Admin
 
   const moreActive = more || (!BOTTOM_TABS.some(t => isTabActive(t, groups, pathname)));
   const showOverview = OVERVIEW_ITEM.roles.includes(role);
-  // The red dot on More says "something inside needs you" for items not reachable from a tab.
-  const moreCount = (badges?.bookings ?? 0) + (badges?.enrolments ?? 0) + (badges?.errors ?? 0);
+  // The red dot on More says "something inside needs you" for items not reachable from a tab (homework, bookings, enrolments, errors).
+  const moreCount = (badges?.homework ?? 0) + (badges?.bookings ?? 0) + (badges?.enrolments ?? 0) + (badges?.errors ?? 0);
 
   return (
     <>

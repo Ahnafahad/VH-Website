@@ -9,7 +9,7 @@ import MaintenanceGate from '@/components/MaintenanceGate';
 
 export default function MainSiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isVocab = pathname.startsWith('/vocab') || pathname.startsWith('/lexicore') || pathname.startsWith('/admin') || pathname.startsWith('/workbook')
+  const isVocab = pathname.startsWith('/vocab') || pathname.startsWith('/lexicore') || pathname.startsWith('/admin') || pathname.startsWith('/workbook') || pathname.startsWith('/dev/admin-preview')
     || pathname.startsWith('/dashboard/materials') || pathname.startsWith('/fbsorientation') || pathname.startsWith('/reading-speed-test');
   // Exam-taking screens (/tests/[bucket]/[slug]/take, /fbs-diagnosis/[slug]/take) own their
   // own focused header — the site nav would let students navigate away mid-exam.

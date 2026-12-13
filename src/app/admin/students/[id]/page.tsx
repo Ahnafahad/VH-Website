@@ -29,5 +29,5 @@ export default async function AdminStudentDetailPage({ params }: PageProps) {
   const detail = await getDetail(Number(id));
   if (!detail) notFound();
 
-  return <StudentDetailClient detail={detail} />;
+  return <StudentDetailClient detail={detail} role={role} />;
 }

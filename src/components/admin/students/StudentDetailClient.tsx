@@ -16,6 +16,8 @@ import {
   Gauge,
   AlertTriangle,
 } from 'lucide-react';
+import { isAdminRole, isSuperAdminRole } from '@/lib/auth/roles';
+import type { AdminRole } from '@/components/admin/admin-nav';
 import StatCard  from '@/components/admin/analytics/StatCard';
 import ChartCard from '@/components/admin/analytics/ChartCard';
 import BarList   from '@/components/admin/analytics/BarList';
@@ -46,6 +48,7 @@ import {
 
 interface StudentDetailClientProps {
   detail: StudentDetailResponse;
+  role:   AdminRole;
 }
 
 type Tab = 'tests' | 'attendance' | 'lexicore' | 'metrics';
@@ -421,9 +424,35 @@ function LexicoreTab({ lexicore }: { lexicore: StudentDetailResponse['lexicore']
   );
 }
 
+// ─── Student hub bar ──────────────────────────────────────────────────────────
+
+const hubItemStyle = (active: boolean): React.CSSProperties => ({
+  display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 14px', borderRadius: R_MD,
+  fontSize: T_BASE, fontWeight: active ? 700 : 500, textDecoration: 'none', whiteSpace: 'nowrap', cursor: 'pointer',
+  border: `1px solid ${active ? RED : BORDER_FIELD}`, background: active ? `${RED}0D` : SURFACE, color: active ? RED : INK_SOFT,
+});
+
+/** One place to reach everything about this student. Links go only to pages that exist; role-gated like the sidebar. */
+function StudentHubBar({ email, role, onTab }: { email: string; role: AdminRole; onTab: (t: Tab) => void }) {
+  return (
+    <nav aria-label="Student hub" style={{ display: 'flex', gap: 8, overflowX: 'auto', marginBottom: 16, paddingBottom: 2 }}>
+      <span aria-current="page" style={hubItemStyle(true)}>Progress</span>
+      {isAdminRole(role) && (
+        <Link href={`/admin/users?search=${encodeURIComponent(email)}`} style={hubItemStyle(false)}>Account</Link>
+      )}
+      {isSuperAdminRole(role) && (
+        <Link href="/admin/super/students" style={hubItemStyle(false)}>Controls</Link>
+      )}
+      <button type="button" onClick={() => onTab('tests')} style={hubItemStyle(false)}>Attempts</button>
+      <Link href="/admin/essays" style={hubItemStyle(false)}>Essays</Link>
+      <button type="button" onClick={() => onTab('attendance')} style={hubItemStyle(false)}>Attendance</button>
+    </nav>
+  );
+}
+
 // ─── Main component ────────────────────────────────────────────────────────────
 
-export default function StudentDetailClient({ detail }: StudentDetailClientProps) {
+export default function StudentDetailClient({ detail, role }: StudentDetailClientProps) {
   const { profile, overview, tests, weakSections, attendance, lexicore } = detail;
   const [tab, setTab] = useState<Tab>('tests');
 
@@ -439,6 +468,8 @@ export default function StudentDetailClient({ detail }: StudentDetailClientProps
         .student-stat-band > div > span:first-child { color: ${MUTED} !important; font-size: ${T_SM}px !important; }
         .student-stat-band > div > span:nth-child(2) { color: ${INK_SOFT} !important; font-size: ${T_2XL}px !important; }
       `}</style>
+
+      <StudentHubBar email={profile.email} role={role} onTab={setTab} />
 
       {/* Back link */}
       <Link href="/admin/students" style={{ textDecoration: 'none' }}>

@@ -6,12 +6,14 @@ import { ClipboardCheck } from 'lucide-react';
 import {
   SPIN_CSS, PageHeader, EmptyState, PrimaryBtn, GhostBtn, DangerBtn, FieldLabel, FieldInput, FieldSelect,
   ConfirmDialog, Toast, fmtDhaka,
-  RED, SLATE, BORDER, MUTED, T_BASE, BG, SURFACE, SURFACE_ALT, OK, OK_BG, WARN, WARN_BG, R_LG, R_MD, R_PILL, SHADOW_SM,
+  RED, SLATE, BORDER, MUTED, T_BASE, BG, SURFACE, SURFACE_ALT, OK, OK_BG, WARN, WARN_BG, R_LG, R_MD, R_PILL, SHADOW_SM, T_XS,
 } from './lms-shared';
 import MockRegistrationsPanel from './MockRegistrationsPanel';
 import { uploadToR2 } from '@/lib/lms/upload-client';
 import type { MockAdminEntry, MockAdminOverview } from '@/lib/mocks/types';
 import RelatedLinks from './RelatedLinks';
+import { useAdminNavScope } from '../AdminNavScope';
+import { canOpen } from '../related-nav';
 
 interface OmrReport {
   applied: boolean; expectedLength: number; total: number; matched: number; created: number; overwritten: number;
@@ -102,6 +104,39 @@ function OmrImport({ mock, onDone, toast }: { mock: MockAdminEntry; onDone: () =
   );
 }
 
+/** The five stages of a mock, each a link to the page that already does that step. Counts come from the card's own data. */
+function StageBar({ mock }: { mock: MockAdminEntry }) {
+  const scope = useAdminNavScope();
+  const essayHref = mock.essaySeriesId != null ? `/admin/essays/${mock.essaySeriesId}/mark` : null;
+  const stages: Array<{ label: string; href: string; hint?: string }> = [
+    { label: 'Setup',    href: `/admin/tests/${mock.id}?tab=windows`, hint: `${mock.windows.length} window${mock.windows.length === 1 ? '' : 's'}` },
+    { label: 'Conduct',  href: `/admin/tests/${mock.id}?tab=attempts`, hint: `${mock.attempts.submitted} in` },
+    { label: 'Grade',    href: essayHref ?? `/admin/tests/${mock.id}?tab=attempts`, hint: mock.essay ? `${mock.essay.submitted} to mark` : undefined },
+    { label: 'Results',  href: `/admin/mocks/${mock.id}`, hint: mock.resultsPublishedAt != null ? 'published' : 'hidden' },
+    { label: 'Analysis', href: `/admin/tests/${mock.id}?tab=analytics` },
+  ];
+  return (
+    <nav aria-label={`Stages for ${mock.title}`}>
+      <ol style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', margin: 0, padding: 0 }}>
+        {stages.filter(st => !scope || canOpen({ href: st.href }, scope.role, scope.hidden)).map((st, i) => (
+          <li key={st.label} style={{ flex: '1 1 120px', minWidth: 0 }}>
+            <Link
+              href={st.href} className="lms-btn"
+              style={{
+                display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: 44, padding: '6px 12px',
+                borderRadius: R_MD, border: `1px solid ${BORDER}`, background: SURFACE, color: SLATE, textDecoration: 'none',
+              }}
+            >
+              <span style={{ fontSize: T_BASE, fontWeight: 700 }}>{i + 1}. {st.label}</span>
+              {st.hint && <span style={{ fontSize: T_XS, color: MUTED }}>{st.hint}</span>}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 function MockCard({ mock, series, reload, toast }: {
   mock: MockAdminEntry; series: MockAdminOverview['essaySeries']; reload: () => void; toast: (m: string) => void;
 }) {
@@ -169,6 +204,8 @@ function MockCard({ mock, series, reload, toast }: {
           {published ? `Results published ${fmtDhaka(mock.resultsPublishedAt!, { dateStyle: 'medium' })}` : 'Results hidden'}
         </span>
       </div>
+
+      <StageBar mock={mock} />
 
       <div style={{ marginBottom: -10 }}>
         <RelatedLinks label="This mock" links={[

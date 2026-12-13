@@ -124,7 +124,9 @@ export default function WireHorizon({ hourOverride, onReady }: Props) {
       const ph = phaseAt(hourRef.current ?? dhakaHour());
       set(skyU.uTop.value, ph.top); set(skyU.uHor.value, ph.hor); set(skyU.uGlow.value, ph.glow);
       skyU.uMoon.value = ph.body === 'moon' ? 1 : 0; skyU.uStars.value = ph.stars;
-      skyU.uBody.value.set(0.5 + ph.bx * 0.42, skyU.uHz.value + 0.04 + ph.by * (0.94 - skyU.uHz.value));
+      const by = skyU.uHz.value + 0.04 + ph.by * (0.94 - skyU.uHz.value);
+      // Phone: the greeting fills the lower two thirds, so keep the sun/moon in the top band, clear of the text.
+      skyU.uBody.value.set(0.5 + ph.bx * 0.42, host.clientWidth < 640 ? Math.max(by, 0.84) : by);
       set(terU.uLine.value, ph.line); set(terU.uHor.value, ph.hor);
       terU.uHaze.value = ph.haze; terU.uSun.value.set(ph.bx, ph.by);
       terU.uToday.value = dhakaWeekdayIndex();

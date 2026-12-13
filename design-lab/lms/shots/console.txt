@@ -1,6 +1,3 @@
 ## normal-390: 0 console error(s)
 ## normal-768: 0 console error(s)
 ## normal-1440: 0 console error(s)
-## worst-390: 0 console error(s)
-## worst-768: 0 console error(s)
-## worst-1440: 0 console error(s)
