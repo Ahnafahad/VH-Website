@@ -31,7 +31,7 @@ export function MonthGroup({
         type="button"
         className="kit-mo"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         onClick={onToggle}
         style={{
           display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44,

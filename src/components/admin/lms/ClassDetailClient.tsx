@@ -7,228 +7,22 @@
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
-import PageRelatedLinks from '@/components/admin/PageRelatedLinks';
+
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import {
-  ArrowLeft,
-  Users,
-  Video,
-  CheckCircle,
-  XCircle,
-  Clock,
-  Loader2,
-  Trash2,
-  Plus,
-  MessageSquare,
-  Send,
-  FileText,
-  Upload,
-  Link2,
-  X as XIcon,
-  Edit2,
-  BookMarked,
-  ClipboardList,
-} from 'lucide-react';
+import { Video, CheckCircle, XCircle, Loader2, Trash2, Plus, MessageSquare, Send, FileText, Upload, Link2, X as XIcon } from 'lucide-react';
 import { formatDhaka } from '@/lib/lms/time';
 import { uploadToR2 } from '@/lib/lms/upload-client';
-import { SessionModal, type ClassSession, type TeachingUser } from './ClassesClient';
-import {
-  useConfirm,
-  EmptyState,
-  Toast,
-  SURFACE, SURFACE_ALT, BORDER, MUTED, BG, SLATE, INK_SOFT,
-  RED, RED_HOVER, RED_DARK,
-  OK, OK_BG, WARN, WARN_BG, INFO, INFO_BG,
-  R_MD, R_LG, R_PILL,
-  SHADOW_SM,
-  FONT_HEADING,
-  SPIN_CSS, T_XS, T_SM, T_BASE,
-} from './lms-shared';
+import { SessionModal } from './ClassesClient';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface ClassSessionInfo {
-  id: number;
-  title: string;
-  subject: string;
-  product: string;
-  batch: string | null;
-  scheduledAt: number;
-  durationMinutes: number;
-  status: string;
-  meetLink: string | null;
-  recallBotId: string | null;
-  topic: string | null;
-  displayClassNumber: number | null;
-  instructorName: string | null;
-}
-
-interface RecordingInfo {
-  id: number;
-  status: string;
-  durationSeconds: number | null;
-  fileSize: number | null;
-  errorMessage: string | null;
-  createdAt: number;
-}
-
-// Full session roster — present and absent students alike, each with an
-// explicit mode (present rows: online/offline; absent rows: no attendance row
-// at all, present=false).
-interface RosterStudent {
-  userId: number;
-  name: string;
-  email: string;
-  present: boolean;
-  mode: 'online' | 'offline';
-  joinedAt: number | null;
-  watchProgress: { secondsWatched: number; completedPercent: number } | null;
-}
-
-interface HomeworkRow {
-  id: number;
-  title: string;
-  dueAt: number;
-  subject: string;
-}
-
-interface GrantRow {
-  id: number;
-  userId: number | null;
-  expiresAt: number;
-  grantedBy: number;
-  createdAt: number;
-}
-
-interface UserOption {
-  id: number;
-  name: string;
-  email: string;
-}
-
-interface AnswerRow {
-  id: number;
-  body: string;
-  createdAt: number;
-  userId: number;
-  userName: string;
-  isStaff: boolean;
-  isOwn: boolean;
-}
-
-interface QuestionThread {
-  id: number;
-  body: string;
-  createdAt: number;
-  userId: number;
-  userName: string;
-  isStaff: boolean;
-  isOwn: boolean;
-  answers: AnswerRow[];
-}
-
-interface MaterialInfo {
-  id: number;
-  title: string;
-  type: string;
-  fileName: string | null;
-  fileSize: number | null;
-  subject: string;
-  createdAt: number;
-}
-
-interface Props {
-  classSession: ClassSessionInfo;
-  rawSession: ClassSession;
-  teachingUsers: TeachingUser[];
-  recording: RecordingInfo | null;
-  roster: RosterStudent[];
-  grants: GrantRow[];
-  allUsers: UserOption[];
-  initialThreads: QuestionThread[];
-  currentUserId: number;
-  initialMaterials: MaterialInfo[];
-  homework: HomeworkRow[];
-}
-
-// ─── Local styles (hover / focus-visible — inline style props can't express
-//     pseudo-classes, so this scoped stylesheet fills that gap using the same
-//     imported tokens as everything else in this file) ────────────────────────
-
-const LOCAL_STYLES = `
-  .cdc-iconbtn { transition: background-color .15s, color .15s; }
-  .cdc-iconbtn:hover:not(:disabled) { background: ${SURFACE_ALT}; }
-  .cdc-iconbtn.cdc-danger:hover:not(:disabled) { background: ${RED}14; color: ${RED}; }
-  .cdc-link { transition: color .15s; }
-  .cdc-link:hover { color: ${RED_DARK}; }
-  .cdc-btn-primary { transition: background-color .15s; }
-  .cdc-btn-primary:hover:not(:disabled) { background: ${RED_HOVER}; }
-  .cdc-input:hover { border-color: ${MUTED}; }
-  .cdc-iconbtn:focus-visible, .cdc-link:focus-visible, .cdc-btn-primary:focus-visible,
-  .cdc-input:focus-visible, .cdc-pick-row:focus-visible, .cdc-back:focus-visible {
-    outline: 2px solid ${RED}; outline-offset: 2px;
-  }
-  .cdc-back { transition: background-color .15s; }
-  .cdc-back:hover { background: ${SURFACE_ALT}; }
-  .cdc-pick-row { transition: background-color .15s, border-color .15s; }
-  .cdc-pick-row:hover:not(:disabled) { background: ${SURFACE}; border-color: ${BORDER}; }
-`;
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const STATUS_STYLE: Record<string, { bg: string; color: string }> = {
-  draft:     { bg: SURFACE_ALT, color: MUTED },
-  scheduled: { bg: INFO_BG,     color: INFO },
-  live:      { bg: OK_BG,       color: OK },
-  completed: { bg: OK_BG,       color: OK },
-  cancelled: { bg: `${RED}14`,  color: RED },
-};
-
-const RECORDING_STATUS_STYLE: Record<string, { bg: string; color: string }> = {
-  pending:    { bg: WARN_BG,    color: WARN },
-  processing: { bg: INFO_BG,    color: INFO },
-  available:  { bg: OK_BG,      color: OK },
-  failed:     { bg: `${RED}14`, color: RED },
-  expired:    { bg: SURFACE_ALT, color: MUTED },
-};
-
-function Pill({ children, bg, color }: { children: React.ReactNode; bg: string; color: string }) {
-  return (
-    <span
-      style={{
-        display: 'inline-block', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.05em',
-        fontWeight: 600, padding: '2px 9px', borderRadius: R_PILL, background: bg, color,
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-function statusBadge(status: string) {
-  const s = STATUS_STYLE[status] ?? STATUS_STYLE.draft;
-  return <Pill bg={s.bg} color={s.color}>{status}</Pill>;
-}
-
-function recordingStatusBadge(status: string) {
-  const s = RECORDING_STATUS_STYLE[status] ?? RECORDING_STATUS_STYLE.expired;
-  return <Pill bg={s.bg} color={s.color}>{status}</Pill>;
-}
-
-const sectionLabel: React.CSSProperties = {
-  fontFamily: FONT_HEADING, fontSize: T_SM, textTransform: 'uppercase', letterSpacing: '0.08em',
-  color: MUTED, fontWeight: 600, margin: 0,
-};
-
-const cardStyle: React.CSSProperties = {
-  background: SURFACE, borderRadius: R_LG, border: `1px solid ${BORDER}`, boxShadow: SHADOW_SM,
-};
-
-const inputStyle: React.CSSProperties = {
-  fontSize: T_SM, border: `1px solid ${BORDER}`, borderRadius: R_MD, padding: '7px 10px',
-  color: SLATE, background: SURFACE, outline: 'none',
-};
+import type { GrantRow, AnswerRow, QuestionThread, MaterialInfo, Props } from './classes/detail-types';
+import { LOCAL_STYLES, Pill, recordingStatusBadge, sectionLabel, cardStyle, inputStyle } from './classes/detail-ui';
+import { DetailHeader } from './classes/DetailHeader';
+import { ClassInfoSection } from './classes/ClassInfoSection';
+import { AttendanceSection } from './classes/AttendanceSection';
+import { HomeworkSection } from './classes/HomeworkSection';
+import { TestSection } from './classes/TestSection';
+import { useConfirm, EmptyState, Toast, SURFACE, SURFACE_ALT, BORDER, MUTED, BG, SLATE, INK_SOFT, RED, OK, INFO, INFO_BG, R_MD, SPIN_CSS, T_XS, T_SM, T_BASE } from './lms-shared';
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -314,7 +108,6 @@ export default function ClassDetailClient({
     setTimeout(() => setToast(null), 3500);
   };
 
-  const scheduledDate = new Date(classSession.scheduledAt);
 
   // ── Materials: load all for picker ────────────────────────────────────────
   async function openAttachPicker() {
@@ -571,110 +364,10 @@ export default function ClassDetailClient({
     <div style={{ minHeight: '100vh', background: BG, paddingBottom: 64, colorScheme: 'light' }}>
       <style>{SPIN_CSS + LOCAL_STYLES}</style>
 
-      {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div style={{
-        background: SURFACE, borderBottom: `1px solid ${BORDER}`,
-        padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12,
-      }}>
-        <Link
-          href="/admin/classes"
-          className="cdc-back"
-          aria-label="Back to classes"
-          style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: 44, height: 44, borderRadius: R_PILL, flexShrink: 0,
-          }}
-        >
-          <ArrowLeft size={16} strokeWidth={2} style={{ color: INK_SOFT }} aria-hidden />
-        </Link>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <h1 style={{
-            margin: 0, fontFamily: FONT_HEADING, fontSize: 15, fontWeight: 700, color: SLATE,
-            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-          }}>
-            {classSession.title}
-          </h1>
-          <p style={{ margin: 0, fontSize: T_SM, color: MUTED, textTransform: 'capitalize' }}>
-            {classSession.subject} · {classSession.product}
-            {classSession.batch ? ` · Batch ${classSession.batch}` : ''}
-          </p>
-        </div>
-        {statusBadge(classSession.status)}
-      </div>
+      <DetailHeader classSession={classSession} />
 
       <div style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px 0', display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <div style={{ marginBottom: -16 }}><PageRelatedLinks inline /></div>
-        {/* ── Session Info ───────────────────────────────────────────────────── */}
-        <section style={{ ...cardStyle, padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <h2 style={sectionLabel}>Class Info</h2>
-            <button
-              onClick={() => setEditOpen(true)}
-              className="cdc-link"
-              style={{
-                display: 'flex', alignItems: 'center', gap: 4, fontSize: T_SM, fontWeight: 600,
-                color: INFO, background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0',
-              }}
-            >
-              <Edit2 size={12} strokeWidth={2} aria-hidden />
-              Edit
-            </button>
-          </div>
-          <dl style={{
-            display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 16, rowGap: 8, fontSize: T_BASE, margin: 0,
-          }}>
-            <dt style={{ color: MUTED, margin: 0 }}>Scheduled</dt>
-            <dd style={{ fontWeight: 500, color: SLATE, margin: 0 }}>
-              {formatDhaka(scheduledDate, 'datetime')}
-            </dd>
-            <dt style={{ color: MUTED, margin: 0 }}>Duration</dt>
-            <dd style={{ fontWeight: 500, color: SLATE, margin: 0 }}>{classSession.durationMinutes} min</dd>
-            <dt style={{ color: MUTED, margin: 0 }}>Instructor</dt>
-            <dd style={{ fontWeight: 500, color: SLATE, margin: 0 }}>{classSession.instructorName ?? 'Not set'}</dd>
-            {classSession.topic && (
-              <>
-                <dt style={{ color: MUTED, margin: 0 }}>Topic</dt>
-                <dd style={{ fontWeight: 500, color: SLATE, margin: 0 }}>{classSession.topic}</dd>
-              </>
-            )}
-            {classSession.displayClassNumber != null && (
-              <>
-                <dt style={{ color: MUTED, margin: 0 }}>Class #</dt>
-                <dd style={{ fontWeight: 500, color: SLATE, margin: 0 }}>{classSession.displayClassNumber}</dd>
-              </>
-            )}
-            {classSession.meetLink && (
-              <>
-                <dt style={{ color: MUTED, margin: 0 }}>Meet link</dt>
-                <dd style={{ margin: 0, minWidth: 0 }}>
-                  <a
-                    href={classSession.meetLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cdc-link"
-                    style={{
-                      color: INFO, textDecoration: 'underline', fontSize: T_SM,
-                      display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {classSession.meetLink}
-                  </a>
-                </dd>
-              </>
-            )}
-            {classSession.recallBotId && (
-              <>
-                <dt style={{ color: MUTED, margin: 0 }}>Bot ID</dt>
-                <dd style={{
-                  fontSize: T_XS, color: MUTED, fontFamily: 'monospace', margin: 0,
-                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                }}>
-                  {classSession.recallBotId}
-                </dd>
-              </>
-            )}
-          </dl>
-        </section>
+        <ClassInfoSection classSession={classSession} onEdit={() => setEditOpen(true)} />
 
         {/* ── Recording ─────────────────────────────────────────────────────── */}
         <section style={{ ...cardStyle, padding: 20 }}>
@@ -1074,138 +767,11 @@ export default function ClassDetailClient({
           </div>
         </section>
 
-        {/* ── Attendance ────────────────────────────────────────────────────── */}
-        <section style={{ ...cardStyle, overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', borderBottom: `1px solid ${BORDER}`, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Users size={15} strokeWidth={1.5} style={{ color: MUTED }} aria-hidden />
-            <h2 style={sectionLabel}>Attendance ({roster.length})</h2>
-          </div>
+        <AttendanceSection roster={roster} recording={recording} />
 
-          {roster.length === 0 ? (
-            <div style={{ padding: 20 }}>
-              <EmptyState icon={Users} message="No students in scope for this session yet." />
-            </div>
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', fontSize: T_SM, borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr style={{ background: SURFACE_ALT, borderBottom: `1px solid ${BORDER}` }}>
-                    <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 600, color: MUTED }}>Student</th>
-                    <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 600, color: MUTED, whiteSpace: 'nowrap' }}>
-                      Mode
-                    </th>
-                    <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 600, color: MUTED, whiteSpace: 'nowrap' }}>
-                      Joined (Dhaka)
-                    </th>
-                    {recording && (
-                      <>
-                        <th style={{ textAlign: 'right', padding: '10px 16px', fontWeight: 600, color: MUTED }}>
-                          Watched
-                        </th>
-                        <th style={{ textAlign: 'right', padding: '10px 16px', fontWeight: 600, color: MUTED }}>
-                          Progress
-                        </th>
-                      </>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {roster.map((row, i) => (
-                    <tr
-                      key={row.userId}
-                      style={{ borderBottom: `1px solid ${BORDER}`, background: i % 2 === 0 ? 'transparent' : SURFACE_ALT }}
-                    >
-                      <td style={{ padding: '10px 16px' }}>
-                        <p style={{ margin: 0, fontWeight: 500, color: SLATE }}>{row.name}</p>
-                        <p style={{ margin: 0, color: MUTED, fontSize: 10 }}>{row.email}</p>
-                      </td>
-                      <td style={{ padding: '10px 16px' }}>
-                        {row.present
-                          ? <Pill bg={row.mode === 'online' ? INFO_BG : SURFACE_ALT} color={row.mode === 'online' ? INFO : INK_SOFT}>{row.mode}</Pill>
-                          : <Pill bg={`${RED}14`} color={RED}>absent</Pill>}
-                      </td>
-                      <td style={{ padding: '10px 16px', color: INK_SOFT, whiteSpace: 'nowrap' }}>
-                        {row.joinedAt != null ? (
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <Clock size={12} style={{ color: MUTED, flexShrink: 0 }} strokeWidth={1.5} aria-hidden />
-                            {formatDhaka(new Date(row.joinedAt), 'time')}
-                          </span>
-                        ) : (
-                          <span style={{ color: MUTED }}>—</span>
-                        )}
-                      </td>
-                      {recording && (
-                        <>
-                          <td style={{ padding: '10px 16px', textAlign: 'right', color: INK_SOFT, fontVariantNumeric: 'tabular-nums' }}>
-                            {row.watchProgress
-                              ? `${Math.round(row.watchProgress.secondsWatched / 60)} min`
-                              : '—'}
-                          </td>
-                          <td style={{ padding: '10px 16px', textAlign: 'right' }}>
-                            {row.watchProgress ? (
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-                                <div style={{ width: 64, height: 6, borderRadius: R_PILL, background: BORDER, overflow: 'hidden' }}>
-                                  <div
-                                    style={{ height: '100%', borderRadius: R_PILL, background: OK, width: `${row.watchProgress.completedPercent}%` }}
-                                  />
-                                </div>
-                                <span style={{ color: INK_SOFT, width: 32, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                                  {row.watchProgress.completedPercent}%
-                                </span>
-                              </div>
-                            ) : (
-                              <span style={{ color: MUTED }}>—</span>
-                            )}
-                          </td>
-                        </>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+        <HomeworkSection homework={homework} />
 
-        {/* ── Homework ─────────────────────────────────────────────────────── */}
-        <section style={{ ...cardStyle, padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <BookMarked size={15} strokeWidth={1.5} style={{ color: MUTED }} aria-hidden />
-            <h2 style={sectionLabel}>Homework ({homework.length})</h2>
-          </div>
-          {homework.length === 0 ? (
-            <EmptyState icon={BookMarked} message="No assignment linked to this class." />
-          ) : (
-            <ul style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: 0, padding: 0, listStyle: 'none' }}>
-              {homework.map((h) => (
-                <li key={h.id} style={{
-                  display: 'flex', alignItems: 'center', gap: 8, fontSize: T_SM,
-                  background: SURFACE_ALT, borderRadius: R_MD, padding: '8px 12px',
-                }}>
-                  <BookMarked size={14} strokeWidth={1.5} style={{ color: MUTED, flexShrink: 0 }} aria-hidden />
-                  <span style={{ flex: 1, fontWeight: 500, color: SLATE, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {h.title}
-                  </span>
-                  <span style={{ color: MUTED, flexShrink: 0, whiteSpace: 'nowrap' }}>
-                    Due {formatDhaka(new Date(h.dueAt), 'date')}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* ── Test ─────────────────────────────────────────────────────────── */}
-        <section style={{ ...cardStyle, padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <ClipboardList size={15} strokeWidth={1.5} style={{ color: MUTED }} aria-hidden />
-            <h2 style={sectionLabel}>Test Taken This Day</h2>
-          </div>
-          <EmptyState
-            icon={ClipboardList}
-            message="No test↔class link exists yet — tests aren't tied to a class session in the schema, so this can't be shown reliably. Needs the test↔session link (queued, not built in this pass)."
-          />
-        </section>
+        <TestSection />
 
         {/* ── Q&A ──────────────────────────────────────────────────────────── */}
         <section style={{ ...cardStyle, overflow: 'hidden' }}>

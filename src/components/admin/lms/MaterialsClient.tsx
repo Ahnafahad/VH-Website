@@ -1,21 +1,20 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Link as LinkIcon, Trash2, Upload, ExternalLink, Plus, Paperclip, Pencil } from 'lucide-react';
 import { uploadToR2 } from '@/lib/lms/upload-client';
 import { HTML_FILE_NAME_RE, HTML_MATERIAL_MAX_BYTES } from '@/lib/lms/html-material';
 import { trackFeature } from '@/lib/analytics/tracker';
 import {
-  Toast, ConfirmDialog,
+  Toast, ConfirmDialog, Modal,
   FieldLabel, FieldInput, FieldSelect, PrimaryBtn, GhostBtn,
   IconBtn, EmptyState, PageHeader, FormActions,
   CourseSelect, SubjectSelect, DocTypeSelect, BatchSelect,
   getLastUsedBatch, setLastUsedBatch,
-  fmtDhaka, RED, SLATE, BORDER, MUTED, backdropV, modalV, titleCase,
+  fmtDhaka, RED, SLATE, BORDER, MUTED, titleCase,
   extractPdfHeading,
   SURFACE, SURFACE_ALT, OK, INFO, INFO_BG,
-  R_SM, R_MD, R_LG, SHADOW_LG, FONT_HEADING, RED_HOVER, BEIGE,
+  R_SM, R_MD, R_LG, RED_HOVER, BEIGE,
   SPIN_CSS, T_XS, T_SM, T_BASE,
 } from './lms-shared';
 import {
@@ -445,7 +444,7 @@ function UploadPdfTab({
           </div>
         )}
         {stage === 'done' && <p style={{ fontSize: T_BASE, color: OK, fontWeight: 600 }}>Uploaded successfully!</p>}
-        {error && <p style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
+        {error && <p role="alert" style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
         <div style={{ display: 'flex', gap: 8 }}>
           <PrimaryBtn
             onClick={handleUpload}
@@ -581,7 +580,7 @@ function AddLinkTab({
           <FieldLabel>Topic (optional)</FieldLabel>
           <FieldInput value={topic} onChange={e => setTopic(e.target.value)} placeholder="e.g. Advanced Sentence Structures" />
         </div>
-        {error && <p style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
+        {error && <p role="alert" style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
         <PrimaryBtn onClick={handleAdd} loading={saving}>
           <Plus size={14} aria-hidden />
           Add Link
@@ -633,40 +632,27 @@ function LinkClassDialog({
   };
 
   return (
-    <AnimatePresence>
-      <motion.div
-        variants={backdropV} initial="hidden" animate="visible" exit="exit"
-        onClick={onClose}
-        style={{ position: 'fixed', inset: 0, background: `${SLATE}73`, zIndex: 50,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
-      >
-        <motion.div
-          variants={modalV} initial="hidden" animate="visible" exit="exit"
-          onClick={e => e.stopPropagation()}
-          style={{ background: SURFACE, borderRadius: R_LG, padding: 20, width: '100%', maxWidth: 420,
-            boxShadow: SHADOW_LG, display: 'flex', flexDirection: 'column', gap: 14 }}
-        >
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: SLATE, fontFamily: FONT_HEADING }}>Link to class</p>
+    <Modal open onClose={onClose} title="Link to class" width={420}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <p style={{ margin: 0, fontSize: T_SM, color: MUTED }}>
             An unnamed class (&ldquo;Thursday Class&rdquo;) will take this material&rsquo;s name; a class that already has a name is left as-is.
           </p>
           <div>
-            <FieldLabel>Class</FieldLabel>
-            <FieldSelect value={classId} onChange={e => setClassId(e.target.value)}>
+            <FieldLabel htmlFor="mat-link-class">Class</FieldLabel>
+            <FieldSelect id="mat-link-class" value={classId} onChange={e => setClassId(e.target.value)}>
               <option value="">— No class (standalone) —</option>
               {sessions.map(s => (
                 <option key={s.id} value={s.id}>{s.title} ({fmtDhaka(s.scheduledAt, { dateStyle: 'short' })})</option>
               ))}
             </FieldSelect>
           </div>
-          {error && <p style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
+          {error && <p role="alert" style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
             <GhostBtn onClick={onClose}>Cancel</GhostBtn>
             <PrimaryBtn onClick={handleSave} loading={saving}>Save</PrimaryBtn>
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </Modal>
   );
 }
 
@@ -715,24 +701,11 @@ function EditMaterialDialog({
   };
 
   return (
-    <AnimatePresence>
-      <motion.div
-        variants={backdropV} initial="hidden" animate="visible" exit="exit"
-        onClick={onClose}
-        style={{ position: 'fixed', inset: 0, background: `${SLATE}73`, zIndex: 50,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
-      >
-        <motion.div
-          variants={modalV} initial="hidden" animate="visible" exit="exit"
-          onClick={e => e.stopPropagation()}
-          style={{ background: SURFACE, borderRadius: R_LG, padding: 20, width: '100%', maxWidth: 460,
-            maxHeight: '90vh', overflowY: 'auto', boxShadow: SHADOW_LG,
-            display: 'flex', flexDirection: 'column', gap: 14 }}
-        >
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: SLATE, fontFamily: FONT_HEADING }}>Edit material</p>
+    <Modal open onClose={onClose} title="Edit material" width={460}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <FieldLabel>Title</FieldLabel>
-            <FieldInput value={title} onChange={e => setTitle(e.target.value)} />
+            <FieldLabel htmlFor="mat-edit-title">Title</FieldLabel>
+            <FieldInput id="mat-edit-title" value={title} onChange={e => setTitle(e.target.value)} />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <SubjectSelect value={subject} onChange={setSubject} />
@@ -744,22 +717,21 @@ function EditMaterialDialog({
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
-              <FieldLabel>Number</FieldLabel>
-              <FieldInput value={number} onChange={e => setNumber(e.target.value)} placeholder="e.g. 1.3 or 4" />
+              <FieldLabel htmlFor="mat-edit-number">Number</FieldLabel>
+              <FieldInput id="mat-edit-number" value={number} onChange={e => setNumber(e.target.value)} placeholder="e.g. 1.3 or 4" />
             </div>
             <div>
-              <FieldLabel>Topic</FieldLabel>
-              <FieldInput value={topic} onChange={e => setTopic(e.target.value)} placeholder="e.g. Advanced Sentence Structures" />
+              <FieldLabel htmlFor="mat-edit-topic">Topic</FieldLabel>
+              <FieldInput id="mat-edit-topic" value={topic} onChange={e => setTopic(e.target.value)} placeholder="e.g. Advanced Sentence Structures" />
             </div>
           </div>
-          {error && <p style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
+          {error && <p role="alert" style={{ fontSize: T_SM, color: RED, margin: 0 }}>{error}</p>}
           <FormActions>
             <GhostBtn onClick={onClose}>Cancel</GhostBtn>
             <PrimaryBtn onClick={handleSave} loading={saving}>Save</PrimaryBtn>
           </FormActions>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </Modal>
   );
 }
 
@@ -916,7 +888,7 @@ function MaterialsList({
         }}
       >
         <span style={{ width: 40, flexShrink: 0, fontSize: T_XS, color: MUTED, fontFamily: 'var(--font-mono), ui-monospace, monospace', textTransform: 'uppercase' }}>
-          {m.type === 'link' ? <LinkIcon size={14} aria-label="Link" style={{ color: INFO }} /> : m.type}
+          {m.type === 'link' ? <LinkIcon size={14} role="img" aria-label="Link" style={{ color: INFO }} /> : m.type}
         </span>
         <div style={{ flex: '1 1 220px', minWidth: 0 }}>
           <div style={{ fontSize: T_BASE, fontWeight: 600, color: SLATE, overflowWrap: 'anywhere' }}>{m.title}</div>

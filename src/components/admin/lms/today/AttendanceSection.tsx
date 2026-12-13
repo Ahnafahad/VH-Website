@@ -96,9 +96,17 @@ export default function AttendanceSection({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 8 }}>
       <p style={mutedText} aria-live="polite">
         {c.present} present · {c.online} online · {c.absent} absent · {c.none} not marked
-        {roster.unsaved > 0 ? ` · saving ${roster.unsaved}…` : ' · saved automatically'}
+        {roster.unsaved - roster.failed > 0 ? ` · saving ${roster.unsaved - roster.failed}…` : roster.failed > 0 ? '' : ' · saved automatically'}
         <br />Not marked counts as present until marked absent.
       </p>
+      {roster.failed > 0 && (
+        <div role="alert" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: T_SM, color: RED, fontWeight: 600 }}>
+            {roster.failed} {roster.failed === 1 ? 'student was' : 'students were'} not saved. Their marks are still on screen. Check your connection, then retry.
+          </span>
+          <Btn variant="danger" onClick={roster.retryAll}>Retry all</Btn>
+        </div>
+      )}
 
       <div className="tdy-roster">
         {roster.students.map(s => {
@@ -140,7 +148,7 @@ export default function AttendanceSection({
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Btn variant="primary" onClick={() => void roster.markAllPresent()}><Users size={13} aria-hidden />Mark all present</Btn>
+        <Btn variant="primary" onClick={() => void roster.markAllPresent()} disabled={roster.counts.none === 0}><Users size={13} aria-hidden />Mark all present</Btn>
         <Btn onClick={openCompose} disabled={roster.absentees.length === 0}>
           <MessageSquare size={13} aria-hidden />Message absentees ({roster.absentees.length})
         </Btn>

@@ -29,10 +29,22 @@ export default function HomeworkSection({
   const [batch, setBatch] = useState(session.batch ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [serverFailed, setServerFailed] = useState(false);
+  const [missing, setMissing] = useState<string[]>([]);
 
   const post = async () => {
-    if (!title.trim() || !description.trim() || !dueAt) { setError('Title, instructions and due date are required.'); return; }
-    setError(''); setSaving(true);
+    const gaps = [
+      !title.trim() && 'title', !description.trim() && 'desc', !dueAt && 'due',
+    ].filter(Boolean) as string[];
+    if (gaps.length > 0) {
+      const names = { title: 'a title', desc: 'instructions', due: 'a due date' } as const;
+      setMissing(gaps);
+      setServerFailed(false);
+      setError(`Add ${gaps.map(g => names[g as keyof typeof names]).join(' and ')} to post. Nothing has been posted.`);
+      document.getElementById(`tdy-hw-${gaps[0]}`)?.focus();
+      return;
+    }
+    setError(''); setMissing([]); setServerFailed(false); setSaving(true);
     try {
       const created = await apiJson<{ id: number; title: string; dueAt: number }>('/api/lms/admin/assignments', {
         method: 'POST',
@@ -50,7 +62,8 @@ export default function HomeworkSection({
       notify('Homework posted.');
       setTitle(''); setDescription(''); setDueAt('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not post homework.');
+      setServerFailed(true);
+      setError(`${e instanceof Error ? e.message : 'Could not post homework.'} Not posted yet. Your text is kept, press Try again.`);
     } finally {
       setSaving(false);
     }
@@ -74,16 +87,16 @@ export default function HomeworkSection({
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div>
           <FieldLabel htmlFor="tdy-hw-title">Title</FieldLabel>
-          <FieldInput id="tdy-hw-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. RC 6: questions 1 to 12" />
+          <FieldInput id="tdy-hw-title" aria-invalid={missing.includes('title') || undefined} value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. RC 6: questions 1 to 12" />
         </div>
         <div>
           <FieldLabel htmlFor="tdy-hw-desc">Instructions</FieldLabel>
-          <FieldTextarea id="tdy-hw-desc" value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the task…" style={{ minHeight: 64 }} />
+          <FieldTextarea id="tdy-hw-desc" aria-invalid={missing.includes('desc') || undefined} value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the task…" style={{ minHeight: 64 }} />
         </div>
         <div className="tdy-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div>
             <FieldLabel htmlFor="tdy-hw-due">Due (Dhaka time)</FieldLabel>
-            <FieldInput id="tdy-hw-due" type="datetime-local" value={dueAt} onChange={e => setDueAt(e.target.value)} />
+            <FieldInput id="tdy-hw-due" aria-invalid={missing.includes('due') || undefined} type="datetime-local" value={dueAt} onChange={e => setDueAt(e.target.value)} />
           </div>
           <div>
             <FieldLabel htmlFor="tdy-hw-batch">Batch</FieldLabel>
@@ -94,7 +107,7 @@ export default function HomeworkSection({
           </div>
         </div>
         {error && <p role="alert" style={{ margin: 0, fontSize: T_SM, color: RED }}>{error}</p>}
-        <div><Btn variant="primary" onClick={() => void post()} loading={saving}>Post homework</Btn></div>
+        <div><Btn variant="primary" onClick={() => void post()} loading={saving}>{serverFailed ? 'Try again' : 'Post homework'}</Btn></div>
       </div>
     </div>
   );

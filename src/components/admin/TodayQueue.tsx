@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import { useNavBadges } from './useNavBadges';
 import { useAdminNavScope } from './AdminNavScope';
 import { navForRole, type AdminRole, type BadgeKey } from './admin-nav';
@@ -31,12 +32,12 @@ export default function TodayQueue({ role }: { role: AdminRole }) {
 
   return (
     <section
-      aria-label="Your queue"
+      aria-labelledby="today-queue-h"
       style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: R_LG, padding: '14px 16px', marginBottom: 20 }}
     >
-      <h2 style={{ margin: '0 0 6px', fontFamily: FONT_HEADING, fontSize: T_LG, fontWeight: 600, color: INK_SOFT }}>Your queue</h2>
+      <h2 id="today-queue-h" style={{ margin: '0 0 6px', fontFamily: FONT_HEADING, fontSize: T_LG, fontWeight: 600, color: INK_SOFT }}>Your queue</h2>
       {rows.length === 0 ? (
-        <p style={{ margin: 0, fontSize: T_BASE, color: MUTED }}>{badges ? 'Nothing waiting' : 'Checking…'}</p>
+        <p role="status" aria-live="polite" style={{ margin: 0, fontSize: T_BASE, color: MUTED }}>{badges ? 'Nothing waiting' : 'Checking…'}</p>
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {rows.map(r => (
@@ -44,11 +45,12 @@ export default function TodayQueue({ role }: { role: AdminRole }) {
               <Link
                 href={r.href}
                 className="admin-nav-row"
-                style={{ display: 'flex', alignItems: 'baseline', gap: 8, minHeight: 36, padding: '6px 4px', textDecoration: 'none', fontSize: T_BASE, color: INK_SOFT, borderRadius: 6 }}
+                style={{ display: 'flex', gap: 8, minHeight: 44, padding: '6px 8px', alignItems: 'center', textDecoration: 'none', fontSize: T_BASE, color: INK_SOFT, borderRadius: 6 }}
               >
                 <span>{r.label}</span>
                 {r.stale > 0 && <span style={{ fontSize: T_SM, color: MUTED }}>{r.stale} older than 14 days</span>}
                 <span style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: T_XS, fontWeight: 600, color: RED }}>{r.count}</span>
+                <ChevronRight size={14} aria-hidden style={{ color: MUTED, flexShrink: 0 }} />
               </Link>
             </li>
           ))}

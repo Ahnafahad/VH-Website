@@ -62,6 +62,9 @@ export function useToast(ms = 3500): [string | null, (m: string) => void] {
 
 // ─── fetch helper ─────────────────────────────────────────────────────────────
 
+/** Shown when a request got no answer. Says what to do, and that nothing was lost. */
+export const OFFLINE_MESSAGE = 'No connection to the server. Check your internet, then try again. What you entered is still here.';
+
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -74,11 +77,17 @@ export class ApiError extends Error {
 
 export async function apiJson<T = unknown>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};
-  const res = await fetch(url, {
-    ...rest,
-    headers: json !== undefined ? { 'Content-Type': 'application/json', ...rest.headers } : rest.headers,
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...rest,
+      headers: json !== undefined ? { 'Content-Type': 'application/json', ...rest.headers } : rest.headers,
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+    });
+  } catch {
+    // fetch only rejects when the request never got an answer (offline, dropped, blocked).
+    throw new ApiError(OFFLINE_MESSAGE, 0, 'NETWORK');
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({})) as { error?: string; code?: string };
     throw new ApiError(body.error ?? `Request failed (${res.status})`, res.status, body.code);
@@ -135,7 +144,7 @@ export function Btn({ children, variant = 'ghost', onClick, href, disabled, load
     padding: '7px 12px', borderRadius: R_MD, fontSize: T_SM, fontWeight: 600,
     cursor: disabled || loading ? 'not-allowed' : 'pointer',
     opacity: disabled || loading ? 0.6 : 1,
-    minHeight: 36,
+    minHeight: 40,
     ...(variant === 'primary'
       ? { background: RED, color: SURFACE, border: '1px solid transparent' }
       : variant === 'danger'
@@ -181,12 +190,12 @@ export function AccordionRow({
           id={`tdy-h-${id}`}
           className="tdy-row-head"
           aria-expanded={open}
-          aria-controls={`tdy-p-${id}`}
+          aria-controls={open ? `tdy-p-${id}` : undefined}
           onClick={onToggle}
         >
           <span style={{ fontFamily: FONT_HEADING, fontStyle: 'italic', fontSize: T_MD + 1, fontWeight: 600 }}>{label}</span>
           {attention && (
-            <span aria-label="Needs attention" title="Needs attention" style={{ width: 8, height: 8, borderRadius: '50%', background: RED, flexShrink: 0 }} />
+            <span role="img" aria-label="Needs attention" title="Needs attention" style={{ width: 8, height: 8, borderRadius: '50%', background: RED, flexShrink: 0 }} />
           )}
           <span style={{ marginLeft: 'auto', fontSize: T_SM, color: MUTED, textAlign: 'right', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {summary}

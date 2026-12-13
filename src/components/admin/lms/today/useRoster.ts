@@ -200,17 +200,27 @@ export function useRoster(sessionId: number | null, notify: (m: string) => void)
     if (state) void save(userId, state, state);
   }, [save]);
 
+  const rowSaveRef = useRef(rowSave);
+  rowSaveRef.current = rowSave;
+  /** Retry every row whose save failed, in one click. */
+  const retryAll = useCallback(() => {
+    Object.entries(rowSaveRef.current).forEach(([id, st]) => {
+      if (st === 'error') retry(Number(id));
+    });
+  }, [retry]);
+
   const states = students ? students.map(s => marks[s.userId] ?? 'none') : [];
   const counts = attendanceCounts(states);
   const absentees = students ? students.filter(s => {
     return (marks[s.userId] ?? 'none') === 'absent'; // unmarked counts as present
   }) : [];
   const unsaved = Object.keys(rowSave).length;
+  const failed = Object.values(rowSave).filter(v => v === 'error').length;
 
   return {
-    students, marks, rowSave, loadError, counts, absentees, unsaved,
+    students, marks, rowSave, loadError, counts, absentees, unsaved, failed,
     loading: students === null && !loadError,
-    tap, markAllPresent, retry,
+    tap, markAllPresent, retry, retryAll,
     reload: () => { if (sessionId != null) void load(sessionId, { cancelled: false }); },
   };
 }

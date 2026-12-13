@@ -311,14 +311,16 @@ export function useDialogBehaviour(open: boolean, onEscape: () => void) {
 
 export function Toast({ message, onDismiss }: { message: string | null; onDismiss?: () => void }) {
   return (
+    <>
+    {/* The live region is mounted before its text changes, so screen readers announce the toast. */}
+    <div role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{message}</div>
     <AnimatePresence>
       {message && (
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
-          role="status"
-          aria-live="polite"
+          aria-hidden={onDismiss ? undefined : true}
           style={{
             position:     'fixed',
             bottom:       24,
@@ -342,13 +344,14 @@ export function Toast({ message, onDismiss }: { message: string | null; onDismis
         >
           {message}
           {onDismiss && (
-            <button onClick={onDismiss} className="lms-iconbtn" style={{ background: 'none', border: 'none', borderRadius: R_SM, cursor: 'pointer', color: 'rgba(255,255,255,0.6)', padding: 2 }}>
+            <button onClick={onDismiss} aria-label="Dismiss" className="lms-iconbtn" style={{ background: 'none', border: 'none', borderRadius: R_SM, cursor: 'pointer', color: 'rgba(255,255,255,0.6)', padding: 2 }}>
               <X size={12} aria-hidden />
             </button>
           )}
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 }
 
@@ -671,10 +674,11 @@ interface TaxonomySelectProps<K extends string> {
 function TaxonomySelect<K extends string>({
   options, value, onChange, label,
 }: TaxonomySelectProps<K> & { options: readonly { key: K; label: string }[] }) {
+  const id = React.useId();
   return (
     <div>
-      <FieldLabel>{label}</FieldLabel>
-      <FieldSelect value={value} onChange={e => onChange(e.target.value as K)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldSelect id={id} value={value} onChange={e => onChange(e.target.value as K)}>
         {options.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
       </FieldSelect>
     </div>
@@ -705,10 +709,12 @@ export function BatchSelect({ value, onChange, label = 'Batch' }: {
   onChange: (value: BatchKey | null) => void;
   label?: string;
 }) {
+  const id = React.useId();
   return (
     <div>
-      <FieldLabel>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <FieldSelect
+        id={id}
         value={value ?? ''}
         onChange={e => onChange(e.target.value === '' ? null : e.target.value as BatchKey)}
       >
@@ -736,13 +742,14 @@ export function setLastUsedBatch(batch: BatchKey): void {
 // ─── Primary / ghost buttons ──────────────────────────────────────────────────
 
 export function PrimaryBtn({
-  children, onClick, disabled, loading, type = 'button', small,
+  children, onClick, disabled, loading, type = 'button', small, ariaLabel,
 }: {
   children: React.ReactNode; onClick?: () => void; disabled?: boolean;
-  loading?: boolean; type?: 'button' | 'submit'; small?: boolean;
+  loading?: boolean; type?: 'button' | 'submit'; small?: boolean; ariaLabel?: string;
 }) {
   return (
     <motion.button
+      aria-label={ariaLabel}
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
@@ -794,12 +801,13 @@ export function DangerBtn({
 }
 
 export function GhostBtn({
-  children, onClick, disabled, small,
+  children, onClick, disabled, small, ariaLabel,
 }: {
-  children: React.ReactNode; onClick?: () => void; disabled?: boolean; small?: boolean;
+  children: React.ReactNode; onClick?: () => void; disabled?: boolean; small?: boolean; ariaLabel?: string;
 }) {
   return (
     <motion.button
+      aria-label={ariaLabel}
       type="button"
       onClick={onClick}
       disabled={disabled}
@@ -905,7 +913,7 @@ export function TabBar({ tabs, active, onChange }: {
   onChange: (id: string) => void;
 }) {
   return (
-    <div style={{
+    <div role="group" style={{
       display: 'flex', gap: 0,
       borderBottom: `1px solid ${BORDER}`,
       marginBottom: 24,
@@ -914,6 +922,8 @@ export function TabBar({ tabs, active, onChange }: {
       {tabs.map(t => (
         <button
           key={t.id}
+          type="button"
+          aria-pressed={active === t.id}
           onClick={() => onChange(t.id)}
           className="lms-tab"
           style={{

@@ -181,7 +181,10 @@ export default function AdminSidebar({ adminName, adminEmail, role }: AdminSideb
                       <ChevronRight size={12} aria-hidden style={{ transform: showMore ? 'rotate(90deg)' : 'none', transition: 'transform .18s' }} />
                       More ({tucked.length})
                       {!showMore && tuckedCount > 0 && (
-                        <span aria-label={`${tuckedCount} waiting`} style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: T_XS, fontWeight: 600, color: RED }}>{tuckedCount}</span>
+                        <span style={{ marginLeft: 'auto', fontFamily: MONO, fontSize: T_XS, fontWeight: 600, color: RED }}>
+                          {tuckedCount}
+                          <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}> waiting</span>
+                        </span>
                       )}
                     </button>
                     <div id={`nav-more-${g.id}`} hidden={!showMore}>

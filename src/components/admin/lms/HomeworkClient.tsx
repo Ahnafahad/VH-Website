@@ -904,6 +904,14 @@ export default function HomeworkClient({ initialAssignments, sessions, allMateri
             onChange={setStatusTab}
             tabs={STATUS_TABS.map(t => ({ ...t, count: counts[t.id], alert: t.id === 'review' }))}
           />
+          <div role="group" aria-label="Subject" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <FilterChip pressed={subjectFilter === 'all'} onClick={() => setSubjectFilter('all')}>All</FilterChip>
+            {subjectsPresent.map(s => (
+              <FilterChip key={s} pressed={subjectFilter === s} onClick={() => setSubjectFilter(s)}>
+                {titleCase(s.replace(/_/g, ' '))}
+              </FilterChip>
+            ))}
+          </div>
           <ToolbarSpacer />
           <SearchBox value={query} onChange={setQuery} placeholder="Search homework" label="Search homework" />
           <PrimaryBtn onClick={() => { setEditing(null); setModalOpen(true); }} small>
@@ -911,14 +919,6 @@ export default function HomeworkClient({ initialAssignments, sessions, allMateri
             Post homework
           </PrimaryBtn>
         </Toolbar>
-        <div role="group" aria-label="Subject" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '8px 14px', borderBottom: `1px solid ${BORDER}` }}>
-          <FilterChip pressed={subjectFilter === 'all'} onClick={() => setSubjectFilter('all')}>All</FilterChip>
-          {subjectsPresent.map(s => (
-            <FilterChip key={s} pressed={subjectFilter === s} onClick={() => setSubjectFilter(s)}>
-              {titleCase(s.replace(/_/g, ' '))}
-            </FilterChip>
-          ))}
-        </div>
 
         {months.length === 0 ? (
           <div style={{ padding: 16 }}>
@@ -968,9 +968,9 @@ export default function HomeworkClient({ initialAssignments, sessions, allMateri
                     {shape.missing > 0 ? ` · ${shape.missing} missing` : ''}
                   </span>
                   {shape.waiting > 0 ? (
-                    <PrimaryBtn small onClick={() => setReviewing(a.id)}>Review {shape.waiting}</PrimaryBtn>
+                    <PrimaryBtn small onClick={() => setReviewing(a.id)} ariaLabel={`Review ${shape.waiting} submissions for ${a.title}`}>Review {shape.waiting}</PrimaryBtn>
                   ) : (
-                    <GhostBtn small onClick={() => setReviewing(a.id)}>Open</GhostBtn>
+                    <GhostBtn small onClick={() => setReviewing(a.id)} ariaLabel={`Open submissions for ${a.title}`}>Open</GhostBtn>
                   )}
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                     <IconBtn icon={Edit2} label={`Edit ${a.title}`} onClick={() => { setEditing(a); setModalOpen(true); }} />

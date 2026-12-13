@@ -19,7 +19,7 @@ import { DOC_TYPES } from '@/lib/naming/taxonomy';
 import {
   classifyMaterialFile, normaliseMaterialLink, titleFromFileName,
 } from '@/lib/lms/today-cockpit';
-import { Btn, apiJson, mutedText } from './cockpit-ui';
+import { Btn, apiJson, mutedText, OFFLINE_MESSAGE } from './cockpit-ui';
 
 export interface ClassMaterial {
   id: number;
@@ -54,10 +54,13 @@ export default function MaterialsSection({
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // A file that reached storage but whose record was not saved: retry skips the upload.
+  const uploaded = useRef<{ file: File; key: string } | null>(null);
+  const [failed, setFailed] = useState(false);
   const [confirm, confirmDialog] = useConfirm();
 
   const pickFile = (f: File | null) => {
-    setError('');
+    setError(''); setFailed(false); uploaded.current = null;
     if (!f) { setFile(null); return; }
     const c = classifyMaterialFile(f);
     if (!c.ok) { setError(c.error); return; }
@@ -72,12 +75,12 @@ export default function MaterialsSection({
   };
 
   const reset = () => {
-    setFile(null); setLink(''); setTitle(''); setInstructions(''); setProgress(0); setError('');
+    setFile(null); setLink(''); setTitle(''); setInstructions(''); setProgress(0); setError(''); setFailed(false); uploaded.current = null;
     if (inputRef.current) inputRef.current.value = '';
   };
 
   const add = async () => {
-    setError('');
+    setError(''); setFailed(false);
     const url = link.trim() ? normaliseMaterialLink(link) : null;
     if (!file && !url) { setError(link.trim() ? 'That is not a valid http(s) link.' : 'Drop a file or paste a link first.'); return; }
     const kind = file ? classifyMaterialFile(file) : null;
@@ -90,15 +93,26 @@ export default function MaterialsSection({
       let fileSize: number | null = null;
       if (file && kind?.ok) {
         type = kind.kind;
-        setStage('uploading'); setProgress(0);
-        const html = kind.kind === 'html';
-        const { key } = await uploadToR2({
-          // Some browsers report an empty type for .html; pin it so the presign matches.
-          file: html && file.type !== 'text/html' ? new File([file], file.name, { type: 'text/html' }) : file,
-          endpoint: '/api/lms/admin/materials/upload',
-          onProgress: setProgress,
-        });
-        blobUrl = key; fileName = file.name; fileSize = file.size;
+        if (uploaded.current?.file === file) {
+          blobUrl = uploaded.current.key;
+        } else {
+          setStage('uploading'); setProgress(0);
+          const html = kind.kind === 'html';
+          try {
+            const { key } = await uploadToR2({
+              // Some browsers report an empty type for .html; pin it so the presign matches.
+              file: html && file.type !== 'text/html' ? new File([file], file.name, { type: 'text/html' }) : file,
+              endpoint: '/api/lms/admin/materials/upload',
+              onProgress: setProgress,
+            });
+            uploaded.current = { file, key };
+            blobUrl = key;
+          } catch (up) {
+            const offline = up instanceof TypeError || (up instanceof Error && /network|abort/i.test(up.message));
+            throw new Error(offline ? OFFLINE_MESSAGE : `The file did not upload (${up instanceof Error ? up.message : 'unknown error'}). The file is still selected, press Retry upload.`);
+          }
+        }
+        fileName = file.name; fileSize = file.size;
       }
       setStage('saving');
       const sug = file ? suggestMaterialFields(file.name) : null;
@@ -120,6 +134,7 @@ export default function MaterialsSection({
       notify('Material added to this class.');
       reset();
     } catch (e) {
+      setFailed(true);
       setError(e instanceof Error ? e.message : 'Could not add the material.');
     } finally {
       setStage('idle');
@@ -221,7 +236,7 @@ export default function MaterialsSection({
         {error && <p role="alert" style={{ margin: 0, fontSize: T_SM, color: RED }}>{error}</p>}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <Btn variant="primary" onClick={() => void add()} loading={busy} disabled={!file && !link.trim()}>
-            <Paperclip size={13} aria-hidden />Add to this class
+            <Paperclip size={13} aria-hidden />{failed && file ? 'Retry upload' : failed ? 'Try again' : 'Add to this class'}
           </Btn>
           {(file || link || title || instructions) && !busy && <Btn onClick={reset}>Clear</Btn>}
           <span style={{ ...mutedText, fontSize: T_XS }}>Course, subject, batch and access come from the class.</span>
