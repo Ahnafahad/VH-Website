@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LMS · Sun versions for the horizon band</title>
+<style>
+@font-face{font-family:Fraunces;src:url(../../../src/app/fonts/fraunces.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:Geist;src:url(../../../src/app/fonts/geist.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:JBM;src:url(../../../src/app/fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{background:#0B0203;color:#FAF5EF;font-family:Geist,system-ui,sans-serif;padding:36px 32px 60px}
+h1{font-family:Fraunces,serif;font-weight:500;font-size:28px}
+p.l{color:rgba(250,245,239,.62);font-size:13.5px;margin:6px 0 26px;max-width:100ch;line-height:1.5}
+.grid{display:grid;grid-template-columns:300px repeat(3,380px);gap:14px 16px;align-items:center}
+.hd{font-family:JBM,monospace;font-size:11px;color:rgba(250,245,239,.55);text-transform:uppercase;letter-spacing:.06em}
+.lab .id{font-family:JBM,monospace;font-size:13px;background:#D4B094;color:#1A0507;padding:2px 7px;border-radius:4px;font-weight:700}
+.lab .star{color:#F4C46A;margin-left:6px}
+.lab b{display:block;font-family:Fraunces,serif;font-weight:500;font-size:17px;margin:8px 0 4px}
+.lab span.id{display:inline-block}
+.lab span:not(.id):not(.star){font-size:12px;color:rgba(250,245,239,.62);line-height:1.45;display:block}
+.lab em{font-style:normal;font-family:JBM,monospace;font-size:10.5px;color:#D4B094;display:block;margin-top:6px}
+.cell{position:relative;width:380px;height:150px;border-radius:12px;overflow:hidden;outline:1px solid rgba(212,176,148,.2)}
+.cell canvas{width:100%;height:100%;display:block}
+.cell .g{position:absolute;left:14px;bottom:10px;font-family:Fraunces,serif;font-size:19px}
+.cell .m{position:absolute;right:12px;bottom:12px;font-family:JBM,monospace;font-size:10px;color:rgba(250,245,239,.55)}
+</style>
+<script type="importmap">{"imports":{"three":"../../../node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<h1>The sun · six versions × three moments of the week</h1>
+<p class="l">Each row is one treatment. Columns show the same scene at three points in a student's week: <b>Monday, little done</b> (2 of 14 tasks), <b>Wednesday, half done</b> (7 of 14) and <b>Saturday, all done</b> (14 of 14). Rendered with Three.js (one shared renderer, so this page stays light). In the real dashboard the motion is one slow rise over 0.9 s when the page opens, then a drift that is barely visible. Reduced motion shows the still frame. No radiating rays: they read as the Rising Sun motif.</p>
+<div class="grid" id="g">
+  <div></div><div class="hd">Mon · 2 of 14 done</div><div class="hd">Wed · 7 of 14 done</div><div class="hd">Sat · 14 of 14 done</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+const W=380,H=150,BG=0x1A0507,BEIGE=0xD4B094,CREAM=0xF3DCC4,MAROON=0x760F13;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(2); r.setSize(W,H); r.setClearColor(BG);
+const aspect=W/H, vh=3, vw=vh*aspect;                          // ortho view: 3 units tall
+const cam=new THREE.OrthographicCamera(-vw/2,vw/2,vh/2,-vh/2,.1,10); cam.position.z=5;
+const HZ=-.35;                                                  // horizon height
+const basic=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:false});
+const glowTex=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,a);gr.addColorStop(.42,b);gr.addColorStop(1,'rgba(26,5,7,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)};
+const GLOW=glowTex('rgba(212,176,148,.85)','rgba(118,15,19,.42)');
+function glow(s,x,y,size,op=1){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,transparent:true,opacity:op,depthWrite:false}));sp.position.set(x,y,0);sp.scale.set(size,size,1);s.add(sp);return sp}
+function ground(s){const g=new THREE.Mesh(new THREE.PlaneGeometry(vw,vh),basic(BG));g.position.set(0,HZ-vh/2,1);s.add(g);
+  const l=new THREE.Mesh(new THREE.PlaneGeometry(vw,.012),basic(BEIGE,.6));l.position.set(0,HZ,1.1);s.add(l)}
+function dayTicks(s,litTo){for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.CircleGeometry(i<=litTo?.035:.022,16),basic(i<=litTo?BEIGE:0x6b4a40));m.position.set(-1.5+i*.5,HZ-.12,1.2);s.add(m)}}
+const sunY=p=>HZ-.15+p*1.35;
+
+const VERSIONS=[
+ {id:'V1',star:true,name:'Soft disc + glow',why:'The current H1. Calm, readable, cheap. Sun height = how much of the week is done.',cost:'~1 draw call · very light',
+  build(s,p,day){glow(s,.9,sunY(p),2.6+p*1.2,.6+p*.4);const d=new THREE.Mesh(new THREE.CircleGeometry(.2,48),basic(CREAM));d.position.set(.9,sunY(p),.5);s.add(d);ground(s);dayTicks(s,day)}},
+ {id:'V2',name:'Setting sun + reflection',why:'Sun sits on the horizon and lights a shimmer on the ground below. More atmosphere; the reflection grows with progress.',cost:'~12 draw calls · light',
+  build(s,p,day){const y=HZ+.05+p*.9;glow(s,.4,y,2.4+p,.7+p*.3);const d=new THREE.Mesh(new THREE.CircleGeometry(.24,48),basic(CREAM));d.position.set(.4,y,.5);s.add(d);ground(s);
+    for(let i=0;i<9;i++){const w=(.55-i*.05)*(.5+p*.7);const st=new THREE.Mesh(new THREE.PlaneGeometry(w,.018),basic(BEIGE,(.55-i*.055)*(.4+p*.6)));st.position.set(.4+Math.sin(i*1.7)*.04,HZ-.08-i*.075,1.3);s.add(st)}}},
+ {id:'V3',name:'Halo ring',why:'A thin outlined sun; the ring fills clockwise as tasks get done. Most "editorial", reads as a progress ring without looking like a chart.',cost:'~3 draw calls · very light',
+  build(s,p,day){const y=sunY(.5);glow(s,.9,y,2.2,.35+p*.35);
+    const rg=new THREE.Mesh(new THREE.RingGeometry(.4,.415,128),basic(BEIGE,.35));rg.position.set(.9,y,.5);s.add(rg);
+    const arc=new THREE.Mesh(new THREE.RingGeometry(.39,.44,128,1,Math.PI/2-Math.PI*2*p,Math.PI*2*p),basic(CREAM));arc.position.set(.9,y,.6);s.add(arc);
+    const core=new THREE.Mesh(new THREE.CircleGeometry(.12+p*.08,48),basic(CREAM,.55+p*.45));core.position.set(.9,y,.6);s.add(core);ground(s);dayTicks(s,day)}},
+ {id:'V4',name:'Eclipse',why:'A maroon disc covers a bright corona; it slides off as the week fills. Dramatic and memorable. Risk: "covered sun" can read as gloomy early in the week.',cost:'~3 draw calls · light',
+  build(s,p,day){const y=sunY(.6);glow(s,.9,y,2.2,.9);const d=new THREE.Mesh(new THREE.CircleGeometry(.25,64),basic(CREAM));d.position.set(.9,y,.5);s.add(d);
+    const m=new THREE.Mesh(new THREE.CircleGeometry(.25,64),basic(BG));m.position.set(.9+p*.52,y+p*.06,.6);s.add(m);ground(s);dayTicks(s,day)}},
+ {id:'V5',name:'Week arc',why:'A dotted path from Sunday (left) to Saturday (right). The sun stands on today; it grows brighter as tasks get done. Shows "where in the week" and "how much done" at once.',cost:'~3 draw calls · light',
+  build(s,p,day){const pts=[];for(let i=0;i<=60;i++){const t=i/60,x=-1.8+t*3.6,y=HZ+Math.sin(t*Math.PI)*1.05;pts.push(x,y,.4)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));s.add(new THREE.Points(g,new THREE.PointsMaterial({color:BEIGE,size:2.2,sizeAttenuation:false,transparent:true,opacity:.45})));
+    const t=day/6,x=-1.8+t*3.6,y=HZ+Math.sin(t*Math.PI)*1.05;glow(s,x,y,1.4+p*1.4,.5+p*.5);
+    const d=new THREE.Mesh(new THREE.CircleGeometry(.12+p*.08,48),basic(CREAM));d.position.set(x,y,.5);s.add(d);ground(s)}},
+ {id:'V6',name:'Sky only',why:'No disc at all: the sky warms from near-black to a deep amber glow as the week fills. Quietest and cheapest; least literal.',cost:'1 draw call (shader) · lightest',
+  build(s,p,day){const m=new THREE.ShaderMaterial({uniforms:{p:{value:p}},transparent:true,depthWrite:false,
+    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 v;uniform float p;void main(){vec3 bg=vec3(.102,.02,.027);vec3 warm=mix(vec3(.46,.06,.075),vec3(.83,.69,.58),.35+.35*p);float d=distance(v*vec2(1.,1.6),vec2(.6,.40*1.6));float k=smoothstep(.75,.0,d)*(.25+.75*p);gl_FragColor=vec4(mix(bg,warm,k*.85),1.);}'});
+    const sky=new THREE.Mesh(new THREE.PlaneGeometry(vw,vh),m);sky.position.z=0;s.add(sky);ground(s);dayTicks(s,day)}},
+];
+const MOMENTS=[{p:2/14,day:1},{p:7/14,day:3},{p:1,day:6}];
+const grid=document.getElementById('g');
+for(const v of VERSIONS){
+  const lab=document.createElement('div');lab.className='lab';
+  lab.innerHTML=`<span class="id">${v.id}</span>${v.star?'<span class="star">⭐</span>':''}<b>${v.name}</b><span>${v.why}</span><em>${v.cost}</em>`;grid.append(lab);
+  for(const mo of MOMENTS){
+    const s=new THREE.Scene();v.build(s,mo.p,mo.day);r.render(s,cam);
+    const cell=document.createElement('div');cell.className='cell';const c=document.createElement('canvas');c.width=W*2;c.height=H*2;
+    c.getContext('2d').drawImage(r.domElement,0,0);cell.append(c);
+    cell.insertAdjacentHTML('beforeend',`<div class="g">Good evening, Tahmid.</div><div class="m">${Math.round(mo.p*14)} of 14 done</div>`);grid.append(cell);
+    s.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});
+  }
+}
+</script>
+</body>
+</html>
