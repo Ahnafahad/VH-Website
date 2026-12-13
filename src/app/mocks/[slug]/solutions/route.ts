@@ -68,9 +68,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     .replaceAll('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/', '/solution-sheet/katex/') // CSP allows only self-hosted scripts
     .replace('<div class="header-actions">', () =>
       `<div class="header-actions">${instructor
-        ? `<a class="btn-pill" href="/admin/mocks" style="text-decoration:none">&larr; Mocks</a>`
-        : `<a class="btn-pill" href="/mocks/${esc(slug)}/results" style="text-decoration:none">&larr; Results</a>`}${staff
-        ? `<a class="btn-pill" href="/mocks/${esc(slug)}/solutions${instructor ? '?view=student' : ''}" style="text-decoration:none">${instructor ? 'Student view' : 'Instructor view'}</a>`
+        ? `<a class="btn-pill" href="/admin/mocks" style="text-decoration:none;display:inline-flex;align-items:center">&larr; Mocks</a>`
+        : `<a class="btn-pill" href="/mocks/${esc(slug)}/results" style="text-decoration:none;display:inline-flex;align-items:center">&larr; Results</a>`}${staff
+        ? `<a class="btn-pill" href="/mocks/${esc(slug)}/solutions${instructor ? '?view=student' : ''}" style="text-decoration:none;display:inline-flex;align-items:center">${instructor ? 'Student view' : 'Instructor view'}</a>`
         : ''}`)
     // Static, data-free; turns the sheet into the instructor view using SOLN_DATA.staff.
     .replace('</body>', () => `${instructor ? '<script src="/solution-sheet/instructor.js"></script>' : ''}</body>`);
