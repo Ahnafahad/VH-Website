@@ -65,7 +65,6 @@ async function cronGetHandler(req: NextRequest) {
       .select({
         userId:       vocabUserProgress.userId,
         streakDays:   vocabUserProgress.streakDays,
-        weeklyPoints: vocabUserProgress.weeklyPoints,
         email:        users.email,
         name:         users.name,
       })
@@ -94,9 +93,13 @@ async function cronGetHandler(req: NextRequest) {
       .orderBy(desc(vocabWeeklyLeaderboard.points));
 
     // Build rank map: userId → rank (1-based)
+    // weekly-reset zeroes live weeklyPoints before this cron runs, so points
+    // and rank both come from the snapshot it wrote.
     const rankMap = new Map<number, number>();
+    const pointsMap = new Map<number, number>();
     leaderboardRows.forEach((row, idx) => {
       rankMap.set(row.userId, idx + 1);
+      pointsMap.set(row.userId, row.points);
     });
 
     // Fetch words-reviewed-this-week counts.
@@ -129,7 +132,7 @@ async function cronGetHandler(req: NextRequest) {
     // Send emails
     const results = await batchSettled(eligibleRows, 10, async (row) => {
       const wordsReviewed   = wordsReviewedMap.get(row.userId) ?? 0;
-      const pointsEarned    = row.weeklyPoints ?? 0;
+      const pointsEarned    = pointsMap.get(row.userId) ?? 0;
       const leaderboardRank = rankMap.get(row.userId) ?? null;
       const streakDays      = row.streakDays ?? 0;
 

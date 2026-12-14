@@ -15,7 +15,7 @@ const SECTIONS: { title: string; content: string; diagram?: string; diagramAlt?:
     title: 'What is LexiCore?',
     content: `LexiCore is a vocabulary training system built specifically for Bangladesh university admissions — IBA DU, BUP, and DU FBS.
 
-It uses spaced repetition (SRS), adaptive quizzes, and daily streaks to help you master 800 curated words in the most efficient way possible.
+It uses spaced repetition (SRS), adaptive quizzes, and daily streaks to help you master 1,000+ curated words in the most efficient way possible.
 
 Words are organized by themes and units, indexed by first letter, and your progress is tracked at every level.`,
     diagram: 'help/learn-recall-review-master.svg',
@@ -78,7 +78,7 @@ Complete all cards to unlock the theme quiz.`,
   },
   {
     title: 'Themes & Units',
-    content: `LexiCore's 800 words are organized into a hierarchy:
+    content: `LexiCore's 1,000+ words are organized into a hierarchy:
 
 • Words → grouped into Themes (typically ~10–15 words each)
 • Themes → grouped into Units (typically ~3–5 themes each)

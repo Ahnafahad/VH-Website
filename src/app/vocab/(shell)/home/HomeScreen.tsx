@@ -13,7 +13,6 @@ import DeadlineBanner from '@/components/vocab/DeadlineBanner';
 import NewSyllabusesModal from '@/components/vocab/NewSyllabusesModal';
 import ReducedOnboardingModal from '@/components/vocab/ReducedOnboardingModal';
 import FullAccessDeadlineModal from '@/components/vocab/FullAccessDeadlineModal';
-import { FREE_WORD_POOL, PAID_WORD_POOL } from '@/lib/vocab/constants';
 import { useVocabFeedback } from '@/lib/vocab/use-vocab-feedback';
 import type { BriefingKind } from '@/lib/vocab/briefing';
 import { RETENTION_EVENTS, trackRetention } from '@/lib/vocab/retention-events';
@@ -615,12 +614,11 @@ const PROGRESS_SEGMENTS = [
 
 function ProgressSection({
   breakdown,
-  hasPaidAccess,
+  pool,
 }: {
   breakdown: MasteryBreakdown;
-  hasPaidAccess: boolean;
+  pool: number;
 }) {
-  const pool = hasPaidAccess ? PAID_WORD_POOL : FREE_WORD_POOL;
   const total = Object.values(breakdown).reduce((s, n) => s + n, 0);
 
   return (
@@ -1072,6 +1070,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
 
       {showDeadlinePrompt && (
         <FullAccessDeadlineModal
+          wordPool={data.wordPool}
           onDone={() => { setShowDeadlinePrompt(false); router.refresh(); }}
         />
       )}
@@ -1414,7 +1413,7 @@ export default function HomeScreen({ data, justActivated = false }: { data: Home
       <div style={{ marginTop: '2rem' }}>
         <ProgressSection
           breakdown={data.masteryBreakdown}
-          hasPaidAccess={data.hasPaidAccess}
+          pool={data.wordPool}
         />
       </div>
 

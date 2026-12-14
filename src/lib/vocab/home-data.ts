@@ -4,7 +4,7 @@ import {
   vocabSyllabuses, vocabUserSyllabuses, vocabWordAltDefinitions, vocabWordContrasts,
 } from '@/lib/db';
 import { eq, and, lte, gte, gt, count, sql, inArray, isNotNull, min } from 'drizzle-orm';
-import { FREE_WORD_POOL, PAID_WORD_POOL } from './constants';
+import { reachableWordCount } from './word-bank';
 import { unstable_cache } from 'next/cache';
 import { VocabCacheTag } from './cache-keys';
 import { dhakaWeekStart } from './dhaka-time';
@@ -56,6 +56,7 @@ export interface HomeData {
   phase:            number;
   sessions:         SessionsData;
   masteryBreakdown: MasteryBreakdown;
+  wordPool:         number;        // words this user can reach (denominator for progress)
   hasPaidAccess:    boolean;       // LexiCore unlimited (src/lib/vocab/plan.ts isUnlimited)
   recommendation:   HomeRecommendation;
   /** ISO timestamp of the earliest future SRS review date, or null. Used to schedule local notifications. */
@@ -306,7 +307,9 @@ async function _getHomeData(email: string): Promise<HomeData | null> {
   // Recalculate from deadline + remaining words so stale onboarding values
   // auto-correct after a long absence (e.g. skip a month → pace increases).
 
-  const pool         = hasPaidAccess ? PAID_WORD_POOL : FREE_WORD_POOL;
+  // Every user can reach the whole (syllabus-narrowed) bank — free users are
+  // capped per day, not by pool — so size the pool from the real word set.
+  const pool         = await reachableWordCount(selectedWordIds);
   const masteredWords = breakdown.mastered + breakdown.strong;
   const remainingWords = Math.max(0, pool - masteredWords);
 
@@ -418,6 +421,7 @@ async function _getHomeData(email: string): Promise<HomeData | null> {
     sessions,
     masteryBreakdown: breakdown,
     hasPaidAccess,
+    wordPool: pool,
     recommendation,
     nextDueIso,
     promptFullAccessDeadline: progress.phase === 1 && progress.fullAccessDeadlineSetAt === null,

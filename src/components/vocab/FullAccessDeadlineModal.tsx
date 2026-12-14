@@ -6,12 +6,11 @@
  * Shown once on the home screen after a student is upgraded to full
  * LexiCore access (phase 1). Their earlier onboarding target date only
  * covered the free 104-word pool — this asks for a fresh target date
- * covering the full 805-word library, and logs it via PATCH /api/vocab/profile.
+ * covering the full 1,000+ word library, and logs it via PATCH /api/vocab/profile.
  */
 
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PAID_WORD_POOL } from '@/lib/vocab/constants';
 import { lxFs, LX_Z } from '@/lib/vocab/ui';
 
 function defaultDeadline(): Date {
@@ -20,27 +19,27 @@ function defaultDeadline(): Date {
   return d;
 }
 
-function wordsPerDay(deadline: Date): number {
+function wordsPerDay(deadline: Date, pool: number): number {
   const days = Math.max(1, Math.ceil((deadline.getTime() - Date.now()) / 86400000));
-  return Math.ceil(PAID_WORD_POOL / days);
+  return Math.ceil(pool / days);
 }
 
 function formatDate(d: Date): string {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void }) {
+export default function FullAccessDeadlineModal({ onDone, wordPool }: { onDone: () => void; wordPool: number }) {
   const [deadline, setDeadline] = useState<Date>(defaultDeadline);
-  const [wpd, setWpd]           = useState(() => wordsPerDay(defaultDeadline()));
+  const [wpd, setWpd]           = useState(() => wordsPerDay(defaultDeadline(), wordPool));
   const [saving, setSaving]     = useState(false);
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const d = new Date(e.target.value);
     if (!isNaN(d.getTime())) {
       setDeadline(d);
-      setWpd(wordsPerDay(d));
+      setWpd(wordsPerDay(d, wordPool));
     }
-  }, []);
+  }, [wordPool]);
 
   const minDate = new Date();
   minDate.setDate(minDate.getDate() + 7);
@@ -112,7 +111,7 @@ export default function FullAccessDeadlineModal({ onDone }: { onDone: () => void
                 lineHeight: 1.5,
               }}
             >
-              You&apos;ve been upgraded to all {PAID_WORD_POOL}+ words. When do you want to finish the entire list by?
+              You&apos;ve been upgraded to all {wordPool.toLocaleString('en-US')}+ words. When do you want to finish the entire list by?
             </p>
           </div>
 

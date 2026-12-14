@@ -199,6 +199,18 @@ export async function POST(req: NextRequest) {
 
     const now = new Date();
 
+    // Plausibility check on round duration. startedAt has 1 s resolution, so
+    // allow 1 s of slack. A human needs well over ~250 ms to read a word and
+    // pick positive/negative; faster than that on average means the answers
+    // were scripted/submitted instantly. We still close the round (so it can't
+    // be retried) but award 0 points. No upper cap: the in-game timer pauses
+    // during help/explain sheets, so wall-clock length is not bounded to 30 s.
+    const MIN_MS_PER_ANSWER = 250;
+    const elapsedMs = now.getTime() - round.startedAt.getTime();
+    if (answers.length > 0 && elapsedMs + 1000 < answers.length * MIN_MS_PER_ANSWER) {
+      points = 0;
+    }
+
     // Transaction: update round + upsert word records + update progress.
     // The status==='active' condition on the round update makes concurrent
     // duplicate finishes (double-tap, beacon + retry race) lose cleanly:

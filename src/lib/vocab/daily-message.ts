@@ -9,7 +9,8 @@
 
 import { db, users, vocabUserProgress, vocabUserWordRecords } from '@/lib/db';
 import { eq, count } from 'drizzle-orm';
-import { FREE_WORD_POOL, PAID_WORD_POOL } from './constants';
+import { getUnlockedWordIds } from './access-check';
+import { reachableWordCount } from './word-bank';
 
 // ─── Stats ───────────────────────────────────────────────────────────────────
 
@@ -55,7 +56,7 @@ async function getUserStats(userId: number, userName: string, createdAt: Date): 
   const learningCount    = (breakdown['learning'] ?? 0) + (breakdown['familiar'] ?? 0);
   const totalWords       = Object.values(breakdown).reduce((s, n) => s + n, 0);
   const daysOnPlatform   = Math.max(1, Math.floor((Date.now() - createdAt.getTime()) / 86_400_000));
-  const pool             = (progress?.phase ?? 2) === 1 ? PAID_WORD_POOL : FREE_WORD_POOL;
+  const pool             = await reachableWordCount((await getUnlockedWordIds(userId)).ids);
   const remainingWords   = Math.max(0, pool - masteredCount);
 
   const daysSinceLastStudy = progress?.lastStudyDate
