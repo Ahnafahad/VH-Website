@@ -30,9 +30,9 @@ function Row({ entry, pinned = false }: { entry: MiniEntry; pinned?: boolean }) 
     <div
       className="flex items-center gap-3 rounded-xl px-3 py-2.5"
       style={{
-        background:  isMe ? 'rgba(230,57,70,0.07)' : 'var(--color-lx-surface)',
-        borderLeft:  isMe ? '3px solid var(--color-lx-accent-red)' : '3px solid transparent',
-        border:      isMe ? '1px solid rgba(230,57,70,0.25)' : '1px solid var(--color-lx-border)',
+        background:  isMe ? 'var(--color-lx-elevated)' : 'var(--color-lx-surface)',
+        borderLeft:  isMe ? '3px solid var(--color-lx-text-primary)' : '3px solid transparent',
+        border:      isMe ? '1px solid var(--color-lx-border)' : '1px solid var(--color-lx-border)',
         marginTop:   pinned ? 8 : 0,
       }}
     >
@@ -47,7 +47,7 @@ function Row({ entry, pinned = false }: { entry: MiniEntry; pinned?: boolean }) 
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
         style={{
           background: 'var(--color-lx-elevated)',
-          color:      isMe ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-secondary)',
+          color:      isMe ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
           fontFamily: SERIF,
           fontStyle:  'italic',
         }}
@@ -57,7 +57,7 @@ function Row({ entry, pinned = false }: { entry: MiniEntry; pinned?: boolean }) 
 
       <p
         className="min-w-0 flex-1 truncate text-xs font-medium"
-        style={{ color: isMe ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-primary)', fontFamily: SANS }}
+        style={{ color: isMe ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-primary)', fontFamily: SANS }}
       >
         {displayName}{isMe ? ' · you' : ''}
       </p>

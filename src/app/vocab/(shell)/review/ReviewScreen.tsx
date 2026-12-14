@@ -38,7 +38,6 @@ const C = {
   surface:  'var(--color-lx-surface)',
   elevated: 'var(--color-lx-elevated)',
   border:   'var(--color-lx-border)',
-  red:      'var(--color-lx-accent-red)',
   gold:     'var(--color-lx-accent-gold)',
   success:  'var(--color-lx-success)',
   warning:  'var(--color-lx-warning)',
@@ -70,14 +69,14 @@ const LEVEL_COLORS: Record<string, string> = {
   learning: 'var(--color-lx-mastery-learning)',
   familiar: 'color-mix(in srgb, var(--color-lx-mastery-familiar) 20%, transparent)',
   strong:   'color-mix(in srgb, var(--color-lx-mastery-strong) 20%, transparent)',
-  mastered: 'rgba(230,57,70,0.2)',
+  mastered: 'var(--color-lx-elevated)',
 };
 const LEVEL_TEXT: Record<string, string> = {
   new:      'rgba(180,180,180,0.9)',
   learning: 'var(--color-lx-accent-gold)',
   familiar: 'var(--color-lx-mastery-familiar)',
   strong:   'var(--color-lx-mastery-strong)',
-  mastered: 'var(--color-lx-accent-red)',
+  mastered: 'var(--color-lx-text-primary)',
 };
 
 // ─── Completion screen ────────────────────────────────────────────────────────
@@ -165,10 +164,10 @@ function ReviewComplete({
         </div>
         <div style={{
           flex: 1, padding: '1rem', borderRadius: 14,
-          background: 'rgba(230,57,70,0.08)', border: '1px solid rgba(230,57,70,0.18)',
+          background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))', border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
         }}>
-          <span style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, color: C.red }}>{missedCount}</span>
+          <span style={{ fontFamily: SERIF, fontSize: lxFs('2rem'), fontWeight: 700, color: 'var(--color-lx-danger)' }}>{missedCount}</span>
           <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), color: C.textMuted, letterSpacing: '0.06em' }}>MISSED</span>
         </div>
       </motion.div>
@@ -181,9 +180,8 @@ function ReviewComplete({
         onClick={onDone}
         style={{
           width: '100%', maxWidth: 340, padding: '1rem',
-          background: C.red, color: '#fff', border: 'none', borderRadius: 16,
+          background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)', border: 'none', borderRadius: 16,
           fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600, cursor: 'pointer',
-          boxShadow: '0 4px 20px rgba(230,57,70,0.3)',
         }}
       >
         Back to Home
@@ -235,7 +233,7 @@ function NoReviews({ onBack }: { onBack: () => void }) {
       <button
         onClick={onBack}
         style={{
-          fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.red,
+          fontFamily: SANS, fontSize: lxFs('0.875rem'), color: 'var(--color-lx-text-primary)',
           background: 'none', border: 'none', cursor: 'pointer',
         }}
       >
@@ -490,14 +488,14 @@ export default function ReviewScreen({ words, dueCount }: Props) {
               aria-label="Missed it"
               style={{
                 flex: 1, padding: '0.875rem 0.5rem', minHeight: 44,
-                background: 'rgba(230,57,70,0.08)',
-                border: '1.5px solid rgba(230,57,70,0.25)',
+                background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
+                border: '1.5px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
                 borderRadius: 14, cursor: 'pointer',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
               }}
             >
               <LexiArtwork path="flashcards/missed.svg" width={28} height={28} />
-              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: C.red, letterSpacing: '0.04em' }}>
+              <span style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, color: 'var(--color-lx-danger)', letterSpacing: '0.04em' }}>
                 Missed
               </span>
             </motion.button>
@@ -545,7 +543,7 @@ export default function ReviewScreen({ words, dueCount }: Props) {
         )}
       </AnimatePresence>
       {saveFailed && (
-        <p role="alert" style={{ marginTop: '0.75rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: C.red, textAlign: 'center' }}>
+        <p role="alert" style={{ marginTop: '0.75rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: 'var(--color-lx-danger)', textAlign: 'center' }}>
           Couldn&apos;t save — check your connection and tap a rating again.
         </p>
       )}

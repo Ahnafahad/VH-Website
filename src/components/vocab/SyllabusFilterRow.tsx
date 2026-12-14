@@ -87,9 +87,9 @@ export default function SyllabusFilterRow({ syllabuses, selectedIds }: {
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 fontSize: lxFs('0.72rem'),
                 fontWeight: 600,
-                background: on ? 'rgba(230,57,70,0.10)' : 'var(--color-lx-elevated)',
-                border: `1px solid ${on ? 'var(--color-lx-accent-red)' : 'var(--color-lx-border)'}`,
-                boxShadow: on ? '0 0 0 3px rgba(230,57,70,0.08)' : 'none',
+                background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+                border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
+                boxShadow: 'none',
                 color: on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)',
                 cursor: isPending ? 'default' : 'pointer',
               }}
@@ -99,8 +99,8 @@ export default function SyllabusFilterRow({ syllabuses, selectedIds }: {
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   width: 14, height: 14, borderRadius: 4,
-                  background: on ? 'var(--color-lx-accent-red)' : 'transparent',
-                  border: `1px solid ${on ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-muted)'}`,
+                  background: on ? 'var(--color-lx-text-primary)' : 'transparent',
+                  border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)'}`,
                   flexShrink: 0,
                 }}
               >

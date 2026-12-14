@@ -63,15 +63,15 @@ export default function SlideLetters({ onNext, stepLabel }: Props) {
                     className="flex h-11 w-11 items-center justify-center rounded-lg"
                     style={{
                       background: letter === 'M'
-                        ? 'rgba(230,57,70,0.1)'
+                        ? 'var(--color-lx-elevated)'
                         : 'var(--color-lx-elevated)',
-                      border: `1px solid ${letter === 'M' ? 'rgba(230,57,70,0.3)' : 'var(--color-lx-border)'}`,
+                      border: `1px solid ${letter === 'M' ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
                       cursor: 'pointer',
                       fontFamily: "var(--font-lexi-word), Georgia, serif",
                       fontSize: lxFs('1.1rem'),
                       fontWeight: 600,
                       color: letter === 'M'
-                        ? 'var(--color-lx-accent-red)'
+                        ? 'var(--color-lx-text-primary)'
                         : 'var(--color-lx-text-secondary)',
                     }}
                   >
@@ -111,7 +111,7 @@ export default function SlideLetters({ onNext, stepLabel }: Props) {
                     fontSize: lxFs('1.3rem'),
                     fontWeight: 700,
                     fontStyle: 'italic',
-                    color: 'var(--color-lx-accent-red)',
+                    color: 'var(--color-lx-text-primary)',
                   }}
                 >
                   {selectedLetter}

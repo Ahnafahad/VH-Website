@@ -16,13 +16,13 @@ import { CardVisual, CountUp, formatNum } from '@/components/wrap/bth/Visuals';
 import { Emblem } from '@/components/wrap/bth/art';
 
 const LX = {
-  base: '#0F0F0F', surface: '#1A1A1A', elevated: '#242424', border: '#363636',
-  text: '#F5F5F5', muted: '#B0B0B0', red: '#E63946', gold: '#F4A828',
-  learning: '#F97316', familiar: '#5BA3F5', strong: '#2DD4BF', mastered: '#2ECC71',
+  base: 'var(--color-lx-base)', surface: 'var(--color-lx-surface)', elevated: 'var(--color-lx-elevated)', border: 'var(--color-lx-border)',
+  text: 'var(--color-lx-text-primary)', muted: 'var(--color-lx-text-secondary)', gold: 'var(--color-lx-accent-gold)',
+  learning: 'var(--color-lx-mastery-learning)', familiar: 'var(--color-lx-mastery-familiar)', strong: 'var(--color-lx-mastery-strong)', mastered: 'var(--color-lx-success)',
 };
 const word = { fontFamily: 'var(--font-lexi-word), Georgia, serif' } as const;
 const ui = { fontFamily: 'var(--font-lexi-ui), system-ui, sans-serif' } as const;
-const glow = (c: string, at = '50% 30%') => `radial-gradient(90% 60% at ${at}, ${c}33, transparent 70%), ${LX.base}`;
+const glow = (c: string, at = '50% 30%') => `radial-gradient(90% 60% at ${at}, color-mix(in srgb, ${c} 20%, transparent), transparent 70%), ${LX.base}`;
 
 function Up({ children, delay = 0, still, className }: { children: React.ReactNode; delay?: number; still?: boolean; className?: string }) {
   return (
@@ -35,7 +35,7 @@ function Btn({ children, onClick, ghost }: { children: React.ReactNode; onClick:
   return (
     <button type="button" onClick={onClick}
       className="min-h-[52px] w-full rounded-[14px] px-5 text-[15px] font-semibold transition-transform active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-      style={ghost ? { ...ui, color: LX.muted } : { ...ui, background: LX.red, color: '#fff', boxShadow: '0 10px 30px -12px rgba(230,57,70,.7)' }}
+      style={ghost ? { ...ui, color: LX.muted } : { ...ui, background: LX.text, color: LX.base }}
     >{children}</button>
   );
 }
@@ -44,7 +44,7 @@ function LMark() {
   return (
     <span className="flex items-center gap-2 text-[13px] font-semibold" style={ui}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/lexicore-logo.png" alt="" className="h-5 w-auto drop-shadow-[0_0_8px_rgba(230,57,70,.6)]" />
+      <img src="/lexicore-logo.png" alt="" className="h-5 w-auto" />
       <span style={{ ...word, fontSize: 17, fontWeight: 700, fontStyle: 'italic' }}>LexiCore Wrap</span>
     </span>
   );
@@ -72,16 +72,16 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
 
     // 1 — intro
     s.push({
-      key: 'intro', background: glow(LX.red, '50% 38%'), ink: LX.text,
+      key: 'intro', background: LX.base, ink: LX.text,
       render: api => (
         <div className="relative flex h-full flex-col items-center justify-center px-8 text-center">
           <Atmosphere />
           <motion.div className="relative"
             initial={api.reducedMotion ? false : { scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
-            <motion.div className="absolute inset-[-30%] rounded-full" style={{ background: `radial-gradient(circle, ${LX.red}99, transparent 65%)` }}
+            <motion.div className="absolute inset-[-30%] rounded-full" style={{ background: 'none' }}
               animate={api.reducedMotion ? undefined : { scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }} transition={{ duration: 3, repeat: Infinity }} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/lexicore-logo.png" alt="LexiCore" className="relative w-32 drop-shadow-[0_0_24px_rgba(230,57,70,.9)]" />
+            <img src="/lexicore-logo.png" alt="LexiCore" className="relative w-32" />
           </motion.div>
           <Up delay={0.3} still={api.reducedMotion} className="relative mt-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ ...ui, color: LX.muted }}>For {wrap.firstName}</p>
@@ -106,7 +106,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
           <Up delay={0.2} still={api.reducedMotion}>
             <div className="tabular-nums" style={{ ...word, fontWeight: 700, fontSize: 'clamp(68px,22vw,100px)', lineHeight: 1, color: LX.gold }}>{formatNum(guess)}</div>
             <input data-interactive type="range" min={0} max={max} step={5} value={guess} aria-label="Your guess"
-              onChange={e => { setGuess(Number(e.target.value)); api.tap(); }} className="mt-4 h-11 w-full" style={{ accentColor: LX.red }} />
+              onChange={e => { setGuess(Number(e.target.value)); api.tap(); }} className="mt-4 h-11 w-full" style={{ accentColor: LX.text }} />
           </Up>
           <Up delay={0.3} still={api.reducedMotion}><Btn onClick={() => { setLocked(true); api.reveal(); }}>Lock it in</Btn></Up>
         </div>
@@ -148,7 +148,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
 
     // 3 — the hard-won word (flips)
     s.push({
-      key: 'hardest', duration: 9, background: glow(LX.red, '50% 70%'), ink: LX.text,
+      key: 'hardest', duration: 9, background: LX.base, ink: LX.text,
       render: api => (
         <div className="relative flex h-full flex-col justify-center px-7" style={ui}>
           <Atmosphere />
@@ -199,7 +199,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
           <motion.div className="relative mt-6 flex w-[min(76vw,290px)] flex-col items-center gap-3 rounded-[20px] border p-6"
             style={{ background: 'rgba(244,168,40,.06)', borderColor: 'rgba(244,168,40,.3)' }}
             initial={api.reducedMotion ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 18 }}>
-            <div className="h-[150px] w-[150px]"><Emblem id={wrap.archetype.id as ArchetypeId} a={LX.red} b={LX.gold} still={api.reducedMotion} /></div>
+            <div className="h-[150px] w-[150px]"><Emblem id={wrap.archetype.id as ArchetypeId} a={LX.text} b={LX.gold} still={api.reducedMotion} /></div>
             <h2 className="text-[clamp(30px,9vw,38px)] font-bold italic leading-none" style={{ ...word, color: LX.gold }}>{wrap.archetype.name}</h2>
             <div className="flex flex-wrap justify-center gap-1.5">
               {wrap.archetype.traits.map(t => <span key={t} className="rounded-md px-2 py-1 text-[11px] font-semibold" style={{ background: LX.elevated, color: LX.muted }}>{t}</span>)}
@@ -212,7 +212,7 @@ export default function LexiWrap({ wrap, onClose }: { wrap: LexiWrapData; onClos
 
     // 7 — a note from L
     s.push({
-      key: 'letter', background: glow(LX.red, '50% 0%'), ink: LX.text,
+      key: 'letter', background: LX.base, ink: LX.text,
       render: api => (
         <div className="relative flex h-full flex-col justify-center px-6 pt-16" style={ui}>
           <Atmosphere />

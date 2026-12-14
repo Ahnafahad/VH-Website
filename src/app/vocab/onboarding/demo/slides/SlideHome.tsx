@@ -73,14 +73,14 @@ export default function SlideHome({ onNext, stepLabel }: Props) {
             <div className="flex items-center gap-1.5">
               <div
                 className="h-5 w-5 rounded-md"
-                style={{ background: 'rgba(230,57,70,0.18)' }}
+                style={{ background: 'var(--color-lx-elevated)' }}
               />
               <span
                 style={{
                   fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                   fontSize: lxFs('0.72rem'),
                   fontWeight: 600,
-                  color: 'var(--color-lx-accent-red)',
+                  color: 'var(--color-lx-text-secondary)',
                 }}
               >
                 7 days
@@ -100,7 +100,7 @@ export default function SlideHome({ onNext, stepLabel }: Props) {
           >
             <div
               className="h-8 w-1 rounded-full"
-              style={{ background: 'var(--color-lx-accent-red)' }}
+              style={{ background: 'var(--color-lx-indicator)' }}
             />
             <div className="flex flex-col">
               <span
@@ -170,7 +170,7 @@ function ZoneTap({
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0.6, 0] }}
             transition={{ duration: 0.8 }}
-            style={{ border: '1.5px solid var(--color-lx-accent-red)' }}
+            style={{ border: '1.5px solid var(--color-lx-text-primary)' }}
           />
         )}
         {children}

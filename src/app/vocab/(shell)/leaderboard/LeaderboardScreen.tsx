@@ -75,10 +75,10 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
       className="relative flex flex-col items-center gap-3 rounded-2xl px-4 py-5 overflow-hidden"
       style={{
         background: isMe
-          ? 'linear-gradient(145deg, rgba(230,57,70,0.14) 0%, rgba(230,57,70,0.04) 100%)'
+          ? 'var(--color-lx-elevated)'
           : m.bg,
-        border:     isMe ? '1px solid rgba(230,57,70,0.4)' : m.border,
-        boxShadow:  isMe ? '0 0 22px rgba(230,57,70,0.22)' : m.glow,
+        border:     isMe ? '1px solid var(--color-lx-text-primary)' : m.border,
+        boxShadow:  isMe ? 'none' : m.glow,
         flex:       1,
         minWidth:   0,
         width:      '100%',
@@ -96,7 +96,7 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
           fontSize:   lxFs('5.5rem'),
           fontWeight: 700,
           fontStyle:  'italic',
-          color:      isMe ? 'rgba(230,57,70,0.08)' : `${m.ring.replace('0.9)', '0.08)')}`,
+          color:      isMe ? 'var(--color-lx-border)' : `${m.ring.replace('0.9)', '0.08)')}`,
           lineHeight: 1,
         }}
       >
@@ -118,8 +118,8 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
       <span
         className="relative z-10 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-widest"
         style={{
-          background: isMe ? 'rgba(230,57,70,0.15)' : `${m.ring.replace('0.9)', '0.15)')}`,
-          color:      isMe ? 'var(--color-lx-accent-red)' : m.ring,
+          background: isMe ? 'var(--color-lx-elevated)' : `${m.ring.replace('0.9)', '0.15)')}`,
+          color:      isMe ? 'var(--color-lx-text-primary)' : m.ring,
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         }}
       >
@@ -158,7 +158,7 @@ function PodiumCard({ rank, name, points, isMe, delay, label, onSelect }: Podium
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
           fontSize:   lxFs('0.95rem'),
           fontWeight: 700,
-          color:      isMe ? 'var(--color-lx-accent-red)' : m.ring,
+          color:      isMe ? 'var(--color-lx-text-primary)' : m.ring,
         }}
       >
         {points.toLocaleString()}
@@ -204,10 +204,10 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
       transition={{ duration: 0.22, ease: 'easeOut', delay }}
       className="flex items-center gap-3 rounded-xl px-4 py-3"
       style={{
-        background:  isMe ? 'rgba(230,57,70,0.07)' : 'var(--color-lx-surface)',
-        borderLeft:  isMe ? '3px solid var(--color-lx-accent-red)' : '3px solid transparent',
+        background:  isMe ? 'var(--color-lx-elevated)' : 'var(--color-lx-surface)',
+        borderLeft:  isMe ? '3px solid var(--color-lx-text-primary)' : '3px solid transparent',
         border:      isMe
-          ? '1px solid rgba(230,57,70,0.25)'
+          ? '1px solid var(--color-lx-border)'
           : '1px solid var(--color-lx-border)',
         width:      '100%',
         textAlign:  'left',
@@ -229,7 +229,7 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
         style={{
           background:  'var(--color-lx-elevated)',
-          color:       isMe ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-secondary)',
+          color:       isMe ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-secondary)',
           fontFamily:  "var(--font-lexi-word), Georgia, serif",
           fontSize:    lxFs('0.95rem'),
           fontStyle:   'italic',
@@ -241,7 +241,7 @@ function Row({ rank, name, points, isMe, delay, rowRef, onSelect, prevRank }: Ro
       <p
         className="min-w-0 flex-1 truncate text-sm font-medium"
         style={{
-          color:      isMe ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-primary)',
+          color:      'var(--color-lx-text-primary)',
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
         }}
       >
@@ -466,8 +466,8 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
       transition={{ delay: 0.1, type: 'spring' as const, stiffness: 320, damping: 26 }}
       className="flex items-center justify-between rounded-xl px-4 py-3"
       style={{
-        background: 'linear-gradient(135deg, rgba(230,57,70,0.12) 0%, rgba(230,57,70,0.04) 100%)',
-        border:     '1px solid rgba(230,57,70,0.28)',
+        background: 'var(--color-lx-elevated)',
+        border:     '1px solid var(--color-lx-border)',
       }}
     >
       <div>
@@ -482,7 +482,7 @@ function MyBanner({ rank, points, label }: MyBannerProps) {
             fontFamily: "var(--font-lexi-word), Georgia, serif",
             fontSize:   lxFs('1.5rem'),
             fontWeight: 700,
-            color:      'var(--color-lx-accent-red)',
+            color:      'var(--color-lx-text-primary)',
             lineHeight: 1.1,
           }}
         >
@@ -554,7 +554,6 @@ export default function LeaderboardScreen({ data }: { data: LeaderboardData }) {
       <div
         aria-hidden
         className="pointer-events-none absolute -top-12 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(230,57,70,0.10) 0%, transparent 70%)' }}
       />
 
       {/* Header */}

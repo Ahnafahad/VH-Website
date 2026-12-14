@@ -174,9 +174,9 @@ export default function ReducedOnboardingModal({
                         className="rounded-2xl px-4 py-3.5 text-left"
                         style={{
                           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                          background: on ? 'rgba(230,57,70,0.10)' : 'var(--color-lx-elevated)',
-                          border: `1px solid ${on ? 'var(--color-lx-accent-red)' : 'var(--color-lx-border)'}`,
-                          boxShadow: on ? '0 0 0 3px rgba(230,57,70,0.1)' : 'none',
+                          background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+                          border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
+                          boxShadow: 'none',
                           color: 'var(--color-lx-text-primary)',
                         }}
                       >

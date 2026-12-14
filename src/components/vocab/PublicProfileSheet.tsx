@@ -32,14 +32,14 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
 };
 
 const CATEGORY_ACCENT: Record<string, string> = {
-  short_term: '#E63946',
-  mid_term:   '#E63946',
+  short_term: 'var(--color-lx-text-secondary)',
+  mid_term:   'var(--color-lx-text-secondary)',
   long_term:  '#F4A828',
   ultimate:   '#F4A828',
 };
 
 function badgeAccent(category: string): string {
-  return CATEGORY_ACCENT[category] ?? '#E63946';
+  return CATEGORY_ACCENT[category] ?? 'var(--color-lx-text-secondary)';
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -203,8 +203,8 @@ function ErrorBody({ onRetry }: { onRetry: () => void }) {
           alignItems:    'center',
           gap:           6,
           padding:       '8px 16px',
-          background:    'rgba(230,57,70,0.1)',
-          border:        '1px solid rgba(230,57,70,0.3)',
+          background:    'var(--color-lx-elevated)',
+          border:        '1px solid var(--color-lx-border)',
           borderRadius:  6,
           cursor:        'pointer',
           fontFamily:    "var(--font-lexi-ui), system-ui, sans-serif",
@@ -212,7 +212,7 @@ function ErrorBody({ onRetry }: { onRetry: () => void }) {
           fontWeight:    600,
           letterSpacing: '0.04em',
           textTransform: 'uppercase',
-          color:         'var(--color-lx-accent-red)',
+          color:         'var(--color-lx-text-secondary)',
         }}
       >
         <RefreshCw size={13} />
@@ -234,7 +234,7 @@ function ProfileBody({ profile }: { profile: PublicProfile }) {
             width: 56, height: 56, borderRadius: '50%', flexShrink: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: 'var(--color-lx-elevated)',
-            boxShadow:  '0 0 0 2px var(--color-lx-accent-red)',
+            boxShadow:  '0 0 0 2px var(--color-lx-border)',
           }}
         >
           <span style={{
@@ -242,7 +242,7 @@ function ProfileBody({ profile }: { profile: PublicProfile }) {
             fontSize:   lxFs('1.4rem'),
             fontWeight: 700,
             fontStyle:  'italic',
-            color:      'var(--color-lx-accent-red)',
+            color:      'var(--color-lx-text-primary)',
           }}>
             {initials(profile.name)}
           </span>
@@ -376,14 +376,14 @@ function ProfileBody({ profile }: { profile: PublicProfile }) {
                     flexDirection: 'column',
                     alignItems:    'center',
                     gap:           6,
-                    boxShadow:     `inset 0 0 0 1px ${accent}55`,
+                    boxShadow:     `inset 0 0 0 1px color-mix(in srgb, ${accent} 33%, transparent)`,
                   }}
                 >
                   <Icon
                     size={22}
                     color={accent}
                     strokeWidth={1.5}
-                    style={{ filter: `drop-shadow(0 0 4px ${accent}80)` }}
+                    style={{ filter: `drop-shadow(0 0 4px color-mix(in srgb, ${accent} 50%, transparent))` }}
                   />
                   <span style={{
                     fontFamily:      "var(--font-lexi-ui), system-ui, sans-serif",

@@ -71,7 +71,7 @@ export default function DesktopSidebar() {
             position: 'absolute',
             inset: '-6px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(230,57,70,0.28) 0%, transparent 68%)',
+            background: 'none',
             pointerEvents: 'none',
           }} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,7 +83,7 @@ export default function DesktopSidebar() {
               objectFit: 'contain',
               position: 'relative',
               zIndex: 1,
-              filter: 'drop-shadow(0 1px 6px rgba(230,57,70,0.35))',
+              filter: 'none',
             }}
           />
         </div>
@@ -153,7 +153,7 @@ export default function DesktopSidebar() {
                 textAlign:     'left',
                 width:         '100%',
                 borderLeft:    isActive
-                  ? '3px solid var(--color-lx-accent-red)'
+                  ? '3px solid var(--color-lx-text-primary)'
                   : '3px solid transparent',
                 transition:    'background 0.15s, border-color 0.15s',
               }}
@@ -164,7 +164,7 @@ export default function DesktopSidebar() {
                   layoutId="sidebar-active-bg"
                   className="absolute inset-0 rounded-[10px] pointer-events-none"
                   style={{
-                    background: 'radial-gradient(ellipse 80% 60% at 10% 50%, rgba(230,57,70,0.10) 0%, transparent 70%)',
+                    background: 'none',
                   }}
                   transition={{ type: 'spring' as const, stiffness: 380, damping: 32 }}
                 />
@@ -175,7 +175,7 @@ export default function DesktopSidebar() {
                 <LexiIcon
                   path="navigation/desktop-active-edge.svg"
                   size={16}
-                  color="var(--color-lx-accent-red)"
+                  color="var(--color-lx-text-primary)"
                   style={{
                     position:  'absolute',
                     right:     -2,
@@ -190,9 +190,9 @@ export default function DesktopSidebar() {
               <LexiIcon
                 path={tab.icon}
                 size={20}
-                color={isActive ? 'var(--color-lx-accent-red)' : 'var(--color-lx-text-muted)'}
+                color={isActive ? 'var(--color-lx-text-primary)' : 'var(--color-lx-text-muted)'}
                 style={{
-                  filter: isActive ? 'drop-shadow(0 0 5px rgba(230,57,70,0.5))' : 'none',
+                  filter: 'none',
                   transition: 'background-color 0.2s',
                 }}
               />

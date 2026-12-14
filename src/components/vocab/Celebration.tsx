@@ -40,11 +40,10 @@ interface Fleck {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const GOLD   = '#F4A828';
-const RED    = '#E63946';
 const CREAM  = '#F5E9C8';
 const ANTIQUE = '#C9A84C';
 
-const FLECK_COLORS = [GOLD, RED, CREAM, ANTIQUE, GOLD, GOLD];
+const FLECK_COLORS = [GOLD, CREAM, ANTIQUE, GOLD, GOLD];
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -150,7 +149,6 @@ export default function Celebration({
               background:   `radial-gradient(circle at center,
                 ${GOLD}22 0%,
                 ${GOLD}12 35%,
-                ${RED}08 60%,
                 transparent 72%
               )`,
             }}

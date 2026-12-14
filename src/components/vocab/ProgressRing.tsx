@@ -63,7 +63,7 @@ export default function ProgressRing({ percentage, size, strokeWidth, label }: P
         <defs>
           {/* Red → gold gradient along arc */}
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%"   stopColor="var(--color-lx-accent-red)"  />
+            <stop offset="0%"   stopColor="var(--color-lx-text-primary)"  />
             <stop offset="100%" stopColor="var(--color-lx-accent-gold)" />
           </linearGradient>
 

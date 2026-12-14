@@ -17,7 +17,7 @@ interface Props {
 }
 
 const demoZoneBg =
-  'linear-gradient(145deg, rgba(230,57,70,0.06) 0%, rgba(26,26,26,0.95) 50%, rgba(244,168,40,0.04) 100%)';
+  'linear-gradient(145deg, transparent 0%, rgba(26,26,26,0.95) 50%, rgba(244,168,40,0.04) 100%)';
 
 export default function DemoSlideLayout({
   icon,
@@ -37,8 +37,8 @@ export default function DemoSlideLayout({
       <div
         className="flex h-12 w-12 items-center justify-center rounded-full"
         style={{
-          background: 'rgba(230,57,70,0.12)',
-          color:      'var(--color-lx-accent-red)',
+          background: 'var(--color-lx-elevated)',
+          color:      'var(--color-lx-text-secondary)',
         }}
       >
         {icon}
@@ -124,16 +124,16 @@ export default function DemoSlideLayout({
         whileTap={{ scale: 0.97 }}
         onClick={onCta}
         disabled={ctaDisabled}
-        className="w-full rounded-xl py-3.5 text-base font-semibold text-white"
+        className="w-full rounded-xl py-3.5 text-base font-semibold"
         style={{
           background: ctaDisabled
             ? 'var(--color-lx-elevated)'
-            : 'linear-gradient(135deg, var(--color-lx-accent-red) 0%, #c42d39 100%)',
+            : 'var(--color-lx-text-primary)',
+          color:      ctaDisabled ? 'var(--color-lx-text-secondary)' : 'var(--color-lx-base)',
           fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
           opacity:    ctaDisabled ? 0.5 : 1,
           cursor:     ctaDisabled ? 'not-allowed' : 'pointer',
-          boxShadow:  ctaDisabled ? 'none' : '0 4px 20px rgba(230,57,70,0.35)',
-          transition: 'opacity 0.25s, background 0.25s, box-shadow 0.25s',
+          transition: 'opacity 0.25s, background 0.25s',
         }}
       >
         {ctaLabel}

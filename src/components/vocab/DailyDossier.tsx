@@ -122,7 +122,7 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
           justifyContent:  'center',
           padding:         '24px',
           background:
-            'radial-gradient(circle at 50% 30%, rgba(230,57,70,0.18), rgba(15,15,15,0.82) 55%, rgba(15,15,15,0.94))',
+            'rgba(15,15,15,0.88)',
           backdropFilter:  'blur(20px) saturate(120%)',
           WebkitBackdropFilter: 'blur(20px) saturate(120%)',
         }}
@@ -145,10 +145,10 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
             width:         'min(560px, 92vw)',
             padding:       '40px clamp(24px, 5vw, 48px) 36px',
             background:    'var(--color-lx-surface)',
-            border:        '1px solid rgba(230,57,70,0.22)',
+            border:        '1px solid var(--color-lx-border)',
             borderRadius:  '2px',
             boxShadow:
-              '0 60px 120px -30px rgba(230,57,70,0.28), 0 30px 60px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(244,168,40,0.06)',
+              '0 30px 60px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(244,168,40,0.06)',
           }}
         >
           {/* Crimson hairline rule at top (like a wax-sealed envelope) */}
@@ -159,7 +159,7 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
               top: 0, left: 0, right: 0,
               height: '2px',
               background:
-                'linear-gradient(90deg, transparent 0%, var(--color-lx-accent-red) 30%, var(--color-lx-accent-gold) 50%, var(--color-lx-accent-red) 70%, transparent 100%)',
+                'linear-gradient(90deg, transparent 0%, var(--color-lx-accent-gold) 50%, transparent 100%)',
               opacity: 0.85,
             }}
           />
@@ -235,8 +235,8 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
                 width:        6,
                 height:       6,
                 borderRadius: '50%',
-                background:   'var(--color-lx-accent-red)',
-                boxShadow:    '0 0 12px rgba(230,57,70,0.65)',
+                background:   'var(--color-lx-text-secondary)',
+                boxShadow:    'none',
               }}
             />
             <span
@@ -278,7 +278,7 @@ export function DailyDossier({ message, onDismiss }: DailyDossierProps) {
               position:    'relative',
               padding:     '4px 0 4px 20px',
               margin:      0,
-              borderLeft:  '2px solid rgba(230,57,70,0.55)',
+              borderLeft:  '2px solid var(--color-lx-border)',
             }}
           >
             <p

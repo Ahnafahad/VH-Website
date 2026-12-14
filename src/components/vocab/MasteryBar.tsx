@@ -13,7 +13,7 @@ export function masteryBarColor(pct: number): string {
   if (pct <= 0)   return 'var(--color-lx-text-disabled)';
   if (pct >= 80)  return 'var(--color-lx-accent-gold)';
   if (pct >= 40)  return '#f97316';
-  return 'var(--color-lx-accent-red)';
+  return 'var(--color-lx-text-muted)';
 }
 
 export function MasteryBar({

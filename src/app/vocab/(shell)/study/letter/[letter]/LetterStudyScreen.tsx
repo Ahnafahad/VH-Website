@@ -29,7 +29,6 @@ const C = {
   surface:  'var(--color-lx-surface)',
   elevated: 'var(--color-lx-elevated)',
   border:   'var(--color-lx-border)',
-  red:      'var(--color-lx-accent-red)',
   textPrim: 'var(--color-lx-text-primary)',
   textSec:  'var(--color-lx-text-secondary)',
   textMuted:'var(--color-lx-text-muted)',
@@ -43,7 +42,7 @@ const LEVEL_BG: Record<string, string> = {
   learning: 'rgba(244,168,40,0.15)',
   familiar: 'rgba(56,189,248,0.15)',
   strong:   'rgba(46,204,113,0.15)',
-  mastered: 'rgba(230,57,70,0.15)',
+  mastered: 'var(--color-lx-elevated)',
 };
 const LEVEL_TEXT: Record<string, string> = {
   new:      'var(--color-lx-text-muted)',
@@ -326,7 +325,7 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
                   height: '100%',
                   borderRadius: 99,
                   originX: 0,
-                  background: 'linear-gradient(90deg, var(--color-lx-accent-red) 0%, var(--color-lx-accent-gold) 100%)',
+                  background: 'var(--color-lx-indicator)',
                 }}
               />
             </div>
@@ -345,10 +344,9 @@ export default function LetterStudyScreen({ letter, words, totalPoints, cardPref
             onClick={() => { fb.play('tap'); setPhase('flashcard'); }}
             style={{
               width: '100%', padding: '0.875rem',
-              background: C.red, color: '#fff',
+              background: 'var(--color-lx-action)', color: 'var(--color-lx-on-action)',
               border: 'none', borderRadius: 14, cursor: 'pointer',
               fontFamily: SANS, fontSize: lxFs('0.875rem'), fontWeight: 600,
-              boxShadow: '0 3px 16px rgba(230,57,70,0.28)',
             }}
           >
             Start Flashcards

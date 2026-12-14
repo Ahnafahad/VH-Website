@@ -25,28 +25,34 @@
   --color-vh-warm-cream: #F5EDE3;
 
   /* LexiCore Design Tokens */
-  --color-lx-base:              #0F0F0F;
-  --color-lx-surface:           #1A1A1A;
-  --color-lx-elevated:          #242424;
-  --color-lx-accent-red:        #E63946;
-  --color-lx-accent-gold:       #F4A828;
-  --color-lx-accent-silver:     #A8A8A8;
-  --color-lx-accent-bronze:     #CD7F32;
-  --color-lx-text-primary:      #F5F5F5;
-  --color-lx-text-secondary:    #B0B0B0;
-  --color-lx-text-muted:        #858585;
-  --color-lx-text-placeholder:  #7A7A7A;
-  --color-lx-text-disabled:     #737373;
-  --color-lx-success:           #2ECC71;
-  --color-lx-warning:           #F39C12;
-  --color-lx-danger:            #E63946;
-  --color-lx-border:            #363636;
+  --color-lx-base:              #0E0E0D;
+  --color-lx-surface:           #191817;
+  --color-lx-elevated:          #242321;
+  --color-lx-accent-red:        #C4303E;
+  --color-lx-accent-gold:       #D9A441;
+  --color-lx-accent-silver:     #A9A6A0;
+  --color-lx-accent-bronze:     #B98352;
+  --color-lx-text-primary:      #EDEBE6;
+  --color-lx-text-secondary:    #B9B5AE;
+  --color-lx-text-muted:        #9E9C96;
+  --color-lx-text-placeholder:  #939089;
+  --color-lx-text-disabled:     #6B6863;
+  --color-lx-success:           #67BE84;
+  --color-lx-warning:           #DD9653;
+  --color-lx-danger:            #F2787F;
+  --color-lx-border:            #33322F;
 
   /* Mastery stage + study accents */
-  --color-lx-mastery-learning:  #F97316;
-  --color-lx-mastery-familiar:  #5BA3F5;
-  --color-lx-mastery-strong:    #2DD4BF;
-  --color-lx-study:             #5BA3F5;
+  --color-lx-mastery-learning:  #D1815F;
+  --color-lx-mastery-familiar:  #86A8D2;
+  --color-lx-mastery-strong:    #5FB9B9;
+  --color-lx-study:             #86A8D2;
+  /* B0 role tokens: study CTA, its label, selected/progress marks, label on crimson, focus ring */
+  --color-lx-action:       #EDEBE6;
+  --color-lx-on-action:    #0E0E0D;
+  --color-lx-indicator:    #EDEBE6;
+  --color-lx-on-accent:    #FFFFFF;
+  --color-lx-focus:        #EDEBE6;
 
   /* Mental Math — deep indigo + aged brass sub-brand */
   --color-math-base:             #0A0B1A;
@@ -98,8 +104,8 @@
   --form-helper:        #9A9A9A;
   --form-placeholder:   #7A7A7A;
   --form-disabled:      #5E5E5E;
-  --form-focus:         #E63946;
-  --form-focus-ring:    rgba(230, 57, 70, 0.28);
+  --form-focus:         var(--color-lx-focus);
+  --form-focus-ring:    color-mix(in srgb, var(--color-lx-focus) 25%, transparent);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -263,28 +269,34 @@
 
 /* LexiCore light mode override — applied via .lx-light on the vocab layout root */
 .lx-light {
-  --color-lx-base:              #F7F7F8;
+  --color-lx-base:              #F6F5F2;
   --color-lx-surface:           #FFFFFF;
-  --color-lx-elevated:          #EFEFEF;
-  --color-lx-accent-red:        #D62B38;
-  --color-lx-accent-gold:       #D4920A;
-  --color-lx-accent-silver:     #7A7A7A;
-  --color-lx-accent-bronze:     #A0622A;
-  --color-lx-text-primary:      #111111;
-  --color-lx-text-secondary:    #555555;
-  --color-lx-text-muted:        #666666;
-  --color-lx-text-placeholder:  #7A7A7A;
-  --color-lx-text-disabled:     #767676;
-  --color-lx-success:           #1EA85A;
-  --color-lx-warning:           #D4840A;
-  --color-lx-danger:            #D62B38;
-  --color-lx-border:            #E0E0E0;
+  --color-lx-elevated:          #EEEDE9;
+  --color-lx-accent-red:        #B82A36;
+  --color-lx-accent-gold:       #8C6302;
+  --color-lx-accent-silver:     #6C6A65;
+  --color-lx-accent-bronze:     #8F5B2B;
+  --color-lx-text-primary:      #161514;
+  --color-lx-text-secondary:    #55534E;
+  --color-lx-text-muted:        #64625D;
+  --color-lx-text-placeholder:  #6C6A64;
+  --color-lx-text-disabled:     #8F8C86;
+  --color-lx-success:           #1C7948;
+  --color-lx-warning:           #985B1A;
+  --color-lx-danger:            #B02A35;
+  --color-lx-border:            #E0DED8;
 
   /* Mastery stage + study accents — light mode (darker/more saturated for white surfaces) */
-  --color-lx-mastery-learning:  #EA6A0A;
-  --color-lx-mastery-familiar:  #2563EB;
-  --color-lx-mastery-strong:    #0D9488;
-  --color-lx-study:             #2563EB;
+  --color-lx-mastery-learning:  #A04E28;
+  --color-lx-mastery-familiar:  #3A65A0;
+  --color-lx-mastery-strong:    #24766D;
+  --color-lx-study:             #3A65A0;
+  /* B0 role tokens: study CTA, its label, selected/progress marks, label on crimson, focus ring */
+  --color-lx-action:       #161514;
+  --color-lx-on-action:    #F6F5F2;
+  --color-lx-indicator:    #161514;
+  --color-lx-on-accent:    #FFFFFF;
+  --color-lx-focus:        #161514;
 
   /* LexiCore Form Tokens — light mode */
   --form-surface:       #FFFFFF;
@@ -310,7 +322,7 @@
 .lx-root [role="button"]:focus-visible,
 .lx-root input:focus-visible,
 .lx-root [tabindex]:focus-visible {
-  outline: 2px solid var(--color-lx-accent-red);
+  outline: 2px solid var(--color-lx-focus);
   outline-offset: 2px;
   border-radius: inherit;
 }
@@ -331,7 +343,7 @@ textarea::placeholder {
 
 /* LexiCore utility classes */
 @layer utilities {
-  .lx-glow-red    { box-shadow: 0 0 16px rgba(230, 57, 70, 0.4); }
+  .lx-glow-red    { box-shadow: none; }
   .lx-glow-gold   { box-shadow: 0 0 14px rgba(244, 168, 40, 0.45); }
   .lx-glow-silver { box-shadow: 0 0 12px rgba(168, 168, 168, 0.35); }
   .lx-glow-bronze { box-shadow: 0 0 12px rgba(205, 127, 50, 0.35); }
@@ -1221,38 +1233,38 @@ textarea::placeholder {
 .lx-onboarding-progress { position: fixed; inset: max(1.25rem, env(safe-area-inset-top)) 1.25rem auto; display: grid; justify-items: center; gap: .5rem; z-index: 10; }
 .lx-onboarding-progress > div { display: flex; gap: .375rem; }
 .lx-onboarding-progress span { width: 1.5rem; height: .25rem; border-radius: 999px; background: var(--color-lx-border); transition: background-color 180ms ease; }
-.lx-onboarding-progress span.is-active { background: var(--color-lx-accent-red); }
+.lx-onboarding-progress span.is-active { background: var(--color-lx-indicator); }
 .lx-onboarding-progress p { margin: 0; color: var(--color-lx-text-secondary); font: 500 calc(.75rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-onboarding-panel { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; }
 .lx-onboarding-heading { display: grid; gap: .625rem; }
-.lx-onboarding-heading p { margin: 0; color: var(--color-lx-accent-red); font: 600 calc(.78rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
+.lx-onboarding-heading p { margin: 0; color: var(--color-lx-text-secondary); font: 600 calc(.78rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-onboarding-heading h1 { margin: 0; color: var(--color-lx-text-primary); font: 700 calc(2rem * var(--lx-text-scale, 1))/1.04 var(--font-lexi-word), Georgia, serif; text-wrap: balance; letter-spacing: -.02em; }
 .lx-onboarding-heading span { color: var(--color-lx-text-secondary); font: 400 calc(1rem * var(--lx-text-scale, 1))/1.55 var(--font-lexi-ui), system-ui, sans-serif; text-wrap: pretty; }
 .lx-goal-list, .lx-recall-options { display: grid; gap: .625rem; }
 .lx-goal-option, .lx-recall-option { min-height: 4.5rem; width: 100%; display: flex; align-items: center; gap: .875rem; padding: .875rem 1rem; border: 1px solid var(--color-lx-border); border-radius: .875rem; background: var(--color-lx-surface); color: var(--color-lx-text-primary); text-align: left; cursor: pointer; transition: border-color 180ms ease, background-color 180ms ease; touch-action: manipulation; }
-.lx-goal-option:hover, .lx-goal-option:focus-visible, .lx-recall-option:hover, .lx-recall-option:focus-visible { border-color: color-mix(in srgb, var(--color-lx-accent-red) 58%, var(--color-lx-border)); background: var(--color-lx-elevated); }
-.lx-goal-option:focus-visible, .lx-recall-option:focus-visible, .lx-onboarding-primary:focus-visible, .lx-pronounce-button:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-lx-accent-red) 45%, transparent); outline-offset: 2px; }
+.lx-goal-option:hover, .lx-goal-option:focus-visible, .lx-recall-option:hover, .lx-recall-option:focus-visible { border-color: var(--color-lx-text-muted); background: var(--color-lx-elevated); }
+.lx-goal-option:focus-visible, .lx-recall-option:focus-visible, .lx-onboarding-primary:focus-visible, .lx-pronounce-button:focus-visible { outline: 3px solid var(--color-lx-focus); outline-offset: 2px; }
 .lx-goal-option > span:nth-child(2) { display: grid; gap: .2rem; flex: 1; }
 .lx-goal-option strong { font: 600 calc(.95rem * var(--lx-text-scale, 1))/1.3 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-goal-option small { color: var(--color-lx-text-secondary); font: 400 calc(.78rem * var(--lx-text-scale, 1))/1.45 var(--font-lexi-ui), system-ui, sans-serif; }
-.lx-goal-icon { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; flex: 0 0 auto; border-radius: .75rem; color: var(--color-lx-accent-red); background: color-mix(in srgb, var(--color-lx-accent-red) 10%, transparent); }
+.lx-goal-icon { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; flex: 0 0 auto; border-radius: .75rem; color: var(--color-lx-text-secondary); background: var(--color-lx-elevated); }
 .lx-goal-arrow { color: var(--color-lx-text-secondary); font-size: calc(1.2rem * var(--lx-text-scale, 1)); }
 .lx-starter-card { width: 100%; min-height: 17rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .875rem; padding: 1.5rem; border: 1px solid var(--color-lx-border); border-radius: 1.25rem; background: var(--color-lx-surface); color: var(--color-lx-text-primary); text-align: center; cursor: pointer; box-shadow: 0 1.25rem 3.5rem rgba(0,0,0,.22); }
-.lx-starter-card small { color: var(--color-lx-accent-red); font: 600 calc(.75rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
+.lx-starter-card small { color: var(--color-lx-text-secondary); font: 600 calc(.75rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-starter-card strong { font: 700 calc(2.15rem * var(--lx-text-scale, 1))/1.1 var(--font-lexi-word), Georgia, serif; text-wrap: balance; }
 .lx-starter-card em { color: var(--color-lx-text-secondary); font: italic 400 calc(.88rem * var(--lx-text-scale, 1))/1.5 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-starter-card span { color: var(--color-lx-text-secondary); font: 500 calc(.78rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-pronounce-button { align-self: center; min-height: 2.75rem; display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .875rem; border: 0; background: transparent; color: var(--color-lx-text-secondary); font: 600 calc(.8rem * var(--lx-text-scale, 1))/1 var(--font-lexi-ui), system-ui, sans-serif; cursor: pointer; }
-.lx-onboarding-primary, .lx-onboarding-error button { min-height: 3.25rem; border: 0; border-radius: .875rem; background: var(--color-lx-accent-red); color: white; font: 650 calc(.95rem * var(--lx-text-scale, 1))/1 var(--font-lexi-ui), system-ui, sans-serif; cursor: pointer; transition: filter 150ms ease, opacity 150ms ease; }
-.lx-onboarding-primary:hover { filter: brightness(1.08); }
+.lx-onboarding-primary, .lx-onboarding-error button { min-height: 3.25rem; border: 0; border-radius: .875rem; background: var(--color-lx-action); color: var(--color-lx-on-action); font: 650 calc(.95rem * var(--lx-text-scale, 1))/1 var(--font-lexi-ui), system-ui, sans-serif; cursor: pointer; transition: filter 150ms ease, opacity 150ms ease; }
+.lx-onboarding-primary:hover { filter: brightness(.94); }
 .lx-onboarding-primary:disabled { opacity: .42; cursor: not-allowed; }
 .lx-recall-definition { margin: 0; padding: 1.125rem 0; border-block: 1px solid var(--color-lx-border); color: var(--color-lx-text-primary); font: 650 calc(1.45rem * var(--lx-text-scale, 1))/1.3 var(--font-lexi-word), Georgia, serif; text-align: center; }
 .lx-recall-option { min-height: 3.75rem; justify-content: space-between; font: 600 calc(1rem * var(--lx-text-scale, 1))/1.3 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-recall-option.is-correct { border-color: var(--color-lx-success); background: color-mix(in srgb, var(--color-lx-success) 12%, var(--color-lx-surface)); }
-.lx-recall-option.is-wrong { border-color: var(--color-lx-accent-red); }
+.lx-recall-option.is-wrong { border-color: var(--color-lx-danger); }
 .lx-recall-option:disabled { cursor: default; opacity: .88; }
 .lx-recall-feedback, .lx-loading-copy, .lx-onboarding-submit-error { margin: 0; color: var(--color-lx-text-secondary); font: 400 calc(.82rem * var(--lx-text-scale, 1))/1.5 var(--font-lexi-ui), system-ui, sans-serif; text-align: center; }
-.lx-onboarding-submit-error { position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: calc(100vw - 2rem); padding: .75rem 1rem; border: 1px solid var(--color-lx-accent-red); border-radius: .75rem; background: var(--color-lx-elevated); color: var(--color-lx-text-primary); }
+.lx-onboarding-submit-error { position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); max-width: calc(100vw - 2rem); padding: .75rem 1rem; border: 1px solid var(--color-lx-danger); border-radius: .75rem; background: var(--color-lx-elevated); color: var(--color-lx-text-primary); }
 .lx-sprint-skeleton { min-height: 17rem; border-radius: 1.25rem; background: linear-gradient(90deg, var(--color-lx-surface), var(--color-lx-elevated), var(--color-lx-surface)); background-size: 200% 100%; animation: lx-skeleton 1.4s ease infinite; }
 .lx-onboarding-error { align-items: center; text-align: center; color: var(--color-lx-text-primary); }
 .lx-onboarding-error h1 { margin: 0; font: 700 calc(2rem * var(--lx-text-scale, 1))/1.1 var(--font-lexi-word), Georgia, serif; }
@@ -1266,9 +1278,9 @@ textarea::placeholder {
 @media (prefers-reduced-motion: reduce) { .lx-onboarding-progress span, .lx-goal-option, .lx-recall-option, .lx-onboarding-primary { transition-duration: .01ms; } .lx-sprint-skeleton { animation: none; } }
 
 /* LexiCore adaptive next action */
-.lx-next-action { display: grid; gap: .75rem; padding: 1.25rem; border: 1px solid color-mix(in srgb, var(--color-lx-accent-red) 34%, var(--color-lx-border)); border-radius: 1rem; background: var(--color-lx-surface); box-shadow: 0 1rem 2.75rem rgba(0,0,0,.16); }
+.lx-next-action { display: grid; gap: .75rem; padding: 1.25rem; border: 1px solid var(--color-lx-border); border-radius: 1rem; background: var(--color-lx-surface); box-shadow: 0 1rem 2.75rem rgba(0,0,0,.16); }
 .lx-next-action-topline { display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--color-lx-text-secondary); font: 600 calc(.72rem * var(--lx-text-scale, 1))/1.4 var(--font-lexi-ui), system-ui, sans-serif; }
-.lx-next-action-topline > span:first-child { color: var(--color-lx-accent-red); }
+.lx-next-action-topline > span:first-child { color: var(--color-lx-text-secondary); }
 .lx-next-action-topline > span:last-child { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 .lx-next-action-heading { display: flex; align-items: center; gap: .875rem; min-width: 0; }
 .lx-next-action-heading img { flex: 0 0 auto; filter: drop-shadow(0 .5rem 1.1rem rgba(0,0,0,.28)); }
@@ -1276,8 +1288,8 @@ textarea::placeholder {
 .lx-next-action > p { margin: 0; max-width: 58ch; color: var(--color-lx-text-secondary); font: 400 calc(.9rem * var(--lx-text-scale, 1))/1.55 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-next-action-outcome { display: flex; align-items: flex-start; gap: .55rem; padding-top: .75rem; border-top: 1px solid var(--color-lx-border); color: var(--color-lx-text-secondary); font: 500 calc(.78rem * var(--lx-text-scale, 1))/1.45 var(--font-lexi-ui), system-ui, sans-serif; }
 .lx-next-action-outcome svg { flex: 0 0 auto; margin-top: .05rem; color: var(--color-lx-accent-gold); }
-.lx-next-action > button { min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 0; border-radius: .75rem; background: var(--color-lx-accent-red); color: white; font: 650 calc(.9rem * var(--lx-text-scale, 1))/1 var(--font-lexi-ui), system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
-.lx-next-action > button:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-lx-accent-red) 45%, transparent); outline-offset: 3px; }
+.lx-next-action > button { min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 0; border-radius: .75rem; background: var(--color-lx-action); color: var(--color-lx-on-action); font: 650 calc(.9rem * var(--lx-text-scale, 1))/1 var(--font-lexi-ui), system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.lx-next-action > button:focus-visible { outline: 3px solid var(--color-lx-focus); outline-offset: 3px; }
 @media (min-width: 768px) { .lx-next-action { grid-template-columns: minmax(0,1fr) auto; align-items: end; padding: 1.5rem; } .lx-next-action-topline, .lx-next-action-heading, .lx-next-action > p, .lx-next-action-outcome { grid-column: 1; } .lx-next-action-heading img { width: 82px !important; height: 82px !important; } .lx-next-action > button { grid-column: 2; grid-row: 2 / span 3; min-width: 10.5rem; align-self: center; } }
 
 /* LexiCore premium application layer */
@@ -1291,7 +1303,7 @@ textarea::placeholder {
 .lx-word { font-family: var(--font-lexi-word), Georgia, serif !important; font-optical-sizing: auto; }
 .lx-root button, .lx-root a, .lx-root input, .lx-root textarea, .lx-root select { font: inherit; }
 .lx-root button, .lx-root a, .lx-root [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.lx-root textarea:focus-visible, .lx-root select:focus-visible { outline: 2px solid var(--color-lx-accent-red); outline-offset: 2px; }
+.lx-root textarea:focus-visible, .lx-root select:focus-visible { outline: 2px solid var(--color-lx-focus); outline-offset: 2px; }
 
 .lx-connection-status {
   position: fixed; z-index: 80; top: max(0.75rem, env(safe-area-inset-top)); left: 50%;
@@ -1341,7 +1353,7 @@ textarea::placeholder {
 .lx-error-actions { width: min(100%, 21rem); display: grid; gap: 0.75rem; margin-top: 2rem; }
 .lx-action { min-height: 3rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 0.75rem; font-weight: 650; cursor: pointer; transition: transform 120ms cubic-bezier(.25,1,.5,1), background 180ms ease, border-color 180ms ease; }
 .lx-action:active { transform: scale(0.98); }
-.lx-action-primary { color: #fff; background: var(--color-lx-accent-red); border: 1px solid color-mix(in srgb, var(--color-lx-accent-red) 70%, #fff); }
+.lx-action-primary { color: var(--color-lx-on-action); background: var(--color-lx-action); border: 1px solid var(--color-lx-action); }
 .lx-action-secondary { color: var(--color-lx-text-primary); background: var(--color-lx-elevated); border: 1px solid var(--color-lx-border); }
 @media (min-width: 768px) { .lx-error-state { min-height: 100dvh; } .lx-error-actions { grid-template-columns: 1fr 1fr; width: auto; } }
 

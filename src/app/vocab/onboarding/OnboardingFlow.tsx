@@ -152,7 +152,7 @@ export default function OnboardingFlow({ userName, tracks }: { userName: string;
         </AnimatePresence>
 
         {error && (
-          <p role="alert" className="pb-2 text-sm" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", color: 'var(--color-lx-accent-red)' }}>
+          <p role="alert" className="pb-2 text-sm" style={{ fontFamily: "var(--font-lexi-ui), system-ui, sans-serif", color: 'var(--color-lx-danger)' }}>
             {error}
           </p>
         )}
@@ -256,7 +256,7 @@ function RepairQuiz({ sessionPromise, onDone }: {
             transition={reduce ? {} : { repeat: Infinity, duration: 2.5, ease: 'linear' }}
             style={{
               position: 'absolute', inset: 0, borderRadius: 20,
-              background: 'conic-gradient(from 0deg, var(--color-lx-accent-red) 0%, transparent 35%, transparent 65%, var(--color-lx-accent-red) 100%)',
+              background: 'conic-gradient(from 0deg, var(--color-lx-text-primary) 0%, transparent 35%, transparent 65%, var(--color-lx-text-primary) 100%)',
             }}
           />
           <div style={{
@@ -336,13 +336,13 @@ function RepairQuiz({ sessionPromise, onDone }: {
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
                 background: tone === 'right' ? 'rgba(46,204,113,0.12)'
-                          : tone === 'wrong' ? 'rgba(230,57,70,0.12)'
+                          : tone === 'wrong' ? 'color-mix(in srgb, var(--color-lx-danger) 12%, var(--color-lx-surface))'
                           : 'var(--color-lx-elevated)',
                 border: `1px solid ${tone === 'right' ? 'rgba(46,204,113,0.4)'
-                                   : tone === 'wrong' ? 'rgba(230,57,70,0.4)'
+                                   : tone === 'wrong' ? 'color-mix(in srgb, var(--color-lx-danger) 40%, transparent)'
                                    : 'var(--color-lx-border)'}`,
                 boxShadow: tone === 'right' ? '0 0 0 3px rgba(46,204,113,0.1)'
-                         : tone === 'wrong' ? '0 0 0 3px rgba(230,57,70,0.1)'
+                         : tone === 'wrong' ? 'none'
                          : 'none',
                 color: 'var(--color-lx-text-primary)',
                 opacity: picked && !tone ? 0.45 : 1,
@@ -439,7 +439,7 @@ function ReadMetric({ value, label, tone }: { value: number; label: string; tone
       className="flex flex-col gap-1 rounded-2xl px-4 py-3.5"
       style={{
         background: 'var(--color-lx-surface)',
-        border: `1px solid ${tone === 'flag' ? 'rgba(230,57,70,0.35)' : 'var(--color-lx-border)'}`,
+        border: `1px solid ${tone === 'flag' ? 'var(--color-lx-border)' : 'var(--color-lx-border)'}`,
       }}
     >
       <span
@@ -484,9 +484,9 @@ function TrackPicker({ tracks, selected, onToggle, onNext }: {
               className="rounded-2xl px-4 py-3.5 text-left"
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                background: on ? 'rgba(230,57,70,0.10)' : 'var(--color-lx-elevated)',
-                border: `1px solid ${on ? 'var(--color-lx-accent-red)' : 'var(--color-lx-border)'}`,
-                boxShadow: on ? '0 0 0 3px rgba(230,57,70,0.1)' : 'none',
+                background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+                border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
+                boxShadow: 'none',
                 color: 'var(--color-lx-text-primary)',
               }}
             >
@@ -561,9 +561,9 @@ function PacePicker({ tracks, trackIds, onSubmit }: {
               className="rounded-2xl px-4 py-3.5 text-left"
               style={{
                 fontFamily: "var(--font-lexi-ui), system-ui, sans-serif",
-                background: on ? 'rgba(230,57,70,0.10)' : 'var(--color-lx-elevated)',
-                border: `1px solid ${on ? 'var(--color-lx-accent-red)' : 'var(--color-lx-border)'}`,
-                boxShadow: on ? '0 0 0 3px rgba(230,57,70,0.1)' : 'none',
+                background: on ? 'var(--color-lx-elevated)' : 'var(--color-lx-elevated)',
+                border: `1px solid ${on ? 'var(--color-lx-text-primary)' : 'var(--color-lx-border)'}`,
+                boxShadow: 'none',
                 color: 'var(--color-lx-text-primary)',
               }}
             >

@@ -34,8 +34,8 @@ export default function DeadlineBanner() {
       role="alert"
       aria-live="polite"
       style={{
-        background:   'rgba(214, 43, 56, 0.08)',
-        border:       '1px solid rgba(214, 43, 56, 0.22)',
+        background:   'color-mix(in srgb, var(--color-lx-warning) 8%, var(--color-lx-surface))',
+        border:       '1px solid color-mix(in srgb, var(--color-lx-warning) 30%, var(--color-lx-border))',
         borderRadius: '14px',
         padding:      '14px 16px',
         display:      'flex',
@@ -51,7 +51,7 @@ export default function DeadlineBanner() {
           width:          32,
           height:         32,
           borderRadius:   '8px',
-          background:     'rgba(214, 43, 56, 0.14)',
+          background:     'color-mix(in srgb, var(--color-lx-warning) 14%, transparent)',
           display:        'flex',
           alignItems:     'center',
           justifyContent: 'center',
@@ -61,7 +61,7 @@ export default function DeadlineBanner() {
         <CalendarX
           size={16}
           strokeWidth={1.8}
-          style={{ color: 'var(--color-lx-accent-red)' }}
+          style={{ color: 'var(--color-lx-text-secondary)' }}
         />
       </div>
 
@@ -107,9 +107,9 @@ export default function DeadlineBanner() {
           fontSize:      lxFs('11px'),
           fontWeight:    600,
           letterSpacing: '0.06em',
-          color:         'var(--color-lx-accent-red)',
-          background:    'rgba(214, 43, 56, 0.12)',
-          border:        '1px solid rgba(214, 43, 56, 0.28)',
+          color:         'var(--color-lx-text-primary)',
+          background:    'var(--color-lx-elevated)',
+          border:        '1px solid var(--color-lx-border)',
           borderRadius:  '8px',
           padding:       '7px 11px',
           cursor:        'pointer',
@@ -117,10 +117,10 @@ export default function DeadlineBanner() {
           marginTop:     '1px',
         }}
         onMouseEnter={e => {
-          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(214, 43, 56, 0.2)';
+          (e.currentTarget as HTMLButtonElement).style.background = 'var(--color-lx-border)';
         }}
         onMouseLeave={e => {
-          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(214, 43, 56, 0.12)';
+          (e.currentTarget as HTMLButtonElement).style.background = 'var(--color-lx-elevated)';
         }}
       >
         Update

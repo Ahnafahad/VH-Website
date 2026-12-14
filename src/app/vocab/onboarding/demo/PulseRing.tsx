@@ -11,7 +11,7 @@ interface PulseRingProps {
 export default function PulseRing({
   active,
   shape = '0.75rem',
-  color = 'var(--color-lx-accent-red)',
+  color = 'var(--color-lx-text-primary)',
 }: PulseRingProps) {
   const shouldReduceMotion = useReducedMotion();
 

@@ -37,8 +37,8 @@ export default function DemoInstruction({
           style={{
             background: done
               ? 'rgba(34,197,94,0.08)'
-              : 'rgba(230,57,70,0.08)',
-            border: `1px solid ${done ? 'rgba(34,197,94,0.25)' : 'rgba(230,57,70,0.2)'}`,
+              : 'var(--color-lx-elevated)',
+            border: `1px solid ${done ? 'rgba(34,197,94,0.25)' : 'var(--color-lx-border)'}`,
             alignSelf: 'center',
           }}
         >
@@ -54,7 +54,7 @@ export default function DemoInstruction({
             >
               <Pointer
                 size={13}
-                style={{ color: 'var(--color-lx-accent-red)', flexShrink: 0 }}
+                style={{ color: 'var(--color-lx-text-secondary)', flexShrink: 0 }}
               />
             </motion.div>
           )}

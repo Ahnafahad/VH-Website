@@ -23,8 +23,8 @@ const BRIEFING_ART: Record<BriefingKind, string> = {
 };
 
 const BRIEFING_ACCENT: Record<BriefingKind, string> = {
-  resume:           'var(--color-lx-accent-red)',
-  repeat_offenders: 'var(--color-lx-accent-red)',
+  resume:           'var(--color-lx-text-secondary)',
+  repeat_offenders: 'var(--color-lx-danger)',
   deadline_file:    '#5BA3F5',
   fresh:            'var(--color-lx-accent-gold)',
 };

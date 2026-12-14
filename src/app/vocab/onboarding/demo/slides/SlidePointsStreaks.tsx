@@ -9,7 +9,7 @@ import { lxFs } from '@/lib/vocab/ui';
 
 const POINT_STEPS = [
   { label: 'Daily login',  delta: 5,  color: 'var(--color-lx-accent-gold)' },
-  { label: 'Flashcard',    delta: 10, color: 'var(--color-lx-accent-red)' },
+  { label: 'Flashcard',    delta: 10, color: 'var(--color-lx-text-secondary)' },
   { label: 'Quiz bonus',   delta: 15, color: 'var(--color-lx-success)' },
 ];
 
@@ -122,7 +122,7 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
           <motion.div
             animate={{
               scale: streakDay >= 7 ? [1, 1.15, 1] : 1,
-              filter: `drop-shadow(0 0 ${4 + streakDay * 2}px rgba(230,57,70,${0.2 + streakDay * 0.08}))`,
+              filter: 'none',
             }}
             transition={{
               scale: { duration: 0.8, repeat: streakDay >= 7 ? Infinity : 0, ease: 'easeInOut' },
@@ -131,7 +131,7 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
             style={{
               fontSize: lxFs('1.8rem'),
               lineHeight: 1,
-              color: 'var(--color-lx-accent-red)',
+              color: 'var(--color-lx-text-primary)',
             }}
           >
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -148,7 +148,7 @@ export default function SlidePointsStreaks({ onNext, stepLabel }: Props) {
                 fontFamily: "var(--font-lexi-word), Georgia, serif",
                 fontSize: lxFs('1.5rem'),
                 fontWeight: 700,
-                color: 'var(--color-lx-accent-red)',
+                color: 'var(--color-lx-text-primary)',
                 lineHeight: 1,
               }}
             >

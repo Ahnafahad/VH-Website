@@ -123,7 +123,7 @@ const C = {
   surface:    'var(--color-lx-surface)',
   elevated:   'var(--color-lx-elevated)',
   border:     'var(--color-lx-border)',
-  red:        'var(--color-lx-accent-red)',
+  danger:     'var(--color-lx-danger)',
   gold:       'var(--color-lx-accent-gold)',
   success:    'var(--color-lx-success)',
   warning:    'var(--color-lx-warning)',
@@ -182,7 +182,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
           transition={reduceMotion ? {} : { repeat: Infinity, duration: 2.5, ease: 'linear' }}
           style={{
             position: 'absolute', inset: 0, borderRadius: 20,
-            background: 'conic-gradient(from 0deg, var(--color-lx-accent-red) 0%, transparent 35%, transparent 65%, var(--color-lx-accent-red) 100%)',
+            background: 'conic-gradient(from 0deg, var(--color-lx-text-primary) 0%, transparent 35%, transparent 65%, var(--color-lx-text-primary) 100%)',
           }}
         />
         <div style={{
@@ -212,7 +212,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
                       padding: '0.875rem 1rem',
                       background: C.elevated,
                       border: `1px solid ${C.border}`,
-                      borderLeft: `3px solid ${C.red}`,
+                      borderLeft: `3px solid ${C.border}`,
                       borderRadius: 14,
                     }}
                   >
@@ -230,7 +230,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
                       <span style={{
                         fontFamily: SANS,
                         fontSize: lxFs('0.65rem'),
-                        color: C.red,
+                        color: C.textSec,
                         fontStyle: 'italic',
                         letterSpacing: '0.04em',
                       }}>
@@ -260,7 +260,7 @@ function QuizLoading({ words, onCancel }: { words: HintWord[]; onCancel: () => v
       {slow && (
         <p role="status" style={{ fontFamily: SANS, fontSize: lxFs('0.8125rem'), color: C.textSec, textAlign: 'center' }}>
           Taking longer than usual.{' '}
-          <button onClick={onCancel} style={{ color: C.red, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
+          <button onClick={onCancel} style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
             Cancel
           </button>
         </p>
@@ -284,8 +284,8 @@ function QuizError({ reason, onBack, onRetry }: { reason: string; onBack: () => 
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 22 }}
         style={{
-          background: 'rgba(230,57,70,0.08)',
-          border: '1px solid rgba(230,57,70,0.25)',
+          background: 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
+          border: '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)',
           borderRadius: 16, padding: '2rem 1.5rem',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem',
         }}
@@ -303,7 +303,7 @@ function QuizError({ reason, onBack, onRetry }: { reason: string; onBack: () => 
       </button>
       <button
         onClick={onBack}
-        style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.red, background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem' }}
+        style={{ fontFamily: SANS, fontSize: lxFs('0.875rem'), color: C.textPrim, background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem' }}
       >
         ← Go back
       </button>
@@ -339,11 +339,10 @@ function OptionCard({ opt, phase, selectedLetter, result, index, onSelect }: Opt
   let wColor:  string = C.textPrim;
 
   if (phase === 'selected' && isSelected) {
-    border  = '1.5px solid rgba(230,57,70,0.85)';
-    bg      = 'rgba(230,57,70,0.07)';
-    shadow  = '0 0 0 3px rgba(230,57,70,0.12), 0 4px 20px rgba(230,57,70,0.1)';
-    lBg     = C.red;
-    lColor  = '#fff';
+    border  = `1.5px solid ${C.textPrim}`;
+    bg      = C.elevated;
+    lBg     = C.textPrim;
+    lColor  = C.base;
   } else if (isRevealed) {
     if (isCorrect) {
       border  = `1.5px solid ${C.success}`;
@@ -353,11 +352,11 @@ function OptionCard({ opt, phase, selectedLetter, result, index, onSelect }: Opt
       lColor  = '#fff';
       wColor  = C.success;
     } else if (isWrong) {
-      border  = `1.5px solid ${C.red}`;
-      bg      = 'rgba(230,57,70,0.07)';
-      lBg     = C.red;
+      border  = `1.5px solid ${C.danger}`;
+      bg      = 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))';
+      lBg     = C.danger;
       lColor  = '#fff';
-      wColor  = C.red;
+      wColor  = C.danger;
     }
   }
 
@@ -419,7 +418,7 @@ function OptionCard({ opt, phase, selectedLetter, result, index, onSelect }: Opt
         <Mark ok size={20} color={C.success} label="Correct" />
       )}
       {isRevealed && isWrong && (
-        <Mark size={20} color={C.red} label="Incorrect" />
+        <Mark size={20} color={C.danger} label="Incorrect" />
       )}
     </motion.button>
   );
@@ -434,7 +433,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
   const { navigate } = useSafeNavigate();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const ringColor = passed ? C.success : scorePct >= 40 ? C.warning : C.red;
+  const ringColor = passed ? C.success : scorePct >= 40 ? C.warning : C.danger;
   const wrongOnly = questions.filter(q => q.userAnswer && !q.userAnswer.isCorrect);
 
   const summaryCard: Variants = {
@@ -562,7 +561,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
           onClick={onContinue}
           style={{
             width: '100%', padding: '1rem',
-            background: C.red, color: '#fff',
+            background: C.textPrim, color: C.base,
             border: 'none', borderRadius: 16,
             fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600,
             cursor: 'pointer',
@@ -578,10 +577,10 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
             style={{
               width: '100%', padding: '0.875rem',
               background: 'transparent',
-              border: `1.5px solid rgba(230,57,70,0.35)`,
+              border: `1.5px solid ${C.border}`,
               borderRadius: 16,
               fontFamily: SANS, fontSize: lxFs('0.875rem'), fontWeight: 500,
-              color: C.red, cursor: 'pointer',
+              color: C.textPrim, cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
             }}
           >
@@ -633,7 +632,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                   style={{
                     borderRadius: 14,
                     border: `1px solid ${C.border}`,
-                    borderLeft: `3px solid ${correct ? C.success : answered ? C.red : C.border}`,
+                    borderLeft: `3px solid ${correct ? C.success : answered ? C.danger : C.border}`,
                     background: C.surface,
                     overflow: 'hidden',
                     cursor: 'pointer',
@@ -644,13 +643,13 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                   <div style={{ padding: '0.875rem 1rem 0.75rem', display: 'flex', alignItems: 'flex-start', gap: '0.625rem' }}>
                     <div style={{
                       flexShrink: 0, width: 22, height: 22, borderRadius: 6,
-                      background: correct ? 'rgba(46,204,113,0.15)' : 'rgba(230,57,70,0.12)',
+                      background: correct ? 'rgba(46,204,113,0.15)' : 'color-mix(in srgb, var(--color-lx-danger) 12%, var(--color-lx-surface))',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       marginTop: 2,
                     }}>
                       {correct
                         ? <Mark ok size={13} color={C.success} />
-                        : <Mark size={13} color={C.red} />
+                        : <Mark size={13} color={C.danger} />
                       }
                     </div>
                     <p style={{ fontFamily: SERIF, fontSize: lxFs('0.9375rem'), lineHeight: 1.5, color: C.textPrim, flex: 1 }}>
@@ -684,12 +683,12 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                           {/* Explanation */}
                           {q.explanation && (
                             <div style={{
-                              background: correct ? 'rgba(46,204,113,0.06)' : 'rgba(230,57,70,0.06)',
-                              borderLeft: `2px solid ${correct ? C.success : C.red}`,
+                              background: correct ? 'rgba(46,204,113,0.06)' : 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
+                              borderLeft: `2px solid ${correct ? C.success : C.danger}`,
                               borderRadius: '0 8px 8px 0',
                               padding: '0.625rem 0.75rem',
                             }}>
-                              <p style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: correct ? C.success : C.red, marginBottom: '0.3rem' }}>
+                              <p style={{ fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: correct ? C.success : C.danger, marginBottom: '0.3rem' }}>
                                 Explanation
                               </p>
                               <p style={{ fontFamily: SERIF, fontSize: lxFs('0.9rem'), fontStyle: 'italic', color: C.textSec, lineHeight: 1.6, margin: 0 }}>
@@ -718,29 +717,29 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                                     background: isCorrectOpt
                                       ? 'rgba(46,204,113,0.1)'
                                       : isWrongPick
-                                        ? 'rgba(230,57,70,0.08)'
+                                        ? 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))'
                                         : 'transparent',
                                     border: isCorrectOpt
                                       ? '1px solid rgba(46,204,113,0.25)'
                                       : isWrongPick
-                                        ? '1px solid rgba(230,57,70,0.2)'
+                                        ? '1px solid color-mix(in srgb, var(--color-lx-danger) 30%, transparent)'
                                         : '1px solid transparent',
                                   }}
                                 >
                                   <span style={{
                                     fontFamily: SANS, fontSize: lxFs('0.7rem'), fontWeight: 700,
                                     width: 18, textAlign: 'center',
-                                    color: isCorrectOpt ? C.success : isWrongPick ? C.red : C.textMuted,
+                                    color: isCorrectOpt ? C.success : isWrongPick ? C.danger : C.textMuted,
                                   }}>
                                     {opt.letter}
                                   </span>
                                   {isCorrectOpt
                                     ? <Mark ok size={12} color={C.success} />
-                                    : <Mark size={12} color={isWrongPick ? C.red : C.textMuted} style={{ opacity: isWrongPick ? 1 : 0.4 }} />
+                                    : <Mark size={12} color={isWrongPick ? C.danger : C.textMuted} style={{ opacity: isWrongPick ? 1 : 0.4 }} />
                                   }
                                   <span style={{
                                     fontFamily: SERIF, fontSize: lxFs('0.9rem'),
-                                    color: isCorrectOpt ? C.success : isWrongPick ? C.red : C.textSec,
+                                    color: isCorrectOpt ? C.success : isWrongPick ? C.danger : C.textSec,
                                     fontWeight: isCorrectOpt ? 600 : 400,
                                     flex: 1,
                                   }}>
@@ -752,7 +751,7 @@ function QuizSummary({ summary, onContinue }: { summary: SummaryData; onContinue
                                     </span>
                                   )}
                                   {isWrongPick && (
-                                    <span style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), fontWeight: 600, color: C.red, letterSpacing: '0.05em' }}>
+                                    <span style={{ fontFamily: SANS, fontSize: lxFs('0.65rem'), fontWeight: 600, color: C.danger, letterSpacing: '0.05em' }}>
                                       YOUR ANSWER
                                     </span>
                                   )}
@@ -783,7 +782,7 @@ function TimerBar({ secondsLeft, totalSeconds }: { secondsLeft: number; totalSec
     ? 'var(--color-lx-success)'
     : pct > 0.3
       ? 'var(--color-lx-warning)'
-      : 'var(--color-lx-accent-red)';
+      : 'var(--color-lx-warning)';
 
   return (
     <div style={{ marginBottom: '0.625rem' }}>
@@ -1317,8 +1316,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           transition={{ duration: 0.45, ease: 'easeOut' }}
           style={{
             height: '100%', borderRadius: 4, originX: 0,
-            background: C.red,
-            boxShadow: '0 0 6px rgba(230,57,70,0.5)',
+            background: C.textPrim,
           }}
         />
       </div>
@@ -1364,7 +1362,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
               style={{
                 position: 'absolute', top: '-60%', left: '-20%',
                 width: '140%', height: '140%',
-                backgroundImage: 'radial-gradient(at 60% 30%, rgba(230,57,70,0.07) 0%, transparent 55%), radial-gradient(at 20% 70%, rgba(244,168,40,0.04) 0%, transparent 50%)',
+                backgroundImage: 'radial-gradient(at 20% 70%, rgba(244,168,40,0.04) 0%, transparent 50%)',
                 pointerEvents: 'none',
               }}
             />
@@ -1406,14 +1404,14 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
                   padding: '1rem 1.125rem',
                   background: C.surface,
                   border: answerPhase === 'revealed'
-                    ? `1.5px solid ${result?.isCorrect ? C.success : C.red}`
+                    ? `1.5px solid ${result?.isCorrect ? C.success : C.danger}`
                     : `1.5px solid ${C.border}`,
                   borderRadius: 14,
                   fontFamily: SERIF,
                   fontSize: lxFs('1.15rem'),
                   fontWeight: 600,
                   color: answerPhase === 'revealed'
-                    ? (result?.isCorrect ? C.success : C.red)
+                    ? (result?.isCorrect ? C.success : C.danger)
                     : C.textPrim,
                   letterSpacing: '0.02em',
                 }}
@@ -1474,8 +1472,8 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
                 transition={{ duration: 0.28 }}
                 style={{
                   padding: '0.875rem 1rem',
-                  background: result.isCorrect ? 'rgba(46,204,113,0.06)' : 'rgba(230,57,70,0.06)',
-                  border: `1px solid ${result.isCorrect ? 'rgba(46,204,113,0.2)' : 'rgba(230,57,70,0.18)'}`,
+                  background: result.isCorrect ? 'rgba(46,204,113,0.06)' : 'color-mix(in srgb, var(--color-lx-danger) 10%, var(--color-lx-surface))',
+                  border: `1px solid ${result.isCorrect ? 'rgba(46,204,113,0.2)' : 'color-mix(in srgb, var(--color-lx-danger) 30%, transparent)'}`,
                   borderRadius: 12,
                 }}
               >
@@ -1499,13 +1497,12 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           style={{
             marginTop: '0.875rem',
             width: '100%', padding: '1rem',
-            background: C.red,
-            color: '#fff',
+            background: C.textPrim,
+            color: C.base,
             border: 'none', borderRadius: 16,
             fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600,
             cursor: submitting || typedValue.trim().length === 0 ? 'default' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            boxShadow: '0 4px 16px rgba(230,57,70,0.3)',
             flexShrink: 0,
           }}
         >
@@ -1514,9 +1511,9 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
         </motion.button>
       )}
       {unsaved.length > 0 && (
-        <p role="alert" style={{ marginTop: '0.5rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: C.red, textAlign: 'center' }}>
+        <p role="alert" style={{ marginTop: '0.5rem', fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500, color: C.danger, textAlign: 'center' }}>
           {unsaved.length === 1 ? "1 answer didn't save." : `${unsaved.length} answers didn't save.`}{' '}
-          <button onClick={() => void retryUnsaved()} disabled={savingRetry} style={{ color: C.red, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
+          <button onClick={() => void retryUnsaved()} disabled={savingRetry} style={{ color: C.danger, background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
             {savingRetry ? 'Retrying…' : 'Retry'}
           </button>
         </p>
@@ -1529,7 +1526,7 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
           style={{
             marginTop: '0.5rem',
             fontFamily: SANS, fontSize: lxFs('0.8125rem'), fontWeight: 500,
-            color: C.red, textAlign: 'center',
+            color: C.danger, textAlign: 'center',
           }}
         >
           {submitError}
@@ -1550,14 +1547,13 @@ export default function QuizScreen({ themeId, themeIds, letterWordIds, sessionTy
             style={{
               marginTop: '0.875rem',
               width: '100%', padding: '1rem',
-              background: C.red,
-              color: '#fff',
+              background: C.textPrim,
+              color: C.base,
               border: 'none', borderRadius: 16,
               fontFamily: SANS, fontSize: lxFs('0.9375rem'), fontWeight: 600,
               cursor: submitting ? 'wait' : 'pointer',
               opacity: submitting ? 0.75 : 1,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-              boxShadow: '0 4px 16px rgba(230,57,70,0.3)',
               flexShrink: 0,
             }}
           >
