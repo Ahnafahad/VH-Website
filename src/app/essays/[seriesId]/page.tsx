@@ -15,6 +15,8 @@ interface EssayEntry {
   prompt: string;
   hint: string | null;
   max: number;
+  /** Short-answer part: its questions (null = a normal essay). */
+  items: string[] | null;
   status: EssaySlotStatus;
   submittedAt: string | null;
   attempt: number;
@@ -22,6 +24,8 @@ interface EssayEntry {
   pages: EssayPageDTO[];
   result: null | {
     total: number | null;
+    /** Short-answer part: each question's mark, out of 1. */
+    itemMarks: number[] | null;
     overallFeedback: string;
     gradedBy: string | null;
     gradedAt: string | null;
@@ -191,7 +195,7 @@ function EssayBlock({ detail, essay, justSubmitted, onSubmitted }: { detail: Det
   };
 
   return (
-    <section>
+    <section id={`part-${essay.essayIndex}`} className="scroll-mt-24">
       <h2 className="font-serif text-2xl font-semibold mb-1">{heading}</h2>
       <p className="text-sm text-exam-ink-muted mb-4">Out of {essay.max}</p>
       {essay.prompt && (
@@ -251,6 +255,17 @@ function EssayBlock({ detail, essay, justSubmitted, onSubmitted }: { detail: Det
               <p className="font-mono text-3xl font-bold text-exam-gold">{essay.result.total}<span className="text-base text-exam-ink-muted">/{essay.max}</span></p>
               <p className="text-xs text-exam-ink-faint">{essay.result.gradedBy ? `Marked by ${essay.result.gradedBy}` : ''}</p>
             </div>
+            {essay.items && essay.result.itemMarks && (
+              <ol className="mt-4 divide-y divide-exam-border rounded-xl border border-exam-border">
+                {essay.items.map((q, i) => (
+                  <li key={i} className="flex items-baseline gap-3 px-4 py-2 text-sm">
+                    <span className="font-mono text-exam-ink-faint">Q{i + 1}</span>
+                    <span className="flex-1 text-exam-ink">{q}</span>
+                    <span className="font-mono tabular-nums text-exam-gold">{essay.result!.itemMarks![i] ?? 0}/1</span>
+                  </li>
+                ))}
+              </ol>
+            )}
             {essay.result.overallFeedback && (
               <div className="mt-4 rounded-xl bg-exam-elevated p-4">
                 <p className="text-xs uppercase tracking-wide text-exam-ink-faint mb-1">Feedback</p>

@@ -242,10 +242,14 @@ export async function getMockResult(user: UserWithProducts, slug: string): Promi
     essays = prompts.flatMap((p, i) => {
       if (!sat(i)) return [];
       const sub = mine.find(m => m.essayIndex === i + 1);
+      const graded = sub?.status === 'graded';
+      const marks = graded && p.items ? (JSON.parse(sub!.marks || '{}') as { items?: number[] }).items ?? [] : [];
       return [{
         index: i + 1, title: partLabel(p, i), max: p.max,
-        total: sub?.status === 'graded' ? sub.total : null,
+        total: graded ? sub!.total : null,
         status: sub ? (sub.status as MockEssayLine['status']) : 'not_submitted',
+        items: graded && p.items ? p.items.map((q, j) => ({ question: q, mark: marks[j] ?? null })) : null,
+        pagesHref: sub && sub.status !== 'rejected' ? `/essays/${series.id}#part-${i + 1}` : null,
       }];
     });
   }

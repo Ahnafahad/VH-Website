@@ -48,11 +48,14 @@ export type Script = {
  * Part k's item j is the j-th question of the k-th short-answer section; if the counts differ, that
  * mapping cannot be trusted and no per-question statistics are produced.
  */
-export function writtenStats(
-  parts: { max: number; prompt: string; items?: string[]; title?: string }[],
+/**
+ * Which sheet question ids each short-answer part's items are (essayIndex → ids, item order), using the
+ * mapping described on writtenStats. A part whose counts don't match is left out.
+ */
+export function writtenItemIds(
+  parts: { items?: string[] }[],
   sheet: { id: string; section: string; kind: string }[],
-  scripts: Script[],
-) {
+): Map<number, string[]> {
   const sections = new Map<string, string[]>();
   for (const q of sheet) {
     if (q.kind === 'essay') continue;
@@ -60,27 +63,36 @@ export function writtenStats(
   }
   const shortSections = [...sections.values()];
   const itemParts = parts.map((p, i) => ({ p, essayIndex: i + 1 })).filter(x => x.p.items);
+  const out = new Map<number, string[]>();
+  if (itemParts.length !== shortSections.length) return out;
+  itemParts.forEach(({ p, essayIndex }, k) => {
+    if (shortSections[k].length === p.items!.length) out.set(essayIndex, shortSections[k]);
+  });
+  return out;
+}
+
+export function writtenStats(
+  parts: { max: number; prompt: string; items?: string[]; title?: string }[],
+  sheet: { id: string; section: string; kind: string }[],
+  scripts: Script[],
+) {
   const essayParts = parts.map((p, i) => ({ p, essayIndex: i + 1 })).filter(x => !x.p.items);
   const essayIds = sheet.filter(q => q.kind === 'essay').map(q => q.id);
 
   const written: Record<string, { full: number; half: number; zero: number; n: number; names: { half: string[]; zero: string[] } }> = {};
-  if (itemParts.length === shortSections.length) {
-    itemParts.forEach(({ p, essayIndex }, k) => {
-      const ids = shortSections[k];
-      if (ids.length !== p.items!.length) return;
-      const graded = scripts.filter(s => s.essayIndex === essayIndex && s.status === 'graded' && s.items?.length === ids.length);
-      ids.forEach((id, j) => {
-        const names = { half: [] as string[], zero: [] as string[] };
-        let full = 0;
-        for (const s of graded) {
-          const m = s.items![j];
-          if (m >= 1) full++;
-          else (m > 0 ? names.half : names.zero).push(s.name);
-        }
-        names.half.sort((a, b) => a.localeCompare(b));
-        names.zero.sort((a, b) => a.localeCompare(b));
-        written[id] = { full, half: names.half.length, zero: names.zero.length, n: graded.length, names };
-      });
+  for (const [essayIndex, ids] of writtenItemIds(parts, sheet)) {
+    const graded = scripts.filter(s => s.essayIndex === essayIndex && s.status === 'graded' && s.items?.length === ids.length);
+    ids.forEach((id, j) => {
+      const names = { half: [] as string[], zero: [] as string[] };
+      let full = 0;
+      for (const s of graded) {
+        const m = s.items![j];
+        if (m >= 1) full++;
+        else (m > 0 ? names.half : names.zero).push(s.name);
+      }
+      names.half.sort((a, b) => a.localeCompare(b));
+      names.zero.sort((a, b) => a.localeCompare(b));
+      written[id] = { full, half: names.half.length, zero: names.zero.length, n: graded.length, names };
     });
   }
 

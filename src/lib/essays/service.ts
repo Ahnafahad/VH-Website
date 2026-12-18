@@ -442,6 +442,8 @@ export async function getStudentSeriesDetail(user: UserWithProducts, seriesId: n
     const result = status === 'graded' && sub
       ? {
           total: sub.total,
+          // Short-answer part: each question's own mark (0 / 0.5 / 1), so the student sees more than the sum.
+          itemMarks: e.items ? parseJsonObject<{ items?: number[] }>(sub.marks, {}).items ?? null : null,
           overallFeedback: sub.overallFeedback,
           gradedBy: sub.gradedBy ? graders.get(sub.gradedBy) ?? null : null,
           gradedAt: sub.gradedAt?.toISOString() ?? null,
@@ -453,6 +455,7 @@ export async function getStudentSeriesDetail(user: UserWithProducts, seriesId: n
       prompt: e.prompt,
       hint: e.hint ?? null,
       max: e.max,
+      items: e.items ?? null,
       status,
       submittedAt: sub?.submittedAt.toISOString() ?? null,
       attempt: sub?.attempt ?? 0,

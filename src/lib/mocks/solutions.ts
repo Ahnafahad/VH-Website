@@ -10,8 +10,8 @@ import { db } from '@/lib/db';
 import {
   essayPages, essaySeries, essaySubmissions, mockSolutions, testAnswers, testAttempts, testQuestions, testSections, users,
 } from '@/lib/db/schema';
-import { parseEssays } from '@/lib/essays/prompts';
-import { mcqStats, writtenStats, type Script, type Sitter } from '@/lib/mocks/instructor-stats';
+import { parseEssays, partLabel } from '@/lib/essays/prompts';
+import { mcqStats, writtenItemIds, writtenStats, type Script, type Sitter } from '@/lib/mocks/instructor-stats';
 import { parseChosenSections } from '@/lib/tests/diagnostic';
 import { and, eq, inArray } from 'drizzle-orm';
 
@@ -106,14 +106,61 @@ export async function buildSolutionSheetData(
 
   const mySections = mineRow && !instructor ? takenBy(mineRow) : null;
   const staff = instructor ? await buildStaffData() : null;
+  const written = instructor ? null : await buildMyWritten();
   const sectionTitles = Object.fromEntries(secs.map(s => [order[s.order - 1], s.title]));
   return {
     ...data,
-    student: { name, answers: myAnswers, ...(data.format === 'fbs' ? { taken: mySections ? [...mySections] : null } : {}) },
+    student: {
+      name, answers: myAnswers,
+      ...(data.format === 'fbs' ? { taken: mySections ? [...mySections] : null } : {}),
+      ...(written ? { written } : {}),
+    },
     cohort: { attempts: n, q },
     ...(data.format === 'fbs' ? { sectionTitles } : {}),
     ...(staff ? { staff } : {}),
   };
+
+  /**
+   * The viewer's own written marks, keyed by sheet question id: a short-answer question's mark (out of 1),
+   * or an essay topic's part mark, plus where to see their marked pages. Only once the series is published.
+   */
+  async function buildMyWritten() {
+    const series = test.essaySeriesId
+      ? await db.select().from(essaySeries).where(eq(essaySeries.id, test.essaySeriesId)).get()
+      : undefined;
+    if (!series) return null;
+    const subs = await db.select().from(essaySubmissions)
+      .where(and(eq(essaySubmissions.seriesId, series.id), eq(essaySubmissions.userId, userId)));
+    const parts = parseEssays(series);
+    const sheetWritten = data.questions
+      .filter(x => x.format === 'written')
+      .map(x => ({ id: x.id, section: x.section ?? x.id.replace(/\d+$/, ''), kind: x.kind ?? '' }));
+    const out: Record<string, { mark: number | null; max: number; part: string; status: string; pagesHref: string | null }> = {};
+    const entry = (essayIndex: number, mark: number | null, max: number) => {
+      const sub = subs.find(x => x.essayIndex === essayIndex);
+      const graded = sub?.status === 'graded' && !!series.publishedAt;
+      return {
+        mark: graded ? mark : null,
+        max,
+        part: partLabel(parts[essayIndex - 1], essayIndex - 1),
+        status: !sub ? 'not_submitted' : graded ? 'graded' : sub.status === 'rejected' ? 'rejected' : 'submitted',
+        pagesHref: sub && sub.status !== 'rejected' ? `/essays/${series.id}#part-${essayIndex}` : null,
+      };
+    };
+    for (const [essayIndex, ids] of writtenItemIds(parts, sheetWritten)) {
+      const sub = subs.find(x => x.essayIndex === essayIndex);
+      const marks = sub ? (JSON.parse(sub.marks || '{}') as { items?: number[] }).items ?? [] : [];
+      ids.forEach((id, j) => { out[id] = entry(essayIndex, marks[j] ?? null, 1); });
+    }
+    // Essay topics: one essay part (FBS: write one of WES1/WES2) → its mark goes on every topic.
+    const essayParts = parts.map((p, i) => ({ p, essayIndex: i + 1 })).filter(x => !x.p.items);
+    if (essayParts.length === 1) {
+      const { p, essayIndex } = essayParts[0];
+      const sub = subs.find(x => x.essayIndex === essayIndex);
+      for (const q of sheetWritten.filter(x => x.kind === 'essay')) out[q.id] = entry(essayIndex, sub?.total ?? null, p.max);
+    }
+    return out;
+  }
 
   async function buildStaffData() {
     const series = test.essaySeriesId

@@ -115,17 +115,35 @@ function Official({ r, slug }: { r: OfficialResult; slug: string }) {
       {r.essays && (
         <section className={card}>
           <h2 className={h2}>Part 2 · essays</h2>
-          <ul className="space-y-2 text-sm">
+          <ul className="space-y-4 text-sm">
             {r.essays.map(e => (
-              <li key={e.index} className="flex justify-between gap-3">
-                <span>{e.title}</span>
-                <span className="font-mono tabular-nums text-exam-ink-muted">
-                  {e.status === 'graded' && e.total != null ? `${num(e.total)} / ${num(e.max)}`
-                    : e.status === 'not_submitted' ? 'not submitted'
-                    : e.status === 'rejected'
-                      ? <Link href={`/mocks/${slug}/essays`} className="text-exam-gold underline">re-upload</Link>
-                      : 'awaiting marks'}
-                </span>
+              <li key={e.index}>
+                <div className="flex justify-between gap-3">
+                  <span>{e.title}</span>
+                  <span className="font-mono tabular-nums text-exam-ink-muted">
+                    {e.status === 'graded' && e.total != null ? `${num(e.total)} / ${num(e.max)}`
+                      : e.status === 'not_submitted' ? 'not submitted'
+                      : e.status === 'rejected'
+                        ? <Link href={`/mocks/${slug}/essays`} className="text-exam-gold underline">re-upload</Link>
+                        : 'awaiting marks'}
+                  </span>
+                </div>
+                {e.items && (
+                  <ol className="mt-2 mb-1 grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5">
+                    {e.items.map((it, i) => {
+                      const m = it.mark ?? 0;
+                      return (
+                        <li key={i} title={it.question} className="rounded-md border border-exam-border bg-exam-elevated px-2 py-1 text-xs font-mono tabular-nums flex justify-between">
+                          <span className="text-exam-ink-faint">Q{i + 1}</span>
+                          <span className={m >= 1 ? 'text-exam-success' : m > 0 ? 'text-exam-gold' : 'text-exam-danger'}>{num(m)}/1</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+                {e.pagesHref && (
+                  <Link href={e.pagesHref} className="text-xs text-exam-gold underline">See your marked pages</Link>
+                )}
               </li>
             ))}
           </ul>

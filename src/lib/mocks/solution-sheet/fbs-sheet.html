@@ -2678,7 +2678,10 @@
 
       const p2 = (d.papers || []).find(p => p.id === 'P2');
       const wm = p2 && p2.candidateMarks ? p2.candidateMarks : 40;
-      document.getElementById('writtenNote').innerHTML = `✎ Written part (${wm} marks) is marked by your teachers: see your results page.`;
+      const myW = Object.values((d.student && d.student.written) || {}).filter(w => w.mark != null && w.max === 1);
+      document.getElementById('writtenNote').innerHTML = myW.length
+        ? `✎ Written part (${wm} marks): open any ✎ question to see your mark on it and your marked page.`
+        : `✎ Written part (${wm} marks) is marked by your teachers: see your results page.`;
 
       applyKaTeX(document.getElementById('summaryHeader'));
     }
@@ -2951,10 +2954,18 @@
       } else {
         const isEssay = q.kind === 'essay';
         const sibs = isEssay && q.stimulusId ? d.questions.filter(x => x.stimulusId === q.stimulusId && x.kind === 'essay') : [];
+        const mw = (d.student && d.student.written || {})[q.id];
+        const myMark = !mw ? '<span>Marked by your teachers: not part of the MCQ score</span>'
+          : mw.mark != null
+            ? `<strong style="color: var(--color-exam-gold-bright);">You got ${escapeHtml(mw.mark)}/${escapeHtml(mw.max)}${q.kind === 'essay' ? ` on ${escapeHtml(mw.part)}` : ''}</strong>`
+            : `<span>${mw.status === 'not_submitted' ? 'You did not submit this part' : mw.status === 'rejected' ? 'Sent back: re-upload' : 'Awaiting marks'}</span>`;
+        const myPage = mw && mw.pagesHref
+          ? `<a class="btn-pill" href="${escapeHtml(mw.pagesHref)}" style="text-decoration:none;display:inline-flex;align-items:center">View your marked page →</a>` : '';
         body = `
           <div class="cohort-summary-bar written-bar">
             <span>✎ Written item · ${escapeHtml(q.marks)} mark${q.marks === 1 ? '' : 's'}</span>
-            <span>Marked by your teachers: not part of the MCQ score</span>
+            ${myMark}
+            ${myPage}
           </div>
           <div class="stem-container written-prompt">
             <div class="prompt-label"><span class="print-label">${escapeHtml(q.printedLabel || q.number)}</span><span>${isEssay ? 'Essay topic' : 'Question'} · ${escapeHtml(q.marks)} mark${q.marks === 1 ? '' : 's'}</span></div>

@@ -73,6 +73,10 @@ export interface MockEssayLine {
   max: number;
   total: number | null;
   status: 'not_submitted' | 'submitted' | 'graded' | 'rejected';
+  /** Short-answer part, once graded: each question's mark (out of 1). Null for an essay part. */
+  items: { question: string; mark: number | null }[] | null;
+  /** The student's marked pages for this part (the essay series page, anchored to the part). */
+  pagesHref: string | null;
 }
 
 /** online = the student's own entry (no scanned paper behind it) */
